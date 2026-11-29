@@ -11,11 +11,26 @@ export const revalidate = 3600;
  * When a page uses `buildMetadata({ noindex: true })` or `privateMetadata()`
  * from "@/lib/seo", add its path prefix here too.
  */
-export default function robots(): MetadataRoute.Robots {
-  return {
-    rules: {
-      userAgent: "*",
-      disallow: [
+/**
+ * AI search engines and "fetch this link for the user" agents. They may read every
+ * public page (same private paths blocked as for everyone). Training crawlers
+ * (GPTBot, ClaudeBot, CCBot, Google-Extended) are not listed and stay blocked by the
+ * Cloudflare managed rules.
+ */
+const AI_READERS = [
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "Claude-SearchBot",
+  "Claude-User",
+  "PerplexityBot",
+  "Perplexity-User",
+  "MistralAI-User",
+  "Google-Agent",
+  "DuckAssistBot",
+  "Applebot",
+];
+
+const PRIVATE_PATHS = [
         "/courses?*",
         "/courses/category/*?*",
         "/admin",
@@ -50,8 +65,14 @@ export default function robots(): MetadataRoute.Robots {
         "/communities/new",
         "/buy-and-sell/new",
         "/events/manage/",
-      ],
-    },
+];
+
+export default function robots(): MetadataRoute.Robots {
+  return {
+    rules: [
+      { userAgent: "*", disallow: PRIVATE_PATHS },
+      { userAgent: AI_READERS, allow: "/", disallow: PRIVATE_PATHS },
+    ],
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,
   };

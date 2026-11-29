@@ -16,7 +16,7 @@ import { seedInterestVector } from "@/lib/recommendations/interest-vector";
 import { creditInviter } from "@/lib/referrals/credit";
 import { canCreditInvite, INVITE_COOKIE, pickInviter, REF_COOKIE } from "@/lib/referrals/invite";
 import { invalidateProfileCache } from "@/lib/server-cache";
-import { getAvatarUrl } from "@/lib/utils";
+import { defaultCharacterAvatarUrl, isPlaceholderAvatarUrl } from "@/lib/avatars/characters";
 import { validateDisplayName, validateUsername } from "@/lib/validation";
 import { getViewerInstitutionId } from "@/lib/viewer";
 
@@ -172,7 +172,10 @@ export async function completeOnboarding(formData: FormData): Promise<Onboarding
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
 
-  const cleanAvatarUrl = avatarUrl || getAvatarUrl(null, username, displayName);
+  // The form always sends a picture. This covers a missing one, so a new
+  // member never lands with the bare initials tile.
+  const cleanAvatarUrl =
+    avatarUrl && !isPlaceholderAvatarUrl(avatarUrl) ? avatarUrl : defaultCharacterAvatarUrl(username);
 
   // Only aspirants carry a stage; for students the branch and year say it.
   const headline =

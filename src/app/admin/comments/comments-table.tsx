@@ -1,9 +1,10 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Eye, SearchIcon, Trash2, VenetianMask } from "lucide-react";
+import { Bot, ChevronLeft, ChevronRight, Eye, SearchIcon, Trash2, VenetianMask } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { fieldClassName } from "@/components/ui/input";
@@ -17,7 +18,7 @@ interface CommentRow {
   isAnonymous: boolean;
   pseudonym?: string | null;
   createdAt: string | Date;
-  author?: { displayName: string; username: string } | null;
+  author?: { displayName: string; username: string; isSeeded?: boolean } | null;
   post?: { body: string } | null;
 }
 
@@ -141,6 +142,12 @@ export function CommentsTable({ initialComments, page, totalPages }: CommentsTab
                             : c.pseudonym || "anon"
                           : `@${c.author?.username}`}
                       </span>
+                      {c.author?.isSeeded && (
+                        <Badge variant="neutral" className="mt-1 w-fit">
+                          <Bot className="size-3" aria-hidden />
+                          Seeded
+                        </Badge>
+                      )}
                     </div>
                   </td>
                   <td className="px-6 py-4 text-fg">{c.body}</td>

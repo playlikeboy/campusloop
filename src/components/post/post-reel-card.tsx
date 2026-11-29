@@ -1041,14 +1041,14 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
           <div className="min-w-0 flex-1 leading-tight">
             <div className="flex items-center gap-1.5 min-w-0">
               {post.isAnonymous ? (
-                <span className="font-bold text-sm sm:text-base text-foreground truncate max-w-[150px] sm:max-w-[240px]">
+                <span className="font-bold text-sm sm:text-base text-foreground truncate min-w-0">
                   {authorName}
                 </span>
               ) : (
                 <Link
                   href={`/@${authorHandle}`}
                   onClick={(e) => e.stopPropagation()}
-                  className="font-bold text-sm sm:text-base text-foreground truncate max-w-[150px] sm:max-w-[240px] hover:underline hover:text-primary transition-colors"
+                  className="font-bold text-sm sm:text-base text-foreground truncate min-w-0 hover:underline hover:text-primary transition-colors"
                 >
                   {authorName}
                 </Link>
@@ -1056,31 +1056,26 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
               {!post.isAnonymous && isCollegeVerifiedUser(post.author) && (
                 <VerifiedSticker size="sm" label="Verified" variant="flat" className="h-6 shrink-0 px-2" />
               )}
+              {!post.isAnonymous &&
+                typeof post.author?.isCollegeVerified === "boolean" &&
+                !isCollegeVerifiedUser(post.author) && <UnverifiedLabel className="shrink-0 text-xs" />}
             </div>
 
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5">
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5 min-w-0">
               {authorHandle &&
                 (post.isAnonymous ? (
-                  <span className="truncate max-w-[120px] text-muted-foreground/90 font-medium">
+                  <span className="truncate min-w-0 text-muted-foreground/90 font-medium">
                     @{authorHandle}
                   </span>
                 ) : (
                   <Link
                     href={`/@${authorHandle}`}
                     onClick={(e) => e.stopPropagation()}
-                    className="truncate max-w-[120px] text-muted-foreground/90 font-medium hover:underline hover:text-foreground transition-colors"
+                    className="truncate min-w-0 text-muted-foreground/90 font-medium hover:underline hover:text-foreground transition-colors"
                   >
                     @{authorHandle}
                   </Link>
                 ))}
-              {!post.isAnonymous &&
-                typeof post.author?.isCollegeVerified === "boolean" &&
-                !isCollegeVerifiedUser(post.author) && (
-                  <>
-                    <span className="text-muted-foreground/40 shrink-0">·</span>
-                    <UnverifiedLabel />
-                  </>
-                )}
               <span className="text-muted-foreground/40 shrink-0">·</span>
               <span className="text-muted-foreground/90 shrink-0 whitespace-nowrap font-medium">
                 {formatTimeAgo(new Date(post.createdAt))}

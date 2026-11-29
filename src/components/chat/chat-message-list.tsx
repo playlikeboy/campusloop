@@ -1,9 +1,9 @@
 "use client";
 
-import { Fragment } from "react";
+import { Fragment, memo } from "react";
 import { QuestionSticker } from "@/components/ui/stickers";
 import type { CachedMessage } from "@/lib/chat-cache";
-import { ChatAvatar } from "./chat-avatar";
+import { messageKey } from "@/lib/chat-merge";
 import { formatDayLabel, isSameDay } from "./chat-format";
 import { type BubblePosition, ChatMessageRow } from "./chat-message-row";
 
@@ -42,8 +42,11 @@ interface ChatMessageListProps {
   onOptions: (msg: CachedMessage) => void;
 }
 
-/** Messages with day dividers and grouped bubbles (consecutive messages from one sender). */
-export function ChatMessageList({
+/**
+ * Messages with day dividers and grouped bubbles (consecutive messages from one sender).
+ * Memoized, and rows get only stable props, so a poll that changes one message renders one row.
+ */
+export const ChatMessageList = memo(function ChatMessageList({
   messages,
   currentUserId,
   isGroupChat,
@@ -62,10 +65,9 @@ export function ChatMessageList({
         const position: BubblePosition =
           first && last ? "single" : first ? "first" : last ? "last" : "middle";
         const isMe = msg.senderId === currentUserId;
-        const showSender = isGroupChat && !isMe && first;
 
         return (
-          <Fragment key={msg.id}>
+          <Fragment key={messageKey(msg)}>
             {newDay && (
               <li className="flex justify-center py-3">
                 <span className="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-fg-muted">
@@ -80,21 +82,7 @@ export function ChatMessageList({
                 position={position}
                 currentUserId={currentUserId}
                 showAvatarSlot={isGroupChat && !isMe}
-                sender={
-                  showSender
-                    ? {
-                        name: msg.sender?.displayName || "Member",
-                        username: msg.sender?.username,
-                        avatar: (
-                          <ChatAvatar
-                            name={msg.sender?.displayName}
-                            src={msg.sender?.avatarUrl}
-                            className="size-7"
-                          />
-                        ),
-                      }
-                    : null
-                }
+                showSender={isGroupChat && !isMe && first}
                 onReact={onReact}
                 onReply={onReply}
                 onOptions={onOptions}
@@ -105,4 +93,4 @@ export function ChatMessageList({
       })}
     </ol>
   );
-}
+});

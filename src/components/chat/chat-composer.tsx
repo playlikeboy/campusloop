@@ -1,13 +1,13 @@
 "use client";
 
 import { FileText, ImageIcon, Mic, Paperclip, SendHorizontal, Smile, Sticker, Video, X } from "lucide-react";
-import { type RefObject, useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Spinner } from "@/components/ui/spinner";
-import type { UserProfile } from "@/db/schema";
 import type { CachedMessage } from "@/lib/chat-cache";
 import { cn } from "@/lib/utils";
 import { ChatAvatar } from "./chat-avatar";
 import { previewText } from "./chat-format";
+import { useMentionSuggestions } from "./use-mention-suggestions";
 
 const ROUND_BTN =
   "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-fg-muted transition-ui outline-none hover:bg-surface-muted hover:text-fg focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
@@ -16,17 +16,12 @@ const MENU_ITEM =
 
 interface ChatComposerProps {
   textareaRef: RefObject<HTMLTextAreaElement | null>;
-  value: string;
-  onChange: (value: string) => void;
   onSend: (text: string) => void;
   onPaste: (e: React.ClipboardEvent<HTMLTextAreaElement>) => void;
-  sending: boolean;
   uploading: boolean;
   replyingTo: CachedMessage | null;
   replyName: string;
   onCancelReply: () => void;
-  mentionSuggestions: UserProfile[];
-  onPickMention: (username: string) => void;
   onImage: (file: File) => void;
   onVideo: (file: File) => void;
   onDocument: (file: File) => void;
@@ -35,17 +30,22 @@ interface ChatComposerProps {
   onVoice: () => void;
 }
 
-/** Message box with reply preview, @mention suggestions, attachments and send / voice-note button. */
+/**
+ * Message box with reply preview, @mention suggestions, attachments and send / voice-note button.
+ * The draft lives here, so typing re-renders the composer only and never the message list.
+ */
 export function ChatComposer(props: ChatComposerProps) {
-  const { textareaRef, value, onChange, onSend, sending, uploading, replyingTo } = props;
+  const { textareaRef, onSend, uploading, replyingTo } = props;
+  const [value, setValue] = useState("");
+  const mentions = useMentionSuggestions(value, textareaRef);
   const [menuOpen, setMenuOpen] = useState(false);
   const imageRef = useRef<HTMLInputElement | null>(null);
   const videoRef = useRef<HTMLInputElement | null>(null);
   const docRef = useRef<HTMLInputElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
-  // Grow from one line up to about five.
-  useEffect(() => {
+  // Grow from one line up to about five. Before paint, so a new line never shows at the old height.
+  useLayoutEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
     el.style.height = "auto";
@@ -68,9 +68,9 @@ export function ChatComposer(props: ChatComposerProps) {
 
   const submit = () => {
     const text = value.trim();
-    if (!text || sending) return;
+    if (!text) return;
     onSend(value);
-    onChange("");
+    setValue("");
     textareaRef.current?.focus();
   };
 
@@ -115,13 +115,13 @@ export function ChatComposer(props: ChatComposerProps) {
           </div>
         )}
 
-        {props.mentionSuggestions.length > 0 && (
+        {mentions.suggestions.length > 0 && (
           <ul aria-label="Mention someone" className="no-scrollbar flex gap-2 overflow-x-auto">
-            {props.mentionSuggestions.map((u) => (
+            {mentions.suggestions.map((u) => (
               <li key={u.id}>
                 <button
                   type="button"
-                  onClick={() => props.onPickMention(u.username)}
+                  onClick={() => setValue(mentions.insert(value, u.username))}
                   className="flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-brand-subtle pr-3 pl-1.5 text-sm font-semibold text-brand-text transition-ui outline-none hover:bg-brand hover:text-brand-fg focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <ChatAvatar name={u.displayName} src={u.avatarUrl} className="size-7" />@{u.username}
@@ -219,7 +219,7 @@ export function ChatComposer(props: ChatComposerProps) {
             aria-label="Message"
             placeholder="Message"
             value={value}
-            onChange={(e) => onChange(e.target.value)}
+            onChange={(e) => setValue(e.target.value)}
             onPaste={props.onPaste}
             onKeyDown={(e) => {
               // Enter sends on desktop; on phones Enter adds a new line like WhatsApp.
@@ -234,7 +234,8 @@ export function ChatComposer(props: ChatComposerProps) {
           {value.trim() ? (
             <button
               type="submit"
-              disabled={sending}
+              // Keep focus in the message box, so the phone keyboard stays open between messages.
+              onMouseDown={(e) => e.preventDefault()}
               aria-label="Send"
               className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-brand text-brand-fg transition-ui outline-none hover:bg-brand-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-90 disabled:opacity-60"
             >

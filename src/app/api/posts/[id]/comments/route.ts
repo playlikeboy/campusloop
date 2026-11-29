@@ -19,6 +19,7 @@ import { cleanNotificationSnippet, createNotification, notifyMentions } from "@/
 import { recordStreakActivity } from "@/lib/streaks/streak-service";
 import { getCachedAuthUser } from "@/lib/server-cache";
 import { bumpPostStat } from "@/lib/recommendations/engagement-stats";
+import { MAX_COMMENT_CHARS } from "@/constants/feed";
 import { viewerCanReadPost } from "@/lib/post-visibility";
 import { requireCapability } from "@/lib/trust-server";
 
@@ -30,10 +31,12 @@ export async function GET(req: Request, { params }: RouteParams) {
   try {
     const { id } = await params;
     const { searchParams } = new URL(req.url);
-    const requestedLimit = Number(searchParams.get("limit"));
+    // Number(null) is 0, so a missing ?limit must be handled before the clamp.
+    const limitParam = searchParams.get("limit");
+    const requestedLimit = limitParam ? Number(limitParam) : Number.NaN;
     const limit = Number.isFinite(requestedLimit)
       ? Math.min(Math.max(Math.floor(requestedLimit), 1), 100)
-      : 50;
+      : 100;
     const before = searchParams.get("before");
     const db = getDb();
 
@@ -208,6 +211,12 @@ export async function POST(req: Request, { params }: RouteParams) {
 
     if (!body || body.trim().length === 0) {
       return NextResponse.json({ error: "Comment cannot be empty" }, { status: 400 });
+    }
+    if (body.trim().length > MAX_COMMENT_CHARS) {
+      return NextResponse.json(
+        { error: `Comment cannot exceed ${MAX_COMMENT_CHARS} characters` },
+        { status: 400 }
+      );
     }
 
     const safety = runSafetyCheck({ body });

@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_COMMENT_CHARS } from "@/constants/feed";
 import {
   Building2,
   Check,
@@ -439,6 +440,7 @@ export function CommentPermalinkView({
               <div className="rounded-2xl border border-border bg-muted/30 p-3 space-y-2.5 focus-within:border-primary/50 transition-colors">
                 <textarea
                   ref={replyTextareaRef}
+                  maxLength={MAX_COMMENT_CHARS}
                   value={replyBody}
                   onChange={handleReplyTextChange}
                   placeholder={`Reply to @${handle}…`}

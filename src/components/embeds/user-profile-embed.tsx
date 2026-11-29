@@ -106,10 +106,13 @@ export function UserProfileEmbed({ username }: UserProfileEmbedProps) {
             <p className="truncate text-xs text-muted-foreground">@{profile.username}</p>
 
             {profile.institution?.name ? (
-              <p className="text-xs text-muted-foreground flex items-center gap-1 truncate mt-0.5 font-medium">
+              <p className="mt-0.5 flex min-w-0 items-center gap-1 text-xs font-medium text-muted-foreground">
                 <School className="size-3 shrink-0 text-muted-foreground" />
-                <span className="truncate">{profile.institution.name.split(",")[0]}</span>
-                {profile.branch && <span>· {profile.branch}</span>}
+                {/* One span, so the college and branch shorten together with an ellipsis. */}
+                <span className="min-w-0 truncate">
+                  {profile.institution.name.split(",")[0]}
+                  {profile.branch ? ` · ${profile.branch}` : ""}
+                </span>
               </p>
             ) : profile.bio ? (
               <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{profile.bio}</p>

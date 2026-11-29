@@ -47,9 +47,9 @@ export function latestGuideUpdate(): string {
 
 /** The whole product in a few paragraphs, shared by /guide, /investors and /llms.txt. */
 export const PRODUCT_OVERVIEW = {
-  oneLiner: "CampusLoop is a student-only app for Indian colleges. You join with your college email.",
-  what: "Students join with their college email. Each campus gets its own space: a feed of posts, polls and anonymous confessions, chat and calls, Campus Match, clubs and events, free notes and past papers, and a campus board for buying and selling, housing, lost and found, and rides. You can switch from your campus to all of India any time.",
-  why: "College life runs on dozens of WhatsApp groups, Instagram confession pages, Google Drive folders and calls to the canteen. Things get lost, outsiders get in, and nothing is searchable. CampusLoop puts it all in one place per campus, open only to students.",
+  oneLiner: "CampusLoop is a free social app for Indian college students. Anyone can join; students verify to get the green tick.",
+  what: "Join with any email, then verify as a student with a college email or the GitHub Student Developer Pack. Each campus gets its own space: a feed of posts, polls and anonymous confessions, chat and calls, Campus Match, clubs and events, free notes and past papers, and a campus board for buying and selling, housing, lost and found, and rides. You can switch from your campus to all of India any time.",
+  why: "College life runs on dozens of WhatsApp groups, Instagram confession pages, Google Drive folders and calls to the canteen. Things get lost, outsiders get in, and nothing is searchable. CampusLoop puts it all in one place per campus, with verified students marked clearly.",
   forWhom: [
     "Students: daily social life, study material, dating, services.",
     "Aspirants: Campus Preview, to see real campus life before choosing a college.",
@@ -57,7 +57,7 @@ export const PRODUCT_OVERVIEW = {
     "Developers: Login with CampusLoop, an API and MCP access.",
   ],
   principles: [
-    "Only students: you join with a college email.",
+    "Verified students carry a green tick; new members have limits until they verify.",
     "Your campus first, all of India one tap away.",
     "Anonymous posts stay anonymous, but abuse can still be acted on.",
     "Your phone number is never shared and your location is never shown.",

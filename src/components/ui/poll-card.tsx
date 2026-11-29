@@ -36,7 +36,23 @@ export function PollCard({ post }: PollCardProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ optionId }),
       });
-      if (!res.ok) throw new Error("Failed to cast poll vote");
+      if (!res.ok) {
+        // The server says why (poll on hold, already voted, verify to vote): show that, not a network error.
+        const data = (await res.json().catch(() => null)) as { error?: string } | null;
+        const reason = data?.error || "";
+        if (/already voted/i.test(reason)) {
+          toast.info("You already voted on this poll.");
+          return;
+        }
+        setHasVoted(false);
+        setOptions(before);
+        toast.error(
+          /not currently active/i.test(reason)
+            ? "This poll is waiting for review. You can vote once it is live."
+            : reason || "Your vote didn't go through. Tap again."
+        );
+        return;
+      }
       trackVote("poll", { item_id: post.id });
     } catch (err) {
       console.error(err);

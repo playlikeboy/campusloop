@@ -10,6 +10,8 @@ export const PLAY_ROUTES = {
   tot: "/play/this-or-that",
   branches: "/play/branch-wars",
   achievements: "/play/achievements",
+  /** Embeddable browser games. Public: no sign-in needed. */
+  games: "/play/games",
 } as const;
 
 export type PlayGameId = "dp" | "memes" | "trivia" | "tot" | "branches";

@@ -10,7 +10,7 @@ import { useUsernameAvailability } from "@/hooks/use-username-availability";
 import { trackOnboardingComplete, trackOnboardingStep } from "@/lib/analytics/ga4";
 import type { TastePost } from "@/lib/growth/taste-quiz";
 import { uploadImageToImgBB } from "@/lib/upload";
-import { getAvatarUrl } from "@/lib/utils";
+import { defaultCharacterAvatarUrl, isPlaceholderAvatarUrl } from "@/lib/avatars/characters";
 import { validateDisplayName, validateUsername } from "@/lib/validation";
 import { completeOnboarding, followSuggested, saveTasteQuiz } from "./actions";
 import { PROSPECTIVE_FIELDS, PROSPECTIVE_STAGES } from "./onboarding-options";
@@ -68,7 +68,11 @@ export function OnboardingForm({
   const [values, setValues] = useState<OnboardingValues>({
     displayName: initialDisplayName,
     username: initialUsername,
-    avatarUrl: initialAvatarUrl,
+    // Nobody starts with an empty picture: without a real photo, a character
+    // avatar is picked up front and the student can swap it in the grid.
+    avatarUrl: isPlaceholderAvatarUrl(initialAvatarUrl)
+      ? defaultCharacterAvatarUrl(initialUsername || initialDisplayName)
+      : initialAvatarUrl,
     year: null,
     interests: [],
     fieldOfInterest: PROSPECTIVE_FIELDS[0],
@@ -201,7 +205,7 @@ export function OnboardingForm({
               isViewer={isViewer}
               isMember={isMember}
               collegeName={collegeName}
-              avatarSrc={values.avatarUrl || getAvatarUrl(null, values.username, values.displayName)}
+              avatarSrc={values.avatarUrl || defaultCharacterAvatarUrl(values.username)}
               nameError={nameVal && !nameVal.isValid ? nameVal.error : undefined}
               usernameHint={<UsernameStatusHint status={usernameStatus} />}
               usernameInvalid={usernameStatus.state === "taken" || usernameStatus.state === "invalid"}

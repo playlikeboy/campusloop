@@ -2,6 +2,7 @@
 
 import { Camera } from "lucide-react";
 import type * as React from "react";
+import { AvatarPicker } from "@/components/profile/avatar-picker";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Chip } from "@/components/ui/chip";
 import { FormField } from "@/components/ui/form-field";
@@ -52,9 +53,9 @@ function ChoiceGroup({ label, hint, children }: { label: string; hint?: string; 
 }
 
 /**
- * Screen 1: who you are. Name, username and photo come from the sign-up
- * account and the college comes from the email, so most students only tap
- * their year and Continue.
+ * Screen 1: who you are. Name and username come from the sign-up account and
+ * the college comes from the email. A character avatar is already picked for
+ * anyone without a photo, so most students only tap their year and Continue.
  */
 export function StepYou({
   values,
@@ -84,7 +85,7 @@ export function StepYou({
           type="button"
           onClick={onPickPhoto}
           className="relative shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-          aria-label={values.avatarUrl ? "Change photo" : "Add a photo"}
+          aria-label="Upload my own photo"
         >
           <Avatar className="size-16">
             <AvatarImage src={avatarSrc} className="object-cover" alt="" />
@@ -113,6 +114,15 @@ export function StepYou({
           </p>
         </div>
       </div>
+
+      <AvatarPicker
+        heading="Pick your look"
+        helper="You can change it any time."
+        value={values.avatarUrl}
+        onChange={(url) => set("avatarUrl", url)}
+        onUpload={onPickPhoto}
+        uploading={uploading}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField label="Your name" required error={nameError}>

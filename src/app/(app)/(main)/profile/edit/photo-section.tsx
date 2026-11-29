@@ -97,7 +97,7 @@ export function PhotoSection({
           )}
           <Button type="button" size="sm" variant="ghost" onClick={onCartoonAvatar}>
             <Smile aria-hidden="true" />
-            Cartoon avatar
+            Pick an avatar
           </Button>
         </div>
       </div>

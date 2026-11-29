@@ -89,6 +89,23 @@ export function PostReelsDeck({ initialItems, currentUserId, campusName }: PostR
     [items]
   );
 
+  // True when the gesture started inside a long post's own text area that can still
+  // scroll that way. The reader is scrolling the text, so the deck must not change post.
+  const innerCanScroll = useCallback((target: EventTarget | null, goingDown: boolean) => {
+    let el = target as HTMLElement | null;
+    while (el && el !== containerRef.current) {
+      if (el.scrollHeight > el.clientHeight + 1) {
+        const overflowY = getComputedStyle(el).overflowY;
+        if (overflowY === "auto" || overflowY === "scroll") {
+          const atEnd = goingDown ? el.scrollTop + el.clientHeight >= el.scrollHeight - 1 : el.scrollTop <= 0;
+          if (!atEnd) return true;
+        }
+      }
+      el = el.parentElement;
+    }
+    return false;
+  }, []);
+
   // Desktop Mouse Wheel / Trackpad Snap Gesture Handler
   const handleWheel = useCallback(
     (e: React.WheelEvent) => {
@@ -96,6 +113,7 @@ export function PostReelsDeck({ initialItems, currentUserId, campusName }: PostR
       if (selectedPostForComments) return;
       if (isWheelingRef.current || isProgrammaticScrollRef.current) return;
       hasUserInteractedRef.current = true;
+      if (innerCanScroll(e.target, e.deltaY > 0)) return;
 
       const threshold = 28;
       if (e.deltaY > threshold) {
@@ -116,7 +134,7 @@ export function PostReelsDeck({ initialItems, currentUserId, campusName }: PostR
         }
       }
     },
-    [items.length, scrollToIndex, selectedPostForComments]
+    [innerCanScroll, items.length, scrollToIndex, selectedPostForComments]
   );
 
   // Mobile Touch Swipe Gesture Handlers
@@ -137,18 +155,16 @@ export function PostReelsDeck({ initialItems, currentUserId, campusName }: PostR
     const deltaY = touchStartYRef.current - touchEndY;
     touchStartYRef.current = null;
 
+    // Touch scrolling between posts is native scroll snap; moving again from script made the
+    // deck skip a post or jump away while someone scrolled a long post. Script only handles
+    // the end of the deck, where there is nothing left to snap to.
     const swipeThreshold = 40;
-    if (deltaY > swipeThreshold) {
-      if (activeIndexRef.current < items.length - 1) {
-        scrollToIndex(activeIndexRef.current + 1);
-      } else {
-        // At bottom of deck: load more and advance
-        loadMorePosts(true);
-      }
-    } else if (deltaY < -swipeThreshold) {
-      if (activeIndexRef.current > 0) {
-        scrollToIndex(activeIndexRef.current - 1);
-      }
+    if (
+      deltaY > swipeThreshold &&
+      activeIndexRef.current >= items.length - 1 &&
+      !innerCanScroll(e.target, true)
+    ) {
+      loadMorePosts(true);
     }
   }
 
@@ -474,7 +490,7 @@ export function PostReelsDeck({ initialItems, currentUserId, campusName }: PostR
       <div
         ref={containerRef}
         onScroll={handleScroll}
-        className="flex-1 w-full min-h-0 overflow-y-scroll snap-y snap-mandatory scroll-smooth no-scrollbar pb-0"
+        className="flex-1 w-full min-h-0 overflow-y-scroll overscroll-y-contain snap-y snap-mandatory no-scrollbar pb-0"
       >
         {items.map((item, index) => (
           <div

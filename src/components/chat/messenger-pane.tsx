@@ -1,10 +1,10 @@
 "use client";
 
 import { ArrowDown, MessageCircle, SearchX } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
 import { ActiveCallOverlay } from "@/components/calls/active-call-overlay";
 import { IncomingCallModal } from "@/components/calls/incoming-call-modal";
 import { VoiceRecorderModal } from "@/components/media/voice-recorder-modal";
@@ -21,6 +21,7 @@ import {
   setCachedMessages,
   updateCachedConversationLastMessage,
 } from "@/lib/chat-cache";
+import { confirmSent, mergeServerPage, prependOlder } from "@/lib/chat-merge";
 import { haptics } from "@/lib/haptics";
 import { sounds } from "@/lib/sounds";
 import { ChatComposer } from "./chat-composer";
@@ -39,15 +40,15 @@ import { ChatThreadHeader } from "./chat-thread-header";
 import { ChatUserInfoDrawer } from "./chat-user-info-drawer";
 import { useChatCalls } from "./use-chat-calls";
 import { useChatMedia } from "./use-chat-media";
-import { useMentionSuggestions } from "./use-mention-suggestions";
 
 const PAGE = 35;
 
-/** Cheap change marker for a message list: count plus newest id. */
-function messageSignature(list: CachedMessage[] | undefined): string {
-  if (!list?.length) return "0";
-  return `${list.length}:${list[list.length - 1].id}`;
-}
+/** Within this distance of the bottom the thread counts as "at the latest message". */
+const NEAR_BOTTOM_PX = 96;
+
+const messagesUrl = (conversationId: string) => `/api/chat/${conversationId}/messages?limit=${PAGE}`;
+
+let tempCounter = 0;
 
 const fetcher = async <T,>(url: string): Promise<T> => {
   const res = await fetch(url);
@@ -72,8 +73,6 @@ export function MessengerPane({
   isMuted = false,
   onBack,
 }: MessengerPaneProps) {
-  const [draft, setDraft] = useState("");
-  const [isSending, setIsSending] = useState(false);
   const [replyingTo, setReplyingTo] = useState<CachedMessage | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -89,8 +88,15 @@ export function MessengerPane({
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const endRef = useRef<HTMLDivElement | null>(null);
-  const initialScrollDone = useRef(false);
+  // The element that grows with the messages; watched so the thread stays at the bottom.
+  const [contentEl, setContentEl] = useState<HTMLDivElement | null>(null);
+  // True while the reader is at the latest message. New content only follows when this is set.
+  const pinnedRef = useRef(true);
+  const lastScrollTop = useRef(0);
+  // Scroll position saved just before an older page is added above.
+  const prependAnchor = useRef<{ height: number; top: number } | null>(null);
+  // Sends go out one at a time so messages are saved in the order they were typed.
+  const sendQueue = useRef<Promise<void>>(Promise.resolve());
   const lastSeenMsgId = useRef<string | null>(null);
 
   // Fetch the conversation header when the inbox didn't pass the participant (deep link).
@@ -102,31 +108,42 @@ export function MessengerPane({
   const participant = otherParticipant || convData?.otherParticipant || null;
   const isGroupChat = Boolean(participant?.isGroup || participant?.isCommunity);
 
+  const { cache, mutate: mutateKey } = useSWRConfig();
+
+  // Every fetch returns only the newest page. It is merged into the list on screen, so older
+  // pages, messages still being sent and unchanged rows all survive a poll.
   const {
     data: messages,
     error: messagesError,
     isLoading,
     mutate,
   } = useSWR<CachedMessage[]>(
-    conversationId ? `/api/chat/${conversationId}/messages?limit=${PAGE}` : null,
-    fetcher,
+    conversationId ? messagesUrl(conversationId) : null,
+    async (url: string) => {
+      const page = await fetcher<CachedMessage[]>(url);
+      return mergeServerPage(cache.get(url)?.data as CachedMessage[] | undefined, page, PAGE);
+    },
     {
       fallbackData: (conversationId && getCachedMessages(conversationId)) || undefined,
-      revalidateOnFocus: true,
+      // The poll below already refetches the moment the tab is visible again.
+      revalidateOnFocus: false,
       onSuccess: (data) => {
-        if (conversationId && data) setCachedMessages(conversationId, data);
+        if (conversationId && data && getCachedMessages(conversationId) !== data) {
+          setCachedMessages(conversationId, data);
+        }
       },
     }
   );
 
-  // Poll for new messages: 2s while the chat is active, backing off to 15s when
-  // quiet, paused on hidden tabs. Sending a message resets it to 2s.
+  // Poll for new messages: 3s while the chat is active, backing off to 15s when
+  // quiet, paused on hidden tabs. Sending a message resets it to 3s.
   const { reset: resetMessagePoll } = useSmartInterval(
     async () => {
-      const before = messageSignature(messages);
+      const before = messages;
       const fresh = await mutate();
       if (!fresh) return false;
-      return messageSignature(fresh) !== before;
+      // The merge returns the same array when nothing changed.
+      return fresh !== before;
     },
     { baseMs: 3000, maxMs: 15000, enabled: Boolean(conversationId) }
   );
@@ -136,7 +153,12 @@ export function MessengerPane({
     conversationId,
     receiverId: participant && !isGroupChat ? participant.id : null,
   });
-  const mentions = useMentionSuggestions(draft, textareaRef);
+
+  // A newly opened chat starts at the latest message.
+  useLayoutEffect(() => {
+    pinnedRef.current = true;
+    prependAnchor.current = null;
+  }, [conversationId]);
 
   useEffect(() => {
     setHasOlder(true);
@@ -145,16 +167,18 @@ export function MessengerPane({
     setReplyingTo(null);
     setSearchOpen(false);
     setSearchQuery("");
-    initialScrollDone.current = false;
   }, [conversationId]);
 
   const sendMessage = useCallback(
     async (text: string) => {
       if (!text.trim() || !conversationId) return;
-      setIsSending(true);
+      // Keyed to this chat, so a reply that lands after the reader switched chats still updates the right one.
+      const key = messagesUrl(conversationId);
       const body = buildReplyBody(replyingTo, text);
+      tempCounter += 1;
+      const tempId = `temp-${Date.now()}-${tempCounter}`;
       const optimistic: CachedMessage = {
-        id: `temp-${Date.now()}`,
+        id: tempId,
         conversationId,
         senderId: currentUserId,
         body,
@@ -168,11 +192,16 @@ export function MessengerPane({
       setReplyingTo(null);
       sounds.send();
       haptics.success();
-      mutate((prev) => {
-        const next = [...(prev || []), optimistic];
-        setCachedMessages(conversationId, next);
-        return next;
-      }, false);
+      // Your own message always brings the thread back to the bottom.
+      pinnedRef.current = true;
+      void mutateKey<CachedMessage[]>(
+        key,
+        (prev) => [
+          ...(prev ?? getCachedMessages(conversationId)?.filter((m) => !m.optimistic) ?? []),
+          optimistic,
+        ],
+        { revalidate: false }
+      );
       updateCachedConversationLastMessage(conversationId, {
         id: optimistic.id,
         body,
@@ -180,23 +209,40 @@ export function MessengerPane({
         createdAt: new Date().toISOString(),
       });
 
-      try {
-        const res = await fetch(`/api/chat/${conversationId}/messages`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ body }),
-        });
-        if (!res.ok) throw new Error("send failed");
-        trackChatSend({ scope: isGroupChat ? "group" : "dm" });
-      } catch {
-        toast.error("Message didn't send. Check your connection and try again.");
-      } finally {
-        mutate();
-        setIsSending(false);
-        resetMessagePoll();
-      }
+      const post = async () => {
+        try {
+          const res = await fetch(`/api/chat/${conversationId}/messages`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ body }),
+          });
+          if (!res.ok) throw new Error("send failed");
+          const saved = (await res.json()) as CachedMessage;
+          // Swap the optimistic copy for the saved one in place: same row, no flicker.
+          await mutateKey<CachedMessage[]>(
+            key,
+            (prev) => {
+              const next = confirmSent(prev, tempId, saved);
+              setCachedMessages(conversationId, next);
+              return next;
+            },
+            { revalidate: false }
+          );
+          trackChatSend({ scope: isGroupChat ? "group" : "dm" });
+        } catch {
+          toast.error("Message didn't send. Check your connection and try again.");
+          await mutateKey<CachedMessage[]>(key, (prev) => prev?.filter((m) => m.id !== tempId), {
+            revalidate: false,
+          });
+        }
+      };
+      const queued = sendQueue.current.then(post);
+      sendQueue.current = queued;
+      await queued;
+      void mutateKey(key);
+      resetMessagePoll();
     },
-    [conversationId, currentUserId, replyingTo, mutate, resetMessagePoll, isGroupChat]
+    [conversationId, currentUserId, replyingTo, mutateKey, resetMessagePoll, isGroupChat]
   );
 
   const media = useChatMedia(conversationId, sendMessage);
@@ -204,8 +250,6 @@ export function MessengerPane({
   const loadOlder = useCallback(async () => {
     if (!conversationId || loadingOlder || !hasOlder || !messages?.length) return;
     setLoadingOlder(true);
-    const container = scrollRef.current;
-    const prevHeight = container?.scrollHeight || 0;
     try {
       const before = new Date(messages[0].createdAt).toISOString();
       const res = await fetch(
@@ -215,11 +259,11 @@ export function MessengerPane({
       const older = (await res.json()) as CachedMessage[];
       if (older.length < PAGE) setHasOlder(false);
       if (older.length === 0) return;
-      const ids = new Set(older.map((m) => m.id));
-      mutate([...older, ...messages.filter((m) => !ids.has(m.id))], false);
-      requestAnimationFrame(() => {
-        if (container) container.scrollTop = container.scrollHeight - prevHeight;
-      });
+      // Remember where the reader is; the layout effect below restores it once the page is in.
+      const container = scrollRef.current;
+      prependAnchor.current = container ? { height: container.scrollHeight, top: container.scrollTop } : null;
+      // Add to the live list, not the one captured before the request, so nothing that arrived meanwhile is lost.
+      void mutate((prev) => prependOlder(prev ?? messages, older), false);
     } catch {
       // Scrolling up again retries.
     } finally {
@@ -227,29 +271,52 @@ export function MessengerPane({
     }
   }, [conversationId, loadingOlder, hasOlder, messages, mutate]);
 
+  // Scrolls the thread itself (never the page, which would shift the whole screen on phones).
   const scrollToBottom = useCallback((behavior: ScrollBehavior = "smooth") => {
-    endRef.current?.scrollIntoView({ behavior, block: "end" });
+    const el = scrollRef.current;
+    if (!el) return;
+    pinnedRef.current = true;
+    el.scrollTo({ top: el.scrollHeight, behavior });
     setShowJump(false);
   }, []);
 
   const onScroll = useCallback(() => {
     const el = scrollRef.current;
     if (!el) return;
-    setShowJump(el.scrollHeight - el.scrollTop - el.clientHeight > 96);
+    const fromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    // Only scrolling up lets go of the bottom, so content growing below never does.
+    if (fromBottom <= NEAR_BOTTOM_PX) pinnedRef.current = true;
+    else if (el.scrollTop < lastScrollTop.current) pinnedRef.current = false;
+    lastScrollTop.current = el.scrollTop;
+    setShowJump(fromBottom > NEAR_BOTTOM_PX);
     if (el.scrollTop < 60 && (messages?.length || 0) >= PAGE) void loadOlder();
   }, [loadOlder, messages]);
 
-  // Stick to the bottom on new messages unless the reader scrolled up or is searching.
-  useEffect(() => {
-    if (searchQuery.trim() || !messages) return;
-    if (!initialScrollDone.current) {
-      scrollToBottom("auto");
-      initialScrollDone.current = true;
-      return;
-    }
+  // Before paint: hold the reader's place when an older page lands, otherwise stay at the bottom
+  // while pinned (first open, new messages, a search filter).
+  useLayoutEffect(() => {
     const el = scrollRef.current;
-    if (!el || el.scrollHeight - el.scrollTop - el.clientHeight < 180) scrollToBottom("smooth");
-  }, [messages, searchQuery, scrollToBottom]);
+    const anchor = prependAnchor.current;
+    prependAnchor.current = null;
+    if (!el) return;
+    if (anchor) el.scrollTop = el.scrollHeight - anchor.height + anchor.top;
+    else if (pinnedRef.current) el.scrollTop = el.scrollHeight;
+  }, [messages, searchQuery]);
+
+  // Stay at the bottom when the thread changes size without new messages: a photo finishing
+  // loading, the keyboard opening, the composer growing.
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (!el || !contentEl || typeof ResizeObserver === "undefined") return;
+    const pin = () => {
+      if (pinnedRef.current) el.scrollTop = el.scrollHeight;
+    };
+    const observer = new ResizeObserver(pin);
+    observer.observe(contentEl);
+    observer.observe(el);
+    pin();
+    return () => observer.disconnect();
+  }, [contentEl]);
 
   // Sound + browser notification when a new message arrives from the other side.
   useEffect(() => {
@@ -472,16 +539,20 @@ export function MessengerPane({
           onDrop={media.handleDrop}
           className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-3 py-3 sm:px-6"
         >
-          <div className="mx-auto flex min-h-full w-full max-w-4xl flex-col justify-end">
-            {loadingOlder && (
-              <div role="status" className="flex items-center justify-center gap-2 py-2 text-xs text-fg-muted">
-                <Spinner size="xs" /> Loading older messages
-              </div>
-            )}
+          <div ref={setContentEl} className="mx-auto flex min-h-full w-full max-w-4xl flex-col justify-end">
             {content}
-            <div ref={endRef} />
           </div>
         </div>
+
+        {/* Floats over the thread so it never pushes the messages down. */}
+        {loadingOlder && (
+          <div
+            role="status"
+            className="pointer-events-none absolute inset-x-0 top-2 z-10 mx-auto flex w-fit items-center gap-2 rounded-full border border-border bg-surface-raised px-3 py-1.5 text-xs text-fg-muted shadow-xs"
+          >
+            <Spinner size="xs" /> Loading older messages
+          </div>
+        )}
 
         {showJump && (
           <button
@@ -496,18 +567,14 @@ export function MessengerPane({
       </div>
 
       <ChatComposer
+        key={conversationId}
         textareaRef={textareaRef}
-        value={draft}
-        onChange={setDraft}
         onSend={(t) => void sendMessage(t)}
         onPaste={media.handlePaste}
-        sending={isSending}
         uploading={media.uploading}
         replyingTo={replyingTo}
         replyName={replyName}
         onCancelReply={() => setReplyingTo(null)}
-        mentionSuggestions={mentions.suggestions}
-        onPickMention={(u) => setDraft(mentions.insert(draft, u))}
         onImage={(f) => void media.sendImage(f)}
         onVideo={(f) => void media.sendVideo(f)}
         onDocument={(f) => void media.sendDocument(f)}

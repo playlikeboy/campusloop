@@ -7,6 +7,8 @@ export type ReactionItem = { emoji: string; userId: string; userDisplayName?: st
 export type CachedMessage = Message & {
   sender?: UserProfile;
   optimistic?: boolean;
+  /** Stable React key that survives the swap from the optimistic copy to the saved message. */
+  clientKey?: string;
   readAt?: string | Date | null;
   reactions?: ReactionItem[] | null;
 };
@@ -67,8 +69,9 @@ export function setCachedMessages(conversationId: string, msgs: CachedMessage[])
   memoryMessageCache.set(conversationId, msgs);
   if (typeof window !== "undefined") {
     try {
-      // Keep at most last 100 messages in localStorage to avoid storage quota bloat
-      const trimmed = msgs.slice(-100);
+      // Keep at most last 100 messages in localStorage to avoid storage quota bloat.
+      // Unsent (optimistic) copies stay out, so a reload never shows a ghost "sending" bubble.
+      const trimmed = msgs.filter((m) => !m.optimistic).slice(-100);
       localStorage.setItem(`cl_chat_msgs_${conversationId}`, JSON.stringify(trimmed));
     } catch {
       // Ignore storage errors

@@ -50,7 +50,7 @@ export const PRODUCTS: ProductInfo[] = [
     name: "CampusLoop",
     tagline: "The social app for your college",
     description:
-      "Campus feed, anonymous confessions, polls, stories, chat, events and study notes. Join with your college email and see what your campus is talking about.",
+      "Campus feed, anonymous confessions, polls, stories, chat, events and study notes. Join free and see what your campus is talking about.",
     href: "/feeds",
     icon: GraduationCap,
     group: "campus",

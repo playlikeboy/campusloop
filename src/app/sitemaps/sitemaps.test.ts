@@ -6,10 +6,11 @@ import { GET as articles } from "./articles.xml/route";
 import { GET as colleges } from "./colleges.xml/route";
 import { GET as communities } from "./communities.xml/route";
 import { GET as events } from "./events.xml/route";
+import { GET as games } from "./games.xml/route";
 import { GET as posts } from "./posts.xml/route";
 import { GET as statics } from "./static.xml/route";
 
-const SITEMAPS = { academics, articles, colleges, communities, events, posts, static: statics };
+const SITEMAPS = { academics, articles, colleges, communities, events, games, posts, static: statics };
 
 describe("sitemap index (sitemap.xml)", () => {
   it("lists only public, indexable sitemaps", async () => {
@@ -18,9 +19,9 @@ describe("sitemap index (sitemap.xml)", () => {
     for (const name of Object.keys(SITEMAPS)) {
       expect(xml).toContain(`<loc>https://campusloop.space/sitemaps/${name}.xml</loc>`);
     }
-    // Profiles are noindex, comments inherit their post, /reels redirects to the feed.
+    // Profiles are noindex and /reels redirects to the feed. Comments lists long named comments only.
     expect(xml).not.toContain("profiles.xml");
-    expect(xml).not.toContain("comments.xml");
+    expect(xml).toContain("comments.xml");
     expect(xml).not.toContain("reels.xml");
   });
 });

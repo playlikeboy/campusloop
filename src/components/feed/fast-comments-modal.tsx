@@ -31,6 +31,7 @@ import { RichText } from "@/components/ui/rich-text";
 import type { FeedPost } from "@/hooks/use-feed";
 import { useProfile } from "@/hooks/use-profile";
 import { trackCommentCreate, trackVote } from "@/lib/analytics/ga4";
+import { MAX_COMMENT_CHARS } from "@/constants/feed";
 import { voteComment } from "@/lib/api";
 import { haptics } from "@/lib/haptics";
 import { sounds } from "@/lib/sounds";
@@ -97,7 +98,7 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountChange 
   } | null>(null);
 
   const [isUploadingImage, setIsUploadingImage] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -202,7 +203,7 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountChange 
     }
   }
 
-  function handlePaste(e: React.ClipboardEvent<HTMLInputElement>) {
+  function handlePaste(e: React.ClipboardEvent<HTMLTextAreaElement>) {
     const clipboardData = e.clipboardData;
     if (!clipboardData) return;
 
@@ -247,7 +248,7 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountChange 
     }
   }
 
-  function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
+  function handleInputChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
     const val = e.target.value;
     setCommentText(val);
     const cursor = e.target.selectionStart ?? val.length;
@@ -402,7 +403,7 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountChange 
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       handleSendComment();
@@ -446,7 +447,8 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountChange 
     const replies = new Map<string, FastComment[]>();
 
     for (const c of list) {
-      if (c.parentId) {
+      // A reply whose thread root is not loaded would vanish; show it at the top level instead.
+      if (c.parentId && commentMap.has(findRootId(c.parentId))) {
         const rootId = findRootId(c.parentId);
         const existing = replies.get(rootId) || [];
         existing.push(c);
@@ -714,7 +716,7 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountChange 
                   </Avatar>
 
                   {/* Input Capsule */}
-                  <div className="relative flex-1 flex items-center gap-2 rounded-full border border-border bg-surface-muted focus-within:border-brand-subtle-border/40 focus-within:bg-surface px-3.5 py-1.5 transition-colors">
+                  <div className="relative flex-1 flex items-center gap-2 rounded-3xl border border-border bg-surface-muted focus-within:border-brand-subtle-border/40 focus-within:bg-surface px-3.5 py-1.5 transition-colors">
                     <MentionSuggestions
                       trigger={mentionTrigger}
                       onSelect={handleSelectSuggestion}
@@ -731,9 +733,9 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountChange 
                         if (files.length > 0) handleUploadCommentFiles(files);
                       }}
                     />
-                    <input
+                    <textarea
                       ref={inputRef}
-                      type="text"
+                      rows={1}
                       placeholder={
                         replyingTo
                           ? `Reply to @${replyingTo.handle}…`
@@ -747,8 +749,8 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountChange 
                       onPaste={handlePaste}
                       onFocus={handleComposerFocus}
                       enterKeyHint="send"
-                      className="min-h-8 min-w-0 flex-1 bg-transparent text-base text-fg placeholder:text-fg-muted outline-none sm:text-sm"
-                      maxLength={500}
+                      className="field-sizing-content max-h-32 min-h-8 min-w-0 flex-1 resize-none bg-transparent py-1 text-base leading-snug text-fg placeholder:text-fg-muted outline-none sm:text-sm"
+                      maxLength={MAX_COMMENT_CHARS}
                     />
 
                     {/* Photo Attachment Button */}
@@ -904,7 +906,13 @@ function CommentRowItem({
               </span>
             )}
 
-            <span className="text-xs text-fg-muted">{formatTimeAgo(comment.createdAt)}</span>
+            <Link
+              href={`/post/${comment.postId}/comment/${comment.id}`}
+              className="text-xs text-fg-muted hover:underline"
+              title="Open this comment"
+            >
+              {formatTimeAgo(comment.createdAt)}
+            </Link>
           </div>
 
           {/* Pinned by Author Badge */}

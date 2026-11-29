@@ -1,9 +1,11 @@
-import { Award, Brain, ChevronRight, Laugh, type LucideIcon, Split, Swords, Users } from "lucide-react";
+import { Award, Brain, ChevronRight, Gamepad2, Laugh, type LucideIcon, Split, Swords, Users } from "lucide-react";
 import Link from "next/link";
 import { HomeTabs } from "@/app/(app)/(main)/feeds/home-tabs";
+import { GameGrid } from "@/components/games/game-ui";
 import { Button } from "@/components/ui/button";
 import { Sticker } from "@/components/ui/stickers";
 import { PLAY_ROUTES } from "@/constants/play";
+import type { Game } from "@/lib/games/catalog";
 import type { PlayHubData } from "@/lib/play/server/hub";
 import { PlayHeader, PlaySection, RankTile } from "./play-ui";
 
@@ -39,12 +41,47 @@ function GameRow({
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-export function PlayHub({ data }: { data: PlayHubData | null }) {
+/** Browser games anyone can play: one clear card to the full list, then a few to start with. */
+function FreeGames({ games, countLabel }: { games: Game[]; countLabel: string }) {
+  if (games.length === 0) return null;
+  return (
+    <PlaySection
+      title={`${countLabel} free games`}
+      id="play-free-games"
+      aside={
+        <Link href={PLAY_ROUTES.games} className="text-sm font-semibold text-brand-text hover:underline">
+          See all games
+        </Link>
+      }
+    >
+      <ul className="overflow-hidden rounded-lg border border-border bg-surface">
+        <GameRow
+          href={PLAY_ROUTES.games}
+          icon={Gamepad2}
+          title={`${countLabel} free games`}
+          status="Puzzle, racing, sports and more. Play in your browser, no download."
+        />
+      </ul>
+      <GameGrid games={games} className="pt-1" />
+    </PlaySection>
+  );
+}
+
+type PlayHubProps = {
+  data: PlayHubData | null;
+  /** A few browser games to show under the campus games. */
+  featuredGames?: Game[];
+  /** Rounded catalog size, for example "1,400+". */
+  gameCountLabel?: string;
+};
+
+export function PlayHub({ data, featuredGames = [], gameCountLabel = "1,000+" }: PlayHubProps) {
   if (!data) {
     return (
       <div className="mx-auto w-full max-w-2xl space-y-6 pb-10">
         <HomeTabs active="play" className="px-0 pt-3" />
         <PlayHeader backHref={null} title="Play" description="Games with your campus are almost ready. Check back soon." />
+        <FreeGames games={featuredGames} countLabel={gameCountLabel} />
       </div>
     );
   }
@@ -136,6 +173,8 @@ export function PlayHub({ data }: { data: PlayHubData | null }) {
           />
         </ul>
       </PlaySection>
+
+      <FreeGames games={featuredGames} countLabel={gameCountLabel} />
 
       {data.branches.length > 0 && (
         <PlaySection

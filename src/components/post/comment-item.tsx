@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_COMMENT_CHARS } from "@/constants/feed";
 import { Copy, Link2, MoreHorizontal, Pin, User, VenetianMask } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -476,6 +477,7 @@ export function CommentItem({
 
                 <textarea
                   ref={replyInputRef}
+                  maxLength={MAX_COMMENT_CHARS}
                   value={replyBody}
                   onChange={handleReplyInputChange}
                   placeholder="Write a reply…"

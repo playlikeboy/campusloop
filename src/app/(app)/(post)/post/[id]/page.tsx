@@ -282,6 +282,18 @@ export default async function PostDetailPage({ params }: PostPageProps) {
             url: rawPost.author?.username ? absoluteUrl(`/@${rawPost.author.username}`) : undefined,
           },
           publisher: { "@id": `${SITE_URL}/#organization` },
+          // Top-level named comments, so crawlers and answer engines see the replies and their own pages.
+          comment: rawPost.comments
+            .filter((c) => !c.isAnonymous && !c.parentId)
+            .sort((a, b) => (b.likesCount || 0) - (a.likesCount || 0))
+            .slice(0, 20)
+            .map((c) => ({
+              "@type": "Comment",
+              text: c.body,
+              datePublished: c.createdAt.toISOString(),
+              url: absoluteUrl(`${postPath}/comment/${c.id}`),
+              author: { "@type": "Person", name: c.author?.displayName || "Student" },
+            })),
           interactionStatistic: [
             {
               "@type": "InteractionCounter",

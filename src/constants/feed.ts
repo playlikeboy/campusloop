@@ -28,4 +28,6 @@ export const FEED_SCOPE_OPTIONS = [
 ] as const;
 
 export const MAX_POST_CHARS = 2000;
+/** Comments and replies take as much text as a post. */
+export const MAX_COMMENT_CHARS = MAX_POST_CHARS;
 export const DEFAULT_FEED_PAGE_LIMIT = 20;

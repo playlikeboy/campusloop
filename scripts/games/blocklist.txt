@@ -1,0 +1,5 @@
+# Game slugs to leave out of /play/games, one per line.
+# The slug is the last part of the game URL: /play/games/<slug>
+# After editing, run: bun run scripts/games/import-games.ts
+grand-crime-city
+girl-bike-love

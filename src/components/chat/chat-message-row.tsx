@@ -6,6 +6,7 @@ import type { CachedMessage } from "@/lib/chat-cache";
 import { haptics } from "@/lib/haptics";
 import { sounds } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
+import { ChatAvatar } from "./chat-avatar";
 import { messageKind } from "./chat-format";
 import { CrushMatchCard, MessageBody } from "./chat-message-body";
 import { ChatReactionBar, ChatReactionSummary, QUICK_REACTIONS } from "./chat-reactions";
@@ -39,7 +40,7 @@ interface ChatMessageRowProps {
   position: BubblePosition;
   currentUserId: string;
   /** Group chats show the sender's name and avatar on the first bubble of a run. */
-  sender?: { name: string; username?: string | null; avatar?: React.ReactNode } | null;
+  showSender: boolean;
   showAvatarSlot: boolean;
   onReact: (msgId: string, emoji: string) => void;
   onReply: (msg: CachedMessage) => void;
@@ -52,7 +53,7 @@ export const ChatMessageRow = memo(function ChatMessageRow({
   isMe,
   position,
   currentUserId,
-  sender,
+  showSender,
   showAvatarSlot,
   onReact,
   onReply,
@@ -148,7 +149,13 @@ export const ChatMessageRow = memo(function ChatMessageRow({
         </span>
       )}
 
-      {showAvatarSlot && <div className="w-7 shrink-0 self-end pb-0.5">{sender?.avatar}</div>}
+      {showAvatarSlot && (
+        <div className="w-7 shrink-0 self-end pb-0.5">
+          {showSender && (
+            <ChatAvatar name={msg.sender?.displayName} src={msg.sender?.avatarUrl} className="size-7" />
+          )}
+        </div>
+      )}
 
       <div
         className={cn(
@@ -156,7 +163,11 @@ export const ChatMessageRow = memo(function ChatMessageRow({
           isMe ? "items-end" : "items-start"
         )}
       >
-        {sender && <span className="mb-0.5 px-3 text-xs font-semibold text-brand-text">{sender.name}</span>}
+        {showSender && (
+          <span className="mb-0.5 px-3 text-xs font-semibold text-brand-text">
+            {msg.sender?.displayName || "Member"}
+          </span>
+        )}
 
         <div
           className={cn(

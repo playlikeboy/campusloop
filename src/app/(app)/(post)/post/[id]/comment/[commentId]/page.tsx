@@ -4,8 +4,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CommentPermalinkView } from "@/components/post/comment-permalink-view";
 import { ParentPostContextCard } from "@/components/post/parent-post-context-card";
+import { getDb } from "@/db";
+import { viewerCanReadPost } from "@/lib/post-visibility";
 import { buildMetadata, serializeJsonLd } from "@/lib/seo";
-import { getCachedCommentDetail } from "@/lib/server-cache";
+import { fitDescription, fitTitle } from "@/lib/seo/describe";
+import { isCommentIndexable } from "@/lib/seo/public-comments";
+import { getCachedAuthUser, getCachedCommentDetail, getCachedUserProfile } from "@/lib/server-cache";
 import { cleanSnippet } from "@/lib/utils";
 
 interface CommentPageProps {
@@ -22,24 +26,27 @@ export async function generateMetadata({ params }: CommentPageProps): Promise<Me
   }
 
   const post = comment.post;
+  // Private-community posts: generic metadata, so a link preview cannot quote members-only text.
+  if (!post || post.status !== "PUBLISHED" || !(await viewerCanReadPost(getDb(), post, null))) {
+    return buildMetadata({ title: "Comment", description: "A comment on CampusLoop.", path, noindex: true });
+  }
   const commentAuthor = comment.isAnonymous
     ? "Anonymous"
     : comment.author?.displayName || comment.author?.username || "A student";
   const postTitle = post?.title?.trim() || cleanSnippet(post?.body || "", 50) || "a post";
-  const isPrivate =
-    comment.isAnonymous ||
-    !post ||
-    post.isAnonymous ||
-    post.type === "CONFESSION" ||
-    post.type === "ANONYMOUS" ||
-    post.status !== "PUBLISHED";
+  const campus = post.institution?.name?.split(",")[0] || "CampusLoop";
 
   return buildMetadata({
-    title: `${commentAuthor} on "${postTitle}"`,
-    description: cleanSnippet(comment.body, 155) || "A comment from a student on CampusLoop.",
+    title: fitTitle(`${commentAuthor} replies: ${cleanSnippet(comment.body, 60)}`),
+    description: fitDescription(cleanSnippet(comment.body, 300) || "A comment from a student on CampusLoop.", [
+      `Reply by ${commentAuthor} to "${postTitle}" at ${campus}`,
+      "Read the full thread on CampusLoop",
+    ]),
     path,
     type: "article",
-    noindex: isPrivate,
+    publishedTime: new Date(comment.createdAt).toISOString(),
+    // Short, anonymous and community comments stay out of search; see isCommentIndexable.
+    noindex: !isCommentIndexable(comment, post),
   });
 }
 
@@ -53,6 +60,14 @@ export default async function CommentPermalinkPage({ params }: CommentPageProps)
 
   const post = rawComment.post;
   if (!post || post.status !== "PUBLISHED") {
+    notFound();
+  }
+
+  // Same gate as the post page: a private-community post, and its comments, are members-only.
+  const user = await getCachedAuthUser();
+  const profile = user ? await getCachedUserProfile(user.id) : null;
+  const isStaffViewer = profile?.role === "MODERATOR" || profile?.role === "ADMIN";
+  if (!isStaffViewer && !(await viewerCanReadPost(getDb(), post, profile?.id))) {
     notFound();
   }
 
@@ -80,12 +95,7 @@ export default async function CommentPermalinkPage({ params }: CommentPageProps)
   }));
 
   // Only public comments on public posts get structured data
-  const isIndexable =
-    !rawComment.isAnonymous &&
-    !post.isAnonymous &&
-    post.type !== "CONFESSION" &&
-    post.type !== "ANONYMOUS" &&
-    post.status === "PUBLISHED";
+  const isIndexable = isCommentIndexable(rawComment, post);
 
   // Schema.org JSON-LD structured data for Comment & DiscussionForumPosting
   const jsonLd = {
@@ -136,6 +146,10 @@ export default async function CommentPermalinkPage({ params }: CommentPageProps)
       ) : null}
 
       <div className="max-w-2xl mx-auto px-4 py-5 sm:py-8 space-y-6">
+        {/* The comment is shown as a card below, so the page heading is for screen readers and search engines. */}
+        <h1 className="sr-only">
+          {commentAuthor} replies to {postAuthor}: {cleanSnippet(rawComment.body, 110)}
+        </h1>
         {/* Navigation & Breadcrumbs */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2">
           <Link
@@ -160,7 +174,7 @@ export default async function CommentPermalinkPage({ params }: CommentPageProps)
                 <Link
                   href={
                     post.institution.slug
-                      ? `/colleges/${post.institution.slug}`
+                      ? `/college/${post.institution.slug}`
                       : `/college/${post.institution.id}`
                   }
                   className="hover:text-fg transition-ui truncate max-w-[120px]"
