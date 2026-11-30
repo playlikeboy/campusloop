@@ -3,8 +3,6 @@
 import { Search, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 
 interface AcademicSearchBarProps {
@@ -35,8 +33,6 @@ export function AcademicSearchBar({
   }
 
   function pickSuggestion(q: string) {
-    sounds.tap();
-    haptics.light();
     onChange(q);
     onSubmit?.(q);
     setIsFocused(false);
@@ -62,7 +58,6 @@ export function AcademicSearchBar({
           <button
             type="button"
             onClick={() => {
-              sounds.tap();
               onChange("");
               inputRef.current?.focus();
             }}

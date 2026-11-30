@@ -22,6 +22,13 @@ import { VideoPlayer } from "@/components/media/video-player";
 import { hasAttachedVideoContent, isMediaImageUrl, isMediaVideoUrl } from "@/lib/embeds";
 import { extractMediaAttachments } from "@/lib/media-attachments";
 import { cleanPostHtml } from "@/lib/html-sanitize";
+import {
+  internalPath,
+  isSafeHref,
+  linkLabel,
+  parseRichTextBlocks,
+  splitTrailingPunctuation,
+} from "@/lib/rich-text-blocks";
 import { cn, formatImagePostDate } from "@/lib/utils";
 import { MentionTag } from "@/components/ui/stickers";
 
@@ -141,7 +148,7 @@ export function RichText({
   // Helper to parse links, hashtags, mentions, and bare URLs
   function parseText(text: string) {
     const tokenRegex =
-      /(\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|https?:\/\/[^\s]+|#[a-zA-Z0-9_]+|@[a-zA-Z0-9_\-.]+)/g;
+      /(\*\*([^*\n]+?)\*\*|\[([^\]]+)\]\(((?:https?:\/\/|\/(?!\/))[^\s)]+)\)|https?:\/\/[^\s<]+|#[a-zA-Z0-9_]+|@[a-zA-Z0-9_\-.]+)/g;
 
     const parts: React.ReactNode[] = [];
     let lastIndex = 0;
@@ -152,24 +159,52 @@ export function RichText({
         parts.push(text.substring(lastIndex, tokenMatch.index));
       }
 
-      const raw = tokenMatch[0];
+      let raw = tokenMatch[0];
+      let trailing = "";
 
-      if (raw.startsWith("[") && tokenMatch[2] && tokenMatch[3]) {
-        // Markdown Link
+      if (raw.startsWith("**") && tokenMatch[2]) {
+        // Markdown bold; the inside can still hold links, tags and mentions.
         parts.push(
-          <a
-            key={`link-${tokenMatch.index}`}
-            href={tokenMatch[3]}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
-            className="text-primary font-semibold hover:underline inline-flex items-center gap-0.5"
-          >
-            {tokenMatch[2]}
-            <ExternalLink className="size-3 inline opacity-70" />
-          </a>
+          <strong key={`bold-${tokenMatch.index}`} className="font-semibold text-foreground">
+            {parseText(tokenMatch[2])}
+          </strong>
         );
+      } else if (raw.startsWith("[") && tokenMatch[3] && tokenMatch[4]) {
+        // Markdown link: same-site targets stay in the app, others open a new tab.
+        const href = tokenMatch[4];
+        const inApp = internalPath(href);
+        if (inApp !== null) {
+          parts.push(
+            <Link
+              key={`link-${tokenMatch.index}`}
+              href={inApp}
+              onClick={(e) => e.stopPropagation()}
+              className="text-primary font-semibold hover:underline"
+            >
+              {parseText(tokenMatch[3])}
+            </Link>
+          );
+        } else if (isSafeHref(href)) {
+          parts.push(
+            <a
+              key={`link-${tokenMatch.index}`}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="text-primary font-semibold hover:underline"
+            >
+              {tokenMatch[3]}
+              <ExternalLink className="ml-0.5 inline size-3 align-baseline opacity-70" aria-hidden />
+            </a>
+          );
+        } else {
+          parts.push(tokenMatch[3]);
+        }
       } else if (raw.startsWith("http://") || raw.startsWith("https://")) {
+        // "see https://x.com/a." keeps the full stop as text, not in the link.
+        ({ url: raw, trailing } = splitTrailingPunctuation(raw));
+
         // If this URL is already an attached image, video, audio, or document, do not render again
         const isAlreadyAttached =
           images.some((img) => img.url === raw) ||
@@ -178,6 +213,7 @@ export function RichText({
           documents.some((doc) => doc.url === raw);
 
         if (isAlreadyAttached) {
+          if (trailing) parts.push(trailing);
           lastIndex = tokenRegex.lastIndex;
           continue;
         }
@@ -252,19 +288,33 @@ export function RichText({
             </div>
           );
         } else {
+          const inApp = internalPath(raw);
           parts.push(
-            <a
-              key={`url-${tokenMatch.index}`}
-              href={raw}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="text-primary font-semibold hover:underline break-all"
-            >
-              {raw.length > 40 ? `${raw.slice(0, 37)}...` : raw}
-            </a>
+            inApp !== null ? (
+              <Link
+                key={`url-${tokenMatch.index}`}
+                href={inApp}
+                onClick={(e) => e.stopPropagation()}
+                className="text-primary font-semibold hover:underline [overflow-wrap:anywhere]"
+              >
+                {linkLabel(raw)}
+              </Link>
+            ) : (
+              <a
+                key={`url-${tokenMatch.index}`}
+                href={raw}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                title={raw}
+                className="text-primary font-semibold hover:underline [overflow-wrap:anywhere]"
+              >
+                {linkLabel(raw)}
+              </a>
+            )
           );
         }
+        if (trailing) parts.push(trailing);
       } else if (raw.startsWith("#")) {
         const tag = raw.slice(1);
         parts.push(
@@ -309,12 +359,44 @@ export function RichText({
           <div
             ref={textContainerRef}
             className={cn(
-              "w-full min-w-0 max-w-full whitespace-pre-wrap break-words [overflow-wrap:anywhere]",
+              "w-full min-w-0 max-w-full space-y-2.5 break-words [overflow-wrap:anywhere]",
               maxHeight && isClamped && !isExpanded && "overflow-hidden relative"
             )}
             style={maxHeight && isClamped && !isExpanded ? { maxHeight: `${maxHeight}px` } : undefined}
           >
-            {parseText(textWithoutMedia)}
+            {parseRichTextBlocks(textWithoutMedia).map((block, blockIdx) => {
+              const key = `block-${blockIdx}`;
+              if (block.type === "heading") {
+                return (
+                  <div key={key} className="font-bold text-foreground">
+                    {parseText(block.text)}
+                  </div>
+                );
+              }
+              if (block.type === "list") {
+                const ListTag = block.ordered ? "ol" : "ul";
+                return (
+                  <ListTag
+                    key={key}
+                    className={cn(
+                      "space-y-1.5 pl-5 marker:text-muted-foreground",
+                      block.ordered ? "list-decimal marker:font-semibold" : "list-disc"
+                    )}
+                  >
+                    {block.items.map((item, itemIdx) => (
+                      <li key={`${key}-${itemIdx}`} className="pl-0.5">
+                        {parseText(item)}
+                      </li>
+                    ))}
+                  </ListTag>
+                );
+              }
+              return (
+                <div key={key} className="whitespace-pre-wrap">
+                  {parseText(block.text)}
+                </div>
+              );
+            })}
             {maxHeight && isClamped && !isExpanded && (
               <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-card via-card/80 to-transparent" />
             )}

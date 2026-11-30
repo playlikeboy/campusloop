@@ -5,8 +5,6 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 
 interface ServiceEnvInfo {
   name: string;
@@ -32,8 +30,6 @@ export function SystemClient({ envMatrix }: SystemClientProps) {
   const [results, setResults] = useState<Partial<Record<PingAction, string>>>({});
 
   async function ping(action: PingAction, name: string) {
-    sounds.tap();
-    haptics.light();
     setPending(action);
     try {
       const res = await fetch("/api/admin/system", {

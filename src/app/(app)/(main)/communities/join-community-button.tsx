@@ -45,7 +45,7 @@ export function JoinCommunityButton({
       const res = await joinCommunity(communityId);
       setIsMember(res.joined);
       onMembershipChange?.(res.joined);
-      if (res.joined) sounds.tap();
+      if (res.joined) sounds.pop();
       if (res.joined) trackCommunityJoin(communityId);
       toast.success(res.joined ? "You joined" : "You left");
     } catch (error) {

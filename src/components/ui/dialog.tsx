@@ -3,10 +3,12 @@
 import { X } from "lucide-react";
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { usePresence } from "./use-presence";
 
 interface DialogContextType {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  state: "open" | "closed";
 }
 
 const DialogContext = React.createContext<DialogContextType | null>(null);
@@ -40,11 +42,15 @@ export function Dialog({
     };
   }, [open]);
 
-  if (!open) return null;
+  const { mounted, state } = usePresence(open);
+  if (!mounted) return null;
 
   return (
-    <DialogContext.Provider value={{ open, onOpenChange }}>
-      <div className="fixed inset-0 z-(--z-modal) flex items-end justify-center bg-overlay p-3 animate-in fade-in duration-200 sm:items-center sm:p-4">
+    <DialogContext.Provider value={{ open, onOpenChange, state }}>
+      <div
+        data-state={state}
+        className="cl-overlay fixed inset-0 z-(--z-modal) flex items-end justify-center bg-overlay p-3 sm:items-center sm:p-4"
+      >
         <div className="fixed inset-0" onClick={() => onOpenChange(false)} aria-hidden="true" />
         {children}
       </div>
@@ -59,9 +65,10 @@ export function DialogContent({ className, children }: { className?: string; chi
     <div
       role="dialog"
       aria-modal="true"
+      data-state={ctx?.state ?? "open"}
       onClick={(e) => e.stopPropagation()}
       className={cn(
-        "relative max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-xl bg-surface-raised p-5 text-fg shadow-lg sticker-pop sm:p-6",
+        "relative max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-xl bg-surface-raised p-5 text-fg shadow-lg cl-panel sm:p-6",
         className
       )}
     >

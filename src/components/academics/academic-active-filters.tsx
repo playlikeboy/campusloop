@@ -2,8 +2,6 @@
 
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 
 interface AcademicActiveFiltersProps {
@@ -62,8 +60,6 @@ export function AcademicActiveFilters({
   if (chips.length === 0) return null;
 
   const tap = (fn: () => void) => () => {
-    sounds.tap();
-    haptics.light();
     fn();
   };
 

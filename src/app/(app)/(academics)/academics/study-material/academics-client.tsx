@@ -26,8 +26,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { trackAcademicSearch } from "@/lib/analytics/ga4";
 import { fetcher } from "@/lib/api";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 
 interface AcademicsClientProps {
   profileId: string | null;
@@ -210,14 +208,10 @@ export function AcademicsClient({
   }, [highlightId, items]);
 
   function handleSearchSubmit(query: string) {
-    sounds.tap();
-    haptics.light();
     setSearchQuery(query);
   }
 
   function handleResetFilters() {
-    sounds.tap();
-    haptics.light();
     setSelectedBranch("All");
     setSelectedSemester("all");
     setSelectedResourceType("all");
@@ -334,7 +328,6 @@ export function AcademicsClient({
                   size="sm"
                   value={savedSubTab}
                   onChange={(next) => {
-                    sounds.tap();
                     setSavedSubTab(next);
                   }}
                   options={[
@@ -397,7 +390,7 @@ export function AcademicsClient({
                   <p className="text-sm text-fg-muted">Notes and PYQs grouped by subject or exam.</p>
                 </div>
                 <Button asChild size="sm" variant="secondary">
-                  <Link href="/academics/study-material/playlists/new" onClick={() => sounds.tap()}>
+                  <Link href="/academics/study-material/playlists/new">
                     <Plus aria-hidden="true" />
                     New playlist
                   </Link>
@@ -460,7 +453,6 @@ export function AcademicsClient({
         <AcademicContextRail
           onSelectTopic={(topic) => {
             setSearchQuery(topic);
-            sounds.tap();
           }}
           collegeName={collegeName}
           userSemester={userSemester}

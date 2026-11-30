@@ -31,9 +31,7 @@ import { FeedSkeleton } from "@/components/ui/skeleton-card";
 import { useFeed } from "@/hooks/use-feed";
 import { useProfile } from "@/hooks/use-profile";
 import { fetcher } from "@/lib/api";
-import { haptics } from "@/lib/haptics";
 import { getHashtagTheme, type HashtagTheme } from "@/lib/hashtag-meta";
-import { sounds } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 
 interface HashtagApiResponse {
@@ -104,8 +102,6 @@ export default function HashtagFeed() {
   }, [loadMoreRef, isReachingEnd, isLoadingMore, setSize]);
 
   async function handleShareTopic() {
-    sounds.tap();
-    haptics.light();
     const url = `https://campusloop.space/hashtag/${encodeURIComponent(tag)}`;
     if (typeof navigator !== "undefined" && navigator.clipboard) {
       try {

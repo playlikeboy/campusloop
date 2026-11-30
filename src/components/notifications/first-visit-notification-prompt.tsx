@@ -6,14 +6,12 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { usePushNotifications } from "@/hooks/use-push-notifications";
 import { hasAuthCookie } from "@/lib/auth-cookie";
-import { haptics } from "@/lib/haptics";
 import {
   canAskForNotifications,
   MEANINGFUL_ACTION_EVENT,
   markAsked,
   notePageView,
 } from "@/lib/notification-prompt";
-import { sounds } from "@/lib/sounds";
 
 const SHOW_DELAY_MS = 2500;
 
@@ -57,8 +55,6 @@ export function FirstVisitNotificationPrompt() {
   }, [visible]);
 
   async function enable() {
-    sounds.tap();
-    haptics.light();
     await subscribe();
     setShowPrompt(false);
   }

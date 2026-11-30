@@ -12,7 +12,7 @@ import { useClientShellProfile } from "@/hooks/use-client-shell-profile";
 import type { ShellProfile } from "@/lib/server-cache";
 import type { ClientTrust } from "@/lib/trust";
 import { useUnreadNotificationsCount } from "@/hooks/use-notifications";
-import { cn } from "@/lib/utils";
+import { cn, getAvatarUrl } from "@/lib/utils";
 import { AppBottomNav } from "./app-bottom-nav";
 import { AppSidebar } from "./app-sidebar";
 import { AppTopBar } from "./app-top-bar";
@@ -158,7 +158,12 @@ export function AppChrome({ topBar = "full", children, trust, ...server }: AppCh
         onAnonModeChange={changeAnonMode}
         onOpenSearch={openSearch}
       />
-      <AppBottomNav restricted={!profile} username={profile?.username} />
+      <AppBottomNav
+        restricted={!profile}
+        username={profile?.username}
+        avatarUrl={profile ? getAvatarUrl(profile.avatarUrl, profile.username) : null}
+        displayName={profile?.displayName}
+      />
       <GlobalSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
       <SeasonDecoration />
     </TrustProvider>
@@ -176,7 +181,7 @@ export function AppShell({
   fullBleed,
 }: AppShellProps) {
   return (
-    <div className={cn("app-surface flex bg-bg text-fg", fullBleed ? "h-dvh overflow-hidden" : "min-h-dvh")}>
+    <div className={cn("app-surface flex bg-bg text-fg", fullBleed ? "h-dvh overflow-hidden" : "min-h-dvh overflow-x-clip")}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[var(--z-toast)] focus:rounded-md focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-fg"
@@ -196,7 +201,7 @@ export function AppShell({
             {children}
           </main>
         ) : (
-          <div className="mx-auto flex w-full max-w-[var(--container)] flex-1 gap-8 px-[var(--gutter)] pb-[calc(var(--nav-mobile-h)+env(safe-area-inset-bottom))] lg:pb-8">
+          <div className="mx-auto flex w-full max-w-[var(--container)] flex-1 gap-8 px-[var(--gutter)] pb-[calc(var(--nav-mobile-h)+env(safe-area-inset-bottom)+1rem)] lg:pb-8">
             <main id="main" className="min-w-0 flex-1">
               {profile && trust?.tier === "member" && (
                 <PreviewModeBanner pickCollege={trust.inViewerHub || Boolean(isViewer)} />

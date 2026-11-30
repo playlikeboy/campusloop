@@ -16,8 +16,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { buttonVariants } from "@/components/ui/button";
 import { MentionTag } from "@/components/ui/stickers";
 import { trackFollow } from "@/lib/analytics/ga4";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 import { cn, initialOf } from "@/lib/utils";
 
 // ─── 1. Community Preview Card ───
@@ -259,8 +257,6 @@ export function PersonPreviewCard({
     e.stopPropagation();
     if (isPending) return;
 
-    sounds.tap();
-    haptics.light();
     const nextState = !isFollowing;
     setIsFollowing(nextState);
     setIsPending(true);

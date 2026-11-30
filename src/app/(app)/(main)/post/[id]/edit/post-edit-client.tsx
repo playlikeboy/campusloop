@@ -95,8 +95,6 @@ export function PostEditClient({ post, currentUserId }: PostEditClientProps) {
 
     const newBody = body.substring(0, start) + replacement + body.substring(end);
     setBody(newBody);
-    sounds.tap();
-    haptics.light();
 
     setTimeout(() => {
       textarea.focus();
@@ -117,7 +115,6 @@ export function PostEditClient({ post, currentUserId }: PostEditClientProps) {
     }
 
     setIsSaving(true);
-    sounds.tap();
     haptics.medium();
 
     const saveToastId = toast.loading("Saving…");
@@ -205,7 +202,6 @@ export function PostEditClient({ post, currentUserId }: PostEditClientProps) {
                 setTitle(post.title || "");
                 setBody(post.body || "");
                 setScope(post.scope as "CAMPUS" | "GLOBAL");
-                sounds.tap();
                 toast.info("Changes undone");
               }}
               disabled={isSaving}
@@ -310,7 +306,6 @@ export function PostEditClient({ post, currentUserId }: PostEditClientProps) {
               type="button"
               onClick={() => {
                 setActiveTab("write");
-                sounds.tap();
               }}
               className={cn(
                 "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer",
@@ -326,7 +321,6 @@ export function PostEditClient({ post, currentUserId }: PostEditClientProps) {
               type="button"
               onClick={() => {
                 setActiveTab("preview");
-                sounds.tap();
               }}
               className={cn(
                 "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer",
@@ -464,7 +458,6 @@ export function PostEditClient({ post, currentUserId }: PostEditClientProps) {
               type="button"
               onClick={() => {
                 setScope("CAMPUS");
-                sounds.tap();
               }}
               className={cn(
                 "flex items-center gap-3 p-3 rounded-xl border text-left transition-colors cursor-pointer",
@@ -493,7 +486,6 @@ export function PostEditClient({ post, currentUserId }: PostEditClientProps) {
               type="button"
               onClick={() => {
                 setScope("GLOBAL");
-                sounds.tap();
               }}
               className={cn(
                 "flex items-center gap-3 p-3 rounded-xl border text-left transition-colors cursor-pointer",

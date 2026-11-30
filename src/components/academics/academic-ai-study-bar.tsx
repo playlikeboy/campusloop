@@ -81,7 +81,6 @@ export function AcademicAiStudyBar({
   };
 
   const handleOpenAi = (url: string, agentName: string) => {
-    sounds.tap();
     haptics.medium();
     toast.info(`Opening ${agentName}…`);
     window.open(url, "_blank", "noopener,noreferrer");

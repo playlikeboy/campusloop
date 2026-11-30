@@ -67,7 +67,6 @@ export function NewLostFoundClient({ defaultCampusName = "your college" }: Props
     if (!title.trim() || !location.trim()) return;
 
     setIsSubmitting(true);
-    sounds.tap();
     haptics.medium();
 
     try {
@@ -133,8 +132,6 @@ export function NewLostFoundClient({ defaultCampusName = "your college" }: Props
           value={type}
           onChange={(value) => {
             setType(value);
-            sounds.tap();
-            haptics.light();
           }}
           options={[
             { value: "LOST", label: "I lost something" },

@@ -3,7 +3,6 @@
 import { Bookmark, CloudOff, SearchX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { sounds } from "@/lib/sounds";
 
 interface AcademicEmptyStateProps {
   type: "empty" | "saved_empty" | "error";
@@ -30,7 +29,6 @@ export function AcademicEmptyState({
           onResetFilters && (
             <Button
               onClick={() => {
-                sounds.tap();
                 onResetFilters();
               }}
             >
@@ -54,7 +52,6 @@ export function AcademicEmptyState({
             <Button
               variant="secondary"
               onClick={() => {
-                sounds.tap();
                 onRetry();
               }}
             >
@@ -77,7 +74,6 @@ export function AcademicEmptyState({
           <Button
             variant="secondary"
             onClick={() => {
-              sounds.tap();
               onResetFilters();
             }}
           >

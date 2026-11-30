@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import { ARTICLES_CANONICAL_HOST } from "@/constants/articles";
 import { trackFollow, trackShare, trackVote } from "@/lib/analytics/ga4";
 import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 
 interface EngagementInput {
   slug: string;
@@ -29,7 +28,6 @@ export function useArticleEngagement(input: EngagementInput) {
   const [copied, setCopied] = useState(false);
 
   async function toggleVote() {
-    sounds.tap();
     haptics.medium();
     const prevVote = userVote;
     const nextVote = prevVote === 1 ? 0 : 1;
@@ -53,8 +51,6 @@ export function useArticleEngagement(input: EngagementInput) {
   }
 
   async function toggleSave() {
-    sounds.tap();
-    haptics.light();
     const prevSaved = isSaved;
     setIsSaved(!prevSaved);
     try {
@@ -75,8 +71,6 @@ export function useArticleEngagement(input: EngagementInput) {
       return;
     }
     if (input.viewerId === input.authorId) return;
-    sounds.tap();
-    haptics.light();
     const next = !isFollowing;
     setIsFollowing(next);
     try {

@@ -22,8 +22,6 @@ export function HubPhotoField({ imageUrl, onChange }: HubPhotoFieldProps) {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
-    sounds.tap();
-    haptics.light();
     try {
       const result = await uploadImageToImgBB(file);
       if (result?.url) {

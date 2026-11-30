@@ -35,8 +35,6 @@ export function RideshareCard({ item, currentUserId }: RideshareCardProps) {
 
   function handleReserveSeat() {
     if (reserved) {
-      sounds.tap();
-      haptics.light();
       setReserved(false);
       setAvailableSeats((prev) => prev + 1);
       toast.info("Seat cancelled");
@@ -55,8 +53,6 @@ export function RideshareCard({ item, currentUserId }: RideshareCardProps) {
 
   function handleCopyContact(e?: React.MouseEvent) {
     if (e) e.stopPropagation();
-    sounds.tap();
-    haptics.light();
     if (item.contactInfo) {
       navigator.clipboard.writeText(item.contactInfo);
       toast.success(`Host contact copied: ${item.contactInfo}`);
@@ -67,8 +63,6 @@ export function RideshareCard({ item, currentUserId }: RideshareCardProps) {
 
   function handleShare(e?: React.MouseEvent) {
     if (e) e.stopPropagation();
-    sounds.tap();
-    haptics.light();
 
     const baseUrl = typeof window !== "undefined" ? window.location.origin : "https://campusloop.space";
     const shareUrl = `${baseUrl}/rideshare?id=${item.id}`;

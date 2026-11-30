@@ -216,7 +216,6 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
     const nextStatus = isCurrentlyArchived ? "PUBLISHED" : "ARCHIVED";
 
     setIsRetractingId(item.id);
-    sounds.tap();
     haptics.medium();
 
     try {
@@ -242,7 +241,6 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
     if (!confirm("Are you sure you want to permanently delete this broadcast?")) return;
 
     setIsDeletingId(id);
-    sounds.tap();
     haptics.heavy();
 
     try {
@@ -293,8 +291,6 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
               <button
                 type="button"
                 onClick={() => {
-                  sounds.tap();
-                  haptics.light();
                   setScope("INDIA");
                 }}
                 className={cn(
@@ -319,8 +315,6 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
               <button
                 type="button"
                 onClick={() => {
-                  sounds.tap();
-                  haptics.light();
                   setScope("CAMPUS");
                 }}
                 className={cn(
@@ -388,8 +382,6 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
                     key={key}
                     type="button"
                     onClick={() => {
-                      sounds.tap();
-                      haptics.light();
                       setPriority(key);
                     }}
                     className={cn(

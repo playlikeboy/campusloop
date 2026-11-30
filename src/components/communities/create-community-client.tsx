@@ -78,8 +78,6 @@ export function CreateCommunityClient() {
       toast.error(`You can have up to ${MAX_COMMUNITY_RULES} rules. Remove one to add another.`);
       return;
     }
-    sounds.tap();
-    haptics.light();
     setRules([...rules, { title: "", description: "" }]);
   }
 
@@ -91,8 +89,6 @@ export function CreateCommunityClient() {
     }
 
     setLoading(true);
-    sounds.tap();
-    haptics.light();
 
     try {
       const validRules = rules.filter((r) => r.title.trim().length > 0);
@@ -173,8 +169,6 @@ export function CreateCommunityClient() {
                       key={cat.id}
                       selected={category === cat.id}
                       onSelectedChange={() => {
-                        sounds.tap();
-                        haptics.light();
                         setCategory(cat.id);
                       }}
                     >

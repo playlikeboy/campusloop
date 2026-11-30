@@ -140,8 +140,6 @@ export function PWAInstallBanner() {
   }, [isAdminRoute]);
 
   async function handleInstallClick() {
-    sounds.tap();
-    haptics.light();
     if (deferredPrompt || globalDeferredPrompt) {
       const p = deferredPrompt || globalDeferredPrompt;
       p?.prompt();
@@ -165,8 +163,6 @@ export function PWAInstallBanner() {
   }
 
   function handleDismiss() {
-    sounds.tap();
-    haptics.light();
     trackPWAInstallOutcome("dismissed");
     setShowBanner(false);
     setShowIOSModal(false);

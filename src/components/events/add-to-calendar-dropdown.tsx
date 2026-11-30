@@ -3,8 +3,6 @@
 import { CalendarPlus, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { type CalendarEvent, downloadAppleCalendarIcs, openGoogleCalendar } from "@/lib/calendar";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 
 interface AddToCalendarDropdownProps {
@@ -31,8 +29,6 @@ export function AddToCalendarDropdown({ event, variant = "button", className }: 
   function handleToggle(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
-    sounds.tap();
-    haptics.light();
     setIsOpen((prev) => !prev);
   }
 

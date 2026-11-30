@@ -9,7 +9,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { MentionTag } from "@/components/ui/stickers";
 import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 import { cn, initialOf } from "@/lib/utils";
 
 export interface BirthdayStudent {
@@ -49,7 +48,6 @@ export function BirthdayCard({ student, isToday = false }: BirthdayCardProps) {
   const college = student.institution?.name.split(",")[0];
 
   function wish(e: React.MouseEvent<HTMLButtonElement>) {
-    sounds.tap();
     haptics.success();
     const rect = e.currentTarget.getBoundingClientRect();
     confetti({

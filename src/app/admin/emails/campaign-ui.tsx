@@ -26,7 +26,10 @@ export function ProgressBar({ value, max }: { value: number; max: number }) {
       aria-label={`${pct}% processed`}
       className="h-2 w-full overflow-hidden rounded-full bg-surface-sunken"
     >
-      <div className="h-full rounded-full bg-brand transition-[width] duration-500" style={{ width: `${pct}%` }} />
+      <div
+        className="h-full w-full origin-left rounded-full bg-brand transition-transform duration-(--dur-fill) ease-(--ease-out-expo)"
+        style={{ transform: `scaleX(${pct / 100})` }}
+      />
     </div>
   );
 }

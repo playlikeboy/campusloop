@@ -197,8 +197,6 @@ export function usePushNotifications() {
     }
 
     setIsBusy(true);
-    sounds.tap();
-    haptics.light();
 
     try {
       const result = await Notification.requestPermission();
@@ -265,7 +263,6 @@ export function usePushNotifications() {
 
   const unsubscribe = useCallback(async () => {
     setIsBusy(true);
-    sounds.tap();
     try {
       if ("serviceWorker" in navigator && "PushManager" in window) {
         const registration = await navigator.serviceWorker.ready;

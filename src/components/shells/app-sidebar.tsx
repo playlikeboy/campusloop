@@ -1,14 +1,17 @@
 "use client";
 
-import { Plus, ShieldCheck } from "lucide-react";
+import { PlusIcon } from "@animateicons/react/lucide/plus-icon";
+import { ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useIconHandle } from "@/components/ui/animated-icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { SeasonLogoEmblem } from "@/components/seasons/season-logo-emblem";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { DESKTOP_NAV_SECTIONS, type NavItem, ROUTES } from "@/constants/navigation";
 import type { ShellProfile } from "@/lib/server-cache";
 import { cn, getAvatarUrl, initialOf } from "@/lib/utils";
+import { NavIcon } from "./nav-icons";
 import { isPathActive, navPress, profileHref } from "./nav-utils";
 
 interface AppSidebarProps {
@@ -24,6 +27,7 @@ const rowClass =
 export function AppSidebar({ profile, isAdmin, isViewer }: AppSidebarProps) {
   const pathname = usePathname() || ROUTES.home;
   const avatar = profile ? getAvatarUrl(profile.avatarUrl, profile.username) : "";
+  const postIcon = useIconHandle();
 
   return (
     <aside
@@ -43,9 +47,10 @@ export function AppSidebar({ profile, isAdmin, isViewer }: AppSidebarProps) {
             href={ROUTES.newPost}
             prefetch
             onClick={navPress}
+            {...postIcon.handlers}
             className="mb-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand text-[0.9375rem] font-semibold text-brand-fg transition-ui hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-[0.98]"
           >
-            <Plus className="size-5" strokeWidth={2.5} aria-hidden="true" />
+            <PlusIcon ref={postIcon.ref} size={20} className="[&_svg]:[stroke-width:2.5]" aria-hidden="true" />
             Post
           </Link>
         )}
@@ -75,14 +80,11 @@ export function AppSidebar({ profile, isAdmin, isViewer }: AppSidebarProps) {
           {isAdmin && (
             <ul>
               <li>
-                <Link
-                  href="/admin"
-                  onClick={navPress}
-                  className={cn(rowClass, "text-fg-muted hover:bg-surface-muted hover:text-fg")}
-                >
-                  <ShieldCheck className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                  <span className="truncate">Admin</span>
-                </Link>
+                <SidebarLink
+                  item={{ icon: ShieldCheck, href: "/admin", label: "Admin" }}
+                  active={isPathActive(pathname, "/admin")}
+                  prefetch={false}
+                />
               </li>
             </ul>
           )}
@@ -124,22 +126,33 @@ export function AppSidebar({ profile, isAdmin, isViewer }: AppSidebarProps) {
 }
 
 function SidebarRow({ item, active }: { item: NavItem; active: boolean }) {
-  const Icon = item.icon;
   return (
     <li>
-      <Link
-        href={item.href}
-        prefetch
-        onClick={navPress}
-        aria-current={active ? "page" : undefined}
-        className={cn(
-          rowClass,
-          active ? "bg-brand-subtle font-semibold text-brand-text" : "text-fg-muted hover:bg-surface-muted hover:text-fg"
-        )}
-      >
-        <Icon className="size-5 shrink-0" strokeWidth={active ? 2.25 : 1.75} aria-hidden="true" />
-        <span className="truncate">{item.label}</span>
-      </Link>
+      <SidebarLink item={item} active={active} />
     </li>
+  );
+}
+
+/** One sidebar link. The icon plays its animation on row hover or focus and on click. */
+function SidebarLink({ item, active, prefetch = true }: { item: NavItem; active: boolean; prefetch?: boolean }) {
+  const icon = useIconHandle();
+  return (
+    <Link
+      href={item.href}
+      prefetch={prefetch}
+      onClick={() => {
+        navPress();
+        icon.ref.current?.startAnimation();
+      }}
+      {...icon.handlers}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        rowClass,
+        active ? "bg-brand-subtle font-semibold text-brand-text" : "text-fg-muted hover:bg-surface-muted hover:text-fg"
+      )}
+    >
+      <NavIcon ref={icon.ref} href={item.href} icon={item.icon} size={20} active={active} />
+      <span className="truncate">{item.label}</span>
+    </Link>
   );
 }

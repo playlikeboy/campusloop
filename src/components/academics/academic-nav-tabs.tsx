@@ -1,8 +1,6 @@
 "use client";
 
 import { Chip } from "@/components/ui/chip";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 
 export interface AcademicTabItem {
@@ -46,8 +44,6 @@ export function AcademicNavTabs({ activeTab, onTabChange, savedCount, className 
             count={count}
             onClick={() => {
               if (selected) return;
-              sounds.tap();
-              haptics.light();
               onTabChange(tab.id);
             }}
           >

@@ -106,8 +106,6 @@ export function LostFoundDetailClient({ slug, currentProfileId }: Props) {
   }
 
   function handleShare() {
-    sounds.tap();
-    haptics.light();
     const url = typeof window !== "undefined" ? window.location.href : shareUrl;
     if (navigator.share) {
       navigator
@@ -126,8 +124,6 @@ export function LostFoundDetailClient({ slug, currentProfileId }: Props) {
   }
 
   function handleContact() {
-    sounds.tap();
-    haptics.light();
     if (item.contactInfo) {
       navigator.clipboard.writeText(item.contactInfo).then(
         () => toast.success(`Contact copied: ${item.contactInfo}`),

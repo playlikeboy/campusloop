@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 
 interface AcademicHeaderProps {
   scope: "campus" | "global";
@@ -27,7 +26,6 @@ export function AcademicHeader({ scope, onScopeChange, campusName, totalCount }:
             <Link
               href="/academics/study-material/upload"
               onClick={() => {
-                sounds.tap();
                 haptics.success();
               }}
             >
@@ -49,8 +47,6 @@ export function AcademicHeader({ scope, onScopeChange, campusName, totalCount }:
         aria-label="Whose material to show"
         value={scope}
         onChange={(next) => {
-          sounds.tap();
-          haptics.light();
           onScopeChange(next);
         }}
         className="w-full sm:w-auto"

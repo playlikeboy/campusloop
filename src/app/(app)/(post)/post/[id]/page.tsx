@@ -13,6 +13,7 @@ import { loadFollowedPostActivity } from "@/lib/feed-social-context";
 import { getRecommendedUsers } from "@/lib/recommendations/recommended-users";
 import { communityPostVisibleSql, viewerCanReadPost } from "@/lib/post-visibility";
 import { getRelatedPosts } from "@/lib/recommendations/related-posts";
+import { richTextToPlain } from "@/lib/rich-text-blocks";
 import {
   absoluteUrl,
   breadcrumbJsonLd,
@@ -272,7 +273,7 @@ export default async function PostDetailPage({ params }: PostPageProps) {
         {
           "@type": "DiscussionForumPosting",
           headline: postHeadline,
-          text: rawPost.body,
+          text: richTextToPlain(rawPost.body),
           datePublished: rawPost.createdAt.toISOString(),
           dateModified: (rawPost.updatedAt ?? rawPost.createdAt).toISOString(),
           url: absoluteUrl(postPath),
@@ -289,7 +290,7 @@ export default async function PostDetailPage({ params }: PostPageProps) {
             .slice(0, 20)
             .map((c) => ({
               "@type": "Comment",
-              text: c.body,
+              text: richTextToPlain(c.body),
               datePublished: c.createdAt.toISOString(),
               url: absoluteUrl(`${postPath}/comment/${c.id}`),
               author: { "@type": "Person", name: c.author?.displayName || "Student" },

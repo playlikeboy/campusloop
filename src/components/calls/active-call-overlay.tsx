@@ -158,20 +158,15 @@ export function ActiveCallOverlay({
   function toggleMic() {
     if (!engineRef.current) return;
     setMicMuted(!engineRef.current.toggleMicrophone());
-    sounds.tap();
-    haptics.light();
   }
 
   function toggleCamera() {
     if (!engineRef.current) return;
     setCameraOff(!engineRef.current.toggleCamera());
-    sounds.tap();
-    haptics.light();
   }
 
   async function switchCamera() {
     if (!engineRef.current) return;
-    sounds.tap();
     haptics.medium();
     await engineRef.current.switchCamera();
   }

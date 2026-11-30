@@ -60,7 +60,6 @@ export function ConfessionComposerInline({
     }
 
     setIsSubmitting(true);
-    sounds.tap();
     haptics.medium();
 
     let formattedBody = body.trim();

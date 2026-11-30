@@ -57,8 +57,6 @@ export function useSecretCrush(enabled = true) {
   }
 
   async function remove(crushId: string) {
-    sounds.tap();
-    haptics.light();
     setRemovingId(crushId);
     try {
       const res = await fetch(`${KEY}?id=${encodeURIComponent(crushId)}`, { method: "DELETE" });

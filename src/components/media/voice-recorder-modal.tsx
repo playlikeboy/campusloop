@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAudioRecorder } from "@/hooks/use-audio-recorder";
 import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 import { uploadMediaFile } from "@/lib/upload";
 import { cn } from "@/lib/utils";
 
@@ -40,7 +39,6 @@ export function VoiceRecorderModal({ isOpen, onClose, onAudioRecorded }: VoiceRe
 
   async function handleStart() {
     try {
-      sounds.tap();
       haptics.medium();
       await startRecording();
     } catch {
@@ -49,14 +47,11 @@ export function VoiceRecorderModal({ isOpen, onClose, onAudioRecorded }: VoiceRe
   }
 
   async function handleStop() {
-    sounds.tap();
     haptics.success();
     await stopRecording();
   }
 
   function handleDiscard() {
-    sounds.tap();
-    haptics.light();
     cancelRecording();
   }
 
@@ -71,7 +66,6 @@ export function VoiceRecorderModal({ isOpen, onClose, onAudioRecorded }: VoiceRe
 
     setIsUploading(true);
     try {
-      sounds.tap();
       haptics.medium();
       toast.loading("Saving voice note…", { id: "voice-upload" });
 

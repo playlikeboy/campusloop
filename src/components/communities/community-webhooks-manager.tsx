@@ -63,8 +63,6 @@ export function CommunityWebhooksManager({ community }: CommunityWebhooksManager
   }
 
   async function handleCopyUrl(token: string) {
-    sounds.tap();
-    haptics.light();
     try {
       await navigator.clipboard.writeText(getWebhookUrl(token));
       setCopiedToken(token);
@@ -91,8 +89,6 @@ export function CommunityWebhooksManager({ community }: CommunityWebhooksManager
   }
 
   async function handleToggle(wh: CommunityWebhook) {
-    sounds.tap();
-    haptics.light();
     try {
       const updated = await toggleCommunityWebhook(wh.id, !wh.isActive);
       setWebhooks((prev) => prev.map((w) => (w.id === wh.id ? updated : w)));
@@ -105,7 +101,6 @@ export function CommunityWebhooksManager({ community }: CommunityWebhooksManager
   async function handleRegenerate(wh: CommunityWebhook) {
     if (!confirm(`Make a new secret link for "${wh.name}"? Anything using the old link will stop working.`))
       return;
-    sounds.tap();
     haptics.medium();
     try {
       const updated = await regenerateCommunityWebhookToken(wh.id);
@@ -118,7 +113,6 @@ export function CommunityWebhooksManager({ community }: CommunityWebhooksManager
 
   async function handleDelete(wh: CommunityWebhook) {
     if (!confirm(`Delete "${wh.name}"? This can't be undone.`)) return;
-    sounds.tap();
     haptics.medium();
     try {
       await deleteCommunityWebhook(wh.id);
@@ -159,8 +153,6 @@ export function CommunityWebhooksManager({ community }: CommunityWebhooksManager
         </div>
         <Button
           onClick={() => {
-            sounds.tap();
-            haptics.light();
             setShowCreate(true);
           }}
           className="shrink-0"

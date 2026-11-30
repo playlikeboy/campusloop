@@ -49,7 +49,6 @@ export function SwipeActions({
         size="icon"
         onClick={() => {
           buzz(15);
-          sounds.tap();
           onUndo();
         }}
         disabled={!canUndo}
@@ -62,7 +61,6 @@ export function SwipeActions({
         size="icon-lg"
         onClick={() => {
           buzz(15);
-          sounds.tap();
           onPass();
         }}
         aria-label="Pass"

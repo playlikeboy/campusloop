@@ -68,8 +68,6 @@ export function ComposioHubClient({ institutions }: ComposioHubClientProps) {
 
   // Trigger Reddit Fetch
   async function handleFetchReddit() {
-    sounds.tap();
-    haptics.light();
     setIsFetchingReddit(true);
     try {
       const res = await fetch("/api/admin/composio", {
@@ -145,7 +143,6 @@ export function ComposioHubClient({ institutions }: ComposioHubClientProps) {
 
   // Dispatch Moderation Alert
   async function handleDispatchAlert() {
-    sounds.tap();
     haptics.medium();
     setIsDispatchingAlert(true);
     try {
@@ -170,8 +167,6 @@ export function ComposioHubClient({ institutions }: ComposioHubClientProps) {
 
   // Export Data
   async function handleExportData() {
-    sounds.tap();
-    haptics.light();
     setIsExporting(true);
     try {
       const res = await fetch("/api/admin/composio", {

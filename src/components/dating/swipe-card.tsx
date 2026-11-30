@@ -4,6 +4,7 @@ import { Camera, GraduationCap, Heart, MapPin, School, X } from "lucide-react";
 import { motion, type PanInfo, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
+import { haptics } from "@/lib/haptics";
 import { sounds } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 import { formatStudyYear, initials } from "./crush-types";
@@ -83,11 +84,12 @@ export function TopCard({
 
   function fireSwipe(direction: "like" | "pass") {
     setExitX(direction === "like" ? 500 : -500);
-    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
-      navigator.vibrate(direction === "like" ? [20, 40] : 15);
+    if (direction === "like") {
+      haptics.medium();
+      sounds.pop();
+    } else {
+      haptics.light();
     }
-    if (direction === "like") sounds.pop();
-    else sounds.tap();
     setTimeout(() => onSwipe(direction), reduceMotion ? 0 : 180);
   }
 

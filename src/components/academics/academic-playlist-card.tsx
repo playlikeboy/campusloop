@@ -6,8 +6,6 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { playlistCoverClass } from "@/components/academics/playlist-cover";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 import { cn, initialOf } from "@/lib/utils";
 
 export interface AcademicPlaylistData {
@@ -72,8 +70,6 @@ export function AcademicPlaylistCard({
 
   async function handleStar() {
     if (isStarring) return;
-    sounds.tap();
-    haptics.light();
     setIsStarring(true);
 
     const wasStarred = isStarred;
@@ -128,7 +124,7 @@ export function AcademicPlaylistCard({
             {/* Stretched link: the whole card opens the playlist; the star stays its own control. */}
             <Link
               href={href}
-              onClick={() => sounds.tap()}
+
               className="outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-ring"
             >
               {playlist.title}

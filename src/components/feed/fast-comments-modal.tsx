@@ -36,7 +36,7 @@ import { voteComment } from "@/lib/api";
 import { haptics } from "@/lib/haptics";
 import { sounds } from "@/lib/sounds";
 import { uploadImageToImgBB } from "@/lib/upload";
-import { cn, formatTimeAgo, getAvatarUrl, initialOf } from "@/lib/utils";
+import { cn, formatTimeAgo, getAvatarUrl, initialOf, stripMarkdown } from "@/lib/utils";
 
 export interface FastComment {
   id: string;
@@ -415,8 +415,8 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountChange 
   // Clean, markdown-free caption snippet for the minimal context bar
   const cleanSnippet = useMemo(() => {
     if (!post.body) return null;
-    const clean = post.body
-      .replace(/!\[.*?\]\(.*?\)/gi, "")
+    // stripMarkdown drops images, **bold** and list markers; URLs add nothing here.
+    const clean = stripMarkdown(post.body)
       .replace(/https?:\/\/[^\s]+/gi, "")
       .replace(/\s+/g, " ")
       .trim();

@@ -66,7 +66,6 @@ export function BrandedQrModal({
     if (!qrDataUrl) return;
     setSaving(true);
     try {
-      sounds.tap();
       haptics.medium();
       const blob = await drawQrPoster({ qrDataUrl, title, subtitle, badgeText, displayUrl });
       const url = URL.createObjectURL(blob);

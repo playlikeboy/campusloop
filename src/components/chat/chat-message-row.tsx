@@ -126,8 +126,6 @@ export const ChatMessageRow = memo(function ChatMessageRow({
       onTouchEnd={() => {
         clearPress();
         if (Math.abs(swipe) >= 45) {
-          sounds.tap();
-          haptics.light();
           onReply(msg);
         }
         setDragging(false);

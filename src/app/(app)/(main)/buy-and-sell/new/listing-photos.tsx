@@ -53,8 +53,6 @@ export function ListingPhotos({ images, onChange }: ListingPhotosProps) {
   }
 
   function remove(index: number) {
-    sounds.tap();
-    haptics.light();
     onChange((prev) => prev.filter((_, i) => i !== index));
   }
 

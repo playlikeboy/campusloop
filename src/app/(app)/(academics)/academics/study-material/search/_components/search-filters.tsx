@@ -5,8 +5,6 @@ import { Button } from "@/components/ui/button";
 import { fieldClassName } from "@/components/ui/input";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Sheet, SheetBody, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 import { BRANCHES, SEMESTERS, type SearchScope, type SearchSort, SORT_OPTIONS } from "./search-options";
 
@@ -30,11 +28,6 @@ interface FilterProps {
   on: SearchFilterHandlers;
   hasQuery: boolean;
 }
-
-const feedback = () => {
-  sounds.tap();
-  haptics.light();
-};
 
 const SCOPE_OPTIONS = [
   { value: "global" as const, label: "All India", icon: <Globe className="size-4" aria-hidden="true" /> },
@@ -79,7 +72,6 @@ function FilterSelects({ filters, on, hasQuery, compact }: FilterProps & { compa
           <select
             value={f.value}
             onChange={(e) => {
-              feedback();
               f.onChange(e.target.value);
             }}
             className={selectClass}
@@ -110,7 +102,6 @@ export function DesktopSearchFilters({
         options={SCOPE_OPTIONS}
         value={filters.scope}
         onChange={(v) => {
-          feedback();
           on.setScope(v);
         }}
       />
@@ -149,7 +140,6 @@ export function MobileSearchFilterSheet({
               options={SCOPE_OPTIONS}
               value={filters.scope}
               onChange={(v) => {
-                feedback();
                 on.setScope(v);
               }}
             />

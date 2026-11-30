@@ -68,8 +68,6 @@ export function AddToPlaylistModal({ isOpen, onClose, resourceId, resourceTitle 
 
   async function handleToggle(playlist: UserPlaylistSummary) {
     if (isUpdating) return;
-    sounds.tap();
-    haptics.light();
     setIsUpdating(playlist.id);
 
     const isCurrentlyIn = selectedPlaylistIds.has(playlist.id);
@@ -118,7 +116,6 @@ export function AddToPlaylistModal({ isOpen, onClose, resourceId, resourceTitle 
     e.preventDefault();
     if (!newTitle.trim() || isCreating) return;
 
-    sounds.tap();
     haptics.medium();
     setIsCreating(true);
 

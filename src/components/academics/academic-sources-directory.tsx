@@ -10,7 +10,6 @@ import { Chip } from "@/components/ui/chip";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { gtagEvent, trackAcademicSourceClick } from "@/lib/analytics/ga4";
-import { sounds } from "@/lib/sounds";
 import {
   type AcademicSource,
   type AcademicSourceCategory,
@@ -60,7 +59,6 @@ export function AcademicSourcesDirectory({ onOpenUploadModal }: AcademicSourcesD
         {onOpenUploadModal && (
           <Button
             onClick={() => {
-              sounds.tap();
               gtagEvent("academic_source_submit_clicked", { source: "banner" });
               onOpenUploadModal();
             }}
@@ -80,7 +78,6 @@ export function AcademicSourcesDirectory({ onOpenUploadModal }: AcademicSourcesD
               size="sm"
               selected={activeCategory === cat.id}
               onSelectedChange={() => {
-                sounds.tap();
                 setActiveCategory(cat.id);
               }}
             >

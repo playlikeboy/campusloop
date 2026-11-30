@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { trackSearch } from "@/lib/analytics/ga4";
 import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 import { cn, getAvatarUrl } from "@/lib/utils";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
 import { isCollegeVerifiedUser } from "@/lib/user-verification";
@@ -73,8 +72,6 @@ export function GlobalSearchModal({ isOpen, onClose }: GlobalSearchModalProps) {
 
   const navigateTo = (href: string) => {
     if (query.trim()) trackSearch(query.trim(), activeCategory.toLowerCase());
-    sounds.tap();
-    haptics.light();
     onClose();
     router.push(href);
   };

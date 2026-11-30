@@ -5,8 +5,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { GUEST_DOWNLOAD_LIMIT } from "@/lib/academic-download-limiter";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 
 interface AcademicAuthBenefitsCardProps {
@@ -39,8 +37,6 @@ export function AcademicAuthBenefitsCard({
   }, [dismissible]);
 
   function handleDismiss() {
-    sounds.tap();
-    haptics.light();
     setIsDismissed(true);
     try {
       localStorage.setItem(DISMISS_KEY, "true");
@@ -69,7 +65,7 @@ export function AcademicAuthBenefitsCard({
       </div>
       <div className="flex shrink-0 items-center gap-1">
         <Button asChild size="sm">
-          <Link href={signInUrl} onClick={() => sounds.tap()}>
+          <Link href={signInUrl}>
             Sign in
           </Link>
         </Button>

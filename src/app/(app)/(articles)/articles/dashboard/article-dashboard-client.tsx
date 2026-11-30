@@ -11,7 +11,6 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { CANONICAL_ARTICLE_HOST } from "@/constants/articles";
 import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 
 type DashboardTab = "published" | "drafts" | "archived";
 
@@ -132,7 +131,6 @@ export function ArticleDashboardClient({
         <SegmentedControl
           value={activeTab}
           onChange={(tab) => {
-            sounds.tap();
             setActiveTab(tab);
           }}
           options={[

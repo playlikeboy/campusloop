@@ -114,14 +114,10 @@ export function NewPlaylistClient() {
       toast.info("Already added to this playlist");
       return;
     }
-    sounds.tap();
-    haptics.light();
     setSelectedResources((prev) => [...prev, res]);
   }
 
   function removeResource(id: string) {
-    sounds.tap();
-    haptics.light();
     setSelectedResources((prev) => prev.filter((r) => r.id !== id));
   }
 

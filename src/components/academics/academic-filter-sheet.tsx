@@ -21,7 +21,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { sounds } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 
 interface AcademicFilterSheetProps {
@@ -61,7 +60,6 @@ export function AcademicFilterSheet(props: AcademicFilterSheetProps) {
             fullWidth
             value={props.scope}
             onChange={(v) => {
-              sounds.tap();
               props.onScopeChange(v);
             }}
             options={[
@@ -142,7 +140,6 @@ export function AcademicFilterSheet(props: AcademicFilterSheetProps) {
             variant="secondary"
             className="w-full justify-start"
             onClick={() => {
-              sounds.tap();
               onOpenChange(false);
               props.onOpenCourseModal();
             }}
@@ -155,7 +152,6 @@ export function AcademicFilterSheet(props: AcademicFilterSheetProps) {
           <Button
             variant="ghost"
             onClick={() => {
-              sounds.tap();
               props.onReset();
             }}
           >
@@ -163,7 +159,6 @@ export function AcademicFilterSheet(props: AcademicFilterSheetProps) {
           </Button>
           <Button
             onClick={() => {
-              sounds.tap();
               onOpenChange(false);
             }}
           >

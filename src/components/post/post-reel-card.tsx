@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { PollCard } from "@/components/ui/poll-card";
 import { RichText } from "@/components/ui/rich-text";
+import { richTextToPlain, stripInlineMarkdown } from "@/lib/rich-text-blocks";
 import { VerifiedSticker } from "@/components/ui/stickers";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
 import type { FeedPost } from "@/hooks/use-feed";
@@ -232,7 +233,8 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
       }
     }
 
-    return { headline: h, descriptionText: cleanedDesc, tags: uniqueTags.slice(0, 3) };
+    // The headline is plain text: "**What's new**" must not show its asterisks.
+    return { headline: stripInlineMarkdown(h), descriptionText: cleanedDesc, tags: uniqueTags.slice(0, 3) };
   }, [post.body, post.title, post.type]);
 
   useEffect(() => {
@@ -453,7 +455,7 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
           aria-label={userVote === 1 ? "Unlike post" : "Like post"}
           whileTap={{ scale: 0.88 }}
           className={cn(
-            "h-10 sm:h-11 px-3 sm:px-3.5 rounded-full flex items-center gap-1.5 transition-transform text-xs font-bold cursor-pointer group active:scale-95",
+            "h-11 px-3 sm:px-3.5 rounded-full flex items-center gap-1.5 transition-transform text-xs font-bold cursor-pointer group active:scale-95",
             userVote === 1
               ? "bg-brand-subtle text-brand-text border border-brand-subtle-border"
               : "bg-muted/30 hover:bg-muted/60 text-foreground/80 hover:text-brand-text border border-border"
@@ -493,7 +495,7 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
           type="button"
           onClick={() => onOpenComments(post)}
           aria-label="Comment on post"
-          className="h-10 sm:h-11 px-3 sm:px-3.5 rounded-full flex items-center gap-1.5 transition-transform text-xs font-bold cursor-pointer bg-muted/30 hover:bg-muted/60 text-foreground/80 hover:text-foreground border border-border active:scale-95"
+          className="h-11 px-3 sm:px-3.5 rounded-full flex items-center gap-1.5 transition-transform text-xs font-bold cursor-pointer bg-muted/30 hover:bg-muted/60 text-foreground/80 hover:text-foreground border border-border active:scale-95"
         >
           <AnimatedIcon icon={MessageCircle} animation="pop" size={17} />
           <span className="text-xs font-bold text-foreground/75 tabular-nums">{commentsCount}</span>
@@ -506,7 +508,7 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
           aria-pressed={isReposted}
           aria-label={isReposted ? "Reposted" : "Repost"}
           className={cn(
-            "size-10 sm:size-11 rounded-full flex items-center justify-center transition-transform cursor-pointer border active:scale-95",
+            "size-11 rounded-full flex items-center justify-center transition-transform cursor-pointer border active:scale-95",
             isReposted
               ? "bg-brand-subtle text-brand-text border-brand-subtle-border"
               : "bg-muted/30 hover:bg-muted/60 text-foreground/80 hover:text-foreground border border-border"
@@ -533,7 +535,7 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
           onClick={handleToggleSave}
           aria-label="Save post"
           className={cn(
-            "size-10 sm:size-11 rounded-full flex items-center justify-center transition-transform cursor-pointer border active:scale-95",
+            "size-11 rounded-full flex items-center justify-center transition-transform cursor-pointer border active:scale-95",
             isSaved
               ? "bg-primary/15 text-primary border-primary/35"
               : "bg-muted/30 hover:bg-muted/60 text-foreground/80 hover:text-foreground border border-border"
@@ -552,7 +554,7 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
           type="button"
           onClick={handleShare}
           aria-label="Share post"
-          className="size-10 sm:size-11 rounded-full flex items-center justify-center transition-transform cursor-pointer bg-muted/30 hover:bg-muted/60 text-foreground/80 hover:text-foreground border border-border active:scale-95"
+          className="size-11 rounded-full flex items-center justify-center transition-transform cursor-pointer bg-muted/30 hover:bg-muted/60 text-foreground/80 hover:text-foreground border border-border active:scale-95"
         >
           <AnimatedIcon icon={Share2} animation="pop" size={17} />
         </button>
@@ -923,7 +925,9 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
             {/* Caption */}
             {captionText && (
               <div className="text-xs text-white/90 leading-relaxed">
-                <p className={cn("transition-colors", !isExpandedCaption && "line-clamp-2")}>{captionText}</p>
+                <p className={cn("transition-colors break-words", !isExpandedCaption && "line-clamp-2")}>
+                  {richTextToPlain(captionText)}
+                </p>
                 {captionText.length > 90 && (
                   <button
                     type="button"
@@ -1140,8 +1144,8 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
               descriptionText.length < 140
                 ? "text-base sm:text-lg md:text-xl font-medium"
                 : descriptionText.length < 300
-                  ? "text-sm sm:text-base md:text-lg"
-                  : "text-xs sm:text-sm md:text-base"
+                  ? "text-[15px] sm:text-base md:text-lg"
+                  : "text-sm sm:text-[15px] md:text-base"
             )}
           >
             <RichText
@@ -1177,7 +1181,9 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
                 </>
               )}
             </div>
-            <p className="text-foreground/90 line-clamp-3 leading-relaxed">{post.repostOf.body}</p>
+            <p className="text-foreground/90 line-clamp-3 leading-relaxed whitespace-pre-line break-words">
+              {richTextToPlain(post.repostOf.body)}
+            </p>
           </div>
         )}
 

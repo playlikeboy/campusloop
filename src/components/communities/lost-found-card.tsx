@@ -36,14 +36,10 @@ export function LostFoundCard({ item, currentUserId, variant = "card" }: LostFou
   const avatar = getAvatarUrl(item.author.avatarUrl, item.author.username);
 
   function handleClaimAction() {
-    sounds.tap();
-    haptics.light();
     setClaimModalOpen(true);
   }
 
   function handleDirectContact() {
-    sounds.tap();
-    haptics.light();
     if (item.contactInfo) {
       navigator.clipboard.writeText(item.contactInfo);
       toast.success(`Contact copied: ${item.contactInfo}`);
@@ -62,8 +58,6 @@ export function LostFoundCard({ item, currentUserId, variant = "card" }: LostFou
 
   function handleShare(e?: React.MouseEvent) {
     if (e) e.stopPropagation();
-    sounds.tap();
-    haptics.light();
 
     const baseUrl = typeof window !== "undefined" ? window.location.origin : "https://campusloop.space";
     const shareUrl = `${baseUrl}/lost-and-found/${item.slug || item.id}`;

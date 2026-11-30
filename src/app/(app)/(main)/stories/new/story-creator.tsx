@@ -99,8 +99,6 @@ export function StoryCreator({ profile, initialText = "", initialMediaUrl = null
   }, [tray]);
 
   function toggleTray(next: StoryTray) {
-    sounds.tap();
-    haptics.light();
     setTray((prev) => (prev === next ? "none" : next));
   }
 
@@ -112,7 +110,6 @@ export function StoryCreator({ profile, initialText = "", initialMediaUrl = null
   }
 
   function removeSticker(key: keyof StoryStickers) {
-    sounds.tap();
     setStickers((prev) => ({ ...prev, [key]: null }));
   }
 
@@ -218,7 +215,6 @@ export function StoryCreator({ profile, initialText = "", initialMediaUrl = null
           <button
             type="button"
             onClick={() => {
-              sounds.tap();
               router.back();
             }}
             className={railButton}
@@ -306,7 +302,6 @@ export function StoryCreator({ profile, initialText = "", initialMediaUrl = null
             <button
               type="button"
               onClick={() => {
-                sounds.tap();
                 setMediaUrl(null);
               }}
               className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-black/55 px-4 text-sm font-medium text-white transition-ui hover:bg-black/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"

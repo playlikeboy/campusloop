@@ -66,8 +66,6 @@ export function DeveloperMcpClient({ initialKeys, studentUsername, collegeName }
   }
 
   async function handleToggle(keyRecord: UserMcpKey) {
-    sounds.tap();
-    haptics.light();
     try {
       const updated = await toggleMcpKey(keyRecord.id, !keyRecord.isActive);
       setKeys(keys.map((k) => (k.id === keyRecord.id ? updated : k)));
@@ -83,7 +81,6 @@ export function DeveloperMcpClient({ initialKeys, studentUsername, collegeName }
     ) {
       return;
     }
-    sounds.tap();
     haptics.medium();
     try {
       const updated = await regenerateMcpKey(keyRecord.id);
@@ -98,7 +95,6 @@ export function DeveloperMcpClient({ initialKeys, studentUsername, collegeName }
     if (!confirm(`Delete '${keyRecord.name}'? This can't be undone.`)) {
       return;
     }
-    sounds.tap();
     haptics.medium();
     try {
       await deleteMcpKey(keyRecord.id);
@@ -114,8 +110,6 @@ export function DeveloperMcpClient({ initialKeys, studentUsername, collegeName }
   }
 
   async function handleCopyKeyString(secret: string) {
-    sounds.tap();
-    haptics.light();
     if (navigator.clipboard) {
       await navigator.clipboard
         .writeText(secret)
@@ -127,7 +121,6 @@ export function DeveloperMcpClient({ initialKeys, studentUsername, collegeName }
   }
 
   async function handleCopyConfig() {
-    sounds.tap();
     haptics.medium();
     try {
       await navigator.clipboard.writeText(ideSnippets[activeIdeTab]);
@@ -222,8 +215,6 @@ export function DeveloperMcpClient({ initialKeys, studentUsername, collegeName }
           </div>
           <Button
             onClick={() => {
-              sounds.tap();
-              haptics.light();
               setShowCreateModal(true);
             }}
             className="self-start sm:self-auto"
@@ -248,7 +239,6 @@ export function DeveloperMcpClient({ initialKeys, studentUsername, collegeName }
       <McpConfigPanel
         tab={activeIdeTab}
         onTabChange={(tab) => {
-          sounds.tap();
           setActiveIdeTab(tab);
         }}
         snippet={ideSnippets[activeIdeTab]}

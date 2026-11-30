@@ -87,10 +87,8 @@ export function StoryViewerClient({
     (id: string | null | undefined) => {
       haptics.light();
       if (id) {
-        sounds.pop();
         router.push(`/story/${id}`);
       } else {
-        sounds.tap();
         router.push("/feeds");
       }
     },
@@ -172,8 +170,6 @@ export function StoryViewerClient({
   }
 
   async function handleShare() {
-    sounds.tap();
-    haptics.light();
     const url = `${SITE_URL}/story/${story.id}`;
     if (typeof navigator !== "undefined" && navigator.share) {
       try {

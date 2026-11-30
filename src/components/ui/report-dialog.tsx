@@ -3,6 +3,7 @@
 import { AlertTriangle, CheckCircle2, ChevronDown, Loader2, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { usePresence } from "./use-presence";
 
 interface ReportDialogProps {
   postId: string;
@@ -24,8 +25,9 @@ export function ReportDialog({ postId, isOpen, onClose }: ReportDialogProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { mounted, state } = usePresence(isOpen);
 
-  if (!isOpen) return null;
+  if (!mounted) return null;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -59,11 +61,13 @@ export function ReportDialog({ postId, isOpen, onClose }: ReportDialogProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-overlay animate-in fade-in duration-150"
+      data-state={state}
+      className="cl-overlay fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-overlay"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-md rounded-3xl border border-border/80 bg-card p-6 shadow-2xl animate-in zoom-in-95 duration-200"
+        data-state={state}
+        className="cl-panel relative w-full max-w-md rounded-3xl border border-border/80 bg-card p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <button

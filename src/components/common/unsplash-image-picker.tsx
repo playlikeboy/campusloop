@@ -76,8 +76,6 @@ export function UnsplashImagePicker({
   });
 
   function handleTopicClick(topic: string) {
-    sounds.tap();
-    haptics.light();
     setActiveTopic(topic);
     setQuery(topic);
   }

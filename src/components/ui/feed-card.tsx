@@ -245,7 +245,6 @@ export function FeedCard({ post, currentUserId, disableNavigation }: FeedCardPro
       clickTimeoutRef.current = null;
       return;
     }
-    sounds.tap();
     startRouteProgress();
     clickTimeoutRef.current = setTimeout(() => {
       clickTimeoutRef.current = null;
@@ -283,7 +282,6 @@ export function FeedCard({ post, currentUserId, disableNavigation }: FeedCardPro
 
   /** Opens the share sheet: story image for Instagram, WhatsApp, native share and copy link. */
   function handleSharePost() {
-    sounds.tap();
     haptics.success();
     setShowShareStoryModal(true);
   }
@@ -294,8 +292,6 @@ export function FeedCard({ post, currentUserId, disableNavigation }: FeedCardPro
       await repostPost(post.id, isQuote ? quoteThoughts : undefined);
 
       // Light, quick feedback — the button itself carries the animation
-      sounds.tap();
-      haptics.light();
 
       toast.success(isQuote ? "Quote posted" : "Reposted", {
         description: isQuote ? undefined : "Shared to your followers' feeds",

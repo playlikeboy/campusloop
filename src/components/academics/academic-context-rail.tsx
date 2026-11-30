@@ -8,7 +8,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useScrollIsolation } from "@/hooks/use-scroll-isolation";
 import { fetcher } from "@/lib/api";
-import { sounds } from "@/lib/sounds";
 import { getAvatarUrl, initialOf } from "@/lib/utils";
 
 interface AcademicContextRailProps {
@@ -100,7 +99,6 @@ export function AcademicContextRail({
                 <Link
                   href={`/academics/study-material/${item.id}`}
                   onClick={() => {
-                    sounds.tap();
                     onSelectTopic?.(item.subjectCode);
                   }}
                   className="flex min-h-11 items-start justify-between gap-2 rounded-sm px-2 py-2 transition-ui hover:bg-surface-muted"
@@ -131,7 +129,7 @@ export function AcademicContextRail({
               <li key={u.id}>
                 <Link
                   href={`/@${u.username}?tab=academics`}
-                  onClick={() => sounds.tap()}
+
                   className="flex min-h-11 items-center gap-2.5 rounded-sm px-2 py-1.5 transition-ui hover:bg-surface-muted"
                 >
                   <span className="w-4 shrink-0 text-center text-sm font-semibold text-fg-muted tabular-nums">
@@ -159,7 +157,7 @@ export function AcademicContextRail({
           action={
             <Link
               href="/academics/study-material/playlists/new"
-              onClick={() => sounds.tap()}
+
               className="inline-flex min-h-9 items-center gap-1 rounded-full px-2 text-sm font-semibold text-brand-text transition-ui hover:bg-brand-subtle"
             >
               <Plus className="size-4" aria-hidden="true" />
@@ -182,7 +180,7 @@ export function AcademicContextRail({
               <li key={playlist.id}>
                 <Link
                   href={`/academics/study-material/playlists/${playlist.slug || playlist.id}`}
-                  onClick={() => sounds.tap()}
+
                   className="block min-h-11 rounded-sm px-2 py-2 transition-ui hover:bg-surface-muted"
                 >
                   <span className="line-clamp-2 text-sm font-medium text-fg">{playlist.title}</span>

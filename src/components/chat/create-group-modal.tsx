@@ -63,8 +63,6 @@ export function CreateGroupModal({ isOpen, onClose, currentUserId, onGroupCreate
   }
 
   function toggle(user: UserProfile) {
-    sounds.tap();
-    haptics.light();
     setSelected((prev) =>
       prev.some((u) => u.id === user.id) ? prev.filter((u) => u.id !== user.id) : [...prev, user]
     );

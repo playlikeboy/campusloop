@@ -10,8 +10,6 @@ import { Chip } from "@/components/ui/chip";
 import { fieldClassName } from "@/components/ui/input";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { fetcher } from "@/lib/api";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 import { DesktopSearchFilters, MobileSearchFilterSheet } from "./_components/search-filters";
 import { SearchFocusTray } from "./_components/search-focus-tray";
@@ -139,8 +137,6 @@ export function AcademicsSearchClient({
 
   // Execute a selected search query immediately
   const handleSelectQuery = (term: string) => {
-    sounds.tap();
-    haptics.light();
     setSearchInput(term);
     setDebouncedQuery(term);
     saveRecentSearch(term);
@@ -162,8 +158,6 @@ export function AcademicsSearchClient({
 
   // Clear search input
   const handleClearInput = () => {
-    sounds.tap();
-    haptics.light();
     setSearchInput("");
     setDebouncedQuery("");
     inputRef.current?.focus();
@@ -171,8 +165,6 @@ export function AcademicsSearchClient({
 
   // Reset all filters to default
   const handleResetFilters = () => {
-    sounds.tap();
-    haptics.light();
     setSelectedType("all");
     setSelectedBranch("All");
     setSelectedSemester("all");
@@ -300,7 +292,7 @@ export function AcademicsSearchClient({
             <Button asChild variant="ghost" size="icon" className="-ml-2 shrink-0">
               <Link
                 href="/academics/study-material"
-                onClick={() => sounds.tap()}
+
                 aria-label="Back to study material"
               >
                 <ArrowLeft className="size-5" aria-hidden="true" />
@@ -316,7 +308,6 @@ export function AcademicsSearchClient({
               className="hidden sm:inline-flex"
               value={viewMode}
               onChange={(v) => {
-                sounds.tap();
                 setViewMode(v);
               }}
               options={[
@@ -333,13 +324,7 @@ export function AcademicsSearchClient({
               ]}
             />
             <Button asChild size="sm">
-              <Link
-                href="/academics/study-material/upload"
-                onClick={() => {
-                  sounds.tap();
-                  haptics.light();
-                }}
-              >
+              <Link href="/academics/study-material/upload">
                 <Upload className="size-4" aria-hidden="true" />
                 Upload
               </Link>
@@ -409,8 +394,6 @@ export function AcademicsSearchClient({
                   selected={selectedType === type.id}
                   icon={<Icon aria-hidden="true" />}
                   onSelectedChange={() => {
-                    sounds.tap();
-                    haptics.light();
                     setSelectedType(type.id);
                   }}
                 >
@@ -425,8 +408,6 @@ export function AcademicsSearchClient({
             size="icon"
             className="relative shrink-0 sm:hidden"
             onClick={() => {
-              sounds.tap();
-              haptics.light();
               setIsFiltersOpen(true);
             }}
             aria-label={`Filters${activeFilterCount ? `, ${activeFilterCount} on` : ""}`}

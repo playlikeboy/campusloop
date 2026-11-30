@@ -7,7 +7,6 @@ import useSWR from "swr";
 import { useSmartInterval } from "@/hooks/use-smart-interval";
 import { type CachedConversation, getCachedConversations, setCachedConversations } from "@/lib/chat-cache";
 import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 import { isGroupConversation } from "./chat-format";
 import { ChatInboxHeader, type InboxFilter } from "./chat-inbox-header";
@@ -102,8 +101,6 @@ export function MessengerView({
 
   const selectConversation = useCallback((convId: string, withFeedback = true) => {
     if (withFeedback) {
-      sounds.tap();
-      haptics.light();
     }
     setActiveId(convId);
     window.history.pushState(null, "", `/chat/${convId}`);
@@ -175,7 +172,6 @@ export function MessengerView({
   }, [conversations, filter]);
 
   const openCreateGroup = useCallback(() => {
-    sounds.tap();
     haptics.medium();
     setShowCreateGroup(true);
   }, []);

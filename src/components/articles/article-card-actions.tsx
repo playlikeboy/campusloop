@@ -6,7 +6,6 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { ARTICLES_CANONICAL_HOST } from "@/constants/articles";
 import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 
 interface ArticleCardActionsProps {
@@ -42,7 +41,6 @@ export function ArticleCardActions({
   async function handleVote(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
-    sounds.tap();
     haptics.medium();
 
     const prevVote = userVote;
@@ -69,8 +67,6 @@ export function ArticleCardActions({
   async function handleToggleSave(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
-    sounds.tap();
-    haptics.light();
 
     const prevSaved = isSaved;
     setIsSaved(!prevSaved);

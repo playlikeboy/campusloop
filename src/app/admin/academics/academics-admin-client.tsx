@@ -93,7 +93,6 @@ export function AcademicsAdminClient({ initialResources }: AcademicsAdminClientP
   async function handleDelete(id: string) {
     if (!confirm("Are you sure you want to permanently delete this resource?")) return;
 
-    sounds.tap();
     haptics.heavy();
     setProcessingId(id);
 
@@ -138,8 +137,6 @@ export function AcademicsAdminClient({ initialResources }: AcademicsAdminClientP
               selected={filter === tab}
               key={tab}
               onClick={() => {
-                sounds.tap();
-                haptics.light();
                 setFilter(tab);
               }}
             >

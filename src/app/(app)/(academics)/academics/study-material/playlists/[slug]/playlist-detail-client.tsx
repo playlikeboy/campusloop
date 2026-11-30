@@ -130,23 +130,18 @@ export function PlaylistDetailClient({ slugOrId }: { slugOrId: string }) {
 
   function nextItem() {
     if (activeIndex < items.length - 1) {
-      sounds.tap();
-      haptics.light();
       setActiveIndex((i) => i + 1);
     }
   }
 
   function prevItem() {
     if (activeIndex > 0) {
-      sounds.tap();
-      haptics.light();
       setActiveIndex((i) => i - 1);
     }
   }
 
   async function handleStar() {
     if (!playlist || isStarring) return;
-    sounds.tap();
     haptics.medium();
     setIsStarring(true);
 
@@ -192,8 +187,6 @@ export function PlaylistDetailClient({ slugOrId }: { slugOrId: string }) {
 
   function handleShareWhatsApp() {
     if (!playlist) return;
-    sounds.tap();
-    haptics.light();
 
     const url = window.location.href;
     const text = `Hey, check out this "${playlist.title}" study playlist on CampusLoop! Contains ${items.length} curated papers, notes & cheat sheets: ${url}`;
@@ -202,8 +195,6 @@ export function PlaylistDetailClient({ slugOrId }: { slugOrId: string }) {
   }
 
   function handleCopyLink() {
-    sounds.tap();
-    haptics.light();
     navigator.clipboard.writeText(window.location.href);
     toast.success("Link copied");
   }
@@ -393,8 +384,6 @@ export function PlaylistDetailClient({ slugOrId }: { slugOrId: string }) {
                     key={item.id}
                     type="button"
                     onClick={() => {
-                      sounds.tap();
-                      haptics.light();
                       setActiveIndex(idx);
                     }}
                     className={cn(

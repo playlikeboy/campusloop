@@ -23,8 +23,6 @@ export function PhotoField({ value, onChange }: PhotoFieldProps) {
     if (!file) return;
 
     setUploading(true);
-    sounds.tap();
-    haptics.light();
     try {
       const result = await uploadImageToImgBB(file);
       if (result?.url) {

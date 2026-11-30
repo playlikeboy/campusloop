@@ -10,7 +10,6 @@ import { fieldClassName, Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useProfile } from "@/hooks/use-profile";
 import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 
 const BRANCH_OPTIONS = [
@@ -93,22 +92,17 @@ export function AcademicCourseModal({ isOpen, onClose, onSaved }: AcademicCourse
   function addCourse(tag: string) {
     const trimmed = tag.trim();
     if (!trimmed || courses.some((c) => c.toLowerCase() === trimmed.toLowerCase())) return;
-    sounds.tap();
-    haptics.light();
     setCourses([...courses, trimmed]);
     setCourseInput("");
   }
 
   function removeCourse(tag: string) {
-    sounds.tap();
-    haptics.light();
     setCourses(courses.filter((c) => c !== tag));
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setIsSubmitting(true);
-    sounds.tap();
     haptics.medium();
 
     const updated = { branch, semester, courses, bio };

@@ -63,8 +63,6 @@ export function useStreaks(profileId?: string) {
             });
           }
         } else {
-          sounds.tap();
-          haptics.light();
           toast.info("Your streak is already safe for today.");
         }
 

@@ -8,6 +8,7 @@ import { getDb } from "@/db";
 import { viewerCanReadPost } from "@/lib/post-visibility";
 import { buildMetadata, serializeJsonLd } from "@/lib/seo";
 import { fitDescription, fitTitle } from "@/lib/seo/describe";
+import { richTextToPlain } from "@/lib/rich-text-blocks";
 import { isCommentIndexable } from "@/lib/seo/public-comments";
 import { getCachedAuthUser, getCachedCommentDetail, getCachedUserProfile } from "@/lib/server-cache";
 import { cleanSnippet } from "@/lib/utils";
@@ -105,7 +106,7 @@ export default async function CommentPermalinkPage({ params }: CommentPageProps)
     url: `https://campusloop.space/post/${id}/comment/${commentId}`,
     datePublished: rawComment.createdAt ? new Date(rawComment.createdAt).toISOString() : undefined,
     dateModified: rawComment.updatedAt ? new Date(rawComment.updatedAt).toISOString() : undefined,
-    text: rawComment.body,
+    text: richTextToPlain(rawComment.body),
     author: {
       "@type": "Person",
       name: commentAuthor,
@@ -118,7 +119,7 @@ export default async function CommentPermalinkPage({ params }: CommentPageProps)
       "@id": `https://campusloop.space/post/${id}`,
       url: `https://campusloop.space/post/${id}`,
       headline: postTitle,
-      text: post.body,
+      text: richTextToPlain(post.body),
       datePublished: post.createdAt ? new Date(post.createdAt).toISOString() : undefined,
       author: {
         "@type": "Person",

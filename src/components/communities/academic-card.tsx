@@ -105,7 +105,6 @@ export function AcademicCard({ item, currentUserId, isHighlighted }: AcademicCar
 
   // Card click navigation
   function handleCardClick() {
-    sounds.tap();
     router.push(`/academics/study-material/${item.id}`);
   }
 
@@ -121,8 +120,6 @@ export function AcademicCard({ item, currentUserId, isHighlighted }: AcademicCar
   // Voting Handler
   async function handleVote(e: React.MouseEvent, type: "UP" | "DOWN") {
     e.stopPropagation();
-    sounds.tap();
-    haptics.light();
 
     if (!currentUserId) {
       toast.info("Sign in to upvote notes", {
@@ -182,7 +179,6 @@ export function AcademicCard({ item, currentUserId, isHighlighted }: AcademicCar
   // Save / Bookmark Handler
   async function handleToggleSave(e: React.MouseEvent) {
     e.stopPropagation();
-    sounds.tap();
     haptics.medium();
 
     if (!currentUserId) {
@@ -240,8 +236,6 @@ export function AcademicCard({ item, currentUserId, isHighlighted }: AcademicCar
       return;
     }
 
-    sounds.tap();
-    haptics.light();
     trackAcademicDownload(item, !currentUserId, downloadCheck.count);
 
     const rawUrl = (item.fileUrl || item.driveUrl || "").trim();
@@ -272,8 +266,6 @@ export function AcademicCard({ item, currentUserId, isHighlighted }: AcademicCar
   // Share Handler
   function handleShare(e: React.MouseEvent) {
     e.stopPropagation();
-    sounds.tap();
-    haptics.light();
     trackAcademicShare(item.id, item.subjectCode, "clipboard");
 
     const baseUrl = typeof window !== "undefined" ? window.location.origin : "https://campusloop.space";

@@ -272,14 +272,10 @@ export function UploadAcademicClient() {
   }
 
   function addModule() {
-    sounds.tap();
-    haptics.light();
     setModules((prev) => [...prev, createEmptyModule()]);
   }
 
   function removeModule(moduleId: string) {
-    sounds.tap();
-    haptics.light();
     setModules((prev) => prev.filter((m) => m.id !== moduleId));
   }
 
@@ -292,8 +288,6 @@ export function UploadAcademicClient() {
       [copy[idx], copy[targetIdx]] = [copy[targetIdx], copy[idx]];
       return copy;
     });
-    sounds.tap();
-    haptics.light();
   }
 
   function setModuleAttachments(
@@ -310,7 +304,6 @@ export function UploadAcademicClient() {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
 
-    sounds.tap();
     haptics.medium();
 
     for (const file of files) {
@@ -393,8 +386,6 @@ export function UploadAcademicClient() {
       return;
     }
 
-    sounds.tap();
-    haptics.light();
 
     const inferredType = inferAttachmentType(raw);
     const defaultTitle =
@@ -448,8 +439,6 @@ export function UploadAcademicClient() {
   }
 
   function moveAttachment(moduleId: string, idx: number, dir: "up" | "down") {
-    sounds.tap();
-    haptics.light();
     setModuleAttachments(moduleId, (atts) => {
       const targetIdx = dir === "up" ? idx - 1 : idx + 1;
       if (targetIdx < 0 || targetIdx >= atts.length) return atts;
@@ -460,8 +449,6 @@ export function UploadAcademicClient() {
   }
 
   function removeAttachment(moduleId: string, attId: string) {
-    sounds.tap();
-    haptics.light();
     setModuleAttachments(moduleId, (atts) => atts.filter((a) => a.id !== attId));
   }
 
@@ -476,15 +463,11 @@ export function UploadAcademicClient() {
       setTagInput("");
       return;
     }
-    sounds.tap();
-    haptics.light();
     setTags((prev) => [...prev, clean]);
     setTagInput("");
   }
 
   function handleRemoveTag(tagToRemove: string) {
-    sounds.tap();
-    haptics.light();
     setTags((prev) => prev.filter((t) => t !== tagToRemove));
   }
 
@@ -493,8 +476,6 @@ export function UploadAcademicClient() {
       toast.info("Add a subject code or name in More details first, then try again.");
       return;
     }
-    sounds.tap();
-    haptics.light();
     const typeObj = RESOURCE_TYPES.find((r) => r.id === resourceType);
     const typeLabel = typeObj ? typeObj.label : "Notes";
     const sub = subjectCode.trim() || subjectName.trim();
@@ -596,8 +577,6 @@ export function UploadAcademicClient() {
 
   function handleShareAndContinue() {
     if (!published) return;
-    sounds.tap();
-    haptics.light();
     const shareUrl = `${typeof window !== "undefined" ? window.location.origin : "https://campusloop.space"}/academics/study-material/${published.id}`;
     const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
     if (canShare) {
@@ -779,8 +758,6 @@ export function UploadAcademicClient() {
               <button
                 type="button"
                 onClick={() => {
-                  sounds.tap();
-                  haptics.light();
                   setIsAdvancedOpen((v) => !v);
                 }}
                 aria-expanded={isAdvancedOpen}
@@ -814,8 +791,6 @@ export function UploadAcademicClient() {
                             key={type.id}
                             type="button"
                             onClick={() => {
-                              sounds.tap();
-                              haptics.light();
                               setResourceType(type.id);
                             }}
                             className={cn(

@@ -1,6 +1,3 @@
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
-
 /** Shared active-route matching so sidebar, drawer and bottom bar never disagree. */
 export function isPathActive(pathname: string, href: string) {
   if (href.startsWith("http")) return false;
@@ -28,11 +25,12 @@ export function formatCount(count: number) {
   return count > 99 ? "99+" : String(count);
 }
 
-/** Tap sound plus light haptic, shared by every nav control. */
-export function navPress() {
-  sounds.tap();
-  haptics.light();
-}
+/**
+ * Shared press feedback for nav controls. Navigation stays silent (no sound,
+ * no vibration) so moving around the app never feels noisy; kept as a hook
+ * point so every nav control can change together.
+ */
+export function navPress() {}
 
 /** Profile link for the signed-in user, falling back to /profile. */
 export function profileHref(username?: string | null) {

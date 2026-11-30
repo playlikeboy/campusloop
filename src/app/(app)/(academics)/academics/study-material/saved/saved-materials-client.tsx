@@ -118,8 +118,6 @@ export function SavedMaterialsClient() {
   }, [filteredItems]);
 
   async function handleRemove(id: string) {
-    sounds.tap();
-    haptics.light();
     try {
       const res = await fetch(`/api/academics/${id}/analytics`, {
         method: "POST",
@@ -228,7 +226,6 @@ export function SavedMaterialsClient() {
                 size="sm"
                 selected={selectedSemester === sem}
                 onSelectedChange={() => {
-                  sounds.tap();
                   setSelectedSemester(sem);
                 }}
               >
@@ -258,7 +255,6 @@ export function SavedMaterialsClient() {
               size="sm"
               selected={selectedType === type.id}
               onSelectedChange={() => {
-                sounds.tap();
                 setSelectedType(type.id);
               }}
             >

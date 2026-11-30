@@ -581,8 +581,6 @@ export function MessengerPane({
         onGif={() => setShowGif(true)}
         onSticker={() => setShowStickers(true)}
         onVoice={() => {
-          sounds.tap();
-          haptics.light();
           setShowVoice(true);
         }}
       />

@@ -3,7 +3,6 @@
 import { Flame, Hash, MessageSquare, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { sounds } from "@/lib/sounds";
 import { initialOf } from "@/lib/utils";
 
 export interface PulseTrend {
@@ -63,7 +62,6 @@ export function CampusPulseSection({ trends, topDiscussions, onTopicClick }: Cam
                     key={item.topic + idx}
                     href={targetHref}
                     onClick={() => {
-                      sounds.tap();
                       if (onTopicClick) {
                         onTopicClick(cleanTag);
                       }

@@ -7,8 +7,6 @@ import { useEffect, useMemo, useState } from "react";
 import type { AcademicModule } from "@/db/schema/academic-resources";
 import { flattenModules } from "@/lib/academics/modules";
 import { getYoutubeEmbedInfo, isYoutubeUrl } from "@/lib/academics/youtube";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 
 interface AcademicWatchClientProps {
@@ -71,7 +69,7 @@ export function AcademicWatchClient({ resourceId, title, subjectCode, modules }:
           <div className="flex items-center gap-3 min-w-0">
             <Link
               href={`/academics/study-material/${resourceId}`}
-              onClick={() => sounds.tap()}
+
               className="flex size-8 items-center justify-center rounded-full border border-border/50 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shrink-0"
             >
               <ArrowLeft className="size-4" />
@@ -157,8 +155,6 @@ export function AcademicWatchClient({ resourceId, title, subjectCode, modules }:
                       key={att.id}
                       type="button"
                       onClick={() => {
-                        sounds.tap();
-                        haptics.light();
                         setActiveId(att.id);
                       }}
                       className={cn(

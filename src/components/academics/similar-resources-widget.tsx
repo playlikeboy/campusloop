@@ -6,7 +6,6 @@ import useSWR from "swr";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetcher } from "@/lib/api";
-import { sounds } from "@/lib/sounds";
 import { getAvatarUrl } from "@/lib/utils";
 
 interface SimilarResourcesWidgetProps {
@@ -95,7 +94,7 @@ export function SimilarResourcesWidget({ resourceId, subjectCode }: SimilarResou
             <Link
               key={item.id}
               href={`/academics/study-material/${item.id}`}
-              onClick={() => sounds.tap()}
+
               className="group rounded-2xl border border-border/40 bg-card/60 p-3.5 transition-ui hover:border-primary/35 hover:bg-card hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
             >
               <div className="flex items-start gap-3">

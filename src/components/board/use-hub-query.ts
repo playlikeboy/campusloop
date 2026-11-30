@@ -2,8 +2,6 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 
 /**
  * URL-backed state for the Campus board tabs (search, filters, page).
@@ -51,8 +49,6 @@ export function useHubQuery() {
   /** Sets one filter param; `fallback` (e.g. "all") removes it. */
   const setParam = useCallback(
     (key: string, value: string, fallback = "all") => {
-      sounds.tap();
-      haptics.light();
       updateUrl((params) => {
         if (value === fallback) params.delete(key);
         else params.set(key, value);

@@ -14,8 +14,6 @@ import type { Institution, UserProfile } from "@/db/schema";
 import { useScrollIsolation } from "@/hooks/use-scroll-isolation";
 import { trackFollow } from "@/lib/analytics/ga4";
 import { fetcher } from "@/lib/api";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 import { cn, initialOf } from "@/lib/utils";
 
 /** Campus apps and betas first; the full list lives on /products. */
@@ -238,8 +236,6 @@ export function RightSidebar({ className }: { className?: string } = {}) {
                 <button
                   type="button"
                   onClick={() => {
-                    sounds.tap();
-                    haptics.light();
                     setTrendsScope("CAMPUS");
                   }}
                   title="Campus Trends"
@@ -256,8 +252,6 @@ export function RightSidebar({ className }: { className?: string } = {}) {
                 <button
                   type="button"
                   onClick={() => {
-                    sounds.tap();
-                    haptics.light();
                     setTrendsScope("GLOBAL");
                   }}
                   title="Global Trends"

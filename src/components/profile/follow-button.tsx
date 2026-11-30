@@ -44,8 +44,10 @@ export function FollowButton({
     setIsFollowing(next);
     setIsPending(true);
     onChange?.(next);
-    haptics.light();
-    if (next) sounds.tap();
+    if (next) {
+      haptics.medium();
+      sounds.pop();
+    }
 
     try {
       const data = await apiRequest<FollowResponse>(

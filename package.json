@@ -25,7 +25,7 @@
 		"check:design:strict": "bun run scripts/check-design.ts --strict"
 	},
 	"dependencies": {
-		"@animateicons/react": "^0.4.3",
+		"@animateicons/react": "0.13.0",
 		"@base-ui/react": "^1.6.0",
 		"@hexclave/next": "^1.0.36",
 		"@neondatabase/serverless": "^1.1.0",

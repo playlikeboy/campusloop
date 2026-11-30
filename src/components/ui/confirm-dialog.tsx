@@ -3,6 +3,7 @@
 import { AlertTriangle, CheckCircle2, Info, Loader2, Trash2, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { usePresence } from "./use-presence";
 
 interface ConfirmDialogProps {
   isOpen: boolean;
@@ -29,7 +30,8 @@ export function ConfirmDialog({
   onClose,
   children,
 }: ConfirmDialogProps) {
-  if (!isOpen) return null;
+  const { mounted, state } = usePresence(isOpen);
+  if (!mounted) return null;
 
   const icons = {
     danger: <Trash2 className="size-5 text-destructive" />,
@@ -54,13 +56,15 @@ export function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay animate-in fade-in select-none"
+      data-state={state}
+      className="cl-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay select-none"
       onClick={() => {
         if (!isLoading) onClose();
       }}
     >
       <div
-        className="w-full max-w-md rounded-xl bg-surface-raised p-5 sm:p-6 shadow-lg space-y-4 animate-in zoom-in-95 duration-150"
+        data-state={state}
+        className="cl-panel w-full max-w-md rounded-xl bg-surface-raised p-5 sm:p-6 shadow-lg space-y-4"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">

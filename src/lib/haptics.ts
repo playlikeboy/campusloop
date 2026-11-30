@@ -1,15 +1,31 @@
 /**
  * CampusLoop Haptic Feedback Engine
- * Triggers native vibration patterns on mobile devices for tactile physical feedback.
+ *
+ * Short vibration patterns on devices that support `navigator.vibrate`
+ * (Android browsers and the Android apps; iOS Safari ignores it).
+ * - Honours the "campusloop_haptics" setting.
+ * - Skips calls before the first user gesture (Chrome blocks them and logs a
+ *   console warning) and while the tab is hidden.
+ * - Throttles rapid repeats so a burst of taps never becomes one long buzz.
+ * - Never throws.
+ *
+ * Use haptics for meaningful moments (like, send, success, error, destructive
+ * confirm). Ordinary buttons and links do not vibrate.
  */
 
+const STORAGE_KEY = "campusloop_haptics";
+const MIN_GAP_MS = 60;
+
 class HapticsEngine {
-  private enabled: boolean = true;
+  private enabled = true;
+  private last = 0;
 
   constructor() {
-    if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("campusloop_haptics");
-      this.enabled = stored !== "false";
+    if (typeof window === "undefined") return;
+    try {
+      this.enabled = window.localStorage.getItem(STORAGE_KEY) !== "false";
+    } catch {
+      this.enabled = true;
     }
   }
 
@@ -19,76 +35,63 @@ class HapticsEngine {
 
   public setEnabled(value: boolean) {
     this.enabled = value;
-    if (typeof window !== "undefined") {
-      localStorage.setItem("campusloop_haptics", value ? "true" : "false");
+    try {
+      window.localStorage.setItem(STORAGE_KEY, value ? "true" : "false");
+    } catch {
+      /* storage blocked */
     }
   }
 
-  private canVibrate(): boolean {
-    return this.enabled && typeof window !== "undefined" && typeof navigator.vibrate === "function";
+  private vibrate(pattern: number | number[]) {
+    try {
+      if (!this.enabled || typeof window === "undefined") return;
+      if (typeof navigator.vibrate !== "function") return;
+      if (document.visibilityState === "hidden") return;
+      const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } })
+        .userActivation;
+      if (ua && !ua.hasBeenActive) return;
+      const now = performance.now();
+      if (now - this.last < MIN_GAP_MS) return;
+      this.last = now;
+      navigator.vibrate(pattern);
+    } catch {
+      /* haptics are decoration; never break the UI */
+    }
   }
 
-  /**
-   * Ultra-light tap (for tabs, navigation, filter pills)
-   */
+  /** Ultra-light tick (selection changes, drag thresholds). */
   public light() {
-    if (this.canVibrate()) {
-      navigator.vibrate(10);
-    }
+    this.vibrate(8);
   }
 
-  /**
-   * Standard medium pulse (for heart like toggle)
-   */
+  /** Standard pulse (like toggle, follow). */
   public medium() {
-    if (this.canVibrate()) {
-      navigator.vibrate(25);
-    }
+    this.vibrate(18);
   }
 
-  /**
-   * Heartbeat rhythm (for double-tap heart pop)
-   */
+  /** Heartbeat rhythm (double-tap heart). */
   public heartbeat() {
-    if (this.canVibrate()) {
-      navigator.vibrate([15, 50, 20]);
-    }
+    this.vibrate([12, 60, 16]);
   }
 
-  /**
-   * Signature multi-phase pulse for Reposts
-   */
+  /** Signature pulse for reposts. */
   public repost() {
-    if (this.canVibrate()) {
-      navigator.vibrate([20, 35, 30, 45, 25]);
-    }
+    this.vibrate([14, 40, 22]);
   }
 
-  /**
-   * Success notification pulse (message sent, link copied)
-   */
+  /** Success pulse (message sent, link copied). */
   public success() {
-    if (this.canVibrate()) {
-      navigator.vibrate([25, 40, 25]);
-    }
+    this.vibrate([16, 50, 16]);
   }
 
-  /**
-   * Celebratory multi-burst (for matches and crush unlocks)
-   */
+  /** Celebratory burst (matches and crush unlocks). */
   public match() {
-    if (this.canVibrate()) {
-      navigator.vibrate([40, 60, 40, 80, 50]);
-    }
+    this.vibrate([30, 60, 30, 80, 40]);
   }
 
-  /**
-   * Heavy alert pulse (delete post, error warning)
-   */
+  /** Heavy pulse (destructive confirm). */
   public heavy() {
-    if (this.canVibrate()) {
-      navigator.vibrate(55);
-    }
+    this.vibrate(40);
   }
 
   /**
@@ -96,9 +99,7 @@ class HapticsEngine {
    * Distinct from `heavy()` so a refusal never feels like a confirmation.
    */
   public error() {
-    if (this.canVibrate()) {
-      navigator.vibrate([60, 50, 60]);
-    }
+    this.vibrate([45, 60, 45]);
   }
 }
 

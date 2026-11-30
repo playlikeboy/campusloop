@@ -7,8 +7,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { HousingListing } from "@/db/schema";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 import { cn, formatTimeAgo, getAvatarUrl } from "@/lib/utils";
 
 interface HousingCardProps {
@@ -52,8 +50,6 @@ export function HousingCard({ item, currentUserId, variant = "card" }: HousingCa
 
   function handleContact(e?: React.MouseEvent) {
     if (e) e.stopPropagation();
-    sounds.tap();
-    haptics.light();
     if (item.contactInfo) {
       navigator.clipboard.writeText(item.contactInfo);
       toast.success(`Owner contact copied: ${item.contactInfo}`);
@@ -64,8 +60,6 @@ export function HousingCard({ item, currentUserId, variant = "card" }: HousingCa
 
   function handleShare(e?: React.MouseEvent) {
     if (e) e.stopPropagation();
-    sounds.tap();
-    haptics.light();
 
     const baseUrl = typeof window !== "undefined" ? window.location.origin : "https://campusloop.space";
     const shareUrl = `${baseUrl}/housing?id=${item.id}`;

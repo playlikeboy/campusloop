@@ -4,8 +4,6 @@ import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { StoryAvatarItem } from "@/components/stories/story-avatar-item";
 import { useProfile } from "@/hooks/use-profile";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 import { formatTimeAgo, initialOf } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "./avatar";
 
@@ -54,8 +52,6 @@ export function StoryRing({ users }: StoryRingProps) {
   }
 
   function handleOpenStory(storyId: string) {
-    sounds.pop();
-    haptics.light();
     if (typeof window !== "undefined") {
       try {
         localStorage.setItem(`cl_seen_story_${storyId}`, "1");
@@ -67,8 +63,6 @@ export function StoryRing({ users }: StoryRingProps) {
   }
 
   function handleCreateStory() {
-    sounds.tap();
-    haptics.light();
     router.push("/stories/new");
   }
 

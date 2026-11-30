@@ -73,8 +73,6 @@ export function MarketplaceCard({ item, currentUserId, onDeleted, variant = "car
       return;
     }
 
-    sounds.tap();
-    haptics.light();
     setIsStartingChat(true);
 
     try {
@@ -130,8 +128,6 @@ export function MarketplaceCard({ item, currentUserId, onDeleted, variant = "car
     if (!isOwner || isDeleting) return;
     if (!confirm("Are you sure you want to delete this listing?")) return;
 
-    sounds.tap();
-    haptics.light();
     setIsDeleting(true);
 
     try {
@@ -149,8 +145,6 @@ export function MarketplaceCard({ item, currentUserId, onDeleted, variant = "car
 
   function handleShare(e?: React.MouseEvent) {
     if (e) e.stopPropagation();
-    sounds.tap();
-    haptics.light();
     const url = `${typeof window !== "undefined" ? window.location.origin : "https://campusloop.space"}/buy-and-sell?id=${item.id}`;
     if (navigator.share) {
       navigator

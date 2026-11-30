@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { GUEST_DOWNLOAD_LIMIT } from "@/lib/academic-download-limiter";
 import { trackAuthModalCta, trackAuthModalTrigger } from "@/lib/analytics/ga4";
-import { sounds } from "@/lib/sounds";
 
 interface AcademicAuthModalProps {
   isOpen: boolean;
@@ -79,7 +78,6 @@ export function AcademicAuthModal({
             <Link
               href={signInUrl}
               onClick={() => {
-                sounds.tap();
                 trackAuthModalCta(actionReason, "sign_in");
                 onClose();
               }}

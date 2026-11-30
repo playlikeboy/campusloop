@@ -7,7 +7,6 @@ import {
   useNotificationPreferences,
 } from "@/hooks/use-notification-preferences";
 import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 
 interface PreferenceRow {
@@ -40,8 +39,6 @@ export function NotificationPreferencesPanel() {
   const { preferences, isLoading, setPreference } = useNotificationPreferences();
 
   async function handleChange(key: keyof NotificationPreferenceSet, next: boolean) {
-    sounds.tap();
-    haptics.light();
     const ok = await setPreference(key, next);
     if (!ok) {
       haptics.error();

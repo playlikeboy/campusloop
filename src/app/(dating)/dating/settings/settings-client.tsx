@@ -12,7 +12,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { fetcher } from "@/lib/api";
 import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 
 type Prefs = {
   gender: "DEFAULT" | "MALE" | "FEMALE" | "ALL";
@@ -48,8 +47,6 @@ export function SettingsClient() {
 
   async function save(updates: Partial<Prefs>) {
     if (!prefs || !data) return;
-    sounds.tap();
-    haptics.light();
     void mutate({ ...data, preferences: { ...prefs, ...updates } }, { revalidate: false });
     try {
       const res = await fetch("/api/dating/preferences", {

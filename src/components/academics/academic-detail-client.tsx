@@ -110,7 +110,6 @@ export function AcademicDetailClient({
 
     if (userVote === action) return;
 
-    sounds.tap();
     haptics.medium();
 
     if (action === "UP") {
@@ -153,7 +152,6 @@ export function AcademicDetailClient({
       return;
     }
 
-    sounds.tap();
     haptics.success();
     setDownloads((d: number) => d + 1);
     trackAcademicDownload(resource, !currentUserId, downloadCheck.count);
@@ -194,8 +192,6 @@ export function AcademicDetailClient({
 
   // Share note link
   function handleShare() {
-    sounds.tap();
-    haptics.light();
     const canNativeShare = typeof navigator !== "undefined" && "share" in navigator;
     trackAcademicShare(resource.id, resource.subjectCode, canNativeShare ? "share_api" : "clipboard");
     const url = window.location.href;
@@ -223,7 +219,6 @@ export function AcademicDetailClient({
     }
 
     setIsSubmittingComment(true);
-    sounds.tap();
 
     try {
       const res = await fetch(`/api/academics/${resource.id}/comments`, {
@@ -256,7 +251,7 @@ export function AcademicDetailClient({
         <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
           <Link
             href="/academics"
-            onClick={() => sounds.tap()}
+
             className="inline-flex items-center gap-1.5 hover:text-foreground font-bold shrink-0 transition-colors group"
           >
             <div className="size-6 rounded-full bg-muted/60 group-hover:bg-muted flex items-center justify-center transition-colors">
@@ -283,8 +278,6 @@ export function AcademicDetailClient({
                 setIsAuthModalOpen(true);
                 return;
               }
-              sounds.tap();
-              haptics.light();
               setIsSaved(!isSaved);
               toast.success(isSaved ? "Removed from saved" : "Saved");
             }}

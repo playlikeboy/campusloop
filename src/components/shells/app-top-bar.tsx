@@ -1,9 +1,14 @@
 "use client";
 
-import { Bell, Menu, Plus, Search } from "lucide-react";
+import { BellIcon } from "@animateicons/react/lucide/bell-icon";
+import { MenuIcon } from "@animateicons/react/lucide/menu-icon";
+import { PlusIcon } from "@animateicons/react/lucide/plus-icon";
+import { SearchIcon } from "@animateicons/react/lucide/search-icon";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { SeasonLogoEmblem } from "@/components/seasons/season-logo-emblem";
+import { type IconHandle, useIconHandle } from "@/components/ui/animated-icon";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { ROUTES } from "@/constants/navigation";
 import type { ShellProfile } from "@/lib/server-cache";
@@ -35,9 +40,15 @@ export function AppTopBar({ profile, collegeName, isAdmin, canPost, onOpenDrawer
       ? getCollegeShortName({ name: collegeName }) || collegeName
       : null;
   const notificationsActive = isPathActive(pathname, ROUTES.notifications);
+  const menuIcon = useIconHandle();
+  const searchIcon = useIconHandle();
+  const desktopSearchIcon = useIconHandle();
+  const postIcon = useIconHandle();
+  const bellIcon = useIconHandle();
+  useRingOnNewNotification(unreadCount, bellIcon.ref);
 
   return (
-    <header className="sticky top-0 z-[var(--z-sticky-nav)] border-b border-border bg-surface">
+    <header className="sticky top-0 z-[var(--z-sticky-nav)] border-b border-border bg-surface pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex h-14 max-w-[var(--container)] items-center gap-1 px-[var(--gutter)] lg:h-16 lg:gap-2">
         <button
           type="button"
@@ -45,10 +56,11 @@ export function AppTopBar({ profile, collegeName, isAdmin, canPost, onOpenDrawer
             navPress();
             onOpenDrawer();
           }}
+          {...menuIcon.handlers}
           className={cn(iconButton, "-ml-2.5 lg:hidden")}
           aria-label="Open menu"
         >
-          <Menu className="size-5" />
+          <MenuIcon ref={menuIcon.ref} size={20} aria-hidden="true" />
         </button>
 
         <div className="flex min-w-0 items-center gap-2 lg:hidden">
@@ -65,10 +77,11 @@ export function AppTopBar({ profile, collegeName, isAdmin, canPost, onOpenDrawer
             navPress();
             onOpenSearch();
           }}
+          {...desktopSearchIcon.handlers}
           className="hidden h-11 w-full max-w-md items-center gap-2.5 rounded-full bg-surface-muted px-4 text-sm text-fg-subtle transition-ui hover:bg-surface-sunken hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:flex"
           aria-label="Search people, posts and colleges"
         >
-          <Search className="size-4 shrink-0" aria-hidden="true" />
+          <SearchIcon ref={desktopSearchIcon.ref} size={16} className="shrink-0" aria-hidden="true" />
           <span className="flex-1 text-left">Search people, posts, colleges</span>
           <kbd className="rounded-sm bg-surface px-1.5 py-0.5 font-mono text-xs text-fg-subtle">Ctrl K</kbd>
         </button>
@@ -80,10 +93,11 @@ export function AppTopBar({ profile, collegeName, isAdmin, canPost, onOpenDrawer
               navPress();
               onOpenSearch();
             }}
+            {...searchIcon.handlers}
             className={cn(iconButton, "lg:hidden")}
             aria-label="Search"
           >
-            <Search className="size-5" />
+            <SearchIcon ref={searchIcon.ref} size={20} aria-hidden="true" />
           </button>
 
           {/* On narrow phones the Post button takes this slot; points stay in the menu and on your profile. */}
@@ -97,9 +111,10 @@ export function AppTopBar({ profile, collegeName, isAdmin, canPost, onOpenDrawer
               prefetch
               onClick={navPress}
               aria-label="Create a post"
+              {...postIcon.handlers}
               className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand text-brand-fg transition-ui hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-95 lg:hidden"
             >
-              <Plus className="size-5" strokeWidth={2.5} aria-hidden="true" />
+              <PlusIcon ref={postIcon.ref} size={20} className="[&_svg]:[stroke-width:2.5]" aria-hidden="true" />
             </Link>
           )}
 
@@ -107,11 +122,12 @@ export function AppTopBar({ profile, collegeName, isAdmin, canPost, onOpenDrawer
             href={ROUTES.notifications}
             prefetch
             onClick={navPress}
+            {...bellIcon.handlers}
             className={cn(iconButton, notificationsActive && "bg-brand-subtle text-brand-text")}
             aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
             aria-current={notificationsActive ? "page" : undefined}
           >
-            <Bell className="size-5" />
+            <BellIcon ref={bellIcon.ref} size={20} aria-hidden="true" />
             {unreadCount > 0 && (
               <span
                 className="absolute right-1 top-1 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-brand px-1 text-[0.6875rem] font-bold tabular-nums leading-none text-brand-fg ring-2 ring-surface"
@@ -138,4 +154,13 @@ export function AppTopBar({ profile, collegeName, isAdmin, canPost, onOpenDrawer
       </div>
     </header>
   );
+}
+
+/** Ring the bell once when the unread count goes up (not on first load). */
+function useRingOnNewNotification(count: number, ref: React.RefObject<IconHandle | null>) {
+  const previous = useRef<number | null>(null);
+  useEffect(() => {
+    if (previous.current !== null && count > previous.current) ref.current?.startAnimation();
+    previous.current = count;
+  }, [count, ref]);
 }

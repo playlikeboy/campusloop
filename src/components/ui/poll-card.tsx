@@ -5,8 +5,6 @@ import { toast } from "sonner";
 import { PollSticker } from "@/components/ui/stickers/poll-sticker";
 import type { FeedPost } from "@/hooks/use-feed";
 import { trackVote } from "@/lib/analytics/ga4";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 
 interface PollCardProps {
   post: FeedPost;
@@ -20,8 +18,6 @@ export function PollCard({ post }: PollCardProps) {
 
   async function handleVote(optionId: string) {
     if (isLoading || hasVoted) return;
-    sounds.tap();
-    haptics.light();
 
     const before = options;
     setIsLoading(true);

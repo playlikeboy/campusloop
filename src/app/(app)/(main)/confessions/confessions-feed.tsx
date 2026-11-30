@@ -19,8 +19,6 @@ import { ConfessionsFeedSkeleton } from "@/components/ui/skeleton-card";
 import { type FeedPost, useFeed } from "@/hooks/use-feed";
 import { useProfile } from "@/hooks/use-profile";
 import { PREVIEW_POST_COUNT } from "@/lib/growth/constants";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 import { HomeTabs } from "../feeds/home-tabs";
 
 const CONFESSION_SORTS = [
@@ -110,16 +108,12 @@ export function ConfessionsFeed() {
   }, [loadMoreNode, isReachingEnd, isLoadingMore, setSize]);
 
   function handleScopeToggle(newScope: "CAMPUS" | "GLOBAL") {
-    sounds.tap();
-    haptics.light();
     const params = new URLSearchParams(searchParams.toString());
     params.set("scope", newScope);
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   }
 
   function handleSortChange(sortId: string) {
-    sounds.tap();
-    haptics.light();
     setCurrentSort(sortId);
     if (sortId === "random") {
       setRandomSeed((prev: number) => prev + 1);
@@ -130,8 +124,6 @@ export function ConfessionsFeed() {
   }
 
   function handleTagSelect(tag: string) {
-    sounds.tap();
-    haptics.light();
     const params = new URLSearchParams(searchParams.toString());
     if (tag) {
       params.set("tag", tag);

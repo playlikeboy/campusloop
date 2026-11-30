@@ -2,7 +2,6 @@ import { HexclaveProvider } from "@hexclave/next";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Suspense } from "react";
-import { Toaster } from "sonner";
 import { GoogleAnalyticsScripts, GoogleAnalyticsTracker } from "@/components/analytics/google-analytics";
 import { ReferralTracker } from "@/components/analytics/referral-tracker";
 import { SWRProvider } from "@/components/providers/swr-provider";
@@ -10,6 +9,7 @@ import { SeasonProvider } from "@/components/seasons/season-provider";
 import { PWAInstallBanner } from "@/components/pwa/pwa-install-banner";
 import { OfflineIndicator } from "@/components/ui/offline-indicator";
 import { RouteProgress } from "@/components/ui/route-progress";
+import { AppToaster, MotionProvider } from "@/components/ui/toaster";
 import { buildSeasonBootScript, buildSeasonCss } from "@/lib/seasons/css";
 import { organizationJsonLd, SITE_URL, websiteJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
@@ -283,9 +283,11 @@ export default function RootLayout({
             {/* Clip sideways overflow here, not on html/body: Android Chrome ignores clip on
                 the root and zooms the whole page out when one element is too wide.
                 clip (not hidden) keeps position: sticky working. */}
-            <div className="overflow-x-clip">{children}</div>
+            <div className="overflow-x-clip">
+              <MotionProvider>{children}</MotionProvider>
+            </div>
             <PWAInstallBanner />
-            <Toaster position="top-center" richColors />
+            <AppToaster />
             </SeasonProvider>
           </SWRProvider>
         </HexclaveProvider>

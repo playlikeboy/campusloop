@@ -3,8 +3,6 @@
 import { Archive, Menu, Search, Users2, X } from "lucide-react";
 import { Chip } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 
 export type InboxFilter = "ALL" | "UNREAD" | "GROUPS" | "CAMPUS" | "ARCHIVED";
 
@@ -47,8 +45,6 @@ export function ChatInboxHeader({
         <button
           type="button"
           onClick={() => {
-            sounds.tap();
-            haptics.light();
             window.dispatchEvent(new CustomEvent("campusloop_open_mobile_drawer"));
           }}
           className="-ml-1 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-fg transition-ui outline-none hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-ring"

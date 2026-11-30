@@ -12,8 +12,6 @@ import {
 import { AcademicFilterSheet } from "@/components/academics/academic-filter-sheet";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 
 export {
@@ -61,7 +59,6 @@ function PillSelect({
       <select
         value={value}
         onChange={(e) => {
-          sounds.tap();
           onChange(e.target.value);
         }}
         className={cn(
@@ -120,8 +117,6 @@ export function AcademicFilterBar(props: AcademicFilterBarProps) {
           icon={<SlidersHorizontal />}
           aria-haspopup="dialog"
           onClick={() => {
-            sounds.tap();
-            haptics.light();
             setSheetOpen(true);
           }}
         >
@@ -133,7 +128,6 @@ export function AcademicFilterBar(props: AcademicFilterBarProps) {
               key={s.id}
               selected={semester === s.id}
               onClick={() => {
-                sounds.tap();
                 onSemesterChange(semester === s.id ? "all" : s.id);
               }}
             >
@@ -193,8 +187,6 @@ export function AcademicFilterBar(props: AcademicFilterBarProps) {
               variant="ghost"
               size="sm"
               onClick={() => {
-                sounds.tap();
-                haptics.light();
                 onReset();
               }}
             >
@@ -205,7 +197,6 @@ export function AcademicFilterBar(props: AcademicFilterBarProps) {
             variant="ghost"
             size="sm"
             onClick={() => {
-              sounds.tap();
               onOpenCourseModal();
             }}
           >

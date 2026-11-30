@@ -14,83 +14,77 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 
-export {
-  Bell as AnimateBell,
-  BellRing as AnimateBellRing,
-  Bookmark as AnimateBookmark,
-  BookOpen as AnimateBookOpen,
-  Calendar as AnimateCalendar,
-  Check as AnimateCheck,
-  CheckCheck as AnimateCheckCheck,
-  Compass as AnimateCompass,
-  Download as AnimateDownload,
-  FileText as AnimateFileText,
-  Flame as AnimateFlame,
-  Folder as AnimateFolder,
-  Heart as AnimateHeart,
-  House as AnimateHouse,
-  Image as AnimateImage,
-  Lock as AnimateLock,
-  LogOut as AnimateLogOut,
-  MapPin as AnimateMapPin,
-  Menu as AnimateMenu,
-  MessageCircle as AnimateMessageCircle,
-  MessageSquare as AnimateMessageSquare,
-  Mic as AnimateMic,
-  Moon as AnimateMoon,
-  Package as AnimatePackage,
-  Paperclip as AnimatePaperclip,
-  Pause as AnimatePause,
-  Phone as AnimatePhone,
-  Play as AnimatePlay,
-  Plus as AnimatePlus,
-  RefreshCw as AnimateRefreshCw,
-  Repeat as AnimateRepeat,
-  Repeat2 as AnimateRepeat2,
-  Save as AnimateSave,
-  Search as AnimateSearch,
-  Send as AnimateSend,
-  Settings as AnimateSettings,
-  Share as AnimateShare,
-  ShieldCheck as AnimateShieldCheck,
-  ShoppingBag as AnimateShoppingBag,
-  ShoppingCart as AnimateShoppingCart,
-  SlidersHorizontal as AnimateSlidersHorizontal,
-  Sparkles as AnimateSparkles,
-  Star as AnimateStar,
-  Store as AnimateStore,
-  Sun as AnimateSun,
-  ThumbsUp as AnimateThumbsUp,
-  Trash as AnimateTrash,
-  Trash2 as AnimateTrash2,
-  TrendingUp as AnimateTrendingUp,
-  Upload as AnimateUpload,
-  User as AnimateUser,
-  Users as AnimateUsers,
-  Utensils as AnimateUtensils,
-  Video as AnimateVideo,
-  Volume2 as AnimateVolume2,
-  VolumeX as AnimateVolumeX,
-  X as AnimateX,
-  Zap as AnimateZap,
-} from "@animateicons/react/lucide";
-// Export direct high-performance animated SVG icons from @animateicons/react/lucide
-export {
-  GraduationCap as AnimateGraduationCap,
-  Smile as AnimateSmile,
-} from "lucide-react";
-
-// Backward-compatible Animated* aliases
-export {
-  Lock as AnimatedLock,
-  Settings as AnimatedSettings,
-  ShieldCheck as AnimatedShieldCheck,
-  User as AnimatedUser,
-  Bell as AnimatedBell,
-  Heart as AnimatedHeart,
-  Image as AnimatedImage,
-  Zap as AnimatedZap,
-} from "@animateicons/react/lucide";
+// Animated SVG icons from @animateicons/react (0.13). Deep per-icon imports so a
+// page only compiles the icons it uses, not the 1,000-icon barrel.
+export { BellIcon as AnimateBell } from "@animateicons/react/lucide/bell-icon";
+export { BellRingIcon as AnimateBellRing } from "@animateicons/react/lucide/bell-ring-icon";
+export { BookmarkIcon as AnimateBookmark } from "@animateicons/react/lucide/bookmark-icon";
+export { BookOpenIcon as AnimateBookOpen } from "@animateicons/react/lucide/book-open-icon";
+export { CalendarIcon as AnimateCalendar } from "@animateicons/react/lucide/calendar-icon";
+export { CheckIcon as AnimateCheck } from "@animateicons/react/lucide/check-icon";
+export { CheckCheckIcon as AnimateCheckCheck } from "@animateicons/react/lucide/check-check-icon";
+export { CompassIcon as AnimateCompass } from "@animateicons/react/lucide/compass-icon";
+export { DownloadIcon as AnimateDownload } from "@animateicons/react/lucide/download-icon";
+export { FileTextIcon as AnimateFileText } from "@animateicons/react/lucide/file-text-icon";
+export { FlameIcon as AnimateFlame } from "@animateicons/react/lucide/flame-icon";
+export { FolderIcon as AnimateFolder } from "@animateicons/react/lucide/folder-icon";
+export { HeartIcon as AnimateHeart } from "@animateicons/react/lucide/heart-icon";
+export { HouseIcon as AnimateHouse } from "@animateicons/react/lucide/house-icon";
+export { ImageIcon as AnimateImage } from "@animateicons/react/lucide/image-icon";
+export { LockIcon as AnimateLock } from "@animateicons/react/lucide/lock-icon";
+export { LogOutIcon as AnimateLogOut } from "@animateicons/react/lucide/log-out-icon";
+export { MapPinIcon as AnimateMapPin } from "@animateicons/react/lucide/map-pin-icon";
+export { MenuIcon as AnimateMenu } from "@animateicons/react/lucide/menu-icon";
+export { MessageCircleIcon as AnimateMessageCircle } from "@animateicons/react/lucide/message-circle-icon";
+export { MessageSquareIcon as AnimateMessageSquare } from "@animateicons/react/lucide/message-square-icon";
+export { MicIcon as AnimateMic } from "@animateicons/react/lucide/mic-icon";
+export { MoonIcon as AnimateMoon } from "@animateicons/react/lucide/moon-icon";
+export { PackageIcon as AnimatePackage } from "@animateicons/react/lucide/package-icon";
+export { PaperclipIcon as AnimatePaperclip } from "@animateicons/react/lucide/paperclip-icon";
+export { PauseIcon as AnimatePause } from "@animateicons/react/lucide/pause-icon";
+export { PhoneIcon as AnimatePhone } from "@animateicons/react/lucide/phone-icon";
+export { PlayIcon as AnimatePlay } from "@animateicons/react/lucide/play-icon";
+export { PlusIcon as AnimatePlus } from "@animateicons/react/lucide/plus-icon";
+export { RefreshCwIcon as AnimateRefreshCw } from "@animateicons/react/lucide/refresh-cw-icon";
+export { RepeatIcon as AnimateRepeat } from "@animateicons/react/lucide/repeat-icon";
+export { Repeat2Icon as AnimateRepeat2 } from "@animateicons/react/lucide/repeat-2-icon";
+export { SaveIcon as AnimateSave } from "@animateicons/react/lucide/save-icon";
+export { SearchIcon as AnimateSearch } from "@animateicons/react/lucide/search-icon";
+export { SendIcon as AnimateSend } from "@animateicons/react/lucide/send-icon";
+export { SettingsIcon as AnimateSettings } from "@animateicons/react/lucide/settings-icon";
+export { ShareIcon as AnimateShare } from "@animateicons/react/lucide/share-icon";
+export { ShieldCheckIcon as AnimateShieldCheck } from "@animateicons/react/lucide/shield-check-icon";
+export { ShoppingBagIcon as AnimateShoppingBag } from "@animateicons/react/lucide/shopping-bag-icon";
+export { ShoppingCartIcon as AnimateShoppingCart } from "@animateicons/react/lucide/shopping-cart-icon";
+export { SlidersHorizontalIcon as AnimateSlidersHorizontal } from "@animateicons/react/lucide/sliders-horizontal-icon";
+export { SparklesIcon as AnimateSparkles } from "@animateicons/react/lucide/sparkles-icon";
+export { StarIcon as AnimateStar } from "@animateicons/react/lucide/star-icon";
+export { StoreIcon as AnimateStore } from "@animateicons/react/lucide/store-icon";
+export { SunIcon as AnimateSun } from "@animateicons/react/lucide/sun-icon";
+export { ThumbsUpIcon as AnimateThumbsUp } from "@animateicons/react/lucide/thumbs-up-icon";
+export { TrashIcon as AnimateTrash } from "@animateicons/react/lucide/trash-icon";
+export { Trash2Icon as AnimateTrash2 } from "@animateicons/react/lucide/trash-2-icon";
+export { TrendingUpIcon as AnimateTrendingUp } from "@animateicons/react/lucide/trending-up-icon";
+export { UploadIcon as AnimateUpload } from "@animateicons/react/lucide/upload-icon";
+export { UserIcon as AnimateUser } from "@animateicons/react/lucide/user-icon";
+export { UsersIcon as AnimateUsers } from "@animateicons/react/lucide/users-icon";
+export { UtensilsIcon as AnimateUtensils } from "@animateicons/react/lucide/utensils-icon";
+export { VideoIcon as AnimateVideo } from "@animateicons/react/lucide/video-icon";
+export { Volume2Icon as AnimateVolume2 } from "@animateicons/react/lucide/volume-2-icon";
+export { VolumeXIcon as AnimateVolumeX } from "@animateicons/react/lucide/volume-x-icon";
+export { XIcon as AnimateX } from "@animateicons/react/lucide/x-icon";
+export { ZapIcon as AnimateZap } from "@animateicons/react/lucide/zap-icon";
+export { GraduationCapIcon as AnimateGraduationCap } from "@animateicons/react/lucide/graduation-cap-icon";
+export { LockIcon as AnimatedLock } from "@animateicons/react/lucide/lock-icon";
+export { SettingsIcon as AnimatedSettings } from "@animateicons/react/lucide/settings-icon";
+export { ShieldCheckIcon as AnimatedShieldCheck } from "@animateicons/react/lucide/shield-check-icon";
+export { UserIcon as AnimatedUser } from "@animateicons/react/lucide/user-icon";
+export { BellIcon as AnimatedBell } from "@animateicons/react/lucide/bell-icon";
+export { HeartIcon as AnimatedHeart } from "@animateicons/react/lucide/heart-icon";
+export { ImageIcon as AnimatedImage } from "@animateicons/react/lucide/image-icon";
+export { ZapIcon as AnimatedZap } from "@animateicons/react/lucide/zap-icon";
+// No animated version in @animateicons/react: lucide, animated through AnimatedIcon.
+export { Smile as AnimateSmile } from "lucide-react";
 
 /**
  * Matches `IconHandle` from @animateicons/react, so call sites are portable.
@@ -276,10 +270,21 @@ export const AnimatedIcon = forwardRef<IconHandle, AnimatedIconProps>(function A
         if (animateOnHover) stop();
         onBlur?.(event as never);
       }}
-      className={cn("inline-flex items-center justify-center", className)}
+      className={cn(
+        "inline-flex items-center justify-center",
+        // CSS beats the stroke-width attribute, so lucide and @animateicons icons
+        // (whose stroke is fixed at 2) both honour strokeWidth.
+        strokeWidth !== undefined && "[&_svg]:[stroke-width:var(--icon-stroke)]",
+        className
+      )}
       {...(rest as Record<string, unknown>)}
+      style={
+        strokeWidth !== undefined
+          ? ({ ...(rest.style as object), "--icon-stroke": strokeWidth } as React.CSSProperties)
+          : rest.style
+      }
     >
-      <Icon size={size} strokeWidth={strokeWidth} className={iconClassName} />
+      <Icon size={size} className={iconClassName} />
     </motion.span>
   );
 });

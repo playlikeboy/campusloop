@@ -292,8 +292,6 @@ export function AcademicPdfViewer({
 
   // Handle zoom controls
   function handleZoom(direction: "in" | "out" | "reset") {
-    sounds.tap();
-    haptics.light();
     if (direction === "in") {
       setZoomLevel((prev) => Math.min(prev + 20, 200));
     } else if (direction === "out") {
@@ -306,7 +304,6 @@ export function AcademicPdfViewer({
 
   // Toggle fullscreen
   function toggleFullscreen() {
-    sounds.tap();
     haptics.medium();
 
     if (!isFullscreen) {
@@ -421,8 +418,6 @@ export function AcademicPdfViewer({
                 key={att.id || idx}
                 type="button"
                 onClick={() => {
-                  sounds.tap();
-                  haptics.light();
                   setActiveAttachmentIdx(idx);
                   setIsLoading(true);
                   toast.info(`Switched to: ${att.title || `Document ${idx + 1}`}`);
@@ -490,7 +485,6 @@ export function AcademicPdfViewer({
           <button
             type="button"
             onClick={() => {
-              sounds.tap();
               haptics.medium();
               window.open(chatGptUrl, "_blank", "noopener,noreferrer");
             }}
@@ -504,7 +498,6 @@ export function AcademicPdfViewer({
           <button
             type="button"
             onClick={() => {
-              sounds.tap();
               haptics.medium();
               window.open(claudeUrl, "_blank", "noopener,noreferrer");
             }}
@@ -520,7 +513,6 @@ export function AcademicPdfViewer({
             <button
               type="button"
               onClick={() => {
-                sounds.tap();
                 haptics.medium();
                 onOpenPlayer(currentAttachment, safeIdx);
               }}
@@ -538,7 +530,6 @@ export function AcademicPdfViewer({
               <button
                 type="button"
                 onClick={() => {
-                  sounds.tap();
                   setFolderViewMode("grid");
                   toast.info("Grid view");
                 }}
@@ -556,7 +547,6 @@ export function AcademicPdfViewer({
               <button
                 type="button"
                 onClick={() => {
-                  sounds.tap();
                   setFolderViewMode("list");
                   toast.info("List view");
                 }}
@@ -579,8 +569,6 @@ export function AcademicPdfViewer({
             <button
               type="button"
               onClick={() => {
-                sounds.tap();
-                haptics.light();
                 setIsLoading(true);
                 setViewerEngine((e) => (e === "google" ? "native" : "google"));
                 toast.info(
@@ -631,8 +619,6 @@ export function AcademicPdfViewer({
           <button
             type="button"
             onClick={() => {
-              sounds.tap();
-              haptics.light();
               setIsNightMode(!isNightMode);
               toast.info(isNightMode ? "Reader night mode off" : "Night reading on");
             }}
@@ -653,8 +639,6 @@ export function AcademicPdfViewer({
             <button
               type="button"
               onClick={() => {
-                sounds.tap();
-                haptics.light();
                 setRotation((r) => (r + 90) % 360);
               }}
               className="hidden sm:flex p-1.5 rounded-full border border-border/50 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"

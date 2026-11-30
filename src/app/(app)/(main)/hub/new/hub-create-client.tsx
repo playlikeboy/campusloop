@@ -118,8 +118,6 @@ export function HubCreateClient({ initialType = "lost_found" }: HubCreateClientP
     }
 
     setIsSubmitting(true);
-    sounds.tap();
-    haptics.light();
 
     try {
       const res = await fetch("/api/communities/hub/create", {
@@ -173,8 +171,6 @@ export function HubCreateClient({ initialType = "lost_found" }: HubCreateClientP
                   icon={<Icon />}
                   onSelectedChange={() => {
                     setHubType(cat.id);
-                    sounds.tap();
-                    haptics.light();
                   }}
                 >
                   {cat.label}

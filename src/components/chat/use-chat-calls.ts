@@ -4,7 +4,6 @@ import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import { useSmartInterval } from "@/hooks/use-smart-interval";
 import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 
 export type CallType = "audio" | "video";
 
@@ -63,7 +62,6 @@ export function useChatCalls({
   const startCall = useCallback(
     async (type: CallType, partner: CallPartner) => {
       if (!conversationId || !receiverId) return;
-      sounds.tap();
       haptics.medium();
       try {
         const res = await fetch("/api/calls", {

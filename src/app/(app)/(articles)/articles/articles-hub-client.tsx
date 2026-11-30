@@ -15,7 +15,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { ArticleCategoryGroupKey, ArticleFeedTab } from "@/constants/articles";
 import { fetcher } from "@/lib/api";
 import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 
 interface ArticlesHubClientProps {
@@ -94,31 +93,24 @@ export function ArticlesHubClient({ initialArticles = [], initialProfile = null 
   );
 
   function handleTabChange(tab: ArticleFeedTab) {
-    sounds.tap();
-    haptics.light();
     setActiveTab(tab);
     setPage(1);
     updateUrlParams({ tab });
   }
 
   function handleCategoryChange(catKey: string) {
-    sounds.tap();
-    haptics.light();
     setSelectedCategory(catKey);
     setPage(1);
     updateUrlParams({ category: catKey });
   }
 
   function handleClearTag() {
-    sounds.tap();
     setActiveTag("");
     setPage(1);
     updateUrlParams({ tag: "" });
   }
 
   function handleScopeChange(nextScope: "CAMPUS" | "GLOBAL") {
-    sounds.tap();
-    haptics.light();
     updateUrlParams({ scope: nextScope });
   }
 
@@ -220,7 +212,6 @@ export function ArticlesHubClient({ initialArticles = [], initialProfile = null 
 
   async function handleRefresh() {
     setIsRefreshing(true);
-    sounds.tap();
     haptics.medium();
     await mutate();
     setPage(1);
@@ -298,8 +289,6 @@ export function ArticlesHubClient({ initialArticles = [], initialProfile = null 
             onClearTag={handleClearTag}
             selectedGroup={selectedGroup}
             onGroupChange={(group) => {
-              sounds.tap();
-              haptics.light();
               setSelectedGroup(group);
             }}
             selectedCategory={selectedCategory}

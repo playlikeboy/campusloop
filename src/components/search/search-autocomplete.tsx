@@ -17,9 +17,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import useSWR from "swr";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { fetcher } from "@/lib/api";
-import { haptics } from "@/lib/haptics";
 import type { SearchSuggestionItem, SearchSuggestionsResponse } from "@/lib/search/types";
-import { sounds } from "@/lib/sounds";
 import { cn, initialOf } from "@/lib/utils";
 
 const SEARCH_IDEAS = ["placements", "hackathons", "hostel", "exam notes", "coding club", "night canteen"];
@@ -164,8 +162,6 @@ export function SearchAutocomplete({
   }
 
   function handleSelect(item: SearchSuggestionItem) {
-    sounds.tap();
-    haptics.light();
     saveRecentSearch(item.text);
     setIsOpen(false);
     setSelectedIndex(-1);
@@ -190,8 +186,6 @@ export function SearchAutocomplete({
   }
 
   function handleInsertText(text: string) {
-    sounds.tap();
-    haptics.light();
     updateQuery(text);
     inputRef.current?.focus();
   }
@@ -206,7 +200,6 @@ export function SearchAutocomplete({
     const query = inputValue.trim();
     if (!query) return;
 
-    sounds.tap();
     saveRecentSearch(query);
     setIsOpen(false);
 
