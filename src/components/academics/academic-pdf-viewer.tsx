@@ -147,6 +147,9 @@ export function AcademicPdfViewer({
 
   const isMultisim = rawUrl.toLowerCase().endsWith(".ms14") || title.toLowerCase().includes("multisim");
   const isDirectPdf = rawUrl.toLowerCase().includes(".pdf");
+  // CampusLoop R2 serves PDFs inline with byte-range support, so use the browser's native viewer instead of Google's preview-size-limited service.
+  const isCampusLoopR2Pdf = isDirectPdf && /\/api\/files\/r2\//i.test(rawUrl);
+  const effectiveViewerEngine = isCampusLoopR2Pdf ? "native" : viewerEngine;
   const isOfficeDoc = /\.(docx?|pptx?|xlsx?)$/i.test(rawUrl);
 
   // AI Study URLs
@@ -217,11 +220,11 @@ export function AcademicPdfViewer({
     // send Content-Disposition: attachment, which causes the browser to immediately auto-download
     // the file if placed directly into an <iframe>. Routing through Google Docs Viewer renders the PDF
     // safely inside the iframe as an in-browser preview without triggering an automatic file download!
-    if (viewerEngine === "native" && isDirectPdf && !rawUrl.includes("raw.githubusercontent.com")) {
+    if (effectiveViewerEngine === "native" && isDirectPdf && !rawUrl.includes("raw.githubusercontent.com")) {
       return `${rawUrl}#toolbar=1&navpanes=1&scrollbar=1&view=FitH`;
     }
 
-    if (viewerEngine === "google" || isOfficeDoc || isDirectPdf) {
+    if (effectiveViewerEngine === "google" || isOfficeDoc || isDirectPdf) {
       // Google Docs Viewer API: renders PDFs, PPTs, DOCs cleanly server-side without auto-downloads or x-frame blocks
       return `https://docs.google.com/viewer?url=${encodeURIComponent(rawUrl)}&embedded=true`;
     }
@@ -242,7 +245,7 @@ export function AcademicPdfViewer({
     isHtmlAttachment,
     isGoogleSites,
     isGenericWebSite,
-    viewerEngine,
+    effectiveViewerEngine,
     isOfficeDoc,
     isDirectPdf,
   ]);
@@ -572,7 +575,7 @@ export function AcademicPdfViewer({
           )}
 
           {/* Viewer Engine Switcher (for direct PDFs/Docs) */}
-          {!isGoogleDrive && !isYoutube && !isGoogleSites && isDirectPdf && (
+          {!isGoogleDrive && !isYoutube && !isGoogleSites && isDirectPdf && !isCampusLoopR2Pdf && (
             <button
               type="button"
               onClick={() => {
@@ -884,7 +887,7 @@ export function AcademicPdfViewer({
                   <p className="text-xs text-muted-foreground">
                     {isDriveFolder
                       ? "Google Drive folder"
-                      : viewerEngine === "google" || isGoogleDrive
+                      : effectiveViewerEngine === "google" || isGoogleDrive
                         ? "Preview"
                         : "Native PDF Viewer"}
                   </p>
