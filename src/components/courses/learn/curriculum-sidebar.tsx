@@ -17,6 +17,8 @@ interface Props {
   completed: Set<string>;
   onToggleComplete: (lectureId: string, done: boolean) => void;
   onClose?: () => void;
+  /** Keep mobile curriculum in the page scroll area; desktop uses its own panel scroller. */
+  scrollable?: boolean;
 }
 
 /** Course content list: sections, lectures and a done checkbox per lecture. */
@@ -27,6 +29,7 @@ export function CurriculumSidebar({
   completed,
   onToggleComplete,
   onClose,
+  scrollable = true,
 }: Props) {
   const currentSection = sections.find((s) => s.lectures.some((l) => l.id === currentId))?.id;
   const [open, setOpen] = useState<Set<string>>(new Set(currentSection ? [currentSection] : []));
@@ -46,7 +49,7 @@ export function CurriculumSidebar({
     });
 
   return (
-    <div className="flex h-full flex-col bg-surface">
+    <div className={cn("flex flex-col bg-surface", scrollable && "h-full")}>
       <div className="flex h-14 shrink-0 items-center justify-between px-4">
         <h2 className="text-base font-bold text-fg">Course content</h2>
         {onClose && (
@@ -55,7 +58,7 @@ export function CurriculumSidebar({
           </Button>
         )}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div className={cn(scrollable ? "min-h-0 flex-1 overflow-y-auto overscroll-contain" : "w-full")}>
         {sections.map((s) => {
           const isOpen = open.has(s.id);
           const done = s.lectures.filter((l) => completed.has(l.id)).length;

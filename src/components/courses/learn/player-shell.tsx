@@ -154,7 +154,7 @@ export function PlayerShell({
   ];
 
   return (
-    <div className="flex h-dvh flex-col bg-bg text-fg">
+    <div className="flex h-dvh min-h-0 flex-col overflow-hidden bg-bg text-fg">
       <PlayerHeader
         slug={slug}
         title={course.title}
@@ -168,8 +168,8 @@ export function PlayerShell({
       />
       {showKeys && <ShortcutsHelp />}
 
-      <div className="flex min-h-0 flex-1">
-        <main className="min-w-0 flex-1 overflow-y-auto">
+      <div className="flex min-h-0 flex-1 overflow-hidden">
+        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-y-contain" style={{ WebkitOverflowScrolling: "touch", touchAction: "pan-y" }}>
           {/* Phones: the video stays pinned at the top while the lecture list scrolls under it. */}
           <div className={stickyMedia ? "z-20 max-lg:sticky max-lg:top-0" : undefined}>
             <LectureMedia
@@ -231,6 +231,7 @@ export function PlayerShell({
                   currentId={lecture.id}
                   completed={completed}
                   onToggleComplete={setDone}
+                  scrollable={false}
                 />
               </TabsContent>
               <TabsContent value="overview">
