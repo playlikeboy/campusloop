@@ -65,6 +65,18 @@ export function articleWordCount(content: string): number {
 }
 
 /**
+ * Drops a first-line Markdown heading that only repeats the article title,
+ * because the page already shows the title as its h1.
+ */
+export function stripLeadingTitle(markdown: string, title: string): string {
+  const norm = (v: string) => v.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const body = markdown.replace(/^\s+/, "");
+  const match = /^#{1,3}\s+(.+?)\s*#*\s*(?:\n|$)/.exec(body);
+  if (!match || !norm(title) || norm(match[1]) !== norm(title)) return markdown;
+  return body.slice(match[0].length).replace(/^\s+/, "");
+}
+
+/**
  * Splits Markdown just before the third `## ` heading, so a box can sit at the
  * end of the second section. Returns null when there are fewer than three h2s.
  * Headings inside fenced blocks are ignored.

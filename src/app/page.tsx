@@ -13,7 +13,7 @@ import { buildMetadata, SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
 
 const DESCRIPTION =
-  "A social app for Indian college students. Confessions, polls, events, clubs and notes from your own college. Join free with your college email.";
+  "A social app for Indian college students. Confessions, polls, events, clubs and notes from your own college. Join free, then verify as a student.";
 
 const base = buildMetadata({
   title: "CampusLoop: Your campus. Only your campus.",

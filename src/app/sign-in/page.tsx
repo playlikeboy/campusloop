@@ -9,7 +9,7 @@ import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
   title: "Sign in",
-  description: "Sign in to CampusLoop with the college email you joined with.",
+  description: "Sign in to CampusLoop with the email you joined with.",
   path: "/sign-in",
   noindex: true,
 });

@@ -33,7 +33,7 @@ export const metadata: Metadata = {
 const WHY = [
   {
     title: "Know who's a real student",
-    body: "Every token says whether the person signed up with a verified college email. Gate student discounts, hackathons or campus-only features without collecting ID cards.",
+    body: "Every token says whether the person is a verified student. Gate student discounts, hackathons or campus-only features without collecting ID cards.",
   },
   {
     title: "One tap for students",
@@ -57,7 +57,7 @@ const FAQ = [
   ],
   [
     "How do I know someone is a verified student?",
-    "Request the student scope and read the student_verified claim from the id_token or /oauth/userinfo. It is true only for accounts verified with a college email.",
+    "Request the student scope and read the student_verified claim from the id_token or /oauth/userinfo. It is true only for accounts verified as students, with a college email or the GitHub Student Developer Pack.",
   ],
   [
     "Can I get the student's college or email?",
@@ -147,12 +147,14 @@ export default function DevelopersPage() {
                   alt="Continue with CampusLoop button, light"
                   width={280}
                   height={48}
+                  className="h-auto max-w-full"
                 />
                 <img
                   src="/oauth/button-dark.svg"
                   alt="Continue with CampusLoop button, dark"
                   width={280}
                   height={48}
+                  className="h-auto max-w-full"
                 />
               </div>
               <figcaption className="mt-4 text-sm text-fg-muted">
@@ -253,7 +255,7 @@ export default function DevelopersPage() {
                 <a
                   key={r.id}
                   href={`#${r.id}`}
-                  className="inline-flex h-9 items-center rounded-full bg-surface-muted px-3.5 text-sm font-medium text-fg transition-ui hover:bg-surface-sunken"
+                  className="inline-flex min-h-10 items-center rounded-full bg-surface-muted px-3.5 py-2 text-sm font-medium leading-snug text-fg transition-ui hover:bg-surface-sunken"
                 >
                   {r.title.split(" (")[0]}
                 </a>

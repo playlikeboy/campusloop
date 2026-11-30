@@ -7,7 +7,7 @@ export const START_AND_SOCIAL: GuideEntry[] = [
     slug: "getting-started",
     title: "Getting started",
     summary:
-      "Join CampusLoop with your college email, finish a short onboarding, and land in your campus feed.",
+      "Join CampusLoop with any email, finish a short onboarding, and land in your campus feed.",
     category: "Start here",
     audiences: ["Students", "Investors"],
     routes: [
@@ -16,15 +16,15 @@ export const START_AND_SOCIAL: GuideEntry[] = [
       { path: "/colleges", label: "Find your college" },
     ],
     purpose:
-      "CampusLoop is a verified, student-only network for Indian colleges. Verification at the door is what makes everything else (honest confessions, safe matching, real marketplace sellers) work.",
+      "CampusLoop is a campus network for Indian colleges. Anyone can join, and students verify to get the green tick. The tick is what makes everything else (honest confessions, safe matching, real marketplace sellers) work.",
     whyUse: [
-      "Everyone you meet is a verified student, so there are no outsiders, coaching spam or fake profiles.",
+      "Verified students carry a green tick, so you can tell who really studies at your college.",
       "One app replaces dozens of college WhatsApp groups, notice boards and shared drives.",
       "Your campus is the default scope, with all of India one tap away.",
     ],
     howToUse: [
       "Open campusloop.space and tap Join free.",
-      "Sign up with your college email (for example name@college.ac.in) and confirm the code sent to it.",
+      "Sign up with any email. Use your college email (for example name@college.ac.in) to get the green tick straight away.",
       "In onboarding, pick your college, course, branch, year and a few interests. These tune your feed, notes and matches.",
       "Set a display name, username and photo. You can change them later in Settings.",
       "You land on /feeds. Use the bottom bar on mobile (Home, Colleges, Post, Chat, Dating) or the sidebar on desktop.",
@@ -53,7 +53,7 @@ export const START_AND_SOCIAL: GuideEntry[] = [
       "Your college email is used only for verification and account recovery. It is never shown to other students.",
     ],
     investorAngle:
-      "College email verification is hard to copy: only real students get in, which makes Campus Match, buying and selling, and anonymous posts safe enough to use.",
+      "Student verification is hard to copy: the green tick marks real students, which makes Campus Match, buying and selling, and anonymous posts safe enough to use.",
     faq: [
       {
         q: "Do I need a college email?",

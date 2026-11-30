@@ -25,7 +25,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getCategoryMeta } from "@/constants/articles";
 import { type Byline, EDITORIAL_BIO } from "@/lib/articles/byline";
-import { splitAfterSecondSection } from "@/lib/articles/seo";
+import { splitAfterSecondSection, stripLeadingTitle } from "@/lib/articles/seo";
 
 export type { InBodyLink };
 
@@ -134,7 +134,9 @@ export function ArticleReaderClient({
         college,
         href: byline?.path ?? (handle ? `/@${handle}` : undefined),
       };
-  const bodyParts = inBodyLinks.length > 0 ? splitAfterSecondSection(article.content) : null;
+  // The h1 already shows the title; many bodies open with the same line as a heading.
+  const body = stripLeadingTitle(article.content, article.title);
+  const bodyParts = inBodyLinks.length > 0 ? splitAfterSecondSection(body) : null;
 
   const date = new Date(article.publishedAt || article.createdAt);
   const dateLabel = date.toLocaleDateString("en-IN", { month: "long", day: "numeric", year: "numeric" });
@@ -208,7 +210,7 @@ export function ArticleReaderClient({
           <div>
             <ArticleListenButton title={article.title} content={article.content} />
           </div>
-          <ArticleToc content={article.content} />
+          <ArticleToc content={body} />
         </div>
 
         <div className="max-w-[68ch] text-fg">
@@ -219,7 +221,7 @@ export function ArticleReaderClient({
               <MarkdownContent content={bodyParts[1]} autoEmbed className="text-lg leading-[1.7]" />
             </>
           ) : (
-            <MarkdownContent content={article.content} autoEmbed className="text-lg leading-[1.7]" />
+            <MarkdownContent content={body} autoEmbed className="text-lg leading-[1.7]" />
           )}
         </div>
 

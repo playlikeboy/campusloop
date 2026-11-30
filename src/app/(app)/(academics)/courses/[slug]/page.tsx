@@ -127,13 +127,13 @@ export default async function CourseLandingPage({ params }: Props) {
           >
             {c.category}
           </Link>
-          <span className="text-muted-foreground/40">/</span>
-          <span className="truncate max-w-[200px] text-foreground font-medium sm:max-w-md">{c.title}</span>
+          <span className="hidden text-muted-foreground/40 sm:inline">/</span>
+          <span className="hidden max-w-md truncate font-medium text-foreground sm:inline">{c.title}</span>
         </nav>
         <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-primary">{c.category}</p>
-            <h1 className="mt-1 text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl">
+            <h1 className="mt-1 text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl">
               {c.title}
             </h1>
             {c.subtitle && <p className="mt-2 text-lg text-muted-foreground">{c.subtitle}</p>}

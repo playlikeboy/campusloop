@@ -131,11 +131,11 @@ export default async function AboutPage() {
           <h2 id="features" className="text-3xl text-fg md:text-4xl">
             What's inside
           </h2>
-          <div className="mt-8 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 divide-y divide-border rounded-lg border border-border bg-surface">
             {FEATURE_GROUPS.map((group) => (
-              <div key={group.id}>
-                <h3 className="font-sans text-sm font-semibold text-fg-subtle">{group.group}</h3>
-                <ul className="mt-3 space-y-1">
+              <div key={group.id} className="grid gap-x-8 gap-y-2 p-5 sm:p-6 md:grid-cols-[9rem_minmax(0,1fr)]">
+                <h3 className="font-sans text-base font-semibold text-fg md:pt-2">{group.group}</h3>
+                <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
                   {group.items.map((item) => (
                     <li key={item.href}>
                       <Link

@@ -668,3 +668,104 @@
     padding-inline: 0;
   }
 }
+
+/* ───────────────────────── Seasons (start) ─────────────────────────
+   Everything seasonal lives in this one block. Season colours themselves are
+   generated from src/constants/seasons.ts by the root layout; this block only
+   holds the season-only tokens (their off-season defaults), their Tailwind
+   names, and the decoration layer. */
+@theme inline {
+  --color-season-accent: var(--season-accent);
+  --color-season-accent-fg: var(--season-accent-fg);
+  --color-season-accent-text: var(--season-accent-text);
+  --color-season-glow: var(--season-glow);
+  --color-season-field: var(--season-field);
+  --color-season-field-fg: var(--season-field-fg);
+  --color-season-field-muted: var(--season-field-muted);
+}
+
+/* Feed banner the visitor dismissed: hidden before first paint by the boot script. */
+html[data-season-banner="off"] .season-banner {
+  display: none;
+}
+
+/* Decoration layer: fixed, never takes a tap, under sticky bars and modals.
+   Only transform and opacity animate. */
+.season-fx {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-raised);
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.season-fx > i {
+  position: absolute;
+  top: 0;
+  left: var(--x, 50%);
+  display: block;
+  opacity: var(--o, 0.5);
+  background: var(--season-fx);
+  transform: translate3d(0, -12vh, 0);
+  animation: season-fall var(--d, 20s) linear var(--delay, 0s) infinite;
+  will-change: transform;
+}
+/* Soft-edged flakes: a hard disc reads as a notification dot. */
+.season-fx[data-kind="snow"] > i {
+  width: calc(6px * var(--s, 1));
+  height: calc(6px * var(--s, 1));
+  border-radius: var(--radius-full);
+  background: radial-gradient(circle, var(--season-fx) 0%, var(--season-fx) 35%, transparent 72%);
+}
+/* Slow rain seen through street light: thin streaks, slightly slanted. */
+.season-fx[data-kind="neon-rain"] {
+  inset: -12% -8%;
+  rotate: 9deg;
+}
+.season-fx[data-kind="neon-rain"] > i {
+  width: 1.5px;
+  height: calc(56px * var(--s, 1));
+  border-radius: var(--radius-full);
+  background: linear-gradient(to bottom, transparent, var(--c, var(--season-fx)));
+}
+.season-fx[data-kind="confetti"] > i {
+  width: calc(8px * var(--s, 1));
+  height: calc(8px * var(--s, 1));
+  border-radius: 3px;
+  background: var(--c, var(--season-fx));
+}
+.season-fx > i[data-c="2"] {
+  --c: var(--season-accent);
+}
+.season-fx > i[data-c="3"] {
+  --c: var(--season-glow);
+}
+@keyframes season-fall {
+  from {
+    transform: translate3d(0, -12vh, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(var(--drift, 0px), 124vh, 0) rotate(var(--spin, 0deg));
+  }
+}
+html[data-season-fx="off"] .season-fx {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .season-fx {
+    display: none;
+  }
+}
+
+/* Off-season defaults for the season-only tokens. Keep this rule last in the block. */
+:root {
+  --season-accent: var(--brand);
+  --season-accent-fg: var(--brand-fg);
+  --season-accent-text: var(--brand-text);
+  --season-glow: var(--y-500);
+  --season-field: var(--b-800);
+  --season-field-fg: var(--n-0);
+  --season-field-muted: var(--b-200);
+  --season-fx: var(--brand);
+}
+/* ───────────────────────── Seasons (end) ───────────────────────── */

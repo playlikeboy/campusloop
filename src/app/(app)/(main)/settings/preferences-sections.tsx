@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { SEASON_STORAGE } from "@/constants/seasons";
 import { haptics } from "@/lib/haptics";
 import { sounds } from "@/lib/sounds";
 import { SettingsRow, SettingsSection, SwitchRow, useLocalPref } from "./settings-ui";
@@ -138,6 +139,7 @@ export function AppSection() {
     "never",
   ] as const);
   const [reducedMotion, setReducedMotion] = useBoolPref("campusloop_reduced_motion", false);
+  const [seasonFx, setSeasonFx] = useLocalPref(SEASON_STORAGE.effects, "on", ["on", "off"] as const);
 
   useEffect(() => {
     try {
@@ -207,6 +209,17 @@ export function AppSection() {
           ]}
         />
       </SettingsRow>
+      <SwitchRow
+        label="Seasonal effects"
+        description="Snow and other moving decoration during a season. Season colours stay."
+        checked={seasonFx === "on"}
+        onChange={(v) => {
+          setSeasonFx(v ? "on" : "off");
+          // The decoration layer reads this attribute (see the Seasons block in globals.css).
+          if (v) document.documentElement.removeAttribute("data-season-fx");
+          else document.documentElement.setAttribute("data-season-fx", "off");
+        }}
+      />
       <SwitchRow
         label="Reduce motion"
         description="Fewer animations."

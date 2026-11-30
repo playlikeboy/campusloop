@@ -10,7 +10,7 @@ import { JsonLd } from "@/lib/seo/json-ld-script";
 export const metadata = buildMetadata({
   title: "Investors",
   description:
-    "CampusLoop is a student-only app for Indian colleges, started at BIT Mesra. The problem, the product, how it makes money and how it grows.",
+    "CampusLoop is a social app for Indian college students, started at BIT Mesra. The problem, the product, how it makes money and how it grows.",
   path: "/investors",
 });
 

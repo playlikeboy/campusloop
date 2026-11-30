@@ -18,14 +18,14 @@ export function DocsJoinBand({ signedIn, title, body, href, label }: DocsJoinBan
         <div className="max-w-md">
           <h2 className="text-3xl text-story-field-fg sm:text-4xl">{title ?? "See it on your campus"}</h2>
           <p className="mt-2 text-base text-story-field-muted">
-            {body ?? "Only students from your college can join. Sign up with your college email."}
+            {body ?? "Join free with any email. Verify as a student to get the green tick."}
           </p>
         </div>
         <Link
           href={href ?? (signedIn ? "/feeds" : "/sign-up")}
           className="sticker sticker-tilt-r cl-interactive inline-flex h-13 shrink-0 items-center gap-2 rounded-full px-6 text-base font-semibold transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-story-field-fg focus-visible:ring-offset-2 focus-visible:ring-offset-story-field"
         >
-          {label ?? (signedIn ? "Open your feed" : "Join with college email")}
+          {label ?? (signedIn ? "Open your feed" : "Join free")}
           <ArrowRight aria-hidden className="size-4" />
         </Link>
       </div>

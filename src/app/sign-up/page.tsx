@@ -10,7 +10,7 @@ import { buildMetadata } from "@/lib/seo";
 export const metadata: Metadata = buildMetadata({
   title: "Join CampusLoop",
   description:
-    "Create your free CampusLoop account with your college email and see what students at your college are posting.",
+    "Create your free CampusLoop account with any email and see what students at your college are posting.",
   path: "/sign-up",
 });
 

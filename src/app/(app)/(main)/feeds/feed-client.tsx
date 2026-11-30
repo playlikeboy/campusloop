@@ -13,6 +13,7 @@ import { FeedCaughtUpCard, FeedEmptyState, FeedErrorState } from "@/components/f
 import { LocationOptInCard } from "@/components/geo/location-opt-in-card";
 import { SignupWallCard } from "@/components/growth/signup-wall-card";
 import { SocialProofChips } from "@/components/growth/social-proof-chips";
+import { SeasonBanner } from "@/components/seasons/season-banner";
 import { Button } from "@/components/ui/button";
 import { FeedCard } from "@/components/ui/feed-card";
 import { InlineCommunitiesWidget } from "@/components/ui/inline-feed-widgets";
@@ -228,6 +229,8 @@ export function FeedClient({ forcedType }: { forcedType?: string }) {
           />
 
           {!forcedType && <HomeTabs active="feed" className="border-b border-border" />}
+
+          {!forcedType && <SeasonBanner className="border-b border-border" />}
 
           {!signedOut && <SocialProofChips className="border-b border-border" />}
 

@@ -7,6 +7,7 @@ import {
   isArticleIndexable,
   parsePageParam,
   splitAfterSecondSection,
+  stripLeadingTitle,
 } from "./seo";
 
 describe("seo_status and redirect mapping", () => {
@@ -81,5 +82,18 @@ describe("pagination params", () => {
   it("author pages canonicalise like category pages", () => {
     expect(authorPagePath("asha")).toBe("/authors/asha");
     expect(authorPagePath("asha", 2)).toBe("/authors/asha/page/2");
+  });
+});
+
+describe("stripLeadingTitle", () => {
+  it("drops a first heading that repeats the title", () => {
+    expect(stripLeadingTitle("## Careers After MEd: A Guide\n\nIntro", "Careers after MEd - a guide")).toBe("Intro");
+    expect(stripLeadingTitle("\n# Title\nBody", "Title")).toBe("Body");
+  });
+
+  it("keeps any other first heading and plain openings", () => {
+    expect(stripLeadingTitle("## Something else\nBody", "Title")).toBe("## Something else\nBody");
+    expect(stripLeadingTitle("Title\n## One", "Title")).toBe("Title\n## One");
+    expect(stripLeadingTitle("## Title and more\nBody", "Title")).toBe("## Title and more\nBody");
   });
 });

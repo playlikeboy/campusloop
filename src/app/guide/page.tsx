@@ -99,9 +99,9 @@ export default function GuideHubPage() {
       </div>
       <CTABand
         title="Try it on your campus."
-        lede="Join with your college email. It takes a minute."
+        lede="Join with any email. It takes a minute."
         primaryHref="/sign-up"
-        primaryLabel="Join with college email"
+        primaryLabel="Join free"
         secondaryHref="/colleges"
         secondaryLabel="Find your college"
       />

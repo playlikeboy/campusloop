@@ -1,5 +1,6 @@
-import { AppWindow, Globe, Smartphone, Zap } from "lucide-react";
+import { AppWindow, Check, Globe, Zap } from "lucide-react";
 import Link from "next/link";
+import { PageIntro } from "@/components/marketing/page-hero";
 import { MarketingShell } from "@/components/shells/marketing-shell";
 import { breadcrumbJsonLd, buildMetadata, SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
@@ -86,69 +87,72 @@ export default function DownloadPage() {
           breadcrumbJsonLd([{ name: "Android app", path: "/download" }]),
         ]}
       />
-      <div className="mx-auto w-full max-w-2xl px-4 py-12 sm:py-16">
-        <p className="flex items-center gap-2 text-sm font-semibold text-brand-text">
-          <Smartphone className="size-4" aria-hidden /> Android beta
-        </p>
-        <h1 className="mt-2 font-display text-4xl leading-tight text-fg sm:text-5xl">CampusLoop on your phone</h1>
-        <p className="mt-4 text-lg text-fg-muted">
-          We are testing three Android apps and want to know which one you like. Install one, or all of them: they are
-          separate apps and sit side by side on your phone. All are early, so you may hit a rough edge. Tell us when you do.
-        </p>
+      <div className="mx-auto w-full max-w-3xl px-[var(--gutter)] py-12 sm:py-16">
+        <PageIntro
+          title="CampusLoop on your phone"
+          lede="Three Android betas, all free. Install one or all of them: they sit side by side on your phone. They are early, so tell us when something breaks."
+        />
 
-        <ul aria-label="Android betas" className="mt-8 grid gap-4 sm:grid-cols-2">
-          {BETAS.map((beta) => {
-            const Icon = beta.icon;
-            const titleId = `beta-${beta.variant}`;
-            return (
-              <li key={beta.variant} className="flex sm:odd:last:col-span-2">
-                <article
-                  aria-labelledby={titleId}
-                  className="flex w-full flex-col rounded-lg border border-border bg-surface p-5"
-                >
-                  <span className="flex size-10 items-center justify-center rounded-full bg-brand-subtle text-brand-text">
-                    <Icon className="size-5" aria-hidden />
-                  </span>
-                  <h2 id={titleId} className="mt-3 font-sans text-xl font-semibold text-fg">
-                    {beta.name}
-                  </h2>
-                  <p className="mt-2 text-sm text-fg-muted">{beta.summary}</p>
-                  <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-fg-muted">
-                    {beta.points.map((point) => (
-                      <li key={point}>{point}</li>
-                    ))}
-                  </ul>
-                  <div className="mt-auto pt-5">
-                    <ApkDownloadButton variant={beta.variant} label={beta.cta} />
-                    <p className="mt-2 text-xs text-fg-muted">{beta.file}. Android only. Free.</p>
-                  </div>
-                </article>
-              </li>
-            );
-          })}
-        </ul>
+        <section aria-labelledby="betas-title" className="mt-10">
+          <h2 id="betas-title" className="text-2xl text-fg">
+            Pick an app
+          </h2>
+          <ul className="mt-4 divide-y divide-border rounded-lg border border-border bg-surface">
+            {BETAS.map((beta) => {
+              const Icon = beta.icon;
+              const titleId = `beta-${beta.variant}`;
+              return (
+                <li key={beta.variant}>
+                  <article aria-labelledby={titleId} className="flex flex-col gap-4 p-5 sm:flex-row sm:gap-5 sm:p-6">
+                    <span className="flex size-12 shrink-0 items-center justify-center rounded-lg border border-brand-subtle-border bg-brand-subtle text-brand-text">
+                      <Icon className="size-6" aria-hidden />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <h3 id={titleId} className="text-xl text-fg">
+                        {beta.name}
+                      </h3>
+                      <p className="mt-1 max-w-prose text-sm text-fg-muted">{beta.summary}</p>
+                      <ul className="mt-3 space-y-1.5">
+                        {beta.points.map((point) => (
+                          <li key={point} className="flex items-start gap-1.5 text-sm text-fg-muted">
+                            <Check className="mt-0.5 size-4 shrink-0 text-brand-text" aria-hidden />
+                            {point}
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="mt-4">
+                        <ApkDownloadButton variant={beta.variant} label={beta.cta} />
+                        <p className="mt-2 text-xs text-fg-subtle">{beta.file} · Android only</p>
+                      </div>
+                    </div>
+                  </article>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
 
         <section aria-labelledby="install-title" className="mt-12">
-          <h2 id="install-title" className="font-sans text-xl font-semibold text-fg">
+          <h2 id="install-title" className="text-2xl text-fg">
             How to install
           </h2>
-          <ol className="mt-4 space-y-4">
+          <ol className="mt-4 divide-y divide-border rounded-lg border border-border bg-surface">
             {STEPS.map((step, i) => (
-              <li key={step.title} className="flex gap-4 rounded-lg border border-border bg-surface p-4">
+              <li key={step.title} className="flex gap-4 p-5 sm:p-6">
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-subtle font-semibold tabular-nums text-brand-text">
                   {i + 1}
                 </span>
-                <div>
-                  <h3 className="font-semibold text-fg">{step.title}</h3>
-                  <p className="mt-1 text-sm text-fg-muted">{step.body}</p>
+                <div className="min-w-0">
+                  <h3 className="font-sans text-base font-semibold text-fg">{step.title}</h3>
+                  <p className="mt-1 text-sm text-fg-muted [overflow-wrap:anywhere]">{step.body}</p>
                 </div>
               </li>
             ))}
           </ol>
         </section>
 
-        <section aria-labelledby="iphone-title" className="mt-12 rounded-lg border border-border bg-surface-muted p-4">
-          <h2 id="iphone-title" className="font-semibold text-fg">
+        <section aria-labelledby="iphone-title" className="mt-12 rounded-lg bg-surface-muted p-5 sm:p-6">
+          <h2 id="iphone-title" className="font-sans text-base font-semibold text-fg">
             On an iPhone?
           </h2>
           <p className="mt-1 text-sm text-fg-muted">

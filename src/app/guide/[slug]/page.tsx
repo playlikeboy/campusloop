@@ -68,9 +68,9 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
       </div>
       <CTABand
         title={`Try ${g.title} on your campus.`}
-        lede="Free for students."
+        lede="Free, with any email."
         primaryHref="/sign-up"
-        primaryLabel="Join with college email"
+        primaryLabel="Join free"
         secondaryHref="/guide"
         secondaryLabel="All guides"
       />

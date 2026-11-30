@@ -3,6 +3,7 @@
 import { Bell, Menu, Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { SeasonLogoEmblem } from "@/components/seasons/season-logo-emblem";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { ROUTES } from "@/constants/navigation";
 import type { ShellProfile } from "@/lib/server-cache";
@@ -51,7 +52,10 @@ export function AppTopBar({ profile, collegeName, isAdmin, canPost, onOpenDrawer
         </button>
 
         <div className="flex min-w-0 items-center gap-2 lg:hidden">
-          <BrandLogo href={ROUTES.home} size="sm" />
+          <span className="relative inline-flex shrink-0">
+            <BrandLogo href={ROUTES.home} size="sm" />
+            <SeasonLogoEmblem size="sm" />
+          </span>
           {campus && <span className="hidden truncate text-sm text-fg-muted sm:inline">{campus}</span>}
         </div>
 

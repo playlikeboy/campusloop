@@ -36,6 +36,7 @@ import {
   Settings,
   ShieldAlert,
   ShieldCheck,
+  Snowflake,
   Terminal,
   TrendingUp,
   User,
@@ -352,6 +353,13 @@ export const ADMIN_NAV_SECTIONS: { title: string; items: AdminNavItem[] }[] = [
         icon: ShieldCheck,
         desc: "What unverified members can do, and verified counts",
         keywords: ["verify", "verified", "gmail", "trust", "github", "permissions"],
+      },
+      {
+        href: "/admin/seasons",
+        label: "Seasons",
+        icon: Snowflake,
+        desc: "Seasonal look, decoration and challenges: Auto, Off or Force",
+        keywords: ["season", "theme", "winter", "snow", "challenges", "decoration"],
       },
       {
         href: "/admin/colleges",

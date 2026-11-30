@@ -6,9 +6,12 @@ import { Toaster } from "sonner";
 import { GoogleAnalyticsScripts, GoogleAnalyticsTracker } from "@/components/analytics/google-analytics";
 import { ReferralTracker } from "@/components/analytics/referral-tracker";
 import { SWRProvider } from "@/components/providers/swr-provider";
+import { SeasonProvider } from "@/components/seasons/season-provider";
 import { PWAInstallBanner } from "@/components/pwa/pwa-install-banner";
 import { OfflineIndicator } from "@/components/ui/offline-indicator";
 import { RouteProgress } from "@/components/ui/route-progress";
+import { buildSeasonBootScript, buildSeasonCss } from "@/lib/seasons/css";
+import { getServerSeason } from "@/lib/seasons/server";
 import { organizationJsonLd, SITE_URL, websiteJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
 import { hexclaveServerApp } from "@/hexclave/server";
@@ -168,15 +171,23 @@ export const metadata: Metadata = {
     : {}),
 };
 
-export default function RootLayout({
+// Built once per server start: the registry is static.
+const SEASON_CSS = buildSeasonCss();
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Admin setting (cached) + today's India date. Never throws; falls back to "by date".
+  const { setting, season, now } = await getServerSeason();
+
   return (
     <html
       lang="en"
       data-scroll-behavior="smooth"
+      // The boot script below may correct this before paint (suppressHydrationWarning covers it).
+      data-season={season?.id}
       className={`font-sans antialiased ${bricolage.variable} ${figtree.variable} ${devanagari.variable} ${jetbrainsMono.variable}`}
       style={{
         ["--font-body" as string]:
@@ -223,6 +234,13 @@ export default function RootLayout({
         <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://api.dicebear.com" />
         <link rel="dns-prefetch" href="https://images.unsplash.com" />
+        {/* Season colours for every season in src/constants/seasons.ts, scoped by html[data-season]. */}
+        <style id="season-themes" dangerouslySetInnerHTML={{ __html: SEASON_CSS }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: buildSeasonBootScript(setting, { allowQueryPreview: process.env.NODE_ENV === "development" }),
+          }}
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -257,6 +275,7 @@ export default function RootLayout({
         <GoogleAnalyticsScripts />
         <HexclaveProvider app={hexclaveServerApp}>
           <SWRProvider>
+            <SeasonProvider seasonId={season?.id ?? null} now={now}>
             <Suspense fallback={null}>
               <ReferralTracker />
               <GoogleAnalyticsTracker />
@@ -269,6 +288,7 @@ export default function RootLayout({
             <div className="overflow-x-clip">{children}</div>
             <PWAInstallBanner />
             <Toaster position="top-center" richColors />
+            </SeasonProvider>
           </SWRProvider>
         </HexclaveProvider>
       </body>

@@ -21,7 +21,7 @@ export function LandingSafety() {
             id="safety-title"
             className="mt-6 max-w-[12ch] text-balance text-[length:var(--text-display-s)] leading-none"
           >
-            Only students from your college
+            Know who is a real student
           </h2>
         </div>
         <div className="lg:col-span-7">

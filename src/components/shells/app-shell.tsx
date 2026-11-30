@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { MobileDrawer } from "@/components/navigation/mobile-drawer";
 import { PreviewModeBanner } from "@/components/preview/preview-mode-banner";
+import { SeasonDecoration } from "@/components/seasons/season-decoration";
 import { TrustProvider } from "@/components/trust/trust-provider";
 import { GlobalSearchModal } from "@/components/search/global-search-modal";
 import { ROUTES } from "@/constants/navigation";
@@ -159,6 +160,7 @@ export function AppChrome({ topBar = "full", children, trust, ...server }: AppCh
       />
       <AppBottomNav restricted={!profile} username={profile?.username} />
       <GlobalSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+      <SeasonDecoration />
     </TrustProvider>
   );
 }

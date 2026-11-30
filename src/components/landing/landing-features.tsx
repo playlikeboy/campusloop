@@ -98,7 +98,7 @@ function Panel({
               id={`${id}-title`}
               className={cn(
                 "sticker-caption text-balance",
-                lead ? "max-w-[11ch] text-5xl sm:text-6xl" : "max-w-[12ch] text-4xl"
+                lead ? "max-w-[11ch] text-4xl sm:text-6xl" : "max-w-[12ch] text-4xl"
               )}
             >
               {title}

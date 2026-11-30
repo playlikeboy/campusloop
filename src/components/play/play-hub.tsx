@@ -2,6 +2,7 @@ import { Award, Brain, ChevronRight, Gamepad2, Laugh, type LucideIcon, Split, Sw
 import Link from "next/link";
 import { HomeTabs } from "@/app/(app)/(main)/feeds/home-tabs";
 import { GameGrid } from "@/components/games/game-ui";
+import { SeasonCard } from "@/components/seasons/season-card";
 import { Button } from "@/components/ui/button";
 import { Sticker } from "@/components/ui/stickers";
 import { PLAY_ROUTES } from "@/constants/play";
@@ -81,6 +82,7 @@ export function PlayHub({ data, featuredGames = [], gameCountLabel = "1,000+" }:
       <div className="mx-auto w-full max-w-2xl space-y-6 pb-10">
         <HomeTabs active="play" className="px-0 pt-3" />
         <PlayHeader backHref={null} title="Play" description="Games with your campus are almost ready. Check back soon." />
+        <SeasonCard />
         <FreeGames games={featuredGames} countLabel={gameCountLabel} />
       </div>
     );
@@ -112,6 +114,8 @@ export function PlayHub({ data, featuredGames = [], gameCountLabel = "1,000+" }:
           </Button>
         }
       />
+
+      <SeasonCard />
 
       <Sticker pop className="space-y-3 p-5">
         <div className="flex items-center gap-2 text-brand-text">

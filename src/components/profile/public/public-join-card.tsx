@@ -8,10 +8,10 @@ export function PublicJoinCard({ username }: { username: string }) {
   return (
     <QuestionSticker prompt={`Want to talk to @${username}?`}>
       <div className="space-y-3">
-        <p className="text-sm text-fg">Join with your college email to follow, message and see your campus feed.</p>
+        <p className="text-sm text-fg">Join free to follow, message and see your campus feed.</p>
         <div className="flex flex-col gap-2">
           <Button asChild>
-            <Link href={`/join?mode=signup&returnUrl=${returnUrl}`}>Join with college email</Link>
+            <Link href={`/join?mode=signup&returnUrl=${returnUrl}`}>Join free</Link>
           </Button>
           <Button asChild variant="ghost">
             <Link href={`/join?mode=signin&returnUrl=${returnUrl}`}>I already have an account</Link>

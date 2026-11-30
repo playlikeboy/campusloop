@@ -81,7 +81,7 @@ export function MarketingMobileMenu({ links, isAuthenticated = false }: Marketin
             ) : (
               <>
                 <Link href="/sign-up" className={primaryButton}>
-                  Join with college email
+                  Join free
                 </Link>
                 <Link
                   href="/sign-in"
