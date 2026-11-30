@@ -11,7 +11,6 @@ import { PWAInstallBanner } from "@/components/pwa/pwa-install-banner";
 import { OfflineIndicator } from "@/components/ui/offline-indicator";
 import { RouteProgress } from "@/components/ui/route-progress";
 import { buildSeasonBootScript, buildSeasonCss } from "@/lib/seasons/css";
-import { getServerSeason } from "@/lib/seasons/server";
 import { organizationJsonLd, SITE_URL, websiteJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
 import { hexclaveServerApp } from "@/hexclave/server";
@@ -174,20 +173,19 @@ export const metadata: Metadata = {
 // Built once per server start: the registry is static.
 const SEASON_CSS = buildSeasonCss();
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Admin setting (cached) + today's India date. Never throws; falls back to "by date".
-  const { setting, season, now } = await getServerSeason();
+  // No season lookup here: this layout wraps static pages, and a database read made them all
+  // revalidate and hang. The boot script picks the season by date before first paint, and
+  // SeasonProvider applies the admin setting from /api/season.
 
   return (
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      // The boot script below may correct this before paint (suppressHydrationWarning covers it).
-      data-season={season?.id}
       className={`font-sans antialiased ${bricolage.variable} ${figtree.variable} ${devanagari.variable} ${jetbrainsMono.variable}`}
       style={{
         ["--font-body" as string]:
@@ -238,7 +236,7 @@ export default async function RootLayout({
         <style id="season-themes" dangerouslySetInnerHTML={{ __html: SEASON_CSS }} />
         <script
           dangerouslySetInnerHTML={{
-            __html: buildSeasonBootScript(setting, { allowQueryPreview: process.env.NODE_ENV === "development" }),
+            __html: buildSeasonBootScript("auto", { allowQueryPreview: process.env.NODE_ENV === "development" }),
           }}
         />
         <script
@@ -275,7 +273,7 @@ export default async function RootLayout({
         <GoogleAnalyticsScripts />
         <HexclaveProvider app={hexclaveServerApp}>
           <SWRProvider>
-            <SeasonProvider seasonId={season?.id ?? null} now={now}>
+            <SeasonProvider seasonId={null} now={0}>
             <Suspense fallback={null}>
               <ReferralTracker />
               <GoogleAnalyticsTracker />

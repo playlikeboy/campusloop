@@ -66,6 +66,7 @@ export function buildSeasonBootScript(
   const mode = setting === "off" || setting === "auto" || windows.some((w) => w[0] === setting) ? setting : "auto";
   return (
     `(function(){try{var d=document.documentElement,S=${JSON.stringify(windows)},m=${JSON.stringify(mode)},id="",i,p=null;` +
+    `try{var a=localStorage.getItem(${JSON.stringify(SEASON_STORAGE.admin)});if(a==="off"||a==="auto"){m=a}else if(a){for(i=0;i<S.length;i++){if(S[i][0]===a)m=a}}}catch(_){}` +
     `if(m==="auto"){var n=Date.now();for(i=0;i<S.length;i++){if(n>=S[i][1]&&n<S[i][2]){id=S[i][0];break}}}else if(m!=="off"){id=m}` +
     `try{p=localStorage.getItem(${JSON.stringify(SEASON_STORAGE.preview)})}catch(_){}` +
     (allowQueryPreview ? `var q=new URLSearchParams(location.search).get("season");if(q)p=q;` : "") +

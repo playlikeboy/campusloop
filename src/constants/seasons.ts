@@ -608,4 +608,8 @@ export const SEASON_STORAGE = {
   bannerPrefix: "cl_season_banner_",
   /** Season id (or "off") an admin is previewing in this browser. */
   preview: "cl_season_preview",
+  /** The admin setting ("auto", "off" or a season id), copied from /api/season for the boot script. */
+  admin: "cl_season_admin",
+  /** When the admin setting was last fetched (ms). */
+  adminFetchedAt: "cl_season_admin_at",
 } as const;
