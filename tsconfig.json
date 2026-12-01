@@ -43,6 +43,7 @@
   ],
   "exclude": [
     "node_modules",
+    "mcp",
     ".open-next",
     ".next/dev",
     "**/*.test.ts",

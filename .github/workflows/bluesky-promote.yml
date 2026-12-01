@@ -1,0 +1,56 @@
+name: Bluesky promote
+
+# Three runs a day: thank people who engaged, follow back new followers and
+# share one CampusLoop page (see mcp/bluesky/src/promote-core.ts).
+on:
+  schedule:
+    # 09:30, 14:30 and 20:30 Asia/Kolkata
+    - cron: "0 4 * * *"
+    - cron: "0 9 * * *"
+    - cron: "0 15 * * *"
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "Force a page kind (articles, events, games, colleges, academics, season)"
+        required: false
+      dry_run:
+        description: "Dry run (1 = only print)"
+        required: false
+        default: "0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: campusloop-bluesky-promote
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+      BLUESKY_PASSWORD: ${{ secrets.BLUESKY_PASSWORD }}
+      DRY_RUN: ${{ github.event.inputs.dry_run || '0' }}
+      KIND: ${{ github.event.inputs.kind }}
+    defaults:
+      run:
+        working-directory: mcp/bluesky
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Check configuration
+        run: |
+          if [ -z "$BLUESKY_HANDLE" ] || [ -z "$BLUESKY_PASSWORD" ]; then
+            echo "::error::Configure BLUESKY_HANDLE and BLUESKY_PASSWORD in repository Actions secrets."
+            exit 1
+          fi
+      - run: bun install --frozen-lockfile
+      - name: Run promoter
+        run: |
+          if [ -n "$KIND" ]; then
+            bun src/promote.ts --kind="$KIND"
+          else
+            bun src/promote.ts
+          fi

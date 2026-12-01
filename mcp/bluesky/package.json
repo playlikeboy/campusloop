@@ -1,0 +1,24 @@
+{
+  "name": "@campusloop/bluesky-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Bluesky MCP server and scheduled promoter for CampusLoop",
+  "bin": {
+    "campusloop-bluesky-mcp": "src/index.ts"
+  },
+  "scripts": {
+    "start": "bun src/index.ts",
+    "promote": "bun src/promote.ts",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@atproto/api": "^0.32.11",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.0.2"
+  }
+}
