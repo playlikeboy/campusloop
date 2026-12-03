@@ -108,7 +108,8 @@ function buildText(kind: Kind, title: string, description: string, link: string,
   // 300-grapheme limit: keep the link and tags, trim the description to fit.
   const fixed = `${head}\n\n\n\n${link}\n${tags}`;
   const room = 290 - [...fixed].length;
-  let desc = description.replace(/\s+/g, " ").trim();
+  // "@college.edu" in a description would turn into a broken @mention.
+  let desc = description.replace(/\s+/g, " ").replace(/@(?=\S)/g, "").trim();
   if (room < 20) desc = "";
   else if ([...desc].length > room) desc = `${[...desc].slice(0, room - 1).join("").replace(/\s+\S*$/, "")}…`;
   return desc ? `${head}\n\n${desc}\n\n${link}\n${tags}` : `${head}\n\n${link}\n${tags}`;
