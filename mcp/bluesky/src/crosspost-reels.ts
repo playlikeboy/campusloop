@@ -39,7 +39,8 @@ function graphemes(s: string): number {
  * at most three hashtags.
  */
 export function bskyCaption(caption: string): string {
-  const lines = caption.split("\n").map((l) => l.trim());
+  // Instagram @handles rarely exist on Bluesky; an unresolved mention makes the post invalid.
+  const lines = caption.replace(/@(?=[\w.])/g, "").split("\n").map((l) => l.trim());
   const music = lines.find((l) => /^music:/i.test(l));
   const tagLine = lines.filter((l) => /^#/.test(l)).join(" ");
   const tags = (tagLine.match(/#[\p{L}\p{N}_]+/gu) ?? []).slice(0, 3).join(" ");
