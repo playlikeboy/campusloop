@@ -72,7 +72,9 @@ const queue = reels
 
 console.log(`${queue.length} reels left to post.`);
 for (const reel of queue.slice(0, count)) {
-  const text = bskyCaption(reel.caption ?? "");
+  // Some reels have only hashtags or no caption at all; never post an empty-looking video.
+  const caption = bskyCaption(reel.caption ?? "");
+  const text = caption.replace(/#[\p{L}\p{N}_]+/gu, "").trim() ? caption : `New from CampusLoop. More on campusloop.space\n\n${caption || "#CampusLoop #CollegeLife"}`.trim();
   const alt = (reel.caption ?? "").split("\n").filter((l) => l.trim() && !l.startsWith("#") && !/^music:/i.test(l)).slice(0, 2).join(" ");
   if (dryRun) {
     console.log(`--- ${reel.permalink}\n${text}\n(alt: ${alt})`);
