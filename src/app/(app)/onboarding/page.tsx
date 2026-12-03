@@ -7,6 +7,7 @@ import { SignOutButton } from "@/components/ui/sign-out-button";
 import { getDb } from "@/db";
 import { institutionDomains, institutions, userProfiles } from "@/db/schema";
 import { hexclaveServerApp } from "@/hexclave/server";
+import { sanitizeReturnTo } from "@/lib/auth-redirect";
 import { getTasteQuizPosts } from "@/lib/growth/taste-quiz";
 import { findWhitelistedDomain } from "@/lib/institutions";
 import { privateMetadata } from "@/lib/seo";
@@ -15,7 +16,12 @@ import { OnboardingForm } from "./onboarding-form";
 
 export const metadata: Metadata = privateMetadata("Set up your profile");
 
-export default async function OnboardingPage() {
+export default async function OnboardingPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ returnTo?: string }>;
+}) {
+  const returnTo = sanitizeReturnTo((await searchParams)?.returnTo);
   const user = await hexclaveServerApp.getUser();
 
   if (!user) {
@@ -28,7 +34,7 @@ export default async function OnboardingPage() {
   });
 
   if (profile?.onboardingCompleted) {
-    redirect("/feeds");
+    redirect(returnTo || "/feeds");
   }
 
   const email = user.primaryEmail || "";
@@ -115,6 +121,7 @@ export default async function OnboardingPage() {
           initialAvatarUrl={initialAvatarUrl}
           collegeName={campus?.name ?? null}
           quizPosts={quizPosts}
+          returnTo={returnTo}
         />
       </div>
     </main>

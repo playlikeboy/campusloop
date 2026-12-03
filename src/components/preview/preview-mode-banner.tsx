@@ -2,7 +2,9 @@
 
 import { BadgeCheck, School, X } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { readCollegePromptDismissed } from "@/lib/college-prompt";
 
 const DISMISS_KEY = "campusloop_verify_banner_dismissed_at";
 const DISMISS_MS = 7 * 24 * 60 * 60 * 1000;
@@ -10,14 +12,19 @@ const DISMISS_MS = 7 * 24 * 60 * 60 * 1000;
 /**
  * Banner for unverified members. Profiles still in the legacy Campus Preview
  * hub are asked to pick their college (never moved automatically); everyone
- * else gets a dismissible nudge to verify their student status.
+ * else gets a dismissible nudge to verify their student status. The home feed
+ * asks with its own card (src/components/feed/college-prompt-card.tsx), so the
+ * pick-college banner stays off /feeds and respects that card's "Not in
+ * college yet".
  */
 export function PreviewModeBanner({ pickCollege = false }: { pickCollege?: boolean }) {
   const [dismissed, setDismissed] = useState(true);
+  const pathname = usePathname();
+  const onHomeFeed = pathname === "/feeds";
 
   useEffect(() => {
     if (pickCollege) {
-      setDismissed(false);
+      setDismissed(onHomeFeed || readCollegePromptDismissed());
       return;
     }
     try {
@@ -26,7 +33,7 @@ export function PreviewModeBanner({ pickCollege = false }: { pickCollege?: boole
     } catch {
       setDismissed(false);
     }
-  }, [pickCollege]);
+  }, [pickCollege, onHomeFeed]);
 
   if (dismissed) return null;
 

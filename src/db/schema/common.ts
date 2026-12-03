@@ -22,5 +22,5 @@ export const contentStatusEnum = pgEnum("content_status", [
   "PENDING_REVIEW",
   "ARCHIVED",
 ]);
-export const reportTargetTypeEnum = pgEnum("report_target_type", ["POST", "COMMENT", "USER"]);
+export const reportTargetTypeEnum = pgEnum("report_target_type", ["POST", "COMMENT", "USER", "ASK_MESSAGE"]);
 export const reportStatusEnum = pgEnum("report_status", ["OPEN", "REVIEWING", "RESOLVED", "REJECTED"]);

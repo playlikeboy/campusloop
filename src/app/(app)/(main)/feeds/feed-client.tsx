@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { CampusBroadcastBanner } from "@/components/feed/campus-broadcast-banner";
+import { CollegePromptCard } from "@/components/feed/college-prompt-card";
 import { FeedAcademicsSpotlight } from "@/components/feed/feed-academics-spotlight";
 import { FeedEventSpotlight } from "@/components/feed/feed-event-spotlight";
 import { FeedHeader } from "@/components/feed/feed-header";
@@ -50,7 +51,9 @@ export function FeedClient({ forcedType }: { forcedType?: string }) {
   const sortParam = searchParams.get("sort") || "for_you";
   const [sort, setSortState] = useState<string>(sortParam);
   const [visibility, setVisibility] = useState<string>("all");
-  const { profile, isLoading: profileLoading, error: profileError } = useProfile();
+  const { profile, isLoading: profileLoading, error: profileError, mutate: mutateProfile } = useProfile();
+  // Set when a member picks their college from the prompt card: the campus feed reloads once the scope flips.
+  const [reloadCampus, setReloadCampus] = useState(false);
   // Signed-out visitors get a short preview of real posts, then the sign-up card.
   const signedOut = !profileLoading && !profile && Boolean(profileError);
   const trackImpression = useFeedImpressions(Boolean(profile?.id), sort);
@@ -149,6 +152,18 @@ export function FeedClient({ forcedType }: { forcedType?: string }) {
     refresh,
   } = useFeed(scope, type, sort, visibility);
 
+  useEffect(() => {
+    if (!reloadCampus || scope !== "CAMPUS") return;
+    setReloadCampus(false);
+    void refresh();
+  }, [reloadCampus, scope, refresh]);
+
+  async function handleCollegeJoined() {
+    await mutateProfile();
+    setReloadCampus(true);
+    handleScopeChange("CAMPUS");
+  }
+
   const displayedPosts: FeedPost[] = useMemo(() => {
     if (!feed) return [];
     const seen = new Set<string>();
@@ -229,6 +244,8 @@ export function FeedClient({ forcedType }: { forcedType?: string }) {
           />
 
           {!forcedType && <HomeTabs active="feed" className="border-b border-border" />}
+
+          {!forcedType && profile && <CollegePromptCard profile={profile} onJoined={handleCollegeJoined} />}
 
           {!forcedType && <SeasonBanner className="border-b border-border" />}
 

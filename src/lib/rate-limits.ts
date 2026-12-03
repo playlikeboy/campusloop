@@ -71,6 +71,8 @@ export const RATE_LIMITS: RateRule[] = [
   { prefix: "/api/chat", methods: "WRITE", max: 60, windowSec: 60, store: "redis" },
   { prefix: "/api/communities", methods: "WRITE", max: 60, windowSec: 60, store: "redis" },
   { prefix: "/api/profile", methods: "WRITE", max: 60, windowSec: 60, store: "redis" },
+  // Anonymous ask links take writes from signed-out visitors; the route also counts per sender hash.
+  { prefix: "/api/ask/", methods: "WRITE", max: 10, windowSec: 60, store: "redis" },
 
   // Play: votes are the farmable writes, so they get the tightest budgets.
   { prefix: "/api/play/report", methods: "WRITE", max: 10, windowSec: 60, store: "redis" },

@@ -10,9 +10,11 @@ import { getViewerInstitutionId } from "@/lib/viewer";
 export type PickCollegeResult = { ok: true; collegeName: string } | { ok: false; error: string };
 
 /**
- * Moves a profile out of the legacy Campus Preview hub into the college the
- * student picked, as an unverified member. Only works from the hub: a student
- * already on a campus changes it by verifying a college email instead.
+ * Moves a profile out of the legacy Campus Preview hub (or off no college at
+ * all) into the college the student picked, as an unverified member. Picking
+ * is not verification. Only works from the hub: a student already on a campus
+ * changes it by verifying a college email instead. Used by /settings/verify
+ * and the "Which college are you at?" card on the home feed.
  */
 export async function pickCollege(institutionId: string): Promise<PickCollegeResult> {
   const user = await getCachedAuthUser().catch(() => null);
@@ -21,7 +23,7 @@ export async function pickCollege(institutionId: string): Promise<PickCollegeRes
   if (!profile) return { ok: false, error: "Finish setting up your profile first." };
 
   const hubId = await getViewerInstitutionId();
-  if (profile.institutionId !== hubId) {
+  if (profile.institutionId && profile.institutionId !== hubId) {
     return { ok: false, error: "You're already on a campus. Verify a college email to switch to that college." };
   }
 
@@ -41,5 +43,6 @@ export async function pickCollege(institutionId: string): Promise<PickCollegeRes
     .where(eq(userProfiles.id, profile.id));
   invalidateProfileCache(user.id);
   revalidatePath("/settings/verify");
+  revalidatePath("/feeds");
   return { ok: true, collegeName: college.name };
 }

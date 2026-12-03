@@ -34,6 +34,8 @@ interface OnboardingFormProps {
    * Preview as an aspirant, whose flow ends after the taste swipe.
    */
   variant?: "student" | "member";
+  /** A sanitized in-app path to open when onboarding ends, e.g. /ask/setup. */
+  returnTo?: string | null;
 }
 
 type Screen = "you" | "taste" | "follow" | "post";
@@ -57,6 +59,7 @@ export function OnboardingForm({
   collegeName = null,
   quizPosts = [],
   variant = "student",
+  returnTo = null,
 }: OnboardingFormProps) {
   const router = useRouter();
   const isMember = variant === "member";
@@ -116,7 +119,7 @@ export function OnboardingForm({
   function finish(posted: boolean) {
     trackOnboardingComplete();
     toast.success(posted ? "Posted. Welcome to CampusLoop." : "You're in. Welcome to CampusLoop.");
-    router.replace("/feeds");
+    router.replace(returnTo || "/feeds");
     router.refresh();
   }
 

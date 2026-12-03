@@ -27,6 +27,7 @@ import {
   Mail,
   Megaphone,
   MessageCircle,
+  MessageCircleQuestion,
   MessageSquare,
   PlayCircle,
   School,
@@ -106,6 +107,7 @@ export const ROUTES = {
   streaks: "/streaks",
   play: "/play",
   invites: "/invites",
+  ask: "/ask",
   saved: "/saved",
   settings: "/settings",
   safety: "/safety",
@@ -169,6 +171,12 @@ export const NAV_GROUPS: NavGroup[] = [
       { icon: Bookmark, href: ROUTES.saved, label: "Saved", desc: "Posts you saved" },
       { icon: Flame, href: ROUTES.streaks, label: "Streaks", desc: "Your daily streak and Loop Points" },
       { icon: UserPlus, href: ROUTES.invites, label: "Invite friends", desc: "Your link and top inviters" },
+      {
+        icon: MessageCircleQuestion,
+        href: ROUTES.ask,
+        label: "Anonymous messages",
+        desc: "Your ask-me link and inbox",
+      },
       {
         icon: Lock,
         href: ROUTES.crush,

@@ -43,10 +43,12 @@ export function CollegePicker({
 
   return (
     <div className="space-y-3">
-      <div className="space-y-1">
-        <p className="text-sm font-semibold text-fg">{label}</p>
-        {hint && <p className="text-sm text-fg-muted">{hint}</p>}
-      </div>
+      {(label || hint) && (
+        <div className="space-y-1">
+          {label && <p className="text-sm font-semibold text-fg">{label}</p>}
+          {hint && <p className="text-sm text-fg-muted">{hint}</p>}
+        </div>
+      )}
 
       {value && (
         <div className="flex items-center gap-3 rounded-lg bg-brand-subtle px-3.5 py-2.5">
