@@ -12,6 +12,8 @@ export const PLAY_ROUTES = {
   achievements: "/play/achievements",
   /** Embeddable browser games. Public: no sign-in needed. */
   games: "/play/games",
+  /** RAJ, our own open-world game. Hosted on its own subdomain. */
+  raj: "https://raj.campusloop.space",
 } as const;
 
 export type PlayGameId = "dp" | "memes" | "trivia" | "tot" | "branches";

@@ -1,4 +1,4 @@
-import { Award, Brain, ChevronRight, Gamepad2, Laugh, type LucideIcon, Split, Swords, Users } from "lucide-react";
+import { Award, Brain, CarFront, ChevronRight, Gamepad2, Laugh, type LucideIcon, Split, Swords, Users } from "lucide-react";
 import Link from "next/link";
 import { HomeTabs } from "@/app/(app)/(main)/feeds/home-tabs";
 import { GameGrid } from "@/components/games/game-ui";
@@ -55,7 +55,13 @@ function FreeGames({ games, countLabel }: { games: Game[]; countLabel: string })
         </Link>
       }
     >
-      <ul className="overflow-hidden rounded-lg border border-border bg-surface">
+      <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+        <GameRow
+          href={PLAY_ROUTES.raj}
+          icon={CarFront}
+          title="RAJ: Suryapur 1940"
+          status="Our own open-world game. Drive, fight and finish 12 missions in an Indian port city in 1940."
+        />
         <GameRow
           href={PLAY_ROUTES.games}
           icon={Gamepad2}
