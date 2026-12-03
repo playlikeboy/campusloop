@@ -8,7 +8,7 @@
  * Input: .reels/reels.json (Instagram media list) and .reels/videos/<id>.mp4.
  * State: .reels/posted.json maps Instagram id -> Bluesky post URL, so a reel is never posted twice.
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -64,6 +64,27 @@ function probe(path: string): { width?: number; height?: number } {
   return w && h ? { width: w, height: h } : {};
 }
 
+// One run at a time: the hourly cron and a manual bulk run must never post the same reel twice.
+const LOCK = join(DIR, "lock");
+if (existsSync(LOCK)) {
+  const pid = Number(readFileSync(LOCK, "utf8"));
+  let alive = false;
+  try {
+    process.kill(pid, 0);
+    alive = true;
+  } catch {}
+  if (alive) {
+    console.log(`Another run (pid ${pid}) is posting; skipping.`);
+    process.exit(0);
+  }
+}
+writeFileSync(LOCK, String(process.pid));
+process.on("exit", () => {
+  try {
+    if (readFileSync(LOCK, "utf8") === String(process.pid)) unlinkSync(LOCK);
+  } catch {}
+});
+
 const reels: Reel[] = JSON.parse(readFileSync(join(DIR, "reels.json"), "utf8"));
 const posted: Record<string, string> = existsSync(POSTED) ? JSON.parse(readFileSync(POSTED, "utf8")) : {};
 const queue = reels
@@ -81,8 +102,12 @@ for (const reel of queue.slice(0, count)) {
     continue;
   }
   const path = join(DIR, "videos", `${reel.id}.mp4`);
-  const res = await postVideo({ text, alt: alt ? `CampusLoop video: ${alt}` : "CampusLoop video", bytes: new Uint8Array(readFileSync(path)), ...probe(path) });
-  posted[reel.id] = res.url;
-  writeFileSync(POSTED, JSON.stringify(posted, null, 1));
-  console.log(`posted ${reel.permalink} -> ${res.url}`);
+  try {
+    const res = await postVideo({ text, alt: alt ? `CampusLoop video: ${alt}` : "CampusLoop video", bytes: new Uint8Array(readFileSync(path)), ...probe(path) });
+    posted[reel.id] = res.url;
+    writeFileSync(POSTED, JSON.stringify(posted, null, 1));
+    console.log(`posted ${reel.permalink} -> ${res.url}`);
+  } catch (error) {
+    console.error(`failed ${reel.permalink}: ${error instanceof Error ? error.message : error}`);
+  }
 }
