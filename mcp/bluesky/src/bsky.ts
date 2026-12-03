@@ -224,3 +224,66 @@ export async function compose(input: ComposeInput): Promise<{ uri: string; cid: 
   const res = await agent.post(record as Parameters<AtpAgent["post"]>[0]);
   return { uri: res.uri, cid: res.cid, url: webUrl(res.uri, agent.session?.handle) };
 }
+
+const VIDEO_SERVICE = "https://video.bsky.app";
+
+/**
+ * Uploads a video through Bluesky's video service (transcoding, limits) and
+ * returns the processed blob for an app.bsky.embed.video embed.
+ */
+export async function uploadVideo(bytes: Uint8Array, name = "video.mp4"): Promise<unknown> {
+  const agent = await getAgent();
+  const pds = new URL(String((agent as unknown as { pdsUrl?: URL }).pdsUrl ?? agent.dispatchUrl)).host;
+  const auth = await agent.com.atproto.server.getServiceAuth({
+    aud: `did:web:${pds}`,
+    lxm: "com.atproto.repo.uploadBlob",
+    exp: Math.floor(Date.now() / 1000) + 60 * 30,
+  });
+  const url = new URL(`${VIDEO_SERVICE}/xrpc/app.bsky.video.uploadVideo`);
+  url.searchParams.set("did", await myDid());
+  url.searchParams.set("name", name);
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${auth.data.token}`, "Content-Type": "video/mp4" },
+    body: new Blob([bytes as BlobPart], { type: "video/mp4" }),
+  });
+  const job = (await res.json()) as { jobId?: string; jobStatus?: { jobId: string }; error?: string; message?: string };
+  const jobId = job.jobId ?? job.jobStatus?.jobId;
+  if (!jobId) throw new Error(`Video upload failed: ${job.error ?? res.status} ${job.message ?? ""}`);
+
+  const video = new AtpAgent({ service: VIDEO_SERVICE });
+  for (let i = 0; i < 120; i++) {
+    const { data } = await video.app.bsky.video.getJobStatus({ jobId });
+    const s = data.jobStatus;
+    if (s.blob) return s.blob;
+    if (s.state === "JOB_STATE_FAILED") throw new Error(`Video processing failed: ${s.error ?? s.message ?? "unknown"}`);
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+  throw new Error("Video processing timed out");
+}
+
+/** Publishes a post with an uploaded video (max 3 minutes, 100 MB). */
+export async function postVideo(input: {
+  text: string;
+  bytes: Uint8Array;
+  alt?: string;
+  width?: number;
+  height?: number;
+  langs?: string[];
+}): Promise<{ uri: string; cid: string; url: string }> {
+  const agent = await getAgent();
+  const rt = new RichText({ text: input.text });
+  await rt.detectFacets(agent);
+  if (rt.graphemeLength > 300) throw new Error(`Post is ${rt.graphemeLength} characters; the limit is 300.`);
+  const blob = await uploadVideo(input.bytes);
+  const embed: Record<string, unknown> = { $type: "app.bsky.embed.video", video: blob, alt: (input.alt ?? "").slice(0, 1000) };
+  if (input.width && input.height) embed.aspectRatio = { width: input.width, height: input.height };
+  const res = await agent.post({
+    text: rt.text,
+    facets: rt.facets,
+    langs: input.langs ?? ["en"],
+    embed,
+    createdAt: new Date().toISOString(),
+  } as Parameters<AtpAgent["post"]>[0]);
+  return { uri: res.uri, cid: res.cid, url: webUrl(res.uri, agent.session?.handle) };
+}
