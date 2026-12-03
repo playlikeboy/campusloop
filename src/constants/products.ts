@@ -6,6 +6,7 @@
 
 import type { LucideIcon } from "lucide-react";
 import {
+  AudioLines,
   BookOpenText,
   Briefcase,
   Clapperboard,
@@ -14,6 +15,7 @@ import {
   Heart,
   NotebookPen,
   PenTool,
+  Plug,
   Rocket,
   Terminal,
 } from "lucide-react";
@@ -201,6 +203,48 @@ export const PRODUCTS: ProductInfo[] = [
       "Automatic submits to IndexNow, Bing and Search Console",
       "Set up in a few minutes",
       "REST API and MCP server on every plan",
+    ],
+  },
+  {
+    id: "boli",
+    name: "Boli",
+    tagline: "Voice APIs that speak Hinglish",
+    description:
+      "Text to speech and speech to text that keep Hindi, English and Hinglish as they are spoken. Works with the OpenAI SDK: change the base URL and keep your code.",
+    href: "https://boli.campusloop.space",
+    host: "boli.campusloop.space",
+    external: true,
+    icon: AudioLines,
+    group: "studio",
+    status: "beta",
+    badge: "Open source",
+    price: "20,000 free characters",
+    audience: "Developers, creators and anyone building with voice",
+    highlights: [
+      "Natural Hindi, English and Hinglish voices",
+      "Transcripts with timestamps and captions",
+      "OpenAI-compatible API",
+    ],
+  },
+  {
+    id: "mcps",
+    name: "CampusLoop MCPs",
+    tagline: "Connect Claude, Codex or Cursor to social apps",
+    description:
+      "Hosted MCP servers for Bluesky, Reddit, Threads, X, LinkedIn, Instagram, Mastodon, Telegram and Discord. Add your own keys once, then connect any AI assistant or IDE by URL.",
+    href: "https://mcps.campusloop.space",
+    host: "mcps.campusloop.space",
+    external: true,
+    icon: Plug,
+    group: "studio",
+    status: "beta",
+    badge: "Open source",
+    price: "Free",
+    audience: "Developers, creators and social media teams",
+    highlights: [
+      "128 tools across 9 networks",
+      "API key or OAuth sign-in",
+      "Works with Claude, Codex, Cursor, VS Code and Composio",
     ],
   },
   {
