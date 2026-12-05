@@ -1,10 +1,12 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { runAiBuddyCron } from "@/lib/ai-buddy/run";
 import { timingSafeCompare } from "@/lib/security/timing";
+import { sweepWelcomeDms } from "@/lib/welcome-dms/send";
 
 export const dynamic = "force-dynamic";
 
 /**
+ * Welcome DMs from @campusloop and @sh20raj (src/lib/welcome-dms), then the
  * AI personas' timed work (welcome DMs, first-post comments, persona posts,
  * thread replies), called every 10 minutes by .github/workflows/ai-buddy-cron.yml
  * with `Authorization: Bearer $CRON_SECRET`.
@@ -19,9 +21,15 @@ export async function POST(req: NextRequest) {
   }
   const dryRunParam = req.nextUrl.searchParams.get("dryRun");
   const dryRun = dryRunParam === "1" || dryRunParam === "true";
+  // Welcome DMs from @campusloop and @sh20raj use no model, so they run even
+  // while the AI personas are paused, and a failure here never stops the rest.
+  const welcomeDms = await sweepWelcomeDms({ dryRun }).catch((error) => {
+    console.error("[cron/ai-buddy] welcome DMs failed:", error);
+    return { error: true };
+  });
   try {
     const result = await runAiBuddyCron({ dryRun });
-    return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ ...result, welcomeDms }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("[cron/ai-buddy] failed:", error);
     return NextResponse.json({ error: "AI buddy run failed" }, { status: 500 });
