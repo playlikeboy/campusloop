@@ -1,5 +1,6 @@
 "use client";
 
+import { AiBadge } from "@/components/ui/ai-badge";
 import { BellOff, CheckCheck, MoreVertical, Pin } from "lucide-react";
 import { useRef } from "react";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
@@ -82,6 +83,7 @@ export function ChatInboxRow({
               <span className={cn("truncate text-base text-fg", unread > 0 ? "font-bold" : "font-semibold")}>
                 {other.displayName}
               </span>
+              {!isGroup && <AiBadge user={other} />}
               {!isGroup && other.isCollegeVerified && <VerifiedBadge size="sm" />}
               {conv.isPinned && <Pin aria-label="Pinned" className="size-3.5 shrink-0 text-fg-subtle" />}
               {conv.isMuted && <BellOff aria-label="Muted" className="size-3.5 shrink-0 text-fg-subtle" />}

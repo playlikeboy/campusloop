@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCachedAuthUser, getCachedBareProfile } from "@/lib/server-cache";
+import { checkProfileAccess } from "@/lib/user-sanctions";
 
 /**
  * requireProfile()
@@ -62,6 +63,23 @@ export async function requireProfile(options: RequireProfileOptions = {}): Promi
       profile: null,
       response: NextResponse.json({ error: "Profile not found" }, { status: options.profileStatus ?? 404 }),
     };
+  }
+
+  // Banned and suspended members are refused here. ACTIVE profiles skip the
+  // check without a query (src/lib/user-sanctions.ts).
+  if (profile.status !== "ACTIVE") {
+    const access = await checkProfileAccess(profile);
+    if (!access.ok) {
+      return {
+        ok: false,
+        user,
+        profile: null,
+        response: NextResponse.json(
+          { error: access.message, code: access.status, until: access.until?.toISOString() ?? null },
+          { status: 403 }
+        ),
+      };
+    }
   }
 
   return { ok: true, user, profile };

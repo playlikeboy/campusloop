@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import { CommunityLinks } from "@/components/growth/community-links";
 import { Button } from "@/components/ui/button";
 import { StoryProgress } from "@/components/ui/stickers";
 import { isUsernameBlocking, UsernameStatusHint } from "@/components/ui/username-status";
@@ -38,13 +39,14 @@ interface OnboardingFormProps {
   returnTo?: string | null;
 }
 
-type Screen = "you" | "taste" | "follow" | "post";
+type Screen = "you" | "taste" | "follow" | "post" | "done";
 
 const TITLES: Record<Screen, string> = {
   you: "This is you",
   taste: "What do you want to see?",
   follow: "Follow your campus",
   post: "Your first post",
+  done: "You're in",
 };
 
 /**
@@ -119,6 +121,11 @@ export function OnboardingForm({
   function finish(posted: boolean) {
     trackOnboardingComplete();
     toast.success(posted ? "Posted. Welcome to CampusLoop." : "You're in. Welcome to CampusLoop.");
+    // One last optional screen with the community links; the button below leaves.
+    setScreen("done");
+  }
+
+  function leave() {
     router.replace(returnTo || "/feeds");
     router.refresh();
   }
@@ -174,7 +181,7 @@ export function OnboardingForm({
     setScreen("post");
   }
 
-  const index = screens.indexOf(screen);
+  const index = screen === "done" ? screens.length - 1 : screens.indexOf(screen);
 
   return (
     <div className="pt-6 pb-10">
@@ -240,6 +247,19 @@ export function OnboardingForm({
               finish(posted);
             }}
           />
+        )}
+
+        {screen === "done" && (
+          <div className="space-y-6">
+            <p className="text-base text-fg-muted">
+              Your profile is set. Want to meet students from other colleges too? Join the group or follow us. You can do
+              this later from More.
+            </p>
+            <CommunityLinks placement="onboarding" showConnect />
+            <Button type="button" size="lg" className="w-full" onClick={leave}>
+              Go to my feed
+            </Button>
+          </div>
         )}
       </div>
     </div>

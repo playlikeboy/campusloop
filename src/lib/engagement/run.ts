@@ -1,4 +1,5 @@
 import { and, count, eq, gte, inArray, lt, sql } from "drizzle-orm";
+import { notAiAuthor } from "@/lib/ai-buddy/sql";
 import { getDb } from "@/db";
 import {
   devicePushTokens,
@@ -175,6 +176,7 @@ export async function runEngagement({
           inArray(userProfiles.id, pushable.slice(i, i + 500)),
           eq(userProfiles.onboardingCompleted, true),
           eq(userProfiles.status, "ACTIVE"),
+          eq(userProfiles.isAi, false),
           eq(userProfiles.isSeeded, false)
         )
       );
@@ -236,6 +238,7 @@ export async function runEngagement({
           eq(posts.type, "CONFESSION"),
           eq(posts.status, "PUBLISHED"),
           eq(posts.isSeeded, false),
+          notAiAuthor(posts.authorId),
           gte(posts.createdAt, dayStart)
         )
       )
@@ -273,6 +276,7 @@ export async function runEngagement({
               eq(posts.institutionId, c.institutionId),
               eq(posts.status, "PUBLISHED"),
               eq(posts.isSeeded, false),
+          notAiAuthor(posts.authorId),
               gte(posts.createdAt, c.lastSeenAt),
               lt(posts.createdAt, now),
               sql`${posts.authorId} IS DISTINCT FROM ${c.id}`

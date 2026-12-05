@@ -7,6 +7,7 @@ import { anonIdentityVault, communities, pollOptions, posts, userProfiles } from
 import { requireProfile } from "@/lib/require-profile";
 import { deriveAnonHandle, sealIdentity } from "@/lib/anonymity";
 import { runInBackground } from "@/lib/background";
+import { logAdminEvent } from "@/lib/telegram/admin-log";
 import { assertCanCreateCommunityPost, CommunityPostAuthError } from "@/lib/communities";
 import { runSafetyCheck } from "@/lib/moderation/rules";
 import { notifyMentions } from "@/lib/notifications";
@@ -266,6 +267,13 @@ export async function POST(req: Request) {
       institutionId: profile.institutionId,
       authorId: anonymous ? null : profile.id,
     }).catch(() => {});
+
+    // Admin activity log. Anonymous posts and confessions never carry the author.
+    logAdminEvent(
+      postType === "CONFESSION"
+        ? { type: "confession", profileId: profile.id, postId: newPost.id, preview: trimmedBody, institutionId: profile.institutionId }
+        : { type: "post", profileId: profile.id, postId: newPost.id, preview: trimmedBody, anonymous }
+    );
 
     return NextResponse.json(newPost, { status: 201 });
   } catch (error) {

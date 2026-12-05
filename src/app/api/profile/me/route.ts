@@ -62,6 +62,7 @@ export async function PATCH(req: Request) {
       interests?: string[];
       anonymousUsername?: string | null;
       feedVisibility?: string;
+      showAiPosts?: boolean;
       socialLinks?: unknown;
     };
 
@@ -99,6 +100,10 @@ export async function PATCH(req: Request) {
 
     if (body.feedVisibility !== undefined) {
       updateData.feedVisibility = body.feedVisibility === "NON_ANONYMOUS" ? "NON_ANONYMOUS" : "ALL";
+    }
+
+    if (typeof body.showAiPosts === "boolean") {
+      updateData.showAiPosts = body.showAiPosts;
     }
 
     if (body.dob !== undefined) {

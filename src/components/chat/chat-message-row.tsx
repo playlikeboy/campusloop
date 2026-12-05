@@ -1,5 +1,6 @@
 "use client";
 
+import { AiBadge } from "@/components/ui/ai-badge";
 import { CornerUpLeft, MoreHorizontal, SmilePlus } from "lucide-react";
 import { memo, useEffect, useRef, useState } from "react";
 import type { CachedMessage } from "@/lib/chat-cache";
@@ -164,6 +165,7 @@ export const ChatMessageRow = memo(function ChatMessageRow({
         {showSender && (
           <span className="mb-0.5 px-3 text-xs font-semibold text-brand-text">
             {msg.sender?.displayName || "Member"}
+            <AiBadge user={msg.sender} size="xs" className="ml-1 align-middle" />
           </span>
         )}
 

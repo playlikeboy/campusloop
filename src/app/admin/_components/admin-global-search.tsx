@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowDown, ArrowRight, ArrowUp, CornerDownLeft, Search, X } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, CornerDownLeft, Search, UserRound, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { type PaletteMember, searchMembersForPalette } from "../_lib/palette-actions";
 import { ADMIN_NAV_SECTIONS } from "./admin-sidebar";
 
 interface SearchItem {
@@ -40,17 +41,52 @@ export function AdminGlobalSearch({ isOpen, onClose }: AdminGlobalSearchProps) {
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
 
-  // Filter items
+  const [members, setMembers] = useState<PaletteMember[]>([]);
+
+  // Members: server lookup, debounced, only for 2+ characters.
+  useEffect(() => {
+    const q = query.trim();
+    if (!isOpen || q.length < 2) {
+      setMembers([]);
+      return;
+    }
+    let cancelled = false;
+    const t = setTimeout(() => {
+      searchMembersForPalette(q)
+        .then((rows) => {
+          if (!cancelled) setMembers(rows);
+        })
+        .catch(() => {
+          if (!cancelled) setMembers([]);
+        });
+    }, 200);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, [query, isOpen]);
+
+  // Filter items: pages first when the query starts with a word, members first for "@name".
   const filteredItems = useMemo(() => {
-    if (!query.trim()) return SEARCH_ITEMS;
     const q = query.toLowerCase().trim();
-    return SEARCH_ITEMS.filter((item) => {
-      const inTitle = item.title.toLowerCase().includes(q);
-      const inDesc = item.description.toLowerCase().includes(q);
-      const inKeywords = item.keywords?.some((k) => k.toLowerCase().includes(q));
-      return inTitle || inDesc || inKeywords;
-    });
-  }, [query]);
+    const pages = !q
+      ? SEARCH_ITEMS
+      : SEARCH_ITEMS.filter((item) => {
+          const inTitle = item.title.toLowerCase().includes(q);
+          const inDesc = item.description.toLowerCase().includes(q);
+          const inKeywords = item.keywords?.some((k) => k.toLowerCase().includes(q));
+          return inTitle || inDesc || inKeywords;
+        });
+    const people: SearchItem[] = members.map((m) => ({
+      id: `member:${m.id}`,
+      title: `${m.displayName} @${m.username}`,
+      description: m.college,
+      category: "Member",
+      href: `/admin/users/${m.id}`,
+      icon: UserRound,
+    }));
+    return q.startsWith("@") ? [...people, ...pages] : [...pages, ...people];
+  }, [query, members]);
 
   // Reset selected index when query changes
   useEffect(() => {
@@ -104,8 +140,8 @@ export function AdminGlobalSearch({ isOpen, onClose }: AdminGlobalSearchProps) {
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search admin pages"
-            aria-label="Search admin pages"
+            placeholder="Search pages, or a member by @username"
+            aria-label="Search admin pages and members"
             className="h-11 flex-1 bg-transparent text-base text-fg outline-none placeholder:text-fg-subtle sm:text-sm"
           />
           {query && (
@@ -127,7 +163,7 @@ export function AdminGlobalSearch({ isOpen, onClose }: AdminGlobalSearchProps) {
         <div className="flex-1 space-y-1 overflow-y-auto p-2" role="listbox" aria-label="Admin pages">
           {filteredItems.length === 0 ? (
             <p className="py-12 text-center text-sm text-fg-muted">
-              No admin page matches &ldquo;{query}&rdquo;. Try another word.
+              Nothing matches &ldquo;{query}&rdquo;. Try another word, or @ and a username.
             </p>
           ) : (
             filteredItems.map((item, index) => {
@@ -185,7 +221,7 @@ export function AdminGlobalSearch({ isOpen, onClose }: AdminGlobalSearchProps) {
               to open
             </span>
           </div>
-          <span>{filteredItems.length} pages</span>
+          <span>{filteredItems.length} results</span>
         </div>
       </div>
     </div>

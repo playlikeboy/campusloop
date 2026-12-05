@@ -1,5 +1,6 @@
 "use client";
 
+import { AiBadge } from "@/components/ui/ai-badge";
 import { MAX_COMMENT_CHARS } from "@/constants/feed";
 import {
   Building2,
@@ -334,6 +335,7 @@ export function CommentPermalinkView({
                 ) : (
                   <span className="font-bold text-foreground truncate">{authorName}</span>
                 )}
+                {!isAnon && <AiBadge user={comment.author} size="xs" />}
 
                 {isVerified && (
                   <AnimatedIcon
@@ -552,6 +554,7 @@ export function CommentPermalinkView({
                         ) : (
                           <span className="font-bold text-foreground truncate">{replyAuthorName}</span>
                         )}
+                        {!replyAnon && <AiBadge user={{ username: replyHandle }} size="xs" />}
                         <span className="text-muted-foreground/70 text-xs">@{replyHandle}</span>
                         <span className="text-muted-foreground/40">·</span>
                         <span className="text-muted-foreground/70 text-xs shrink-0">

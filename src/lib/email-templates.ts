@@ -133,6 +133,8 @@ function baseEmailTemplate({
               &copy; ${currentYear} CampusLoop · The verified student network for higher education in India.
               <br/>
               <a href="https://campusloop.space/safety">Safety</a> · <a href="https://campusloop.space/privacy">Privacy</a> · <a href="https://campusloop.space/contact">Contact</a>
+              <br/>
+              <a href="https://t.me/campusloop">Join us on Telegram</a> · <a href="https://www.instagram.com/campusloop.space/">Instagram @campusloop.space</a>
             </p>
           </div>
         </div>
@@ -260,6 +262,8 @@ export const CAMPAIGN_BODY_STYLES = {
   ul: "margin:0 0 16px 0;padding:0 0 0 22px;",
   li: "margin:0 0 6px 0;font-size:16px;line-height:1.6;color:#15131d;",
   a: "color:#5a2be0;text-decoration:underline;",
+  pill: "display:inline-block;margin:0 8px 10px 0;padding:11px 18px;border-radius:999px;border:1px solid #d8ccfb;background:#f5f1ff;color:#5b21b6;font-weight:600;font-size:14px;text-decoration:none;",
+  img: "display:block;width:100%;max-width:520px;height:auto;border:0;border-radius:16px;margin:4px 0 20px;",
 } as const;
 
 /**
@@ -344,6 +348,7 @@ export function buildCampaignEmailHtml({
           <td style="padding:20px 28px 8px 28px;font-family:${font};font-size:12px;line-height:1.6;color:#57526a;">
             <p style="margin:0 0 8px 0;">${unsubscribe}</p>
             <p style="margin:0;">&copy; ${year} CampusLoop, the student network for Indian colleges. <a href="https://campusloop.space/privacy" style="color:#5a2be0;text-decoration:none;">Privacy</a> &middot; <a href="https://campusloop.space/contact" style="color:#5a2be0;text-decoration:none;">Contact</a></p>
+            <p style="margin:8px 0 0 0;"><a href="https://t.me/campusloop" style="color:#5a2be0;text-decoration:none;">Join us on Telegram</a> &middot; <a href="https://www.instagram.com/campusloop.space/" style="color:#5a2be0;text-decoration:none;">Instagram @campusloop.space</a></p>
           </td>
         </tr>
       </table>

@@ -14,6 +14,7 @@ import {
 import { creditInviter } from "@/lib/referrals/credit";
 import { getCachedAuthUser, getCachedBareProfile, invalidateProfileCache } from "@/lib/server-cache";
 import { isVerifiedStudent } from "@/lib/trust";
+import { logAdminEvent } from "@/lib/telegram/admin-log";
 
 export const dynamic = "force-dynamic";
 
@@ -87,6 +88,7 @@ export async function GET(req: NextRequest) {
       throw error;
     }
     invalidateProfileCache(user.id);
+    logAdminEvent({ type: "verified", profileId: profile.id, method: "GitHub Student" });
 
     // Same as the college email upgrade: the first verification credits the inviter.
     if (profile.referredById && profile.referredById !== profile.id) {

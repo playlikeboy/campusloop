@@ -1,4 +1,4 @@
-name: Engagement reminders
+name: Engagement reminders and nudges
 
 on:
   schedule:
@@ -21,7 +21,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - name: Check configuration
         env:
@@ -38,6 +38,22 @@ jobs:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '0' }}
         run: |
           url="https://campusloop.space/api/cron/engagement"
+          if [ "$DRY_RUN" = "1" ]; then url="$url?dryRun=1"; fi
+          curl --fail-with-body --silent --show-error --max-time 120 \
+            -X POST "$url" \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            -H "Content-Type: application/json"
+
+      # Nudges (src/lib/nudges): drains manual sends every run; the autopilot pass
+      # runs at most once an hour (run lock in the endpoint) and only while
+      # Admin -> Nudges has the autopilot switched on.
+      - name: Call POST /api/cron/nudges
+        if: ${{ !cancelled() }}
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '0' }}
+        run: |
+          url="https://campusloop.space/api/cron/nudges"
           if [ "$DRY_RUN" = "1" ]; then url="$url?dryRun=1"; fi
           curl --fail-with-body --silent --show-error --max-time 120 \
             -X POST "$url" \

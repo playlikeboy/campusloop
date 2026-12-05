@@ -26,6 +26,8 @@ export const RATE_LIMIT_EXEMPT = [
   "/api/behavior/track",
   "/api/feed/impressions",
   "/api/webhooks/",
+  // Telegram posts every bot update from a few shared IPs; the route checks its secret header.
+  "/api/telegram/webhook",
   "/api/presence",
   "/api/notifications/unread-count",
 ];

@@ -11,6 +11,7 @@ import {
 } from "@/db/schema";
 import { requireProfile } from "@/lib/require-profile";
 import { createNotification } from "@/lib/notifications";
+import { logAdminEvent } from "@/lib/telegram/admin-log";
 import { requireCapability } from "@/lib/trust-server";
 
 const MAX_ACTIVE_SLOTS = 5;
@@ -113,7 +114,8 @@ export async function POST(req: NextRequest) {
       where: eq(userProfiles.id, targetId),
     });
 
-    if (!targetProfile) {
+    // AI accounts are not students and never take part in crush features.
+    if (!targetProfile || targetProfile.isAi) {
       return NextResponse.json({ error: "Target student not found" }, { status: 404 });
     }
 
@@ -275,6 +277,9 @@ export async function POST(req: NextRequest) {
           }),
         ]);
       }
+
+      // Admin log: no names, only the college.
+      logAdminEvent({ type: "crush_match", profileId: profile.id, institutionId: profile.institutionId });
 
       return NextResponse.json({
         success: true,

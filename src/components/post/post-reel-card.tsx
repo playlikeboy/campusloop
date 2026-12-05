@@ -1,5 +1,7 @@
 "use client";
 
+import { AiBadge } from "@/components/ui/ai-badge";
+import { isAiProfile } from "@/lib/ai-buddy/config";
 import {
   Bookmark,
   Edit3,
@@ -901,6 +903,7 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
                     {authorName}
                   </Link>
                 )}
+                {!post.isAnonymous && <AiBadge user={post.author} />}
                 {!post.isAnonymous && isCollegeVerifiedUser(post.author) && (
                   <VerifiedBadge size="sm" />
                 )}
@@ -1057,10 +1060,12 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
                   {authorName}
                 </Link>
               )}
+              {!post.isAnonymous && <AiBadge user={post.author} />}
               {!post.isAnonymous && isCollegeVerifiedUser(post.author) && (
                 <VerifiedSticker size="sm" label="Verified" variant="flat" className="h-6 shrink-0 px-2" />
               )}
               {!post.isAnonymous &&
+                !isAiProfile(post.author) &&
                 typeof post.author?.isCollegeVerified === "boolean" &&
                 !isCollegeVerifiedUser(post.author) && <UnverifiedLabel className="shrink-0 text-xs" />}
             </div>

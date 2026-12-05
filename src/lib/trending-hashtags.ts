@@ -1,4 +1,5 @@
 import { and, desc, eq } from "drizzle-orm";
+import { notAiAuthor } from "@/lib/ai-buddy/sql";
 import { getDb } from "@/db";
 import { posts } from "@/db/schema";
 import { getShowSeededPosts } from "@/lib/platform-config";
@@ -67,6 +68,7 @@ async function getAggregatedDbHashtags(): Promise<
     const recentPosts = await db.query.posts.findMany({
       where: and(
         eq(posts.status, "PUBLISHED"),
+        notAiAuthor(posts.authorId),
         showSeeded ? undefined : eq(posts.isSeeded, false)
       ),
       orderBy: [desc(posts.createdAt)],

@@ -67,6 +67,7 @@ export function baseExclusions(): SQL[] {
   return [
     eq(userProfiles.status, "ACTIVE"),
     eq(userProfiles.isSeeded, false),
+    eq(userProfiles.isAi, false),
     isNotNull(userProfiles.email),
     sql`${userProfiles.email} like '%_@_%._%'`,
     sql`lower(${userProfiles.email}) <> ${DEMO_CREDENTIALS.email.toLowerCase()}`,
@@ -85,9 +86,27 @@ function playedSql(): SQL {
   )`;
 }
 
+/**
+ * Real-account exclusions without the email requirements, for audiences that
+ * are reached by push (Admin -> Nudges).
+ */
+export function realAccountExclusions(): SQL[] {
+  return [
+    eq(userProfiles.status, "ACTIVE"),
+    eq(userProfiles.isSeeded, false),
+    eq(userProfiles.isAi, false),
+    sql`coalesce(lower(${userProfiles.email}), '') <> ${DEMO_CREDENTIALS.email.toLowerCase()}`,
+  ];
+}
+
+export interface SegmentOptions {
+  /** Default true: only students with a deliverable, subscribed email (campaigns). */
+  requireEmail?: boolean;
+}
+
 /** SQL conditions for a segment (base exclusions included), ANDed by the caller. */
-export function buildSegmentConditions(spec: SegmentSpec, now: Date = new Date()): SQL[] {
-  const conds = baseExclusions();
+export function buildSegmentConditions(spec: SegmentSpec, now: Date = new Date(), options: SegmentOptions = {}): SQL[] {
+  const conds = options.requireEmail === false ? realAccountExclusions() : baseExclusions();
 
   if (spec.institutionIds.length > 0) conds.push(inArray(userProfiles.institutionId, spec.institutionIds));
   if (spec.years.length > 0) conds.push(inArray(userProfiles.year, spec.years));
@@ -135,9 +154,9 @@ export interface SegmentRow {
 }
 
 /** Filters that run in JS on rows already narrowed by SQL. */
-export function filterSegmentRows<T extends SegmentRow>(rows: T[], spec: SegmentSpec): T[] {
+export function filterSegmentRows<T extends SegmentRow>(rows: T[], spec: SegmentSpec, options: SegmentOptions = {}): T[] {
   return rows.filter((row) => {
-    if (!isDeliverableEmail(row.email)) return false;
+    if (options.requireEmail !== false && !isDeliverableEmail(row.email)) return false;
     if (spec.verification === "all") return true;
     const verified = isCollegeVerifiedUser(row);
     return spec.verification === "verified" ? verified : !verified;
@@ -158,7 +177,12 @@ export const MAX_CAMPAIGN_RECIPIENTS = 50_000;
 export type Db = ReturnType<typeof getDb>;
 
 /** Runs the segment: SQL filters, then the JS filters. Returns every matching recipient. */
-export async function resolveSegment(db: Db, spec: SegmentSpec, now: Date = new Date()): Promise<SegmentRow[]> {
+export async function resolveSegment(
+  db: Db,
+  spec: SegmentSpec,
+  now: Date = new Date(),
+  options: SegmentOptions = {}
+): Promise<SegmentRow[]> {
   const rows: SegmentRow[] = await db
     .select({
       id: userProfiles.id,
@@ -173,9 +197,9 @@ export async function resolveSegment(db: Db, spec: SegmentSpec, now: Date = new 
     })
     .from(userProfiles)
     .leftJoin(institutions, eq(userProfiles.institutionId, institutions.id))
-    .where(and(...buildSegmentConditions(spec, now)))
+    .where(and(...buildSegmentConditions(spec, now, options)))
     .orderBy(sql`${userProfiles.createdAt} asc`)
     .limit(MAX_CAMPAIGN_RECIPIENTS + 1);
 
-  return filterSegmentRows(rows, spec);
+  return filterSegmentRows(rows, spec, options);
 }

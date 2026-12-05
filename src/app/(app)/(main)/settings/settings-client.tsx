@@ -7,6 +7,7 @@ import { DeviceSection, MoreSection, NotificationsSection } from "./account-sect
 import { AppSection, FeedSection, MessagesSection } from "./preferences-sections";
 import { ProfileSection } from "./profile-section";
 import { SettingsLink, SettingsSection } from "./settings-ui";
+import { TelegramSection } from "./telegram-section";
 
 interface SettingsClientProps {
   profile: {
@@ -56,6 +57,7 @@ export function SettingsClient({ profile }: SettingsClientProps) {
         <FeedSection initialVisibility={profile.feedVisibility} />
         <MessagesSection />
         <NotificationsSection />
+        <TelegramSection />
         <AppSection />
         <MoreSection username={profile.username} />
         <DeviceSection />

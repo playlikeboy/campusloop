@@ -12,6 +12,7 @@ import { FeedQuickComposer } from "@/components/feed/feed-quick-composer";
 import { FeedRecommendedUsers } from "@/components/feed/feed-recommended-users";
 import { FeedCaughtUpCard, FeedEmptyState, FeedErrorState } from "@/components/feed/feed-state-cards";
 import { LocationOptInCard } from "@/components/geo/location-opt-in-card";
+import { CommunityFeedCard } from "@/components/growth/community-feed-card";
 import { SignupWallCard } from "@/components/growth/signup-wall-card";
 import { SocialProofChips } from "@/components/growth/social-proof-chips";
 import { SeasonBanner } from "@/components/seasons/season-banner";
@@ -286,6 +287,7 @@ export function FeedClient({ forcedType }: { forcedType?: string }) {
                         <FeedRecommendedUsers />
                       </div>
                     )}
+                    {idx === 4 && !signedOut && <CommunityFeedCard className="mx-3 my-3" />}
                     {idx === 10 && (
                       <div className="border-b border-border">
                         <FeedAcademicsSpotlight />

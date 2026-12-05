@@ -2,8 +2,9 @@
 
 import { ChevronRight, ExternalLink, Shield } from "lucide-react";
 import Link from "next/link";
+import { CommunityLinks } from "@/components/growth/community-links";
 import { NavBadge } from "@/components/shells/nav-badge";
-import { InstagramIcon, LinkedinIcon, XIcon } from "@/components/ui/social-icons";
+import { BlueskyIcon, LinkedinIcon, TelegramIcon, XIcon } from "@/components/ui/social-icons";
 import { MORE_HUB_SECTIONS, type NavItem } from "@/constants/navigation";
 import { SOCIAL_LINKS } from "@/constants/socials";
 import { useProfile } from "@/hooks/use-profile";
@@ -56,10 +57,12 @@ function MoreRow({ item }: { item: NavItem }) {
   );
 }
 
+// Telegram and Instagram get the big CommunityLinks buttons above this list.
 const SOCIALS = [
-  { key: "instagram", label: "Instagram", icon: InstagramIcon, link: SOCIAL_LINKS.instagram },
+  { key: "telegram-bot", label: "Telegram bot", icon: TelegramIcon, link: SOCIAL_LINKS.telegramBot },
   { key: "linkedin", label: "LinkedIn", icon: LinkedinIcon, link: SOCIAL_LINKS.linkedin },
   { key: "x", label: "X", icon: XIcon, link: SOCIAL_LINKS.x },
+  { key: "bluesky", label: "Bluesky", icon: BlueskyIcon, link: SOCIAL_LINKS.bluesky },
 ] as const;
 
 /** Every place in the app, grouped the same way as the menu. */
@@ -112,7 +115,9 @@ export function MoreClient({ isAdmin: propIsAdmin }: MoreClientProps) {
         <h2 id="more-follow" className="px-1 text-lg text-fg">
           Follow CampusLoop
         </h2>
-        <ul className="flex flex-wrap gap-2">
+        <p className="px-1 text-sm text-fg-muted">Talk to students from other colleges in the Telegram group.</p>
+        <CommunityLinks placement="more" showConnect />
+        <ul className="flex flex-wrap gap-2 pt-1">
           {SOCIALS.map(({ key, label, icon: Icon, link }) => (
             <li key={key}>
               <a

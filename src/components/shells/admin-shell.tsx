@@ -58,7 +58,7 @@ export function AdminSidebar({ collapsed = false }: { collapsed?: boolean }) {
             "flex min-h-11 items-center gap-2.5 rounded-md px-2 font-semibold text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             collapsed && "justify-center px-0"
           )}
-          aria-label={collapsed ? "Admin inbox" : undefined}
+          aria-label={collapsed ? "Admin overview" : undefined}
         >
           <span className="flex size-8 shrink-0 items-center justify-center rounded-sm bg-surface-muted text-fg">
             <Shield className="size-4" aria-hidden="true" />
@@ -217,7 +217,7 @@ export function AdminHeader({
           </button>
 
           <Link
-            href="/admin"
+            href="/admin/inbox"
             className={cn(iconButton, "relative")}
             aria-label={pendingReviewCount > 0 ? `Inbox, ${pendingReviewCount} waiting` : "Inbox"}
           >

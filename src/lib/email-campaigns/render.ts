@@ -207,7 +207,7 @@ export function renderBodyHtml(body: string, vars: Partial<CampaignVariables>): 
       const url = safeUrl(fromPlaceholders(unescapeEntities(image[2]), store, encodeURIComponent));
       if (!url) return "";
       const alt = escapeHtml(fromPlaceholders(image[1], store, (v) => v));
-      return `<img src="${escapeHtml(url)}" alt="${alt}" width="520" style="display:block;width:100%;max-width:520px;height:auto;border:0;border-radius:16px;margin:4px 0 20px;">`;
+      return `<img src="${escapeHtml(url)}" alt="${alt}" width="520" style="${STYLE.img}">`;
     }
     // Lines that are only [[Label]](url) become a row of pill buttons.
     const pills = lines.map((l) => /^\[\[([^\]\n]+)\]\]\(([^)\s]+)\)$/.exec(l));
@@ -217,7 +217,7 @@ export function renderBodyHtml(body: string, vars: Partial<CampaignVariables>): 
           const url = safeUrl(fromPlaceholders(unescapeEntities((m as RegExpExecArray)[2]), store, encodeURIComponent));
           if (!url) return "";
           const label = escapeHtml(fromPlaceholders((m as RegExpExecArray)[1], store, (v) => v));
-          return `<a href="${escapeHtml(url)}" target="_blank" style="display:inline-block;margin:0 8px 10px 0;padding:11px 18px;border-radius:999px;border:1px solid #d8ccfb;background:#f5f1ff;color:#5b21b6;font-weight:600;font-size:14px;text-decoration:none;">${label}</a>`;
+          return `<a href="${escapeHtml(url)}" target="_blank" style="${STYLE.pill}">${label}</a>`;
         })
         .join("");
       return `<p style="${STYLE.p}">${cells}</p>`;

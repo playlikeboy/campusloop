@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { PresenceHeartbeat } from "@/components/pwa/presence-heartbeat";
+import { MaintenanceBanner } from "@/components/shells/maintenance-banner";
 import { AppPullToRefresh } from "@/components/ui/app-pull-to-refresh";
 import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
+import { checkProfileAccess } from "@/lib/user-sanctions";
 
 /**
  * Default for everything behind auth: stay out of search indexes.
@@ -33,12 +35,40 @@ export default async function AppRootLayout({ children }: { children: React.Reac
         redirect("/invalid-email");
       }
     }
+
+    // Banned or suspended by an admin: show why instead of the app.
+    if (profile && profile.status !== "ACTIVE") {
+      const access = await checkProfileAccess(profile);
+      if (!access.ok) return <AccountBlocked message={access.message} />;
+    }
   }
 
   return (
     <>
       {user && <PresenceHeartbeat />}
+      <MaintenanceBanner />
       <AppPullToRefresh>{children}</AppPullToRefresh>
     </>
+  );
+}
+
+function AccountBlocked({ message }: { message: string }) {
+  return (
+    <main className="flex min-h-dvh items-center justify-center bg-bg px-6">
+      <div className="max-w-sm space-y-3 text-center">
+        <h1 className="text-xl text-fg">Account restricted</h1>
+        <p className="text-sm text-fg-muted">{message}</p>
+        <p className="text-sm text-fg-muted">
+          Think this is a mistake? Write to{" "}
+          <a href="mailto:support@campusloop.space" className="font-medium text-brand-text underline">
+            support@campusloop.space
+          </a>
+          .
+        </p>
+        <a href="/logout" className="inline-block text-sm font-medium text-fg underline">
+          Sign out
+        </a>
+      </div>
+    </main>
   );
 }

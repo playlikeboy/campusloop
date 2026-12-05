@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { posts, reports } from "@/db/schema";
 import { requireProfile } from "@/lib/require-profile";
+import { logAdminEvent } from "@/lib/telegram/admin-log";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -58,6 +59,7 @@ export async function POST(req: Request, { params }: RouteParams) {
       details: details ? details.trim().slice(0, 2000) : null,
       status: "OPEN",
     });
+    logAdminEvent({ type: "report", reporterId: profile.id, reason, targetType: "POST" });
 
     // Check count of distinct unique reporters for this post
     const reportsCountResult = await db

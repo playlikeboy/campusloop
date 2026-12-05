@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { reports } from "@/db/schema";
 import { requireProfile } from "@/lib/require-profile";
 import { findTargetProfile } from "../../_target";
+import { logAdminEvent } from "@/lib/telegram/admin-log";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +42,7 @@ export async function POST(req: Request, { params }: RouteParams) {
       details: typeof details === "string" && details.trim() ? details.trim().slice(0, 2000) : null,
       status: "OPEN",
     });
+    logAdminEvent({ type: "report", reporterId: profile.id, reason, targetType: "USER" });
     return NextResponse.json({ message: "User reported" }, { status: 201 });
   } catch (error) {
     console.error("POST /api/users/[id]/report error:", error);

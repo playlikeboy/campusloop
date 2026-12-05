@@ -1,5 +1,6 @@
 import { ArrowRight, MessageCircleQuestion } from "lucide-react";
 import Link from "next/link";
+import { CommunityLinks } from "@/components/growth/community-links";
 import { InviteLeaderboard } from "@/components/invite/invite-leaderboard";
 import { privateMetadata } from "@/lib/seo";
 
@@ -22,6 +23,18 @@ export default function InvitesPage() {
         </span>
         <ArrowRight className="size-4 shrink-0 text-fg-muted" aria-hidden="true" />
       </Link>
+      <section
+        aria-labelledby="invites-community"
+        className="mx-auto w-full max-w-2xl space-y-3 rounded-xl border border-border bg-surface px-4 py-4"
+      >
+        <div>
+          <h2 id="invites-community" className="text-sm font-semibold text-fg">
+            Share it where your friends already are
+          </h2>
+          <p className="text-xs text-fg-muted">Post your link in the CampusLoop Telegram group or tag us on Instagram.</p>
+        </div>
+        <CommunityLinks placement="invites" showConnect />
+      </section>
     </div>
   );
 }

@@ -16,4 +16,6 @@ export const CHAT_USER_COLUMNS = {
   points: true,
   lastSeenAt: true,
   isCollegeVerified: true,
+  /** CampusLoop AI personas: drives the "AI" badge and the typing indicator. */
+  isAi: true,
 } as const;

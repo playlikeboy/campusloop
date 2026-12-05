@@ -30,6 +30,7 @@ const viewerHubId = sql<string>`(select ${institutions.id} from ${institutions} 
 /** Real students only: verified, active, not seeded, not a Campus Preview account. */
 const realStudent = and(
   eq(userProfiles.isCollegeVerified, true),
+  eq(userProfiles.isAi, false),
   eq(userProfiles.isSeeded, false),
   eq(userProfiles.status, "ACTIVE"),
   notLike(userProfiles.id, SEED_ID_PREFIX),
@@ -68,6 +69,7 @@ async function computePublicStats(): Promise<PublicStats> {
         .where(
           and(
             notLike(academicResources.id, SEED_ID_PREFIX),
+            eq(userProfiles.isAi, false),
             eq(userProfiles.isSeeded, false),
             notLike(userProfiles.id, SEED_ID_PREFIX)
           )

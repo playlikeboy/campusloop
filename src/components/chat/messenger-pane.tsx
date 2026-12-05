@@ -34,6 +34,7 @@ import {
   splitQuote,
 } from "./chat-format";
 import { ChatDeleteMessageDialog, ChatMessageOptionsDialog } from "./chat-message-dialogs";
+import { AiTypingIndicator, useAiTyping } from "./ai-typing-indicator";
 import { ChatMessageList, ChatThreadEmpty } from "./chat-message-list";
 import { ThreadBubblesSkeleton, ThreadSkeleton } from "./chat-skeletons";
 import { ChatThreadHeader } from "./chat-thread-header";
@@ -147,6 +148,9 @@ export function MessengerPane({
     },
     { baseMs: 3000, maxMs: 15000, enabled: Boolean(conversationId) }
   );
+
+  // Loopy and the other CampusLoop AIs answer a few seconds after you write.
+  const aiTyping = useAiTyping({ participant, messages, currentUserId, isGroupChat });
 
   const calls = useChatCalls({
     currentUserId,
@@ -541,6 +545,7 @@ export function MessengerPane({
         >
           <div ref={setContentEl} className="mx-auto flex min-h-full w-full max-w-4xl flex-col justify-end">
             {content}
+            {aiTyping && <AiTypingIndicator name={participant.displayName} />}
           </div>
         </div>
 

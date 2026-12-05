@@ -75,6 +75,14 @@ export const userProfiles = pgTable(
      */
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
     isSeeded: boolean("is_seeded").default(false).notNull(),
+    /**
+     * Marks CampusLoop's own AI account (Loopy, src/lib/ai-buddy). It is always
+     * shown with an "AI" badge and is left out of member counts, leaderboards,
+     * people search, dating and every email or nudge audience.
+     */
+    isAi: boolean("is_ai").default(false).notNull(),
+    /** Member setting: show posts by CampusLoop's AI personas in my feed. */
+    showAiPosts: boolean("show_ai_posts").default(true).notNull(),
     isCollegeVerified: boolean("is_college_verified").default(false).notNull(),
     /**
      * How the verified badge was earned: 'college_email' | 'github_student' | 'admin'.

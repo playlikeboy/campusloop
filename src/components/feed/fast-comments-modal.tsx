@@ -1,5 +1,6 @@
 "use client";
 
+import { AiBadge } from "@/components/ui/ai-badge";
 import {
   ArrowUp,
   Flame,
@@ -894,6 +895,7 @@ function CommentRowItem({
                 {cDisplayName}
               </Link>
             )}
+            {!isAnon && <AiBadge user={comment.author} size="xs" />}
 
             {isCurrentUser && (
               <span className="text-xs font-bold bg-brand-subtle/80 text-brand-text border border-brand-subtle-border/30 px-1.5 py-0.2 rounded-md">

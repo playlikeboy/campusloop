@@ -1,4 +1,5 @@
 import { and, desc, eq, ilike, ne, or, type SQL, sql } from "drizzle-orm";
+import { notAiAuthor } from "@/lib/ai-buddy/sql";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { institutions, posts, userProfiles } from "@/db/schema";
@@ -67,6 +68,7 @@ export async function GET(request: Request) {
         userProfiles,
         and(
           eq(userProfiles.institutionId, institutions.id),
+          eq(userProfiles.isAi, false),
           showSeeded ? undefined : eq(userProfiles.isSeeded, false)
         )
       )
@@ -75,6 +77,7 @@ export async function GET(request: Request) {
         and(
           eq(posts.institutionId, institutions.id),
           eq(posts.status, "PUBLISHED"),
+          notAiAuthor(posts.authorId),
           showSeeded ? undefined : eq(posts.isSeeded, false)
         )
       )

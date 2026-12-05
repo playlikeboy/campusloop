@@ -2,6 +2,7 @@ import { inArray, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { notifications, userProfiles } from "@/db/schema";
 import { runInBackground } from "@/lib/background";
+import { dmKindForNotification, sendTelegramDmAlert } from "@/lib/telegram/dm-alerts";
 import {
   channelForType,
   filterAllowedRecipients,
@@ -157,6 +158,10 @@ export async function createNotification(input: CreateNotificationParams): Promi
     // Dispatch transactional email via Cloudflare Email Sending
     runInBackground(dispatchNotificationEmail(params), "notification email");
 
+    // Telegram DM alert for linked members (chat messages and crush matches only).
+    const dmKind = params.silent ? null : dmKindForNotification(params.type);
+    if (dmKind) sendTelegramDmAlert(params.userId, dmKind);
+
     return true;
   } catch (error) {
     console.error("Failed to create notification:", error);
@@ -234,6 +239,10 @@ export async function createNotificationsForMany({
     );
     // Android app: one Expo request per 100 devices for the whole audience.
     runInBackground(pushExpoToUsers(audience, { type, actorId, referenceId }, urgency), "notification fan-out expo push");
+
+    // Telegram DM alerts for linked members (chat messages; small audiences only).
+    const dmKind = dmKindForNotification(type);
+    if (dmKind && audience.length <= 25) sendTelegramDmAlert(audience, dmKind);
 
     return audience.length;
   } catch (error) {

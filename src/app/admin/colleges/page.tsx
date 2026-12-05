@@ -17,10 +17,26 @@ export const metadata: Metadata = privateMetadata("Colleges");
 export default async function CollegesAdminPage() {
   // Guard in the page too: a soft navigation can render this segment without re-running the layout.
   const db = await getAdminDb();
+  // Only the columns the table and edit modal read: extra_data, AISHE code and
+  // source metadata made the payload ~2.5 MB for ~1,450 colleges.
   const colleges = await db.query.institutions.findMany({
     orderBy: [desc(institutions.createdAt)],
+    columns: {
+      id: true,
+      name: true,
+      slug: true,
+      district: true,
+      state: true,
+      country: true,
+      website: true,
+      yearOfEstablishment: true,
+      logoUrl: true,
+      bannerUrl: true,
+      nirfRank: true,
+      description: true,
+    },
     with: {
-      domains: true,
+      domains: { columns: { id: true, domain: true } },
     },
   });
 

@@ -1,4 +1,5 @@
 import { VerifiedBadge } from "@/components/ui/verified-badge";
+import { AiBadge } from "@/components/ui/ai-badge";
 import type { UserProfile } from "@/db/schema";
 import { cn } from "@/lib/utils";
 import { ChatAvatar } from "./chat-avatar";
@@ -31,6 +32,7 @@ export function ChatPersonRow({ user, onClick, selected, trailing, disabled, tog
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1">
           <span className="truncate text-base font-semibold text-fg">{user.displayName}</span>
+          <AiBadge user={user} />
           {user.isCollegeVerified && <VerifiedBadge size="sm" />}
         </span>
         <span className="block truncate text-sm text-fg-muted">

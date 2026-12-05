@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, ilike, inArray, lte, or, type SQL, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
+import { logAdminEvent } from "@/lib/telegram/admin-log";
 
 const nanoid = (len = 12) => randomUUID().replace(/-/g, "").slice(0, len);
 
@@ -549,6 +550,13 @@ export async function POST(req: Request) {
     };
 
     await db.insert(events).values(newEvent);
+    logAdminEvent({
+      type: "event",
+      profileId: profile.id,
+      eventId: newEvent.slug || newEvent.id,
+      title: newEvent.title,
+      institutionId: newEvent.institutionId,
+    });
 
     if (newEvent.status === "PUBLISHED" && newEvent.visibility === "PUBLIC") {
       pingIndexNow([`/e/${newEvent.slug || newEvent.id}`, "/events"]);

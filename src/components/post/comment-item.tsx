@@ -1,5 +1,6 @@
 "use client";
 
+import { AiBadge } from "@/components/ui/ai-badge";
 import { MAX_COMMENT_CHARS } from "@/constants/feed";
 import { Copy, Link2, MoreHorizontal, Pin, User, VenetianMask } from "lucide-react";
 import Link from "next/link";
@@ -295,6 +296,7 @@ export function CommentItem({
                 <span className="font-bold text-foreground truncate">{displayName}</span>
               )}
 
+              {!isAnon && <AiBadge user={comment.author} size="xs" />}
               {isVerified && <VerifiedBadge size="xs" />}
 
               {/* OP / Author Badge */}

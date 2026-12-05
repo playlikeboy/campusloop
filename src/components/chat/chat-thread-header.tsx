@@ -1,5 +1,6 @@
 "use client";
 
+import { AiBadge } from "@/components/ui/ai-badge";
 import { ArrowLeft, Info, MoreVertical, Phone, Search, User, Video, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -95,6 +96,7 @@ export function ChatThreadHeader({
           <span className="min-w-0">
             <span className="flex items-center gap-1.5">
               <span className="truncate text-base font-semibold text-fg">{p.displayName}</span>
+              {!isGroup && <AiBadge user={p} />}
               {isGroup ? (
                 <Badge variant="neutral">{p.isCommunity ? "Community" : "Group"}</Badge>
               ) : (

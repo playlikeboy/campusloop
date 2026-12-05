@@ -1,5 +1,6 @@
 "use client";
 
+import { AiBadge } from "@/components/ui/ai-badge";
 import { BookOpen, Calendar, Command, Loader2, Search, Users, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -224,6 +225,7 @@ export function GlobalSearchModal({ isOpen, onClose }: GlobalSearchModalProps) {
                       <div className="min-w-0 flex-1">
                         <p className="flex min-w-0 items-center gap-1 text-xs font-bold text-foreground">
                           <span className="truncate">{u.displayName}</span>
+                          <AiBadge user={u} size="xs" />
                           {isCollegeVerifiedUser(u) && <VerifiedBadge size="xs" />}
                         </p>
                         <p className="text-xs text-muted-foreground truncate">@{u.username}</p>

@@ -10,6 +10,7 @@ import { requireConversationParticipant } from "@/lib/chat-auth";
 import { notifyNewMessage } from "@/lib/chat-notifications";
 import { recordHeartbeat } from "@/lib/presence-server";
 import { requireCapability } from "@/lib/trust-server";
+import { handleBuddyChatMessage } from "@/lib/ai-buddy/chat";
 
 export const dynamic = "force-dynamic";
 
@@ -123,6 +124,13 @@ export async function POST(req: Request, { params }: RouteParams) {
     runInBackground(
       notifyNewMessage({ conversationId: id, senderId: profile.id, body }),
       "message notification"
+    );
+
+    // If this is a DM with Loopy (CampusLoop's labelled AI), it replies after a short pause.
+    // A no-op for every other chat.
+    runInBackground(
+      handleBuddyChatMessage({ conversationId: id, senderId: profile.id, messageId: newMessage.id, body }),
+      "ai buddy chat reply"
     );
 
     // Return message populated with sender

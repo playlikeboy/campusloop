@@ -88,6 +88,7 @@ export async function GET(req: Request) {
     const conditions: (SQL | undefined)[] = [
       ne(userProfiles.id, profile.id), // Exclude self
       eq(userProfiles.status, "ACTIVE"), // Only active students
+      eq(userProfiles.isAi, false),
       ...(showSeeded ? [] : [eq(userProfiles.isSeeded, false)]), // Conditionally filter synthetic profiles
       ne(userProfiles.institutionId, viewerInstitutionId), // Never surface viewer accounts
       sql`lower(coalesce(${userProfiles.datingPreferences}->>'isEnabled', 'true')) <> 'false'`, // Only users who haven't paused/opted-out

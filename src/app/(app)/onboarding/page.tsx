@@ -9,6 +9,7 @@ import { institutionDomains, institutions, userProfiles } from "@/db/schema";
 import { hexclaveServerApp } from "@/hexclave/server";
 import { sanitizeReturnTo } from "@/lib/auth-redirect";
 import { getTasteQuizPosts } from "@/lib/growth/taste-quiz";
+import { getPlatformFlags } from "@/lib/platform-flags";
 import { findWhitelistedDomain } from "@/lib/institutions";
 import { privateMetadata } from "@/lib/seo";
 import { classifyEmailDomain } from "@/lib/trust";
@@ -35,6 +36,22 @@ export default async function OnboardingPage({
 
   if (profile?.onboardingCompleted) {
     redirect(returnTo || "/feeds");
+  }
+
+  // New accounts are paused from /admin/settings. Existing profiles still finish.
+  if (!profile && !(await getPlatformFlags()).signupsOpen) {
+    return (
+      <main className="flex min-h-dvh items-center justify-center px-6">
+        <div className="max-w-sm space-y-3 text-center">
+          <BrandLogo />
+          <h1 className="text-xl text-fg">Sign-ups are paused</h1>
+          <p className="text-sm text-fg-muted">
+            CampusLoop is not taking new members for a short while. Please try again later.
+          </p>
+          <SignOutButton />
+        </div>
+      </main>
+    );
   }
 
   const email = user.primaryEmail || "";

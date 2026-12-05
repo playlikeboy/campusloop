@@ -1,4 +1,5 @@
 import { and, count, eq, gte } from "drizzle-orm";
+import { notAiAuthor } from "@/lib/ai-buddy/sql";
 import { getDb } from "@/db";
 import { institutions, posts, userProfiles } from "@/db/schema";
 import { istDayStart } from "@/lib/engagement/schedule";
@@ -35,6 +36,7 @@ const realStudentsAt = (institutionId: string) =>
   and(
     eq(userProfiles.institutionId, institutionId),
     eq(userProfiles.isCollegeVerified, true),
+    eq(userProfiles.isAi, false),
     eq(userProfiles.isSeeded, false),
     eq(userProfiles.status, "ACTIVE")
   );
@@ -63,6 +65,7 @@ export async function getCampusStats(institutionId: string, now = new Date()): P
           eq(posts.institutionId, institutionId),
           eq(posts.type, "CONFESSION"),
           eq(posts.status, "PUBLISHED"),
+          notAiAuthor(posts.authorId),
           eq(posts.isSeeded, false),
           gte(posts.createdAt, istDayStart(now))
         )

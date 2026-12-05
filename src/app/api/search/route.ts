@@ -115,6 +115,7 @@ export async function GET(request: Request) {
       shouldFetchPeople
         ? db.query.userProfiles.findMany({
             where: and(
+              eq(userProfiles.isAi, false),
               showSeeded ? undefined : eq(userProfiles.isSeeded, false),
               or(
                 ilike(userProfiles.username, searchPattern),

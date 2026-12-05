@@ -5,6 +5,8 @@ import { askBlocks, askMessages, askSettings, userProfiles } from "@/db/schema";
 import { decideAskRateLimit, moderateAskMessage, validateAskBody } from "@/lib/ask/rules";
 import { askSenderHash, notifyAskMessage } from "@/lib/ask/server";
 import { runInBackground } from "@/lib/background";
+import { logAdminEvent } from "@/lib/telegram/admin-log";
+import { sendTelegramDmAlert } from "@/lib/telegram/dm-alerts";
 import { runSafetyCheck } from "@/lib/moderation/rules";
 import { cleanInviteCode } from "@/lib/referrals/invite";
 import { getCachedAuthUser, getCachedBareProfile } from "@/lib/server-cache";
@@ -105,7 +107,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ usernam
     senderHash,
   });
 
-  if (decision.action === "deliver") runInBackground(notifyAskMessage(owner.id), "ask notify");
+  if (decision.action === "deliver") {
+    runInBackground(notifyAskMessage(owner.id), "ask notify");
+    // Count only: no body, no sender.
+    logAdminEvent({ type: "ask", recipientId: owner.id });
+    sendTelegramDmAlert(owner.id, "ask");
+  }
 
   return json({ ok: true });
 }

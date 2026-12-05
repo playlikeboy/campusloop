@@ -15,6 +15,7 @@ import { getRecommendedUsers } from "@/lib/recommendations/recommended-users";
 import { seedInterestVector } from "@/lib/recommendations/interest-vector";
 import { creditInviter } from "@/lib/referrals/credit";
 import { canCreditInvite, INVITE_COOKIE, pickInviter, REF_COOKIE } from "@/lib/referrals/invite";
+import { logAdminEvent } from "@/lib/telegram/admin-log";
 import { invalidateProfileCache } from "@/lib/server-cache";
 import { defaultCharacterAvatarUrl, isPlaceholderAvatarUrl } from "@/lib/avatars/characters";
 import { validateDisplayName, validateUsername } from "@/lib/validation";
@@ -152,7 +153,7 @@ export async function completeOnboarding(formData: FormData): Promise<Onboarding
   );
   const existingProfile = await db.query.userProfiles.findFirst({
     where: eq(userProfiles.userId, user.id),
-    columns: { id: true, onboardingCompleted: true },
+    columns: { id: true, onboardingCompleted: true, isCollegeVerified: true },
   });
   const wasAlreadyOnboarded = Boolean(existingProfile?.onboardingCompleted);
 
@@ -239,6 +240,18 @@ export async function completeOnboarding(formData: FormData): Promise<Onboarding
       .returning({ id: userProfiles.id });
     savedProfileId = saved?.id ?? savedProfileId;
     invalidateProfileCache(user.id);
+
+    if (savedProfileId && !wasAlreadyOnboarded) {
+      // Admin activity log (Telegram). Fire-and-forget; skips seeded and demo accounts.
+      logAdminEvent({
+        type: existingProfile ? "onboarded" : "signup",
+        profileId: savedProfileId,
+        source: inviterUsername ? `invite link @${inviterUsername}` : null,
+      });
+    }
+    if (savedProfileId && isVerifiedCollegeEmail && !existingProfile?.isCollegeVerified) {
+      logAdminEvent({ type: "verified", profileId: savedProfileId, method: "college email" });
+    }
 
     if (
       referrerProfile &&

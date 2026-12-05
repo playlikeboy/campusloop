@@ -1,216 +1,193 @@
-import { ArrowRight, CheckCircle2, Flag, KeyRound, School, ShieldAlert, TrendingUp } from "lucide-react";
+import { LayoutDashboard } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { Badge } from "@/components/ui/badge";
+import { parsePeriod } from "@/lib/admin/metrics";
 import { privateMetadata } from "@/lib/seo";
-import { ActivityChart } from "./_components/activity-chart";
-import { AdminStatStrip } from "./_components/admin-stat-strip";
-import { HubRequestActions } from "./_components/hub-request-actions";
+import { AttentionPanel, BlockError, Card, EmptyNote, FunnelBars, RankedBars, RetentionHeatmap } from "./_components/overview/blocks";
+import { KpiTile } from "./_components/overview/kpi-tile";
+import { ScopeFilter } from "./_components/overview/scope-filter";
+import { ColumnSeries, ContentMixChart, LineSeriesChart } from "./_components/overview/time-charts";
 import { resolveAdminSession } from "./_lib/guard";
-import { getHeadline, getInboxCounts, getInboxItems } from "./_lib/inbox";
-import { getActivitySeries } from "./_lib/queries";
+import { getCollegeOptions, getOverview, RETENTION_WEEKS } from "./_lib/overview-queries";
 
-export const metadata: Metadata = privateMetadata("Inbox");
+export const metadata: Metadata = privateMetadata("Overview");
 export const dynamic = "force-dynamic";
 
-const ago = (d: Date) => {
-  const m = Math.round((Date.now() - new Date(d).getTime()) / 60000);
-  if (m < 60) return `${Math.max(1, m)}m ago`;
-  if (m < 1440) return `${Math.round(m / 60)}h ago`;
-  return `${Math.round(m / 1440)}d ago`;
-};
+type Search = Promise<Record<string, string | string[] | undefined>>;
 
-function Queue({
-  title,
-  icon: Icon,
-  count,
-  href,
-  empty,
-  children,
-}: {
-  title: string;
-  icon: typeof Flag;
-  count: number;
-  href: string;
-  empty: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className="flex flex-col rounded-lg border border-border bg-surface p-4 sm:p-5">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 font-sans text-base font-semibold text-fg">
-          <Icon className="size-4 text-fg-muted" aria-hidden /> {title}
-          <Badge variant={count > 0 ? "brand" : "neutral"}>{count}</Badge>
-        </h2>
-        <Link
-          href={href}
-          className="inline-flex min-h-11 items-center gap-1 px-1 text-sm font-semibold text-brand-text hover:underline"
-          aria-label={`Open ${title}`}
-        >
-          Open <ArrowRight className="size-4" aria-hidden />
-        </Link>
-      </div>
-      {count === 0 ? (
-        <p className="mt-4 mb-1 flex items-center gap-2 text-sm text-fg-muted">
-          <CheckCircle2 className="size-4 text-verified-text" aria-hidden /> {empty}
-        </p>
-      ) : (
-        <ul className="mt-2 divide-y divide-border">{children}</ul>
-      )}
-    </section>
-  );
-}
+const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
-export default async function AdminInbox() {
+export default async function AdminOverviewPage({ searchParams }: { searchParams: Search }) {
   const { db } = await resolveAdminSession();
-  const [counts, items, head, activity] = await Promise.all([
-    getInboxCounts(db),
-    getInboxItems(db),
-    getHeadline(db),
-    getActivitySeries(db).catch(() => []),
+  const sp = await searchParams;
+  const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+  const period = parsePeriod(one(sp.period));
+  const rawCollege = one(sp.college);
+  const college = rawCollege && ID_RE.test(rawCollege) ? rawCollege : null;
+  const fresh = one(sp.fresh) === "1";
+
+  const [o, colleges] = await Promise.all([
+    getOverview(db, { period, college }, { fresh }),
+    getCollegeOptions(db).catch(() => []),
   ]);
+  const collegeName = college ? (colleges.find((c) => c.id === college)?.name ?? "This college") : null;
+  const failed = new Set(o.failed);
+  const kpi = (key: string) => o.kpis.find((k) => k.key === key);
+  const tiles = (keys: string[]) => keys.map((k) => kpi(k)).filter((k): k is NonNullable<typeof k> => Boolean(k));
+  const series = o.series as unknown as Record<string, string | number>[];
+  const anyContent = o.series.some((r) => r.posts + r.comments + r.confessions + r.messages > 0);
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-5">
-        <div>
-          <h1 className="text-2xl text-fg">Inbox</h1>
+    <div className="space-y-5">
+      <header className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-4">
+        <div className="min-w-0">
+          <h1 className="flex items-center gap-2 text-2xl text-fg">
+            <LayoutDashboard className="size-5 text-fg-muted" aria-hidden /> Overview
+          </h1>
           <p className="mt-1 text-sm text-fg-muted">
-            {counts.total === 0
-              ? "All clear. Nothing is waiting for you."
-              : `${counts.total} item${counts.total === 1 ? "" : "s"} waiting for a decision.`}
+            {collegeName ? `${collegeName} · ` : ""}Real members only: seeded and AI accounts are left out.
           </p>
         </div>
+        <ScopeFilter period={period} college={college} colleges={colleges} generatedAt={o.generatedAt} />
       </header>
 
-      <AdminStatStrip
-        items={[
-          { label: "Students", value: Number(head.students).toLocaleString("en-IN"), href: "/admin/users" },
-          {
-            label: "Verified students",
-            value: Number(head.verified).toLocaleString("en-IN"),
-            href: "/admin/users",
-          },
-          {
-            label: "Joined today",
-            value: Number(head.newToday).toLocaleString("en-IN"),
-            href: "/admin/users",
-          },
-          {
-            label: "Posts today",
-            value: Number(head.postsToday).toLocaleString("en-IN"),
-            href: "/admin/posts",
-          },
-        ]}
-      />
+      <Card
+        title="Needs attention"
+        id="ov-attention"
+        action={
+          <Link href="/admin/inbox" className="text-sm font-semibold text-brand-text hover:underline">
+            Open inbox
+          </Link>
+        }
+      >
+        {failed.has("attention") ? <BlockError what="the attention list" /> : <AttentionPanel a={o.attention} />}
+      </Card>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Queue
-          title="Held by safety filter"
-          icon={ShieldAlert}
-          count={counts.reviewPosts}
-          href="/admin/review"
-          empty="No posts waiting for review."
-        >
-          {items.heldPosts.map((p) => (
-            <li key={p.id} className="py-2.5">
-              <Link href="/admin/review" className="block rounded-lg transition-ui hover:bg-surface-muted">
-                <p className="line-clamp-2 text-sm text-fg">{p.body}</p>
-                <p className="mt-0.5 text-xs text-fg-muted">
-                  {p.type} · risk {p.riskScore ?? 0} · {p.college?.split(",")[0] ?? "Campus"} ·{" "}
-                  {ago(p.createdAt)}
-                </p>
-              </Link>
-            </li>
-          ))}
-        </Queue>
+      {failed.has("members") ? <BlockError what="member numbers" /> : null}
 
-        <Queue
-          title="Reports"
-          icon={Flag}
-          count={counts.openReports}
-          href="/admin/reports"
-          empty="No open reports."
-        >
-          {items.openReports.map((r) => (
-            <li key={r.id} className="py-2.5">
-              <Link href="/admin/reports" className="block rounded-lg transition-ui hover:bg-surface-muted">
-                <p className="text-sm font-semibold text-fg">{r.reason}</p>
-                <p className="mt-0.5 line-clamp-1 text-xs text-fg-muted">
-                  {r.targetType.toLowerCase()} · by @{r.reporter ?? "student"} · {ago(r.createdAt)}
-                  {r.details ? ` · ${r.details}` : ""}
-                </p>
-              </Link>
-            </li>
+      <section aria-label="Growth" className="space-y-2">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">Growth</h2>
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+          {tiles(["members", "new_today", "new_7d", "new_30d", "signups", "acting"]).map((k) => (
+            <KpiTile key={k.key} kpi={k} />
           ))}
-        </Queue>
+        </div>
+      </section>
 
-        <Queue
-          title="College hub requests"
-          icon={School}
-          count={counts.hubRequests}
-          href="/admin/colleges"
-          empty="No colleges waiting to be added."
-        >
-          {items.hubRequests.map((h) => (
-            <li key={h.id} className="flex items-center gap-3 py-2.5">
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-fg">{h.name}</p>
-                <p className="truncate text-xs text-fg-muted">
-                  {[h.domain, h.district, h.state].filter(Boolean).join(" · ") || "No details"}
-                  {h.requester ? ` · @${h.requester}` : ""} · {ago(h.createdAt)}
-                </p>
-              </div>
-              <HubRequestActions id={h.id} name={h.name} />
-            </li>
+      <section aria-label="Engagement" className="space-y-2">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">Engagement</h2>
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-7">
+          {tiles(["dau", "wau", "mau", "stickiness", "posts", "comments", "confessions"]).map((k) => (
+            <KpiTile key={k.key} kpi={k} />
           ))}
-        </Queue>
+        </div>
+      </section>
 
-        <Queue
-          title="Developer apps"
-          icon={KeyRound}
-          count={items.apps.length}
-          href="/admin/oauth-apps"
-          empty="No developer apps yet."
-        >
-          {items.apps.map((a) => (
-            <li key={a.id} className="py-2.5">
-              <Link
-                href="/admin/oauth-apps"
-                className="flex items-center justify-between gap-3 rounded-lg transition-ui hover:bg-surface-muted"
-              >
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-fg">
-                    {a.name}
-                    {a.isFirstParty ? " · CampusLoop app" : ""}
-                    {a.status === "SUSPENDED" ? " · Suspended" : ""}
-                  </span>
-                  <span className="block truncate text-xs text-fg-muted">
-                    {a.owner ? `@${a.owner}` : "CampusLoop"} · created {ago(a.createdAt)}
-                  </span>
-                </span>
-                <span className="shrink-0 text-xs font-semibold tabular-nums text-fg-muted">
-                  {a.usersCount} users
-                </span>
-              </Link>
-            </li>
+      <section aria-label="Quality and reach" className="space-y-2">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">Quality and reach</h2>
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+          {tiles(["onboarded", "verified", "with_college", "push", "email"]).map((k) => (
+            <KpiTile key={k.key} kpi={k} />
           ))}
-        </Queue>
+        </div>
+      </section>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Card title="Signups" subtitle={`Real members per ${period === "24h" ? "hour" : period === "90d" ? "week" : "day"}, ${period}`} id="ov-signups">
+          {failed.has("series") ? <BlockError what="signups" /> : <ColumnSeries data={series} dataKey="signups" name="Signups" />}
+        </Card>
+        <Card title="Acting members" subtitle="Members who posted, commented, voted, messaged or browsed" id="ov-active">
+          {failed.has("series") ? <BlockError what="activity" /> : <LineSeriesChart data={series} dataKey="active" name="Acting members" />}
+        </Card>
       </div>
 
-      <section className="rounded-lg border border-border bg-surface p-4 sm:p-5">
-        <h2 className="flex items-center gap-2 font-sans text-base font-semibold text-fg">
-          <TrendingUp className="size-4 text-fg-muted" aria-hidden /> Last 14 days
-        </h2>
-        {activity.length > 0 ? (
-          <div className="mt-3">
-            <ActivityChart data={activity} />
-          </div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+        <Card
+          className="lg:col-span-2"
+          title="Activation funnel"
+          subtitle={`Members who joined in the last ${o.funnel.windowDays} days`}
+          id="ov-funnel"
+        >
+          {failed.has("funnel") ? <BlockError what="the funnel" /> : <FunnelBars steps={o.funnel.steps} />}
+        </Card>
+        <Card
+          className="lg:col-span-3"
+          title="Weekly retention"
+          subtitle="Share of each signup week that did something in week 1 to 6 after joining"
+          id="ov-retention"
+        >
+          {failed.has("retention") ? <BlockError what="retention" /> : <RetentionHeatmap data={o.retention} weeks={RETENTION_WEEKS} />}
+        </Card>
+      </div>
+
+      <Card title="Content mix" subtitle={`Posts, comments, confessions and chat messages, ${period}`} id="ov-content">
+        {failed.has("series") ? (
+          <BlockError what="content" />
+        ) : anyContent ? (
+          <ContentMixChart data={series} />
         ) : (
-          <p className="py-8 text-center text-sm text-fg-muted">No activity in the last 14 days.</p>
+          <EmptyNote>No posts, comments or messages in this period.</EmptyNote>
         )}
-      </section>
+      </Card>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <Card title="Top colleges by members" subtitle="Real members, viewer hub left out" id="ov-col-members">
+          {failed.has("colleges") ? (
+            <BlockError what="colleges" />
+          ) : (
+            <RankedBars
+              empty="No college has members yet."
+              rows={o.colleges.byMembers.map((c) => ({ id: c.id, label: c.name, value: c.members, href: `/admin?college=${c.id}&period=${period}` }))}
+            />
+          )}
+        </Card>
+        <Card title="Top colleges by activity" subtitle={`Posts, comments and votes, ${period}`} id="ov-col-activity">
+          {failed.has("colleges") ? (
+            <BlockError what="colleges" />
+          ) : (
+            <RankedBars
+              empty="No college activity in this period."
+              rows={o.colleges.byActivity.map((c) => ({ id: c.id, label: c.name, value: c.actions, hint: `${c.members} members`, href: `/admin?college=${c.id}&period=${period}` }))}
+            />
+          )}
+        </Card>
+        <Card
+          title="Acquisition"
+          subtitle={`${o.acquisition.clicks.toLocaleString("en-IN")} tracked link clicks, ${period}`}
+          id="ov-acq"
+          action={
+            <Link href="/admin/links" className="text-sm font-semibold text-brand-text hover:underline">
+              Links
+            </Link>
+          }
+        >
+          {failed.has("acquisition") ? (
+            <BlockError what="sources" />
+          ) : (
+            <>
+              <RankedBars
+                empty="No tracked clicks in this period."
+                unit="clicks"
+                rows={o.acquisition.sources.map((s) => ({ id: s.source, label: s.source, value: s.n }))}
+              />
+              <p className="mt-3 border-t border-border pt-3 text-xs text-fg-muted">
+                Signups in this period: <span className="font-semibold text-fg">{o.acquisition.invitedSignups}</span> from an invite
+                link, <span className="font-semibold text-fg">{o.acquisition.directSignups}</span> direct. Sources come from short-link
+                and ?ref= clicks; signups only record the inviter.
+              </p>
+            </>
+          )}
+        </Card>
+      </div>
+
+      <details className="text-xs text-fg-subtle">
+        <summary className="cursor-pointer">Query timings</summary>
+        <p className="mt-1 tabular-nums">
+          {Object.entries(o.timings)
+            .map(([k, v]) => `${k} ${v}ms`)
+            .join(" · ")}
+        </p>
+      </details>
     </div>
   );
 }

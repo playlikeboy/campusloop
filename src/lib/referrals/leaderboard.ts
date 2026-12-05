@@ -53,6 +53,7 @@ export async function getInviteLeaderboard(options: {
       and(
         gt(userProfiles.referralCount, 0),
         eq(userProfiles.status, "ACTIVE"),
+        eq(userProfiles.isAi, false),
         eq(userProfiles.isSeeded, false),
         options.institutionId ? eq(userProfiles.institutionId, options.institutionId) : undefined
       )

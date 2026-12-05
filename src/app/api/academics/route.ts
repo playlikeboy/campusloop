@@ -13,6 +13,7 @@ import {
 import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
 import { recordStreakActivity } from "@/lib/streaks/streak-service";
 import { requireCapability } from "@/lib/trust-server";
+import { logAdminEvent } from "@/lib/telegram/admin-log";
 
 export const dynamic = "force-dynamic";
 
@@ -418,6 +419,14 @@ export async function POST(req: Request) {
         isVerified: profile.role === "ADMIN" && body.isVerified === true,
       })
       .returning();
+
+    logAdminEvent({
+      type: "upload",
+      profileId: profile.id,
+      resourceId: created.id,
+      title: created.title,
+      institutionId: created.institutionId,
+    });
 
     // Reward uploader with Loop Points (LP) and record streak for verified academic contribution
     try {

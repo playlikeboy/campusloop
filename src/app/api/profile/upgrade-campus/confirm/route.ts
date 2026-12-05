@@ -9,6 +9,7 @@ import { sendEmail } from "@/lib/email";
 import { buildWelcomeEmail } from "@/lib/email-templates";
 import { creditInviter } from "@/lib/referrals/credit";
 import { invalidateProfileCache } from "@/lib/server-cache";
+import { logAdminEvent } from "@/lib/telegram/admin-log";
 
 export const dynamic = "force-dynamic";
 
@@ -86,6 +87,7 @@ export async function POST(req: Request) {
       })
       .where(eq(userProfiles.id, profile.id));
     invalidateProfileCache(user.id);
+    if (!profile.isCollegeVerified) logAdminEvent({ type: "verified", profileId: profile.id, method: "college email upgrade" });
 
     // A student who joined in Campus Preview through an invite link counts for
     // their inviter now, the first time they become verified.

@@ -304,10 +304,12 @@
   --scrollbar-thumb: var(--n-700);
   --scrollbar-thumb-hover: var(--n-500);
 
+  /* Dark categorical steps, checked with the dataviz validator against --n-925:
+     OKLCH L 0.48-0.70, adjacent CVD dE >= 8. g-400 / y-300 / p-500 sat above the band. */
   --chart-1: var(--b-400);
-  --chart-2: var(--g-400);
-  --chart-3: var(--y-300);
-  --chart-4: var(--p-500);
+  --chart-2: #1fa874;
+  --chart-3: #c29200;
+  --chart-4: #f0508a;
   --chart-5: var(--n-400);
 
   --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.4);

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BrandLogo } from "@/components/ui/brand-logo";
-import { InstagramIcon, LinkedinIcon } from "@/components/ui/social-icons";
+import { CommunityLinks } from "@/components/growth/community-links";
+import { BlueskyIcon, InstagramIcon, LinkedinIcon, TelegramIcon } from "@/components/ui/social-icons";
 import { SOCIAL_LINKS } from "@/constants/social";
 import { cn } from "@/lib/utils";
 import { MarketingMobileMenu } from "./marketing-mobile-menu";
@@ -43,8 +44,10 @@ function XIcon({ className }: { className?: string }) {
 
 const SOCIAL_ICONS = {
   instagram: InstagramIcon,
+  telegram: TelegramIcon,
   linkedin: LinkedinIcon,
   x: XIcon,
+  bluesky: BlueskyIcon,
 } as const;
 
 const linkFocus = "rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -115,6 +118,7 @@ export function MarketingFooter() {
             <p className="mt-3 text-sm text-fg-muted">
               The app for students at Indian colleges. Join free, verify to get the badge.
             </p>
+            <CommunityLinks placement="footer" className="mt-4" />
           </div>
           <ul className="flex items-center gap-1">
             {(Object.keys(SOCIAL_LINKS) as Array<keyof typeof SOCIAL_LINKS>).map((key) => {

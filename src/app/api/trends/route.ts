@@ -1,4 +1,5 @@
 import { communityPostVisibleSql } from "@/lib/post-visibility";
+import { notAiAuthor } from "@/lib/ai-buddy/sql";
 import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
@@ -60,6 +61,7 @@ export async function GET(req: Request) {
     const conditions = [
       eq(posts.status, "PUBLISHED"),
       communityPostVisibleSql(null),
+      notAiAuthor(posts.authorId),
       ...(showSeeded ? [] : [eq(posts.isSeeded, false)]),
     ];
     if (requestedScope === "CAMPUS" && userInstitutionId) {

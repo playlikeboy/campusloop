@@ -64,7 +64,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     yearOfEstablishment: college.yearOfEstablishment,
     nirfRank: college.nirfRank,
     emailDomains: college.websiteDomain ? [college.websiteDomain.toLowerCase()] : [],
-    studentCount: (college.profiles || []).filter((p) => showSeeded || !p.isSeeded).length,
+    studentCount: (college.profiles || []).filter((p) => !p.isAi && (showSeeded || !p.isSeeded)).length,
     postCount: postTotal?.value ?? 0,
     noteCount: noteTotal?.value ?? 0,
   };
@@ -215,7 +215,7 @@ export default async function MainCollegePage({ params }: PageProps) {
 
   // Students who joined from this college
   const students = (college.profiles || [])
-    .filter((p) => (showSeeded ? true : !p.isSeeded))
+    .filter((p) => !p.isAi && (showSeeded ? true : !p.isSeeded))
     .map((p) => ({
       id: p.id,
       username: p.username,

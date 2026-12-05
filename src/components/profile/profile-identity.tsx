@@ -1,4 +1,6 @@
 import { GraduationCap } from "lucide-react";
+import { AiBadge } from "@/components/ui/ai-badge";
+import { isAiProfile } from "@/lib/ai-buddy/config";
 import Link from "next/link";
 import type * as React from "react";
 import { ProfileSocialLinks } from "@/components/profile/profile-social-links";
@@ -117,14 +119,17 @@ export function ProfileIdentity({
 
         <div className="space-y-3">
           <div className="min-w-0">
-            <h1 className="text-2xl break-words text-fg sm:text-3xl">{displayName}</h1>
+            <h1 className="flex flex-wrap items-center gap-2 text-2xl break-words text-fg sm:text-3xl">
+              {displayName}
+              <AiBadge user={{ username }} size="md" />
+            </h1>
             <p className="text-sm text-fg-muted">@{username}</p>
           </div>
 
           {(isVerified || isOfficial || institution) && (
             <div className="flex flex-wrap items-center gap-2">
               {isVerified && <VerifiedSticker size="sm" className="sticker-pop" />}
-              {!isVerified && !isOfficial && <UnverifiedLabel />}
+              {!isVerified && !isOfficial && !isAiProfile({ username }) && <UnverifiedLabel />}
               {isOfficial && <Badge variant="brand">CampusLoop team</Badge>}
               {institution?.slug ? (
                 <MentionTag

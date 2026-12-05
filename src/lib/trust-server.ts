@@ -4,6 +4,7 @@ import { count, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { platformSettings, posts } from "@/db/schema";
+import { isShadowLimited } from "@/lib/user-sanctions";
 import { MEMBER_HOURLY_LIMITS } from "@/lib/rate-limits";
 import { getRedis } from "@/lib/redis";
 import {
@@ -172,6 +173,8 @@ export async function assertCapability(
  * because they carry no author id.
  */
 export async function shouldHoldMemberPost(profile: CapabilityProfile): Promise<boolean> {
+  // Shadow-limited by an admin: every post waits for review, verified or not.
+  if (profile.id && (await isShadowLimited(profile.id))) return true;
   if (resolveTrustTier(profile) === "verified") return false;
   const settings = await getMemberAccess();
   if (settings.reviewFirstPosts <= 0) return false;

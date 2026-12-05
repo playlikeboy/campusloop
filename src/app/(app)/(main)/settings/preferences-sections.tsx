@@ -21,6 +21,36 @@ export function FeedSection({ initialVisibility }: { initialVisibility?: string 
     initialVisibility === "NON_ANONYMOUS" ? "NON_ANONYMOUS" : "ALL"
   );
   const [scope, setScope] = useLocalPref("campusloop_default_scope", "GLOBAL", ["GLOBAL", "CAMPUS"] as const);
+  const [showAi, setShowAi] = useState(true);
+
+  // Read the saved value once; the settings page doesn't pass it down.
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/profile/me")
+      .then((r) => (r.ok ? (r.json() as Promise<{ showAiPosts?: boolean }>) : null))
+      .then((p) => {
+        if (alive && typeof p?.showAiPosts === "boolean") setShowAi(p.showAiPosts);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  async function changeShowAi(next: boolean) {
+    setShowAi(next);
+    try {
+      const res = await fetch("/api/profile/me", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ showAiPosts: next }),
+      });
+      if (!res.ok) throw new Error("save failed");
+    } catch {
+      setShowAi(!next);
+      toast.error("Couldn't save this setting. Try again.");
+    }
+  }
 
   function broadcast(mode: Visibility) {
     try {
@@ -63,6 +93,12 @@ export function FeedSection({ initialVisibility }: { initialVisibility?: string 
           ]}
         />
       </SettingsRow>
+      <SwitchRow
+        label="Show AI posts in my feed"
+        description="Posts by CampusLoop's AIs (Byte, Scout, Chai, Dot). They always carry an AI badge."
+        checked={showAi}
+        onChange={(v) => void changeShowAi(v)}
+      />
       <SettingsRow label="Open my feed on" stack>
         <SegmentedControl
           aria-label="Default feed"

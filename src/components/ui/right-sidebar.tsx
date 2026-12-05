@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
+import { CommunityLinks } from "@/components/growth/community-links";
 import { SearchAutocomplete } from "@/components/search/search-autocomplete";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { OTHER_PRODUCTS, productBadge } from "@/constants/products";
@@ -380,6 +381,15 @@ export function RightSidebar({ className }: { className?: string } = {}) {
         </>
       )}
 
+      {/* ─── Community: Telegram group + Instagram ─── */}
+      <section className="rounded-2xl border border-border/40 bg-card/60 p-3.5 space-y-2.5 shadow-2xs">
+        <div className="px-1">
+          <h2 className="text-sm font-bold text-foreground">Join the community</h2>
+          <p className="text-xs text-muted-foreground">Students from every college, talking on Telegram.</p>
+        </div>
+        <CommunityLinks placement="feed_rail" stacked showConnect />
+      </section>
+
       {/* ─── CampusLoop Ecosystem Products (shared list in constants/products) ─── */}
       <section className="rounded-2xl border border-border/40 bg-card/60 p-3.5 space-y-2.5 shadow-2xs">
         <div className="flex items-center justify-between px-1">
@@ -481,6 +491,16 @@ export function RightSidebar({ className }: { className?: string } = {}) {
           </a>
           <span>·</span>
           <a
+            href={SOCIAL_LINKS.telegram.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-brand-text transition-colors"
+            title="Telegram t.me/campusloop"
+          >
+            Telegram
+          </a>
+          <span>·</span>
+          <a
             href={SOCIAL_LINKS.linkedin.url}
             target="_blank"
             rel="noopener noreferrer"
@@ -498,6 +518,16 @@ export function RightSidebar({ className }: { className?: string } = {}) {
             title="X @mycampusloop"
           >
             X
+          </a>
+          <span>·</span>
+          <a
+            href={SOCIAL_LINKS.bluesky.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-brand-text transition-colors"
+            title="Bluesky @campusloop.bsky.social"
+          >
+            Bluesky
           </a>
           <span>·</span>
           <span>© {new Date().getFullYear()} CampusLoop</span>

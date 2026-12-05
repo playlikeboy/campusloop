@@ -1,8 +1,10 @@
 import type { LucideIcon } from "lucide-react";
 import { OTHER_PRODUCTS, productBadge } from "@/constants/products";
 import {
+  BarChart3,
   Activity,
   Bell,
+  BellRing,
   Bookmark,
   BookOpen,
   Cake,
@@ -44,6 +46,11 @@ import {
   UserPlus,
   Users,
   Zap,
+  Bot,
+  LayoutDashboard,
+  SlidersHorizontal,
+  Gavel,
+  Flag,
 } from "lucide-react";
 
 /**
@@ -303,72 +310,48 @@ export interface AdminNavItem {
   keywords?: string[];
 }
 
-/** Admin navigation: one source for the sidebar, mobile drawer and Cmd+K search. Real tools only. */
+/**
+ * Admin navigation: one source for the sidebar, mobile drawer and Cmd+K search.
+ * Groups: Overview, Growth, Users, Content, Messaging, AI, Settings. Real tools only.
+ * Pages owned by other features (nudges, AI personas, polls, emails) are linked here.
+ */
 export const ADMIN_NAV_SECTIONS: { title: string; items: AdminNavItem[] }[] = [
   {
-    title: "Requests",
+    title: "Overview",
     items: [
       {
         href: "/admin",
+        label: "Overview",
+        icon: LayoutDashboard,
+        desc: "KPIs, funnel, retention and what needs attention",
+        keywords: ["dashboard", "home", "kpi", "dau", "wau", "metrics", "command centre"],
+      },
+      {
+        href: "/admin/inbox",
         label: "Inbox",
         icon: Inbox,
         desc: "Everything waiting for a decision",
-        keywords: ["dashboard", "pending", "requests", "todo"],
+        keywords: ["pending", "requests", "todo", "hub requests"],
       },
       {
-        href: "/admin/review",
-        label: "Review queue",
-        icon: ShieldAlert,
-        desc: "Posts held by the safety filter",
-        keywords: ["moderation", "flagged"],
+        href: "/admin/analytics",
+        label: "Analytics",
+        icon: Activity,
+        desc: "Growth, features and GA4",
+        keywords: ["metrics", "dau", "ga4", "traffic"],
       },
       {
-        href: "/admin/reports",
-        label: "Reports",
-        icon: ShieldAlert,
-        desc: "Content reported by students",
-        keywords: ["abuse", "flags"],
-      },
-      {
-        href: "/admin/confessions",
-        label: "Confessions",
-        icon: Ghost,
-        desc: "Anonymous posts and identity reveals",
-        keywords: ["anonymous"],
-      },
-      {
-        href: "/admin/oauth-apps",
-        label: "Developer apps",
-        icon: KeyRound,
-        desc: "Login with CampusLoop apps",
-        keywords: ["oauth", "oidc", "login with campusloop", "clients"],
+        href: "/admin/experiments",
+        label: "Experiments",
+        icon: FlaskConical,
+        desc: "Feed ranking A/B results",
+        keywords: ["ab test", "ranking"],
       },
     ],
   },
   {
-    title: "People and campuses",
+    title: "Growth",
     items: [
-      {
-        href: "/admin/users",
-        label: "Users",
-        icon: Users,
-        desc: "Search, verify, suspend or ban accounts",
-        keywords: ["students", "ban"],
-      },
-      {
-        href: "/admin/access",
-        label: "Member access",
-        icon: ShieldCheck,
-        desc: "What unverified members can do, and verified counts",
-        keywords: ["verify", "verified", "gmail", "trust", "github", "permissions"],
-      },
-      {
-        href: "/admin/seasons",
-        label: "Seasons",
-        icon: Snowflake,
-        desc: "Seasonal look, decoration and challenges: Auto, Off or Force",
-        keywords: ["season", "theme", "winter", "snow", "challenges", "decoration"],
-      },
       {
         href: "/admin/colleges",
         label: "Colleges",
@@ -384,32 +367,11 @@ export const ADMIN_NAV_SECTIONS: { title: string; items: AdminNavItem[] }[] = [
         keywords: ["email", "campaign"],
       },
       {
-        href: "/admin/emails",
-        label: "Emails",
-        icon: Send,
-        desc: "Email templates to groups of students",
-        keywords: ["email", "campaign", "newsletter", "segment", "unsubscribe"],
-      },
-      {
-        href: "/admin/broadcasts",
-        label: "Broadcasts",
-        icon: Megaphone,
-        desc: "Banners shown on campus feeds",
-        keywords: ["announcement"],
-      },
-    ],
-  },
-  {
-    title: "Content",
-    items: [
-      { href: "/admin/posts", label: "Posts", icon: FileText, desc: "All posts across campuses" },
-      { href: "/admin/comments", label: "Comments", icon: MessageSquare, desc: "All comments" },
-      {
-        href: "/admin/academics",
-        label: "Study material",
-        icon: BookOpen,
-        desc: "Notes and PYQs",
-        keywords: ["notes", "pyq", "vault"],
+        href: "/admin/links",
+        label: "Short links",
+        icon: Link2,
+        desc: "campusloop.space/s/ links and referral clicks",
+        keywords: ["referral", "utm", "acquisition", "source"],
       },
       {
         href: "/admin/feed",
@@ -425,31 +387,137 @@ export const ADMIN_NAV_SECTIONS: { title: string; items: AdminNavItem[] }[] = [
         desc: "Import campus subreddit discussions",
         keywords: ["reddit", "ingestion", "composio"],
       },
+    ],
+  },
+  {
+    title: "Users",
+    items: [
       {
-        href: "/admin/links",
-        label: "Short links",
-        icon: Link2,
-        desc: "campusloop.space/s/ links and referral clicks",
-        keywords: ["referral", "utm"],
+        href: "/admin/users",
+        label: "Members",
+        icon: Users,
+        desc: "Search, filter, export and act on accounts",
+        keywords: ["students", "users", "ban", "suspend", "verify", "points", "csv"],
+      },
+      {
+        href: "/admin/access",
+        label: "Member access",
+        icon: ShieldCheck,
+        desc: "What unverified members can do, and verified counts",
+        keywords: ["verify", "verified", "gmail", "trust", "github", "permissions"],
+      },
+      {
+        href: "/admin/oauth-apps",
+        label: "Developer apps",
+        icon: KeyRound,
+        desc: "Login with CampusLoop apps",
+        keywords: ["oauth", "oidc", "login with campusloop", "clients"],
       },
     ],
   },
   {
-    title: "Insights",
+    title: "Content",
     items: [
       {
-        href: "/admin/analytics",
-        label: "Analytics",
-        icon: Activity,
-        desc: "Growth and engagement",
-        keywords: ["metrics", "dau"],
+        href: "/admin/moderation",
+        label: "Moderation",
+        icon: Gavel,
+        desc: "One queue for posts, comments and confessions; bulk actions",
+        keywords: ["moderation", "hide", "delete", "warn", "most reported", "bulk"],
       },
       {
-        href: "/admin/experiments",
-        label: "Experiments",
-        icon: FlaskConical,
-        desc: "Feed ranking A/B results",
-        keywords: ["ab test", "ranking"],
+        href: "/admin/review",
+        label: "Review queue",
+        icon: ShieldAlert,
+        desc: "Posts held by the safety filter",
+        keywords: ["moderation", "flagged", "held"],
+      },
+      {
+        href: "/admin/reports",
+        label: "Reports",
+        icon: Flag,
+        desc: "Content reported by students",
+        keywords: ["abuse", "flags", "ask"],
+      },
+      {
+        href: "/admin/confessions",
+        label: "Confessions",
+        icon: Ghost,
+        desc: "Anonymous posts and identity reveals",
+        keywords: ["anonymous"],
+      },
+      { href: "/admin/posts", label: "Posts", icon: FileText, desc: "All posts across campuses" },
+      { href: "/admin/comments", label: "Comments", icon: MessageSquare, desc: "All comments" },
+      {
+        href: "/admin/academics",
+        label: "Study material",
+        icon: BookOpen,
+        desc: "Notes and PYQs",
+        keywords: ["notes", "pyq", "vault"],
+      },
+    ],
+  },
+  {
+    title: "Messaging",
+    items: [
+      {
+        href: "/admin/emails",
+        label: "Emails",
+        icon: Send,
+        desc: "Email templates to groups of students",
+        keywords: ["email", "campaign", "newsletter", "segment", "unsubscribe"],
+      },
+      {
+        href: "/admin/nudges",
+        label: "Nudges",
+        icon: BellRing,
+        desc: "Re-engagement pushes and emails, autopilot and manual",
+        keywords: ["notification", "push", "reminder", "re-engagement", "autopilot", "streak", "win back"],
+      },
+      {
+        href: "/admin/broadcasts",
+        label: "Broadcasts",
+        icon: Megaphone,
+        desc: "Banners shown on campus feeds",
+        keywords: ["announcement"],
+      },
+      {
+        href: "/admin/polls",
+        label: "Polls and Telegram",
+        icon: BarChart3,
+        desc: "Scheduled polls: Telegram and app results",
+        keywords: ["poll", "survey", "research", "telegram"],
+      },
+    ],
+  },
+  {
+    title: "AI",
+    items: [
+      {
+        href: "/admin/ai-buddy",
+        label: "AI personas",
+        icon: Bot,
+        desc: "Loopy and the other AIs: switches, budget, models, log",
+        keywords: ["loopy", "ai", "bot", "byte", "scout", "chai", "dot", "llm", "openrouter"],
+      },
+    ],
+  },
+  {
+    title: "Settings",
+    items: [
+      {
+        href: "/admin/settings",
+        label: "Platform settings",
+        icon: SlidersHorizontal,
+        desc: "Maintenance banner, sign-ups, seeded posts and every kill switch",
+        keywords: ["flags", "kill switch", "maintenance", "banner", "signups", "feature flags"],
+      },
+      {
+        href: "/admin/seasons",
+        label: "Seasons",
+        icon: Snowflake,
+        desc: "Seasonal look, decoration and challenges: Auto, Off or Force",
+        keywords: ["season", "theme", "winter", "snow", "challenges", "decoration"],
       },
       {
         href: "/admin/system",
@@ -462,8 +530,8 @@ export const ADMIN_NAV_SECTIONS: { title: string; items: AdminNavItem[] }[] = [
         href: "/admin/audit",
         label: "Audit log",
         icon: ScrollText,
-        desc: "Every admin action",
-        keywords: ["history"],
+        desc: "Every admin action, before and after",
+        keywords: ["history", "log"],
       },
     ],
   },

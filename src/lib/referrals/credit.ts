@@ -4,6 +4,8 @@ import { getDb } from "@/db";
 import { userProfiles } from "@/db/schema";
 import { awardPoints } from "@/lib/gamification-server";
 import { invalidateProfileCache } from "@/lib/server-cache";
+import { logAdminEvent } from "@/lib/telegram/admin-log";
+import { sendTelegramDmAlert } from "@/lib/telegram/dm-alerts";
 
 /**
  * Credits an inviter for one verified student who joined through their link:
@@ -34,5 +36,7 @@ export async function creditInviter(inviterProfileId: string, invitedProfileId?:
       referenceId: inviterProfileId,
       bypassCaps: true,
     });
+    logAdminEvent({ type: "invite", inviterId: inviterProfileId, invitedId: invitedProfileId });
+    sendTelegramDmAlert(inviterProfileId, "invite");
   }
 }

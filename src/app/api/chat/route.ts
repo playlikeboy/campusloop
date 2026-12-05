@@ -6,6 +6,7 @@ import { conversationParticipants, conversations, messages, userProfiles } from 
 import { isBlockedEitherWay } from "@/lib/blocks";
 import { requireProfile } from "@/lib/require-profile";
 import { runInBackground } from "@/lib/background";
+import { handleBuddyChatMessage } from "@/lib/ai-buddy/chat";
 import { notifyNewMessage } from "@/lib/chat-notifications";
 import { requireCapability } from "@/lib/trust-server";
 
@@ -409,11 +410,14 @@ export async function POST(req: Request) {
     // If message content was passed (e.g. story reply), insert message directly
     if (messageContent?.trim()) {
       const openingLine = messageContent.trim();
-      await db.insert(messages).values({
-        conversationId,
-        senderId: profile.id,
-        body: openingLine,
-      });
+      const [opening] = await db
+        .insert(messages)
+        .values({
+          conversationId,
+          senderId: profile.id,
+          body: openingLine,
+        })
+        .returning({ id: messages.id });
 
       await db
         .update(conversations)
@@ -425,6 +429,11 @@ export async function POST(req: Request) {
       runInBackground(
         notifyNewMessage({ conversationId, senderId: profile.id, body: openingLine }),
         "message notification"
+      );
+      // A first message to Loopy (CampusLoop's labelled AI) gets a reply; no-op otherwise.
+      runInBackground(
+        handleBuddyChatMessage({ conversationId, senderId: profile.id, messageId: opening.id, body: openingLine }),
+        "ai buddy chat reply"
       );
     }
 

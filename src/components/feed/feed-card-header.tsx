@@ -1,5 +1,7 @@
 "use client";
 
+import { AiBadge } from "@/components/ui/ai-badge";
+import { isAiProfile } from "@/lib/ai-buddy/config";
 import {
   Archive,
   Bot,
@@ -160,6 +162,7 @@ export function FeedCardHeader({
     !isBotPost &&
     !post.isAnonymous &&
     !isExternalReddit &&
+    !isAiProfile(post.author) &&
     typeof post.author?.isCollegeVerified === "boolean";
 
   return (
@@ -194,6 +197,8 @@ export function FeedCardHeader({
                 {authorName}
               </span>
             )}
+
+            {!post.isAnonymous && <AiBadge user={post.author} />}
 
             {isVerified && (
               <VerifiedSticker size="sm" label="Verified" variant="flat" className="h-6 shrink-0 px-2" />

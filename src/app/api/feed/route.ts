@@ -1,4 +1,5 @@
 import { communityPostVisibleSql } from "@/lib/post-visibility";
+import { notAiAuthor } from "@/lib/ai-buddy/sql";
 import { eq, inArray, lt, or, type SQL, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
@@ -19,6 +20,7 @@ type FeedProfile = {
   institutionId: string | null;
   feedVisibility: string | null;
   targetInstitutionIds: string[];
+  showAiPosts?: boolean;
 };
 
 // Profile fields the feed needs change rarely; the anonymity toggle also sends
@@ -102,6 +104,7 @@ export async function GET(req: Request) {
     let institutionId: string | null = null;
     let userFeedVisibility: string | null = null;
     let targetInstitutionIds: string[] = [];
+    let showAiPosts = true;
 
     if (user) {
       const tProfile = performance.now();
@@ -109,7 +112,7 @@ export async function GET(req: Request) {
       if (profile === undefined) {
         const row = await db.query.userProfiles.findFirst({
           where: eq(userProfiles.userId, user.id),
-          columns: { id: true, institutionId: true, feedVisibility: true, targetInstitutionIds: true },
+          columns: { id: true, institutionId: true, feedVisibility: true, targetInstitutionIds: true, showAiPosts: true },
         });
         profile = row
           ? {
@@ -117,6 +120,7 @@ export async function GET(req: Request) {
               institutionId: row.institutionId,
               feedVisibility: row.feedVisibility,
               targetInstitutionIds: (row.targetInstitutionIds as string[]) || [],
+              showAiPosts: row.showAiPosts,
             }
           : null;
         profileCache.set(user.id, profile);
@@ -127,6 +131,7 @@ export async function GET(req: Request) {
         institutionId = profile.institutionId;
         userFeedVisibility = profile.feedVisibility;
         targetInstitutionIds = (profile.targetInstitutionIds as string[]) || [];
+        showAiPosts = profile.showAiPosts !== false;
       }
     }
 
@@ -151,6 +156,15 @@ export async function GET(req: Request) {
     }
     if (!showSeeded) {
       conditions.push(eq(posts.isSeeded, false));
+    }
+
+    // CampusLoop AI personas' posts: hidden when the member turned them off in
+    // Settings or picked the "No AI posts" filter (?ai=0), and never ranked as
+    // trending, so the app never looks busier than it is.
+    const aiParam = searchParams.get("ai");
+    const rankedSorts = new Set(["trending", "viral", "top_voted", "most_discussed", "spicy"]);
+    if (aiParam === "0" || (!showAiPosts && aiParam !== "1") || rankedSorts.has(sort)) {
+      conditions.push(notAiAuthor(posts.authorId));
     }
 
     if (beforeParam) {

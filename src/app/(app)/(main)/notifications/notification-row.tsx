@@ -1,5 +1,6 @@
 "use client";
 
+import { AiBadge } from "@/components/ui/ai-badge";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LoopPointsSticker, MentionTag } from "@/components/ui/stickers";
@@ -68,11 +69,13 @@ export function NotificationRow({
               text
             ) : mention ? (
               <>
-                <MentionTag username={mention} size="sm" className="align-middle" /> {text}
+                <MentionTag username={mention} size="sm" className="align-middle" />{" "}
+                {n.actor && <AiBadge user={n.actor} size="xs" className="align-middle" />} {text}
               </>
             ) : (
               <>
-                <span className="font-semibold">{name}</span> {text}
+                <span className="font-semibold">{name}</span>{" "}
+                {n.actor && <AiBadge user={n.actor} size="xs" className="align-middle" />} {text}
               </>
             )}
             {n.previewText && <span className="text-fg-muted">: {n.previewText}</span>}
