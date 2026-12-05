@@ -63,7 +63,7 @@ export function ArticlesHubFilters({
           placeholder="Search articles, writers or topics"
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="h-11 w-full rounded-full border border-border bg-surface pr-11 pl-11 text-sm text-fg outline-none transition-ui placeholder:text-fg-subtle focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-11 w-full rounded-full border border-border bg-surface pr-11 pl-11 text-base text-fg sm:text-sm outline-none transition-ui placeholder:text-fg-subtle focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring"
         />
         {searchQuery && (
           <button

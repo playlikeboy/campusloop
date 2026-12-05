@@ -442,22 +442,23 @@ export function PostReelsDeck({ initialItems, currentUserId, campusName }: PostR
       className="relative w-full h-full min-h-0 flex flex-col overflow-hidden bg-background"
     >
       {/* ─── Top Header & Subheader Tabs ─── */}
-      <header className="shrink-0 z-30 px-4 pt-2 pb-1 bg-bg">
+      <header className="shrink-0 z-30 px-4 pt-1 bg-bg">
         {/* Subheader Filter Tabs */}
-        <div className="flex items-center justify-between gap-2 mt-2 border-b border-border pb-1">
+        <div className="flex items-center justify-between gap-2 border-b border-border">
           <div className="flex items-center gap-3 min-w-0">
             <Link
               href="/feeds"
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors shrink-0"
+              className="-ml-2.5 flex min-h-11 min-w-11 items-center justify-center gap-1.5 px-2.5 rounded-full text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors shrink-0"
               title="Back to Feeds"
+              aria-label="Back to Feed"
             >
-              <ArrowLeft className="size-3.5" />
+              <ArrowLeft className="size-4" aria-hidden />
               <span className="hidden sm:inline">Back to Feed</span>
             </Link>
 
             <div className="h-4 w-px bg-border/40 hidden sm:block shrink-0" />
 
-            <div className="flex items-center gap-4 sm:gap-5 text-xs sm:text-sm font-bold overflow-x-auto no-scrollbar py-0.5">
+            <div className="flex items-center gap-4 sm:gap-5 text-sm font-bold overflow-x-auto no-scrollbar">
               {[
                 { id: "for_you", label: "For You" },
                 { id: "latest", label: "Latest" },
@@ -468,8 +469,9 @@ export function PostReelsDeck({ initialItems, currentUserId, campusName }: PostR
                   key={tab.id}
                   type="button"
                   onClick={() => handleTabChange(tab.id)}
+                  aria-pressed={activeTab === tab.id}
                   className={cn(
-                    "relative pb-1.5 transition-colors cursor-pointer whitespace-nowrap",
+                    "relative flex h-11 items-center transition-colors cursor-pointer whitespace-nowrap",
                     activeTab === tab.id
                       ? "text-foreground font-bold"
                       : "text-muted-foreground hover:text-foreground font-semibold"

@@ -2,7 +2,7 @@
 
 import { Flag, Lock } from "lucide-react";
 import { Chip } from "@/components/ui/chip";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { CollegeScopeControl } from "@/components/ui/college-scope-control";
 import { cn } from "@/lib/utils";
 
 interface ConfessionSidebarProps {
@@ -44,7 +44,7 @@ export function ConfessionSidebar({
           You stay anonymous
         </h2>
         <p className="mt-2 text-sm text-fg-muted">
-          Confessions show a random nickname, never your name, photo or profile. Only students who signed in
+          Confessions show as Anonymous, never your name, nickname, photo or profile. Only students who signed in
           can post.
         </p>
       </section>
@@ -56,16 +56,13 @@ export function ConfessionSidebar({
         <h2 id="confession-scope-title" className="text-base">
           Show confessions from
         </h2>
-        <SegmentedControl
+        <CollegeScopeControl
           className="mt-3"
-          size="sm"
-          fullWidth
           value={scope}
           onChange={onScopeChange}
-          options={[
-            { value: "GLOBAL", label: "All colleges" },
-            { value: "CAMPUS", label: campusName },
-          ]}
+          values={{ campus: "CAMPUS", all: "GLOBAL" }}
+          collegeName={campusName}
+          aria-label="Show confessions from"
         />
       </section>
 

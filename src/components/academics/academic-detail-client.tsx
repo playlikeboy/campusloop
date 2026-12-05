@@ -30,6 +30,7 @@ import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { VerifiedSticker } from "@/components/ui/stickers";
+import { useProfile } from "@/hooks/use-profile";
 import { useScrollIsolation } from "@/hooks/use-scroll-isolation";
 import { checkAndRecordDownload, GUEST_DOWNLOAD_LIMIT } from "@/lib/academic-download-limiter";
 import {
@@ -87,6 +88,12 @@ export function AcademicDetailClient({
     initialResource.uploader?.avatarUrl,
     initialResource.uploader?.username
   );
+
+  // The review composer shows the viewer, not the uploader.
+  const { profile: viewerProfile } = useProfile({ enabled: Boolean(currentUserId) });
+  const viewerAvatar = viewerProfile
+    ? getAvatarUrl(viewerProfile.avatarUrl, viewerProfile.username)
+    : undefined;
 
   // Track Academic Material View in GA4
   useEffect(() => {
@@ -508,17 +515,17 @@ export function AcademicDetailClient({
               className="flex items-start gap-3 py-3 border-y border-border/20"
             >
               <Avatar className="size-9 rounded-full border border-border/40 shrink-0 mt-0.5">
-                <AvatarImage src={uploaderAvatar} />
+                {viewerAvatar && <AvatarImage src={viewerAvatar} />}
                 <AvatarFallback className="text-xs font-bold">You</AvatarFallback>
               </Avatar>
 
-              <div className="flex-1 space-y-2">
+              <div className="min-w-0 flex-1 space-y-2">
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setIsHelpful(true)}
                     className={cn(
-                      "px-3 py-0.5 rounded-full text-xs font-bold transition-ui cursor-pointer flex items-center gap-1",
+                      "relative h-9 px-3 rounded-full text-xs font-bold transition-ui cursor-pointer flex items-center gap-1 after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']",
                       isHelpful
                         ? "bg-primary/10 text-primary border border-primary/25"
                         : "text-muted-foreground hover:text-foreground border border-transparent"
@@ -531,7 +538,7 @@ export function AcademicDetailClient({
                     type="button"
                     onClick={() => setIsHelpful(false)}
                     className={cn(
-                      "px-3 py-0.5 rounded-full text-xs font-bold transition-ui cursor-pointer flex items-center gap-1",
+                      "relative h-9 px-3 rounded-full text-xs font-bold transition-ui cursor-pointer flex items-center gap-1 after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']",
                       !isHelpful
                         ? "bg-muted text-foreground border border-border/60"
                         : "text-muted-foreground hover:text-foreground border border-transparent"
@@ -548,12 +555,12 @@ export function AcademicDetailClient({
                     placeholder="Add a correction or exam tip"
                     value={commentText}
                     onChange={(e) => setCommentText(e.target.value)}
-                    className="flex-1 bg-muted/30 px-4 py-2 rounded-full text-xs text-foreground placeholder:text-muted-foreground border border-border/40 outline-none focus:border-primary transition-colors"
+                    className="h-11 min-w-0 flex-1 bg-muted/30 px-4 rounded-full text-base text-foreground placeholder:text-muted-foreground sm:text-xs border border-border/40 outline-none focus:border-primary transition-colors"
                   />
                   <button
                     type="submit"
                     disabled={isSubmittingComment || !commentText.trim()}
-                    className="px-4 py-2 rounded-full bg-primary text-primary-foreground text-xs font-bold disabled:opacity-40 hover:bg-primary/90 transition-ui cursor-pointer shrink-0 shadow-xs"
+                    className="h-11 px-4 rounded-full bg-primary text-primary-foreground text-xs font-bold disabled:opacity-40 hover:bg-primary/90 transition-ui cursor-pointer shrink-0 shadow-xs"
                   >
                     Reply
                   </button>

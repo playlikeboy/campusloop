@@ -258,7 +258,9 @@ export const MOBILE_BOTTOM_ITEMS: NavItem[] = [
     icon: Home,
     href: ROUTES.home,
     label: "Home",
-    match: [ROUTES.confessions, ROUTES.communities, "/posts", ROUTES.explore, ROUTES.play],
+    // Only the pages in Home's own tab rail (Feed, Confessions, Communities, Play).
+    // Explore has no bottom tab, so it lights none.
+    match: [ROUTES.confessions, ROUTES.communities, "/posts", ROUTES.play],
   },
   { icon: Calendar, href: ROUTES.events, label: "Events" },
   { icon: GraduationCap, href: ROUTES.courses, label: "Learn", match: [ROUTES.academics, ROUTES.articles] },
@@ -267,19 +269,9 @@ export const MOBILE_BOTTOM_ITEMS: NavItem[] = [
     icon: User,
     href: ROUTES.profile,
     label: "You",
-    match: [
-      ROUTES.notifications,
-      ROUTES.saved,
-      ROUTES.streaks,
-      ROUTES.invites,
-      ROUTES.crush,
-      ROUTES.settings,
-      ROUTES.board,
-      "/rideshare",
-      "/housing",
-      "/lost-and-found",
-      "/buy-and-sell",
-    ],
+    // Only your own pages. Crush, the board and its marketplaces are campus
+    // features, not "You", and have no bottom tab, so they light none.
+    match: [ROUTES.notifications, ROUTES.saved, ROUTES.streaks, ROUTES.invites, ROUTES.settings],
   },
 ];
 

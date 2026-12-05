@@ -25,11 +25,28 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { VerifiedSticker } from "@/components/ui/stickers";
+import { VerifiedBadge } from "@/components/ui/verified-badge";
 import type { FeedPost } from "@/hooks/use-feed";
+import { useFollowingIds } from "@/hooks/use-following-ids";
 import { trackFollow } from "@/lib/analytics/ga4";
 import { isCollegeVerifiedUser } from "@/lib/user-verification";
 import { cn, formatTimeAgo, getCollegeShortName } from "@/lib/utils";
+
+/** "now", "5m", "3h", "4d", "2w", "3mo", "1y": fits the one-line confession header on a 360px phone. */
+function compactAgo(value: Date | string): string {
+  const seconds = Math.max(0, (Date.now() - new Date(value).getTime()) / 1000);
+  if (!Number.isFinite(seconds)) return "";
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 1) return "now";
+  if (minutes < 60) return `${minutes}m`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}d`;
+  if (days < 30) return `${Math.floor(days / 7)}w`;
+  if (days < 365) return `${Math.floor(days / 30)}mo`;
+  return `${Math.floor(days / 365)}y`;
+}
 
 function isoDate(value: Date | string): string | undefined {
   const date = new Date(value);
@@ -43,6 +60,8 @@ interface FeedCardHeaderProps {
   onOpenReportModal: () => void;
   onShare: () => void;
   avatarSlot?: React.ReactNode;
+  /** Confessions feed: one line, `Anonymous · college · time`, no avatar, nothing that names a person. */
+  confession?: boolean;
 }
 
 export function FeedCardHeader({
@@ -52,13 +71,20 @@ export function FeedCardHeader({
   onOpenReportModal,
   onShare,
   avatarSlot,
+  confession = false,
 }: FeedCardHeaderProps) {
   const router = useRouter();
   const { mutate } = useSWRConfig();
   const [isUndoingRepost, setIsUndoingRepost] = useState(false);
   const isOwnRepost = Boolean(currentUserId && post.authorId === currentUserId && post.repostOfId);
   const ownerMenu = usePostOwnerMenu(post);
-  const [isFollowing, setIsFollowing] = useState(false);
+  // Seeded from the viewer's followed ids (one shared request for every card) and
+  // updated there on toggle, so all of this author's cards flip together.
+  const following = useFollowingIds(Boolean(currentUserId));
+  const isFollowing = following.isFollowing(post.authorId);
+  const setIsFollowing = (value: boolean) => {
+    if (post.authorId) void following.setFollowing(post.authorId, value);
+  };
   const [isFollowPending, setIsFollowPending] = useState(false);
 
   async function handleToggleFollow(e: React.MouseEvent) {
@@ -106,6 +132,8 @@ export function FeedCardHeader({
     }
   }
 
+  // A confession never names its author, even if a row arrives without the anonymous flag.
+  const anonymous = post.isAnonymous || post.type === "CONFESSION";
   const isExternalReddit = Boolean(post.externalPost && post.externalPost.source === "reddit");
   const isBotPost = Boolean(
     post.pseudonym && (post.pseudonym.startsWith("\u{1F916}") || post.pseudonym.toLowerCase().includes("bot"))
@@ -114,7 +142,7 @@ export function FeedCardHeader({
 
   const authorName = isBotPost
     ? cleanBotPseudonym || "Bot"
-    : post.isAnonymous
+    : anonymous
       ? post.pseudonym
         ? `@${post.pseudonym}`
         : "Anonymous Student"
@@ -125,17 +153,108 @@ export function FeedCardHeader({
     ? cleanBotPseudonym
       ? `@${cleanBotPseudonym}`
       : "@bot"
-    : post.isAnonymous
+    : anonymous
       ? null
       : post.author?.username
         ? `@${post.author.username}`
         : null;
 
   const isVerified = Boolean(
-    !isBotPost && !post.isAnonymous && (post.author?.isCollegeVerified || isCollegeVerifiedUser(post.author))
+    !isBotPost && !anonymous && (post.author?.isCollegeVerified || isCollegeVerifiedUser(post.author))
   );
 
   const institutionDisplayName = getCollegeShortName(post.institution) || null;
+
+  const menu = (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        onClick={(e) => e.stopPropagation()}
+        className="cl-interactive flex size-11 -m-1.5 items-center justify-center rounded-full text-fg-muted transition-ui hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+        aria-label="Post options"
+      >
+        <MoreHorizontal className="size-5" aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+        {isOwnRepost ? (
+          <DropdownMenuItem
+            variant="danger"
+            disabled={isUndoingRepost}
+            onClick={() => void handleUndoRepost()}
+          >
+            <AnimatedIcon icon={AnimateRepeat2} animation="nudge-right" size={16} />
+            {isUndoingRepost ? "Undoing repost…" : "Undo repost"}
+          </DropdownMenuItem>
+        ) : (
+          <DropdownMenuItem onClick={onOpenRepostModal}>
+            <AnimatedIcon icon={AnimateRepeat2} animation="nudge-right" size={16} />
+            Repost or quote
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuItem onClick={onShare}>
+          <Link2 aria-hidden />
+          Copy link
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onClick={async () => {
+            if (typeof navigator === "undefined" || !navigator.clipboard) return;
+            try {
+              await navigator.clipboard.writeText(post.body || "");
+              toast.success("Text copied");
+            } catch {
+              toast.error("Couldn't copy. Select the text and copy it yourself.");
+            }
+          }}
+        >
+          <Copy aria-hidden />
+          Copy text
+        </DropdownMenuItem>
+        {currentUserId && post.authorId === currentUserId && !post.repostOfId ? (
+          <>
+            <DropdownMenuSeparator />
+            {ownerMenu.items}
+          </>
+        ) : (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="danger" onClick={onOpenReportModal}>
+              <Flag aria-hidden />
+              Report post
+            </DropdownMenuItem>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
+  if (confession) {
+    return (
+      <div className="w-full min-w-0 pb-0.5 select-none">
+        <div className="flex items-center gap-3 w-full min-w-0">
+          <p className="flex flex-1 min-w-0 items-center gap-1.5 text-xs text-fg-subtle">
+            <VenetianMask className="size-4 shrink-0 text-fg-muted" aria-hidden />
+            <span className="font-semibold text-[15px] text-fg shrink-0">Anonymous</span>
+            {institutionDisplayName && (
+              <>
+                <span aria-hidden>·</span>
+                <span className="font-medium text-fg-muted truncate">{institutionDisplayName}</span>
+              </>
+            )}
+            <span aria-hidden>·</span>
+            <time
+              className="whitespace-nowrap shrink-0 tabular-nums"
+              dateTime={isoDate(post.createdAt)}
+              title={formatTimeAgo(post.createdAt)}
+              suppressHydrationWarning
+            >
+              {compactAgo(post.createdAt)}
+            </time>
+          </p>
+          <div className="flex items-center shrink-0 ml-auto">{menu}</div>
+        </div>
+        {ownerMenu.dialog}
+      </div>
+    );
+  }
 
   return (
     <div className="w-full min-w-0 pb-0.5 select-none">
@@ -146,7 +265,7 @@ export function FeedCardHeader({
         {/* Author Details + Badges */}
         <div className="flex-1 min-w-0 flex flex-col justify-center">
           <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-            {!isBotPost && !post.isAnonymous && post.author?.username ? (
+            {!isBotPost && !anonymous && post.author?.username ? (
               <Link
                 href={`/@${post.author.username}`}
                 onClick={(e) => e.stopPropagation()}
@@ -154,7 +273,7 @@ export function FeedCardHeader({
               >
                 {authorName}
               </Link>
-            ) : !post.isAnonymous && isExternalReddit ? (
+            ) : !anonymous && isExternalReddit ? (
               <a
                 href={post.externalPost?.canonicalUrl}
                 target="_blank"
@@ -170,14 +289,12 @@ export function FeedCardHeader({
               </span>
             )}
 
-            {!post.isAnonymous && <AiBadge user={post.author} />}
+            {!anonymous && <AiBadge user={post.author} />}
 
-            {isVerified && (
-              <VerifiedSticker size="sm" label="Verified" variant="flat" className="h-6 shrink-0 px-2" />
-            )}
+            {isVerified && <VerifiedBadge size="sm" tone="plain" title="Verified student" className="-ml-0.5" />}
 
             {!isBotPost &&
-              !post.isAnonymous &&
+              !anonymous &&
               post.authorId &&
               currentUserId &&
               currentUserId !== post.authorId &&
@@ -203,7 +320,7 @@ export function FeedCardHeader({
               </span>
             )}
 
-            {post.isAnonymous && !isBotPost && (
+            {anonymous && !isBotPost && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-muted text-fg-muted text-xs font-medium shrink-0">
                 <VenetianMask className="size-3" aria-hidden />
                 <span>Anonymous</span>
@@ -269,64 +386,7 @@ export function FeedCardHeader({
         <div className="flex items-center gap-1.5 shrink-0 ml-auto self-start pt-0.5">
           {post.externalPost && <RedditAttribution externalPost={post.externalPost} variant="subtle" />}
 
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              onClick={(e) => e.stopPropagation()}
-              className="cl-interactive flex size-11 -m-1.5 items-center justify-center rounded-full text-fg-muted transition-ui hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
-              aria-label="Post options"
-            >
-              <MoreHorizontal className="size-5" aria-hidden />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-              {isOwnRepost ? (
-                <DropdownMenuItem
-                  variant="danger"
-                  disabled={isUndoingRepost}
-                  onClick={() => void handleUndoRepost()}
-                >
-                  <AnimatedIcon icon={AnimateRepeat2} animation="nudge-right" size={16} />
-                  {isUndoingRepost ? "Undoing repost…" : "Undo repost"}
-                </DropdownMenuItem>
-              ) : (
-                <DropdownMenuItem onClick={onOpenRepostModal}>
-                  <AnimatedIcon icon={AnimateRepeat2} animation="nudge-right" size={16} />
-                  Repost or quote
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem onClick={onShare}>
-                <Link2 aria-hidden />
-                Copy link
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={async () => {
-                  if (typeof navigator === "undefined" || !navigator.clipboard) return;
-                  try {
-                    await navigator.clipboard.writeText(post.body || "");
-                    toast.success("Text copied");
-                  } catch {
-                    toast.error("Couldn't copy. Select the text and copy it yourself.");
-                  }
-                }}
-              >
-                <Copy aria-hidden />
-                Copy text
-              </DropdownMenuItem>
-              {currentUserId && post.authorId === currentUserId && !post.repostOfId ? (
-                <>
-                  <DropdownMenuSeparator />
-                  {ownerMenu.items}
-                </>
-              ) : (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem variant="danger" onClick={onOpenReportModal}>
-                    <Flag aria-hidden />
-                    Report post
-                  </DropdownMenuItem>
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {menu}
         </div>
       </div>
 

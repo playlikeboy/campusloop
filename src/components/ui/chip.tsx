@@ -13,6 +13,8 @@ export interface ChipProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonEle
   /** Renders a trailing remove control; the chip itself stays a toggle. */
   onRemove?: () => void;
   size?: "sm" | "md";
+  /** `solid` (default) fills brand when selected; `soft` uses a brand tint, for filter rows that sit under a solid tab. */
+  tone?: "solid" | "soft";
 }
 
 /** Selectable pill for filters and tags. Selected fills violet (it is a pressable choice); rows of chips never carry a border. */
@@ -25,6 +27,7 @@ export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
       icon,
       onRemove,
       size = "md",
+      tone: toneVariant = "solid",
       className,
       children,
       onClick,
@@ -33,7 +36,9 @@ export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
     ref
   ) => {
     const tone = selected
-      ? "bg-brand text-brand-fg"
+      ? toneVariant === "soft"
+        ? "bg-brand-subtle text-brand-text ring-1 ring-inset ring-brand-subtle-border"
+        : "bg-brand text-brand-fg"
       : "bg-surface-muted text-fg-muted hover:bg-surface-sunken hover:text-fg";
     const height = size === "sm" ? "h-8 pointer-coarse:h-11 text-xs" : "h-10 pointer-coarse:h-11 text-sm";
     const focus =
@@ -66,7 +71,7 @@ export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
           <span
             className={cn(
               "rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums",
-              selected ? "bg-brand-fg/20 text-brand-fg" : "bg-surface text-fg-muted"
+              selected && toneVariant === "solid" ? "bg-brand-fg/20 text-brand-fg" : "bg-surface text-fg-muted"
             )}
           >
             {count}

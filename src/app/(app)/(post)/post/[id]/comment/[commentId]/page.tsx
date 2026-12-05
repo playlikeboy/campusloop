@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { CommentPermalinkView } from "@/components/post/comment-permalink-view";
 import { ParentPostContextCard } from "@/components/post/parent-post-context-card";
 import { getDb } from "@/db";
+import { stripHiddenAuthor } from "@/lib/confession-privacy";
 import { viewerCanReadPost } from "@/lib/post-visibility";
 import { buildMetadata, serializeJsonLd } from "@/lib/seo";
 import { fitDescription, fitTitle } from "@/lib/seo/describe";
@@ -59,7 +60,8 @@ export default async function CommentPermalinkPage({ params }: CommentPageProps)
     notFound();
   }
 
-  const post = rawComment.post;
+  // Anonymous posts and every confession lose their author before anything below reads it.
+  const post = rawComment.post ? stripHiddenAuthor(rawComment.post) : null;
   if (!post || post.status !== "PUBLISHED") {
     notFound();
   }

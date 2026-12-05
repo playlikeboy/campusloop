@@ -7,11 +7,10 @@ import { toast } from "sonner";
 import { BrandedQrModal } from "@/components/common/branded-qr-modal";
 import { Button } from "@/components/ui/button";
 import { LP_ACTION_REWARDS } from "@/constants/gamification";
-import { useProfile } from "@/hooks/use-profile";
 import { trackShare } from "@/lib/analytics/ga4";
-import { inviteUrl } from "@/lib/referrals/invite";
 import { cn } from "@/lib/utils";
 import { buildInviteStoryImage } from "./story-image";
+import { useInviteLink } from "./use-invite-link";
 
 const REWARD = LP_ACTION_REWARDS.REFERRAL_SIGNUP;
 const VERIFIED_BONUS = LP_ACTION_REWARDS.REFERRAL_VERIFIED_BONUS;
@@ -21,44 +20,28 @@ const VERIFIED_BONUS = LP_ACTION_REWARDS.REFERRAL_VERIFIED_BONUS;
  * `invites` overrides the cached profile count, so a page that loaded a fresh
  * count (the leaderboard) shows the same number everywhere.
  */
-export function InviteCard({ className, invites: invitesOverride }: { className?: string; invites?: number }) {
-  const { profile } = useProfile();
-  const [copied, setCopied] = useState(false);
+export function InviteCard({
+  className,
+  invites: invitesOverride,
+  flat = false,
+}: {
+  className?: string;
+  invites?: number;
+  /** On the Top inviters page: no card frame, and no link back to the page you are on. */
+  flat?: boolean;
+}) {
+  const { profile, link, message, copied, copy, share } = useInviteLink();
   const [qrOpen, setQrOpen] = useState(false);
   const [makingStory, setMakingStory] = useState(false);
 
-  if (!profile?.username) return null;
+  if (!profile?.username || !link) return null;
 
-  const link = inviteUrl(profile.username);
   const invites = invitesOverride ?? profile.referralCount ?? 0;
   const college = profile.institution?.name?.split(",")[0]?.trim() ?? null;
-  const message = `Join me on CampusLoop, the app for students of our college. We both get ${REWARD} Loop Points when you sign up: ${link}`;
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(link);
-      setCopied(true);
-      toast.success("Invite link copied");
-      trackShare("copy_link", "invite", profile?.username);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      toast.error("Could not copy. Press and hold the link to copy it.");
-    }
-  }
-
-  async function share() {
-    if (typeof navigator.share !== "function") return copy();
-    try {
-      await navigator.share({ title: "CampusLoop", text: message, url: link });
-      trackShare("native", "invite", profile?.username);
-    } catch {
-      // The student closed the share sheet.
-    }
-  }
 
   /** Instagram has no web share link for stories, so we share an image and copy the link for its link sticker. */
   async function shareStory() {
-    if (!profile) return;
+    if (!profile || !link) return;
     setMakingStory(true);
     try {
       const blob = await buildInviteStoryImage({ name: profile.displayName, college, link });
@@ -87,7 +70,7 @@ export function InviteCard({ className, invites: invitesOverride }: { className?
 
   return (
     <section
-      className={cn("space-y-3 rounded-lg border border-border bg-surface p-4", className)}
+      className={cn("space-y-3", !flat && "rounded-lg border border-border bg-surface p-4", className)}
       aria-labelledby="invite-title"
     >
       <div className="flex items-start justify-between gap-3">
@@ -151,11 +134,13 @@ export function InviteCard({ className, invites: invitesOverride }: { className?
         <Button variant="ghost" size="sm" onClick={() => setQrOpen(true)}>
           <QrCode aria-hidden /> QR code
         </Button>
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/invites">
-            <Trophy aria-hidden /> Top inviters
-          </Link>
-        </Button>
+        {!flat && (
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/invites">
+              <Trophy aria-hidden /> Top inviters
+            </Link>
+          </Button>
+        )}
       </div>
 
       <BrandedQrModal

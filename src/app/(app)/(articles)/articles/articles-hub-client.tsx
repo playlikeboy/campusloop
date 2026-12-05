@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, BookOpen, Globe, Loader2, PenTool, RotateCw, School } from "lucide-react";
+import { AlertCircle, BookOpen, Loader2, PenTool, RotateCw } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -8,9 +8,9 @@ import useSWR from "swr";
 import { ArticleCard } from "@/components/articles/article-card";
 import { ArticlesHubFilters } from "@/components/articles/articles-hub-filters";
 import { ArticlesRightSidebar } from "@/components/articles/articles-right-sidebar";
+import { CollegeScopeControl } from "@/components/ui/college-scope-control";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ArticleCategoryGroupKey, ArticleFeedTab } from "@/constants/articles";
 import { fetcher } from "@/lib/api";
@@ -249,14 +249,11 @@ export function ArticlesHubClient({ initialArticles = [], initialProfile = null 
 
         <div className="flex items-center gap-2">
           {initialProfile?.institutionId && (
-            <SegmentedControl
-              size="sm"
+            <CollegeScopeControl
+              className="w-64"
               value={scope}
               onChange={handleScopeChange}
-              options={[
-                { value: "GLOBAL", label: "All colleges", icon: <Globe className="size-3.5" /> },
-                { value: "CAMPUS", label: "My college", icon: <School className="size-3.5" /> },
-              ]}
+              values={{ campus: "CAMPUS", all: "GLOBAL" }}
             />
           )}
           <Button
@@ -268,7 +265,7 @@ export function ArticlesHubClient({ initialArticles = [], initialProfile = null 
           >
             <RotateCw className={cn("size-4", isRefreshing && "animate-spin")} />
           </Button>
-          <Button asChild className="hidden sm:inline-flex">
+          <Button asChild>
             <Link href="/articles/new">
               <PenTool className="size-4" />
               Write

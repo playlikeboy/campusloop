@@ -69,18 +69,24 @@ export function GamePlayer({ title, embedUrl, poster, posterWidth, posterHeight,
 
   const big = fullscreen || expanded;
   const portrait = height > width;
+  // The poster keeps its own shape so its title art is never cropped; the game frame uses the game's shape.
+  const aspectRatio = playing ? `${width} / ${height}` : `${posterWidth} / ${posterHeight}`;
 
   return (
-    <div className="space-y-3">
+    <div
+      className="space-y-3"
+      // On wide screens the poster and its button stay short enough that the button is above the fold.
+      style={playing ? undefined : { maxWidth: `calc(60svh * ${posterWidth} / ${posterHeight})` }}
+    >
       <div
         ref={frameRef}
         className={cn(
           "relative overflow-hidden bg-surface-sunken",
           expanded
             ? "fixed inset-0 z-50"
-            : cn("w-full rounded-lg border border-border", portrait ? "mx-auto max-w-md" : "", "max-h-[80svh]")
+            : cn("w-full rounded-lg border border-border", playing && portrait ? "mx-auto max-w-md" : "", "max-h-[80svh]")
         )}
-        style={big ? undefined : { aspectRatio: `${width} / ${height}` }}
+        style={big ? undefined : { aspectRatio }}
       >
         {playing ? (
           <iframe
@@ -103,14 +109,8 @@ export function GamePlayer({ title, embedUrl, poster, posterWidth, posterHeight,
               height={posterHeight}
               fetchPriority="high"
               decoding="async"
-              className="absolute inset-0 size-full object-cover"
+              className="absolute inset-0 size-full object-cover object-top"
             />
-            <div className="absolute inset-0 flex items-center justify-center bg-overlay/40">
-              <Button size="lg" onClick={() => setPlaying(true)} data-game-play>
-                <Play aria-hidden="true" />
-                Play
-              </Button>
-            </div>
           </>
         )}
         {expanded && (
@@ -126,16 +126,16 @@ export function GamePlayer({ title, embedUrl, poster, posterWidth, posterHeight,
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className={cn("flex flex-wrap items-center gap-2", !playing && "flex-col")}>
         {playing ? (
           <Button variant="secondary" onClick={toggleFullscreen}>
             {big ? <Minimize aria-hidden="true" /> : <Maximize aria-hidden="true" />}
             {big ? "Exit full screen" : "Full screen"}
           </Button>
         ) : (
-          <Button variant="secondary" onClick={() => setPlaying(true)}>
+          <Button size="lg" className="w-full" onClick={() => setPlaying(true)} data-game-play>
             <Play aria-hidden="true" />
-            Play {title}
+            <span className="truncate">Play {title}</span>
           </Button>
         )}
         {playing && (

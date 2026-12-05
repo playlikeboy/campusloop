@@ -3,7 +3,8 @@
 import { Bookmark, ChevronLeft, ChevronRight, Heart, Loader2, Send, Share2, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { decodeStoryText, splitStoryClasses } from "@/components/stories/story-format";
 import { StoryHighlightDialog } from "@/components/stories/story-highlight-dialog";
@@ -43,7 +44,25 @@ interface StoryViewerClientProps {
 const STORY_MS = 7000;
 
 const glassless =
-  "flex size-11 cursor-pointer items-center justify-center rounded-full bg-black/45 text-white transition-ui hover:bg-black/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white";
+  "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-black/45 text-white transition-ui hover:bg-black/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white";
+
+/** One dark translucent bar holds the reply field and the actions, so they read as a single control. */
+const actionBar = "flex w-full min-w-0 items-center gap-1 rounded-full border border-white/25 bg-black/55 p-1 shadow-lg";
+
+/** A borderless round button that sits inside the action bar. */
+const barButton =
+  "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-white transition-ui hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white";
+
+const noopSubscribe = () => () => {};
+
+/** False on the server and during hydration, true once the viewer can portal into `document.body`. */
+function useMounted() {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false
+  );
+}
 
 function timeAgo(iso: string) {
   const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
@@ -61,6 +80,7 @@ export function StoryViewerClient({
   initialLikesCount = 0,
 }: StoryViewerClientProps) {
   const router = useRouter();
+  const mounted = useMounted();
   const isOwner = story.author.id === currentUserId;
 
   const [liked, setLiked] = useState(initialLiked);
@@ -86,20 +106,36 @@ export function StoryViewerClient({
 
   useEffect(() => setPosted(timeAgo(story.createdAt)), [story.createdAt]);
 
+  // Stories replace each other in history, so Back always leaves the viewer.
+  const closeViewer = useCallback(() => {
+    haptics.light();
+    const cameFromApp =
+      window.history.length > 1 && (!document.referrer || new URL(document.referrer).origin === window.location.origin);
+    if (cameFromApp) router.back();
+    else router.replace("/feeds");
+  }, [router]);
   const go = useCallback(
     (id: string | null | undefined) => {
+      if (!id) return closeViewer();
       haptics.light();
-      if (id) {
-        router.push(`/story/${id}`);
-      } else {
-        router.push("/feeds");
-      }
+      router.replace(`/story/${id}`);
     },
-    [router]
+    [router, closeViewer]
   );
   const navigatePrev = useCallback(() => go(prevStoryId), [go, prevStoryId]);
   const navigateNext = useCallback(() => go(nextStoryId), [go, nextStoryId]);
-  const closeViewer = useCallback(() => go(null), [go]);
+
+  // The page behind the viewer must not scroll while it is open.
+  useEffect(() => {
+    const { overflow } = document.body.style;
+    const htmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = overflow;
+      document.documentElement.style.overflow = htmlOverflow;
+    };
+  }, []);
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -237,8 +273,17 @@ export function StoryViewerClient({
     }
   }
 
-  return (
-    <div className="dark fixed inset-0 z-50 flex h-dvh touch-manipulation select-none items-center justify-center bg-black md:p-4">
+  // Until the client can portal, hold the screen black so the shell never flashes through.
+  if (!mounted) {
+    return <div aria-hidden className="fixed inset-0 z-(--z-modal) bg-black" />;
+  }
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Story by ${story.author.displayName}`}
+      className="dark fixed inset-0 z-(--z-modal) flex h-dvh touch-manipulation select-none items-center justify-center bg-black md:p-4">
       <button
         type="button"
         onClick={navigatePrev}
@@ -305,8 +350,8 @@ export function StoryViewerClient({
 
         {/* Progress + author */}
         <header className={cn(
-            "relative z-20 flex w-full flex-col gap-3 p-3 pt-[max(0.75rem,env(safe-area-inset-top))]",
-            story.mediaUrl && "bg-black/40"
+            "relative z-20 flex w-full flex-col gap-2.5 px-3 pt-[max(0.75rem,calc(env(safe-area-inset-top)+0.5rem))] pb-3",
+            story.mediaUrl && "bg-linear-to-b from-black/60 to-transparent"
           )}>
           <StoryProgress
             key={story.id}
@@ -323,7 +368,7 @@ export function StoryViewerClient({
               href={`/@${story.author.username}`}
               className="flex min-w-0 items-center gap-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
-              <Avatar className="size-9">
+              <Avatar className="size-10 shrink-0 ring-2 ring-white/70">
                 <AvatarImage src={story.author.avatarUrl || ""} alt="" />
                 <AvatarFallback className="bg-sticker text-sm font-semibold text-sticker-fg">
                   {initialOf(story.author.displayName)}
@@ -343,7 +388,7 @@ export function StoryViewerClient({
             </Link>
 
             <button type="button" onClick={closeViewer} className={glassless} aria-label="Close story">
-              <X className="size-5" aria-hidden />
+              <X className="size-6" aria-hidden />
             </button>
           </div>
         </header>
@@ -364,73 +409,81 @@ export function StoryViewerClient({
           )}
         </div>
 
-        {/* Reply / like / share */}
-        <footer className={cn(
-            "relative z-20 flex w-full items-center gap-2 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]",
-            story.mediaUrl && "bg-black/40"
-          )}>
-          {!isOwner ? (
-            <form onSubmit={handleSendReply} className="relative flex flex-1 items-center">
-              <label htmlFor="story-reply" className="sr-only">
-                Reply to {story.author.displayName}
-              </label>
-              <input
-                id="story-reply"
-                type="text"
-                placeholder={`Reply to ${story.author.displayName.split(" ")[0]}…`}
-                value={replyText}
-                onChange={(e) => setReplyText(e.target.value)}
-                maxLength={500}
-                className="h-11 w-full rounded-full border border-white/50 bg-black/35 pr-12 pl-4 text-base text-white caret-white transition-ui placeholder:text-white/75 focus:border-white focus:outline-none"
-              />
-              <button
-                type="submit"
-                disabled={!replyText.trim() || isReplying}
-                aria-label="Send reply"
-                className="absolute right-0.5 flex size-10 cursor-pointer items-center justify-center rounded-full bg-sticker text-sticker-fg transition-ui disabled:opacity-0"
-              >
-                {isReplying ? (
-                  <Loader2 className="size-4 animate-spin" aria-hidden />
-                ) : (
-                  <Send className="size-4" aria-hidden />
-                )}
-              </button>
-            </form>
-          ) : (
-            <div className="flex flex-1 items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setShowHighlightDialog(true)}
-                className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-black/45 px-4 text-sm font-semibold text-white transition-ui hover:bg-black/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              >
-                <Bookmark className="size-4" aria-hidden />
-                Add to highlight
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowDeleteConfirm(true)}
-                className={glassless}
-                aria-label="Delete story"
-              >
-                <Trash2 className="size-5" aria-hidden />
-              </button>
-            </div>
+        {/* Reply / like / share: one dark bar, clear of the system gesture area */}
+        <footer
+          className={cn(
+            "relative z-20 w-full px-3 pt-3 pb-[max(0.75rem,calc(env(safe-area-inset-bottom)+0.5rem))]",
+            story.mediaUrl && "bg-linear-to-t from-black/60 to-transparent"
           )}
+        >
+          <div className={actionBar}>
+            {!isOwner ? (
+              <form onSubmit={handleSendReply} className="flex min-w-0 flex-1 items-center gap-1">
+                <label htmlFor="story-reply" className="sr-only">
+                  Reply to {story.author.displayName}
+                </label>
+                <input
+                  id="story-reply"
+                  type="text"
+                  placeholder={`Reply to ${story.author.displayName.split(" ")[0]}…`}
+                  value={replyText}
+                  onChange={(e) => setReplyText(e.target.value)}
+                  maxLength={500}
+                  className="h-11 min-w-0 flex-1 rounded-full bg-transparent pl-3 text-base text-white caret-white placeholder:text-white/75 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                />
+                {replyText.trim().length > 0 && (
+                  <button
+                    type="submit"
+                    disabled={isReplying}
+                    aria-label="Send reply"
+                    className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-sticker text-sticker-fg transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-70"
+                  >
+                    {isReplying ? (
+                      <Loader2 className="size-4 animate-spin" aria-hidden />
+                    ) : (
+                      <Send className="size-4" aria-hidden />
+                    )}
+                  </button>
+                )}
+              </form>
+            ) : (
+              <div className="flex min-w-0 flex-1 items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setShowHighlightDialog(true)}
+                  className="inline-flex h-11 min-w-0 cursor-pointer items-center gap-2 rounded-full px-3 text-sm font-semibold text-white transition-ui hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  <Bookmark className="size-4 shrink-0" aria-hidden />
+                  <span className="truncate">Add to highlight</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowDeleteConfirm(true)}
+                  className={barButton}
+                  aria-label="Delete story"
+                >
+                  <Trash2 className="size-5" aria-hidden />
+                </button>
+              </div>
+            )}
 
-          <button
-            type="button"
-            onClick={handleLike}
-            aria-pressed={liked}
-            aria-label={liked ? "Unlike story" : "Like story"}
-            className={cn(glassless, "w-auto min-w-11 gap-1.5 px-3")}
-          >
-            <Heart className={cn("size-5", liked && "fill-danger text-danger")} aria-hidden />
-            {likesCount > 0 && <span className="text-sm font-semibold tabular-nums">{likesCount}</span>}
-          </button>
+            <span aria-hidden className="h-6 w-px shrink-0 bg-white/25" />
 
-          <button type="button" onClick={handleShare} className={glassless} aria-label="Share story">
-            <Share2 className="size-5" aria-hidden />
-          </button>
+            <button
+              type="button"
+              onClick={handleLike}
+              aria-pressed={liked}
+              aria-label={liked ? "Unlike story" : "Like story"}
+              className={cn(barButton, "w-auto min-w-11 gap-1.5 px-3")}
+            >
+              <Heart className={cn("size-5", liked && "fill-danger text-danger")} aria-hidden />
+              {likesCount > 0 && <span className="text-sm font-semibold tabular-nums">{likesCount}</span>}
+            </button>
+
+            <button type="button" onClick={handleShare} className={barButton} aria-label="Share story">
+              <Share2 className="size-5" aria-hidden />
+            </button>
+          </div>
         </footer>
       </article>
 
@@ -464,6 +517,7 @@ export function StoryViewerClient({
           storyMediaUrl={story.mediaUrl}
         />
       )}
-    </div>
+    </div>,
+    document.body
   );
 }

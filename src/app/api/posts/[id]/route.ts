@@ -7,6 +7,7 @@ import { getDb } from "@/db";
 import { anonIdentityVault, comments, pollOptions, pollVotes, posts, userProfiles, votes } from "@/db/schema";
 import { requireProfile } from "@/lib/require-profile";
 import { deriveAnonHandle, openSealedIdentity } from "@/lib/anonymity";
+import { hidesAuthor, isConfession } from "@/lib/confession-privacy";
 import { runSafetyCheck } from "@/lib/moderation/rules";
 import { indexPostVector } from "@/lib/qdrant/indexer";
 import { getCachedAuthUser } from "@/lib/server-cache";
@@ -220,8 +221,11 @@ export async function GET(req: Request, { params }: RouteParams) {
       }));
     }
 
+    // Confessions never name their author, even a named repost or an older row.
+    const authorHidden = hidesAuthor(post);
+
     // Safe author projection: strip authentication fields & anonymous profile IDs
-    const safeAuthor = post.isAnonymous
+    const safeAuthor = authorHidden
       ? null
       : post.author
       ? {
@@ -241,8 +245,8 @@ export async function GET(req: Request, { params }: RouteParams) {
       scope: post.scope,
       title: post.title,
       body: post.body,
-      isAnonymous: post.isAnonymous,
-      pseudonym: post.pseudonym,
+      isAnonymous: authorHidden,
+      pseudonym: isConfession(post) ? null : post.pseudonym,
       isEdited: post.isEdited,
       repostOfId: post.repostOfId,
       repostComment: post.repostComment,
@@ -267,7 +271,7 @@ export async function GET(req: Request, { params }: RouteParams) {
             avatarUrl: post.community.avatarUrl,
           }
         : null,
-      authorId: post.isAnonymous ? null : post.authorId,
+      authorId: authorHidden ? null : post.authorId,
       author: safeAuthor,
       votesCount,
       upvotesCount,

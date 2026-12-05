@@ -1,5 +1,5 @@
 import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
-import { and, desc, eq, inArray, or } from "drizzle-orm";
+import { and, desc, eq, inArray, ne, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { externalPosts, posts } from "@/db/schema";
 import type { ExternalPostInfo, FeedPost } from "@/hooks/use-feed";
@@ -59,7 +59,9 @@ export async function loadAuthorPosts(
         : eq(posts.authorId, profile.id),
       eq(posts.status, "PUBLISHED"),
       includeSeeded ? undefined : eq(posts.isSeeded, false),
-      eq(posts.isAnonymous, false)
+      eq(posts.isAnonymous, false),
+      // Confessions (including named reposts of one) never list under a person.
+      ne(posts.type, "CONFESSION")
     ),
     orderBy: [desc(posts.createdAt)],
     limit: 20,

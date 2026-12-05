@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GamePlayer } from "@/components/games/game-player";
-import { GameBreadcrumb, GameGrid, GameSourceNote } from "@/components/games/game-ui";
+import { GameBackLink, GameBreadcrumb, GameGrid, GameSourceNote } from "@/components/games/game-ui";
 import { Badge } from "@/components/ui/badge";
 import { PLAY_ROUTES } from "@/constants/play";
 import {
@@ -83,7 +83,11 @@ export default async function GamePage({ params }: Props) {
         ]}
       />
 
+      <div className="-mb-3 pt-1 sm:hidden">
+        <GameBackLink href={categoryPath} label={game.categoryName} />
+      </div>
       <GameBreadcrumb
+        className="hidden sm:block"
         items={[
           { name: "Play", path: PLAY_ROUTES.hub },
           { name: "Games", path: GAMES_PATH },
@@ -95,9 +99,7 @@ export default async function GamePage({ params }: Props) {
       <header className="space-y-3">
         <h1 className="text-3xl leading-tight text-balance text-fg sm:text-4xl">{game.title}</h1>
         <div className="flex flex-wrap gap-2">
-          <Badge variant="outline" render={<Link href={categoryPath} />}>
-            {game.categoryName}
-          </Badge>
+          <Badge variant="neutral">{game.categoryName}</Badge>
           <Badge variant="neutral">Free</Badge>
           <Badge variant="neutral">{game.mobile ? "Works on phones" : "Best on a laptop"}</Badge>
         </div>
@@ -122,7 +124,7 @@ export default async function GamePage({ params }: Props) {
           <ul className="flex flex-wrap gap-2 pt-1" aria-label="Tags">
             {game.tags.map((tag) => (
               <li key={tag}>
-                <Badge variant="neutral" render={<Link href={`${GAMES_PATH}?q=${encodeURIComponent(tag)}`} rel="nofollow" />}>
+                <Badge variant="outline" render={<Link href={`${GAMES_PATH}?q=${encodeURIComponent(tag)}`} rel="nofollow" />}>
                   {tag}
                 </Badge>
               </li>

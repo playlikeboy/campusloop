@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, inArray, or, type SQL, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
+import { hidesAuthor, isConfession, stripHiddenAuthor } from "@/lib/confession-privacy";
 import {
   comments,
   externalPosts,
@@ -688,10 +689,12 @@ export async function resolveFeedPage(options: {
  * the client only receives the pseudonym handle.
  */
 function stripAuthorForAnonymity<
-  T extends { isAnonymous: boolean; pseudonym?: string | null; author?: unknown },
+  T extends { isAnonymous: boolean; pseudonym?: string | null; author?: unknown; type?: string | null },
 >(post: T): Omit<T, "author"> {
-  if (post.isAnonymous) {
-    const rest = { ...post } as Partial<Record<"author", unknown>> & { authorId?: unknown };
+  if (hidesAuthor(post)) {
+    // Confessions are anonymous whatever their flag says: a repost of a
+    // confession is stored with the reposter's name, and older rows can be named.
+    const rest = stripHiddenAuthor(post) as Partial<Record<"author", unknown>> & { authorId?: unknown };
     delete rest.author;
     // Older rows (and pre-fix MCP writes) can still hold the real author id; never ship it.
     if ("authorId" in rest) rest.authorId = null;
@@ -873,9 +876,8 @@ export async function formatApiFeedPosts(rawFeed: HydratedFeedPost[], viewerProf
     const safeRepostOf = repostOf ? stripAuthorForAnonymity(repostOf) : null;
 
     // Social context: Activity by followed users, strictly suppressed for anonymous posts
-    const socialContext = post.isAnonymous
-      ? null
-      : socialContextMap.get(post.id) || null;
+    const anonymousItem = hidesAuthor(post);
+    const socialContext = anonymousItem ? null : socialContextMap.get(post.id) || null;
 
     const publishedComments = commentsList.filter((c) => c && c.status === "PUBLISHED");
     let topComment: {
@@ -899,10 +901,12 @@ export async function formatApiFeedPosts(rawFeed: HydratedFeedPost[], viewerProf
         id: c.id,
         body: c.body,
         createdAt: c.createdAt,
-        isAnonymous: c.isAnonymous,
-        pseudonym: c.pseudonym,
+        pseudonym: isConfession(post) ? null : c.pseudonym,
+        // On a confession, a named top comment could be the confessor replying
+        // to their own post, so the preview never names a commenter there.
+        isAnonymous: c.isAnonymous || isConfession(post),
         author:
-          c.isAnonymous || !c.author
+          c.isAnonymous || isConfession(post) || !c.author
             ? null
             : {
                 id: c.author.id,

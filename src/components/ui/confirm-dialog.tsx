@@ -2,6 +2,7 @@
 
 import { AlertTriangle, CheckCircle2, Info, Loader2, Trash2, X } from "lucide-react";
 import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import { usePresence } from "./use-presence";
 
@@ -54,10 +55,12 @@ export function ConfirmDialog({
     success: "bg-success hover:bg-success/90 text-success-fg",
   };
 
-  return (
+  // Portaled to <body> at the modal layer: rendered inline it sat under the shell's
+  // sticky bars (z 300), and a transformed ancestor (an animated card) would trap it.
+  return createPortal(
     <div
       data-state={state}
-      className="cl-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay select-none"
+      className="cl-overlay fixed inset-0 z-(--z-modal) flex items-center justify-center p-4 bg-overlay select-none"
       onClick={() => {
         if (!isLoading) onClose();
       }}
@@ -122,6 +125,7 @@ export function ConfirmDialog({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

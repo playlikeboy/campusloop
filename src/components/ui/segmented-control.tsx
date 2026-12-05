@@ -62,12 +62,19 @@ export function SegmentedControl<T extends string>({
             "transition-ui outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
             "hover:text-fg data-[pressed]:bg-surface data-[pressed]:text-fg data-[pressed]:shadow-sm disabled:pointer-events-none disabled:opacity-50",
             size === "sm" ? "h-8 px-3 text-xs pointer-coarse:h-10" : "h-10 px-4 text-sm pointer-coarse:h-11",
-            fullWidth && "flex-1",
+            // Equal halves: basis-0 + min-w-0 lets a long label truncate instead of widening its segment.
+            fullWidth && "min-w-0 flex-1 basis-0",
             "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
           )}
         >
           {opt.icon}
-          {opt.label}
+          {fullWidth && typeof opt.label === "string" ? (
+            <span className="min-w-0 truncate" title={opt.label}>
+              {opt.label}
+            </span>
+          ) : (
+            opt.label
+          )}
         </Toggle>
       ))}
     </ToggleGroup>

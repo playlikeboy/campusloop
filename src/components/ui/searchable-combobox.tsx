@@ -216,7 +216,7 @@ export function SearchableCombobox({
               }}
               onKeyDown={handleKeyDown}
               placeholder={searchPlaceholder}
-              className="w-full rounded-xl bg-muted/40 py-1.5 pl-8 pr-3 text-xs font-medium text-foreground outline-none placeholder:text-muted-foreground/60 focus:bg-muted/70 transition-colors"
+              className="w-full rounded-xl bg-muted/40 py-1.5 pl-8 pr-3 text-base font-medium sm:text-xs text-foreground outline-none placeholder:text-muted-foreground/60 focus:bg-muted/70 transition-colors"
             />
           </div>
 

@@ -961,7 +961,7 @@ export function PostComposer({
                 : profile?.displayName || "Student"}
             </p>
 
-            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            <div className="mt-1.5 flex flex-wrap items-center gap-2">
               {lockedCommunityName ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-surface-muted px-2.5 py-1 text-xs font-medium text-fg-muted">
                   <Users className="size-3.5" aria-hidden /> c/{lockedCommunityName}
@@ -969,7 +969,7 @@ export function PostComposer({
               ) : (
                 <>
                   <DropdownMenu>
-                    <DropdownMenuTrigger className="flex h-8 cursor-pointer items-center gap-1 rounded-full bg-brand-subtle px-3 text-xs font-semibold text-brand-text transition-ui hover:bg-brand hover:text-brand-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    <DropdownMenuTrigger className="relative flex h-9 cursor-pointer items-center gap-1 rounded-full after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] bg-brand-subtle px-3 text-xs font-semibold text-brand-text transition-ui hover:bg-brand hover:text-brand-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                       {scope === "GLOBAL" ? (
                         <Globe className="size-3.5" aria-hidden />
                       ) : (

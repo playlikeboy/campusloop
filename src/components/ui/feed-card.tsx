@@ -33,9 +33,11 @@ interface FeedCardProps {
   post: FeedPost;
   currentUserId?: string;
   disableNavigation?: boolean;
+  /** Confessions feed: the header reads `Anonymous · college · time` and nothing names a person. */
+  confession?: boolean;
 }
 
-export function FeedCard({ post, currentUserId, disableNavigation }: FeedCardProps) {
+export function FeedCard({ post, currentUserId, disableNavigation, confession = false }: FeedCardProps) {
   const router = useRouter();
   const clickTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [userVote, setUserVote] = useState(post.userVote);
@@ -65,18 +67,20 @@ export function FeedCard({ post, currentUserId, disableNavigation }: FeedCardPro
   );
   const cleanBotPseudonym = post.pseudonym?.replace(/^[🤖\s]+/u, "").trim();
 
-  const authorName = post.isAnonymous
+  // A confession never names its author, even if a row arrives without the anonymous flag.
+  const hideAuthor = post.isAnonymous || post.type === "CONFESSION";
+  const authorName = hideAuthor
     ? isBotPost
       ? cleanBotPseudonym || "Bot"
       : "Anonymous Student"
     : post.author?.displayName || "Student";
-  const authorHandle = post.isAnonymous
+  const authorHandle = hideAuthor
     ? isBotPost
       ? cleanBotPseudonym || "bot"
       : post.pseudonym || "anonymous"
     : post.author?.username || "student";
   const avatarFallback = initialOf(post.author?.displayName, "S");
-  const avatarUrl = post.isAnonymous
+  const avatarUrl = hideAuthor
     ? ""
     : getAvatarUrl(post.author?.avatarUrl, post.author?.username ?? "student");
 
@@ -387,7 +391,7 @@ export function FeedCard({ post, currentUserId, disableNavigation }: FeedCardPro
       </AnimatePresence>
 
       {/* Repost Banner Header */}
-      {post.repostOfId && (
+      {post.repostOfId && !hideAuthor && (
         <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground/75 font-medium pb-1.5 pl-1 select-none">
           <Repeat2 className="size-3 text-success/80 shrink-0" />
           <span>{authorName} Reposted</span>
@@ -397,8 +401,9 @@ export function FeedCard({ post, currentUserId, disableNavigation }: FeedCardPro
       {/* 1. TOP ROW: Clean Author Header (Avatar + Name/Handle/College/Time + Context Menu) */}
       <FeedCardHeader
         post={post}
+        confession={confession}
         avatarSlot={
-          !post.isAnonymous && post.author?.username ? (
+          confession ? undefined : !hideAuthor && post.author?.username ? (
             <Link
               href={`/@${post.author.username}`}
               onClick={(e) => e.stopPropagation()}
@@ -436,13 +441,13 @@ export function FeedCard({ post, currentUserId, disableNavigation }: FeedCardPro
                   </svg>
                 </div>
               </a>
-            ) : isBotPost ? (
+            ) : isBotPost && !confession ? (
               <Avatar className="size-10 rounded-full border border-brand-subtle-border bg-brand-subtle">
                 <AvatarFallback className="bg-transparent flex items-center justify-center">
                   <Bot className="size-5 text-brand-text" />
                 </AvatarFallback>
               </Avatar>
-            ) : !post.isAnonymous ? (
+            ) : !hideAuthor ? (
               <Link href={`/@${authorHandle}`} onClick={(e) => e.stopPropagation()}>
                 <Avatar className="size-10 rounded-full border border-border/40 hover:opacity-90 transition-opacity">
                   <AvatarImage src={avatarUrl || ""} />
@@ -466,7 +471,7 @@ export function FeedCard({ post, currentUserId, disableNavigation }: FeedCardPro
         />
 
         {/* Body sits under the name column on wider screens (avatar 40px + 12px gap). */}
-        <div className="w-full min-w-0 sm:pl-13">
+        <div className={cn("w-full min-w-0", !confession && "sm:pl-13")}>
         {/* 2. CONTENT BODY */}
         <div className="w-full min-w-0 space-y-1.5 pt-1.5 pb-0.5">
           {post.title && (
@@ -564,7 +569,9 @@ export function FeedCard({ post, currentUserId, disableNavigation }: FeedCardPro
                 <div className="rounded-2xl border border-border/40 bg-muted/20 hover:bg-muted/40 transition-colors p-3 text-xs space-y-1">
                   <div className="flex items-center gap-1.5 text-muted-foreground font-semibold">
                     <span className="font-bold text-foreground">
-                      @{post.repostOf.author?.username || "student"}
+                      {post.repostOf.isAnonymous || post.repostOf.type === "CONFESSION"
+                        ? "Anonymous"
+                        : `@${post.repostOf.author?.username || "student"}`}
                     </span>
                     {post.repostOf.institution?.name && (
                       <>

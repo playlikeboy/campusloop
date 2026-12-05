@@ -90,7 +90,7 @@ export default async function NewPostPage({ searchParams }: NewPostPageProps) {
   const initialScope = scope?.toUpperCase() === "CAMPUS" ? ("CAMPUS" as const) : ("GLOBAL" as const);
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col min-h-dvh border-x border-border bg-background pb-12 sm:pb-0">
+    <div className="mx-auto flex w-full max-w-2xl flex-col min-h-dvh border-border bg-background pb-12 sm:border-x sm:pb-0">
       <PostComposer
         initialType={initialType}
         initialContent={text}
@@ -99,6 +99,6 @@ export default async function NewPostPage({ searchParams }: NewPostPageProps) {
         lockedCommunityName={undefined}
         variant="page"
       />
-    </main>
+    </div>
   );
 }

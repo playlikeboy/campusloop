@@ -8,6 +8,7 @@ import { academicResources, posts } from "@/db/schema";
 import type { FeedPost } from "@/hooks/use-feed";
 import { slugifyAcademicResource } from "@/lib/academics/slug";
 import { sanitizeAnonRow } from "@/lib/anonymity";
+import { hidesAuthor } from "@/lib/confession-privacy";
 import { formatApiFeedPosts, resolveFeedPage } from "@/lib/feed";
 import { loadFollowedPostActivity } from "@/lib/feed-social-context";
 import { getRecommendedUsers } from "@/lib/recommendations/recommended-users";
@@ -50,7 +51,7 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
     post.isAnonymous ||
     post.type === "ANONYMOUS" ||
     post.type === "CONFESSION";
-  const authorName = post.isAnonymous ? "Anonymous" : post.author?.displayName || "A student";
+  const authorName = hidesAuthor(post) ? "Anonymous" : post.author?.displayName || "A student";
   const campus = post.institution?.name?.split(",")[0] || "CampusLoop";
   const kind = post.type === "CONFESSION" ? "Confession" : post.type === "POLL" ? "Poll" : "Post";
 
@@ -138,7 +139,7 @@ export default async function PostDetailPage({ params }: PostPageProps) {
 
   // 2. Concurrently fetch Followed Activity, Related Posts, Adjacent Campus Feed, User Suggestions, and Academic Vault Drops
   const [initialSocialMap, relatedItems, feedRows, suggestedPeers, academicDrops] = await Promise.all([
-    profile?.id && !rawPost.isAnonymous
+    profile?.id && !hidesAuthor(rawPost)
       ? loadFollowedPostActivity({ viewerProfileId: profile.id, postIds: [id] }).catch(() => new Map())
       : Promise.resolve(new Map()),
     getRelatedPosts(id, { limit: 6, currentUserId: profile?.id }).catch(() => []),
@@ -160,7 +161,7 @@ export default async function PostDetailPage({ params }: PostPageProps) {
       .catch(() => []),
   ]);
 
-  initialPost.socialContext = !rawPost.isAnonymous ? initialSocialMap.get(id) || null : null;
+  initialPost.socialContext = !hidesAuthor(rawPost) ? initialSocialMap.get(id) || null : null;
 
   const formattedFeed = await formatApiFeedPosts(feedRows, profile?.id);
 
@@ -325,7 +326,7 @@ export default async function PostDetailPage({ params }: PostPageProps) {
       {/* The deck shows the post as a card, so the page heading is for screen readers and search engines. */}
       <h1 className="sr-only">
         {postHeadline}
-        {rawPost.isAnonymous ? "" : ` by ${rawPost.author?.displayName || "a student"}`} · {campusName}
+        {hidesAuthor(rawPost) ? "" : ` by ${rawPost.author?.displayName || "a student"}`} · {campusName}
       </h1>
       <PostReelsDeck initialItems={initialItems} currentUserId={profile?.id} campusName={campusName} />
     </>

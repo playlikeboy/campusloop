@@ -186,9 +186,9 @@ export function GamePagination({ base, page, pages, query }: { base: string; pag
 
 export type Crumb = { name: string; path?: string };
 
-export function GameBreadcrumb({ items }: { items: Crumb[] }) {
+export function GameBreadcrumb({ items, className }: { items: Crumb[]; className?: string }) {
   return (
-    <nav aria-label="Breadcrumb" className="pt-2 text-sm text-fg-muted">
+    <nav aria-label="Breadcrumb" className={cn("pt-2 text-sm text-fg-muted", className)}>
       <ol className="flex flex-wrap items-center gap-x-1.5">
         {items.map((item, i) => (
           <li key={item.name} className="flex min-w-0 items-center gap-x-1.5">
@@ -209,6 +209,23 @@ export function GameBreadcrumb({ items }: { items: Crumb[] }) {
         ))}
       </ol>
     </nav>
+  );
+}
+
+/** One step up, sized for a thumb: "‹ Racing". Phones get this in place of the full breadcrumb trail. */
+export function GameBackLink({ href, label, className }: { href: string; label: string; className?: string }) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "-ml-2 inline-flex min-h-11 items-center gap-1 rounded-full pr-3 pl-1 text-sm font-semibold text-fg-muted transition-ui hover:bg-surface-muted hover:text-fg",
+        FOCUS,
+        className
+      )}
+    >
+      <ChevronLeft className="size-5" aria-hidden="true" />
+      {label}
+    </Link>
   );
 }
 

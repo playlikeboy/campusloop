@@ -8,8 +8,8 @@ import { gtagEvent } from "@/lib/analytics/ga4";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
-  { id: "telegram", label: "Join on Telegram", icon: TelegramIcon, social: SOCIAL_LINKS.telegram },
-  { id: "instagram", label: "Instagram", icon: InstagramIcon, social: SOCIAL_LINKS.instagram },
+  { id: "telegram", label: "Join Telegram", icon: TelegramIcon, social: SOCIAL_LINKS.telegram },
+  { id: "instagram", label: "Tag on Instagram", icon: InstagramIcon, social: SOCIAL_LINKS.instagram },
 ] as const;
 
 /**
@@ -24,32 +24,41 @@ export function CommunityLinks({
 }: {
   placement: string;
   className?: string;
-  /** One button per row (narrow rails). Default: side by side, wrapping. */
+  /** One button per row (narrow rails). Default: two equal columns. */
   stacked?: boolean;
   /** Signed-in surfaces only: adds "Connect Telegram" until the account is linked. */
   showConnect?: boolean;
 }) {
   return (
-    <ul className={cn("flex gap-2", stacked ? "flex-col" : "flex-wrap", className)}>
+    <ul className={cn("gap-2", stacked ? "flex flex-col" : "grid grid-cols-2", className)}>
       {LINKS.map(({ id, label, icon: Icon, social }) => (
-        <li key={id} className={stacked ? undefined : "min-w-0 flex-1 basis-40"}>
-          <Button asChild variant="outline" size="md" className="w-full justify-start">
+        <li key={id} className="min-w-0">
+          {/* Grid: icon over label, so "Tag on Instagram" fits a 360px phone without truncating. */}
+          <Button
+            asChild
+            variant="outline"
+            size="md"
+            className={cn(
+              "w-full",
+              stacked ? "justify-start" : "h-auto min-h-14 flex-col justify-center gap-1 px-2 py-2 text-sm"
+            )}
+          >
             <a
               href={social.url}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${id === "instagram" ? "Follow on Instagram" : label}, ${social.handle} (opens in a new tab)`}
+              aria-label={`${label}, ${social.handle} (opens in a new tab)`}
               onClick={() => gtagEvent("community_link_click", { network: id, placement })}
             >
-              <Icon className="size-5" />
+              <Icon className="size-5 shrink-0" />
               <span className="truncate">{label}</span>
             </a>
           </Button>
         </li>
       ))}
       {showConnect && (
-        <li className={cn("empty:hidden", !stacked && "min-w-0 flex-1 basis-40")}>
-          <ConnectTelegramButton placement={placement} />
+        <li className={cn("min-w-0 empty:hidden", !stacked && "col-span-2")}>
+          <ConnectTelegramButton placement={placement} className={stacked ? undefined : "justify-center"} />
         </li>
       )}
     </ul>

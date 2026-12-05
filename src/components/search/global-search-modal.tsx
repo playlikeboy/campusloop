@@ -116,7 +116,7 @@ export function GlobalSearchModal({ isOpen, onClose }: GlobalSearchModalProps) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search people, posts, colleges, notes…"
             aria-label="Search"
-            className="w-full bg-transparent text-sm sm:text-base font-medium text-foreground placeholder:text-muted-foreground focus:outline-none"
+            className="w-full bg-transparent text-base font-medium text-foreground placeholder:text-muted-foreground focus:outline-none"
           />
           {loading ? (
             <Loader2 className="size-4.5 animate-spin text-primary shrink-0" />

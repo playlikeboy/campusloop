@@ -1,4 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from "node:crypto";
+import { hidesAuthor, isConfession } from "@/lib/confession-privacy";
 
 const ANON_HANDLE_PREFIX = "anon_";
 const ANON_HANDLE_HEX_LENGTH = 12;
@@ -59,14 +60,25 @@ export function openSealedIdentity(sealed: string): string {
   return decrypted.toString("utf8");
 }
 
-type AuthorCarrier = { isAnonymous: boolean; author?: unknown; authorId?: string | null };
+type AuthorCarrier = {
+  isAnonymous: boolean;
+  author?: unknown;
+  authorId?: string | null;
+  pseudonym?: string | null;
+  type?: string | null;
+};
 type CommentCarrier = { comments?: Array<AuthorCarrier> };
 
-/** Drops both the author relation and the raw author id from an anonymous row. */
+/**
+ * Drops both the author relation and the raw author id from an anonymous row.
+ * Confessions count as anonymous whatever their flag says (reposts and older
+ * rows can be stored with a name), and they also lose the stable pseudonym.
+ */
 function stripAnonAuthor<T extends AuthorCarrier>(row: T): T {
-  if (!row.isAnonymous) return row;
-  const safe: T = { ...row, author: null };
+  if (!hidesAuthor(row)) return row;
+  const safe: T = { ...row, isAnonymous: true, author: null };
   if ("authorId" in safe) safe.authorId = null;
+  if (isConfession(row) && "pseudonym" in safe) safe.pseudonym = null;
   return safe;
 }
 

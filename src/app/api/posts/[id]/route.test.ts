@@ -132,3 +132,27 @@ describe("GET /api/posts/[id]", () => {
     expect(db.query.votes.findMany).not.toHaveBeenCalled();
   });
 });
+
+describe("GET /api/posts/[id] on a confession", () => {
+  const author = { id: "me", username: "realname", displayName: "Real Name", avatarUrl: "a.png" };
+
+  it("never sends the author of a named confession (a repost or an older row)", async () => {
+    db.rows.posts = [post({ type: "CONFESSION", isAnonymous: false, author, pseudonym: "anon_abc" })];
+    db.selectResults.push([{ up: 0, down: 0 }], [{ count: 0 }]);
+    const res = await GET(new Request("http://x/api/posts/p1"), params());
+    const body = (await res.json()) as Record<string, unknown>;
+    expect(body.author).toBeNull();
+    expect(body.authorId).toBeNull();
+    expect(body.isAnonymous).toBe(true);
+    expect(body.pseudonym).toBeNull();
+    expect(JSON.stringify(body)).not.toContain("realname");
+  });
+
+  it("still names the author of a regular post", async () => {
+    db.rows.posts = [post({ author })];
+    db.selectResults.push([{ up: 0, down: 0 }], [{ count: 0 }]);
+    const res = await GET(new Request("http://x/api/posts/p1"), params());
+    const body = (await res.json()) as { author: { username: string } | null };
+    expect(body.author?.username).toBe("realname");
+  });
+});

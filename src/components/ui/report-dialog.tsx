@@ -134,7 +134,7 @@ export function ReportDialog({ postId, isOpen, onClose }: ReportDialogProps) {
                 onChange={(e) => setDetails(e.target.value)}
                 rows={3}
                 placeholder="Explain the context for moderators..."
-                className="w-full rounded-sm border border-border bg-surface px-3.5 py-2.5 text-xs text-fg placeholder:text-fg-subtle outline-none focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30 resize-none"
+                className="w-full rounded-sm border border-border bg-surface px-3.5 py-2.5 text-base text-fg placeholder:text-fg-subtle outline-none focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30 resize-none"
               />
             </div>
 

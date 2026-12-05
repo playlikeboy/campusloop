@@ -64,7 +64,7 @@ export function McpToolDirectory({ onTry }: { onTry: (tool: McpTool) => void }) 
             placeholder="Search tools"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="h-11 w-full rounded-full border border-border bg-surface pr-3 pl-10 text-sm text-fg outline-none transition-ui placeholder:text-fg-subtle focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-11 w-full rounded-full border border-border bg-surface pr-3 pl-10 text-base text-fg sm:text-sm outline-none transition-ui placeholder:text-fg-subtle focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
       </div>

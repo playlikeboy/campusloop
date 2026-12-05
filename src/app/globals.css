@@ -592,6 +592,14 @@
 }
 
 /* ───────────────────── Hexclave auth SDK (third-party markup) ───────────────────── */
+/* The SDK redefines --border, --ring and --primary as bare HSL triplets inside
+   .stack-scope, so var(--border) there is not a colour and the declaration drops
+   (borderless OAuth buttons, no focus ring). Resolve our tokens once on the
+   wrapper, outside .stack-scope, and use these aliases in the rules below. */
+.hexclave-auth-scope {
+  --auth-border: var(--border);
+  --auth-ring: var(--ring);
+}
 .hexclave-auth-scope,
 .hexclave-auth-scope .stack-scope {
   width: 100% !important;
@@ -624,7 +632,7 @@
   .stack-scope
   input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):focus-visible {
   border-color: var(--field-border-focus) !important;
-  outline: 2px solid var(--ring) !important;
+  outline: 2px solid var(--auth-ring) !important;
   outline-offset: 2px !important;
 }
 .hexclave-auth-scope .stack-scope label {
@@ -675,7 +683,7 @@
   min-height: var(--control-h-md) !important;
   height: auto !important;
   padding: 0.7rem 1rem !important;
-  border: 1px solid var(--border) !important;
+  border: 1px solid var(--auth-border) !important;
   border-radius: 9999px !important;
   background: var(--surface) !important;
   color: var(--fg) !important;
@@ -763,7 +771,7 @@
 }
 .hexclave-auth-scope .stack-scope button:focus-visible,
 .hexclave-auth-scope .stack-scope a:focus-visible {
-  outline: 2px solid var(--ring) !important;
+  outline: 2px solid var(--auth-ring) !important;
   outline-offset: 3px !important;
 }
 @media (max-width: 480px) {
@@ -805,12 +813,15 @@ html[data-season-banner="off"] .season-banner {
   display: none;
 }
 
-/* Decoration layer: fixed, never takes a tap, under sticky bars and modals.
+/* Decoration layer: fixed, never takes a tap, and painted behind the page
+   content: it shows on the open page background only, never on top of cards,
+   empty states or posts (it used to sit above them as stray pale dots).
+   `.app-surface` is isolated, so -1 lands above its background and below its content.
    Only transform and opacity animate. */
 .season-fx {
   position: fixed;
   inset: 0;
-  z-index: var(--z-raised);
+  z-index: -1;
   overflow: hidden;
   pointer-events: none;
   contain: strict;

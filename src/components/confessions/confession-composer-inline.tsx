@@ -1,11 +1,12 @@
 "use client";
 
-import { Lock } from "lucide-react";
+import { Lock, VenetianMask } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import { QuestionSticker } from "@/components/ui/stickers";
+import { Textarea } from "@/components/ui/textarea";
 import { MAX_POST_CHARS } from "@/constants";
 import { useProfile } from "@/hooks/use-profile";
 import { trackPostCreate } from "@/lib/analytics/ga4";
@@ -39,6 +40,7 @@ export function ConfessionComposerInline({
   const [selectedCategory, setSelectedCategory] = useState<string>("hostel_lore");
   const [postScope, setPostScope] = useState<"CAMPUS" | "GLOBAL">(initialScope);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     setPostScope(initialScope);
@@ -113,6 +115,7 @@ export function ConfessionComposerInline({
       toast.success("Posted anonymously");
 
       setBody("");
+      setExpanded(false);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Couldn't post. Check your internet and try again.");
     } finally {
@@ -120,24 +123,49 @@ export function ConfessionComposerInline({
     }
   }
 
+  if (!expanded) {
+    // Collapsed: one compact row with a single accent, like the phone trigger.
+    return (
+      <button
+        type="button"
+        onClick={() => setExpanded(true)}
+        className={cn(
+          "flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-lg border border-border bg-surface px-3 text-left transition-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          className
+        )}
+      >
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-subtle text-brand-text">
+          <VenetianMask className="size-4" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1 truncate text-sm text-fg-subtle">Write a confession…</span>
+        <span className="shrink-0 text-xs font-medium text-fg-muted">No name</span>
+      </button>
+    );
+  }
+
   return (
-    <div className={cn("space-y-3", className)}>
-      <QuestionSticker
-        variant="flat"
-        prompt="Say it. No name attached."
-        placeholder="What have you been keeping in?"
+    <form
+      className={cn("space-y-3 rounded-lg border border-border bg-surface p-3", className)}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (body.trim()) void handleSubmit();
+      }}
+    >
+      <Textarea
+        aria-label="Your confession"
+        // biome-ignore lint/a11y/noAutofocus: opened on purpose by the trigger the student just pressed
+        autoFocus
         value={body}
-        onChange={setBody}
-        onSubmit={() => handleSubmit()}
-        submitLabel="Post anonymously"
+        onChange={(e) => setBody(e.target.value)}
+        placeholder="What have you been keeping in?"
         maxLength={MAX_POST_CHARS}
-        loading={isSubmitting}
+        rows={3}
+        disabled={isSubmitting}
       />
 
       <p className="flex items-center gap-1.5 text-xs text-fg-muted">
         <Lock className="size-3.5" aria-hidden />
-        Posting as <span className="font-semibold text-fg">@{activePseudonym}</span>. Your real name stays
-        hidden.
+        Posts as <span className="font-semibold text-fg">Anonymous</span>. Your name and nickname stay hidden.
       </p>
 
       <fieldset className="space-y-2">
@@ -147,6 +175,7 @@ export function ConfessionComposerInline({
             <Chip
               key={cat.id}
               size="sm"
+              tone="soft"
               selected={selectedCategory === cat.id}
               onClick={() => setSelectedCategory(cat.id)}
             >
@@ -156,18 +185,28 @@ export function ConfessionComposerInline({
         </div>
       </fieldset>
 
-      <fieldset className="space-y-2">
-        <legend className="text-xs font-medium text-fg-muted">Who can see it</legend>
-        <SegmentedControl
-          size="sm"
-          value={postScope}
-          onChange={setPostScope}
-          options={[
-            { value: "GLOBAL", label: "All colleges" },
-            { value: "CAMPUS", label: `Only ${campusName}` },
-          ]}
-        />
-      </fieldset>
-    </div>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <fieldset className="space-y-2">
+          <legend className="text-xs font-medium text-fg-muted">Who can see it</legend>
+          <SegmentedControl
+            size="sm"
+            value={postScope}
+            onChange={setPostScope}
+            options={[
+              { value: "CAMPUS", label: `Only ${campusName}` },
+              { value: "GLOBAL", label: "All colleges" },
+            ]}
+          />
+        </fieldset>
+        <div className="flex items-center gap-2">
+          <Button type="button" variant="ghost" size="sm" onClick={() => setExpanded(false)} disabled={isSubmitting}>
+            Cancel
+          </Button>
+          <Button type="submit" size="sm" loading={isSubmitting} disabled={!body.trim()}>
+            Post anonymously
+          </Button>
+        </div>
+      </div>
+    </form>
   );
 }

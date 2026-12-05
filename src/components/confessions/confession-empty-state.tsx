@@ -22,7 +22,7 @@ export function ConfessionEmptyState({
   const title = activeTag
     ? `No confessions in ${activeTag} yet`
     : scope === "CAMPUS"
-      ? `No confessions from ${campusName} yet`
+      ? `No confessions from ${campusName === "My college" ? "your college" : campusName} yet`
       : "No confessions yet";
 
   return (

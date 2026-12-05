@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import useSWR from "swr";
+import { CollegeScopeControl } from "@/components/ui/college-scope-control";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -84,15 +85,12 @@ export function BranchDirectoryClient() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <SegmentedControl<Scope>
+        <CollegeScopeControl<Scope>
           aria-label="Where"
-          size="sm"
+          className="w-full sm:w-72"
           value={scope}
           onChange={setScope}
-          options={[
-            { value: "GLOBAL", label: "All colleges" },
-            { value: "CAMPUS", label: "My college" },
-          ]}
+          values={{ campus: "CAMPUS", all: "GLOBAL" }}
         />
         <SegmentedControl<Sort>
           aria-label="Sort"

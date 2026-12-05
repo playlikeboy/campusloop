@@ -1,9 +1,9 @@
 import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
-import { and, desc, eq, gt, isNull } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getDb } from "@/db";
-import { stories, userProfiles } from "@/db/schema";
+import { stories, storyHighlights, userProfiles } from "@/db/schema";
 import { hexclaveServerApp } from "@/hexclave/server";
 import { privateMetadata } from "@/lib/seo";
 import { StoryViewerClient } from "./story-viewer-client";
@@ -51,6 +51,16 @@ export default async function StoryPage({ params }: PageProps) {
 
   if (!rawStory?.user) {
     notFound();
+  }
+
+  // An expired story stays visible only to its owner (archive) or when it is pinned in a highlight.
+  if (rawStory.expiresAt <= new Date() && rawStory.userId !== profile.id) {
+    const highlighted = await db
+      .select({ id: storyHighlights.id })
+      .from(storyHighlights)
+      .where(sql`${storyHighlights.storyIds} @> ${JSON.stringify([id])}::jsonb`)
+      .limit(1);
+    if (highlighted.length === 0) notFound();
   }
 
   // Fetch all active story IDs for prev/next navigation

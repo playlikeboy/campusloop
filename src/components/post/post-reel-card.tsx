@@ -35,8 +35,8 @@ import {
 import { PollCard } from "@/components/ui/poll-card";
 import { RichText } from "@/components/ui/rich-text";
 import { richTextToPlain, stripInlineMarkdown } from "@/lib/rich-text-blocks";
-import { VerifiedSticker } from "@/components/ui/stickers";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
+import { useFollowingIds } from "@/hooks/use-following-ids";
 import type { FeedPost } from "@/hooks/use-feed";
 import { useHlsVideo } from "@/hooks/use-hls-video";
 import { useReelTelemetry } from "@/hooks/use-reel-telemetry";
@@ -102,7 +102,12 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
   const [progress, setProgress] = useState(0);
   const [showPlayPauseRipple, setShowPlayPauseRipple] = useState(false);
   const [isExpandedCaption, setIsExpandedCaption] = useState(false);
-  const [isFollowingAuthor, setIsFollowingAuthor] = useState(false);
+  // Seeded from the viewer's followed ids (shared with the feed cards) and kept in sync on toggle.
+  const followingIds = useFollowingIds(Boolean(currentUserId));
+  const isFollowingAuthor = followingIds.isFollowing(post.authorId);
+  const setIsFollowingAuthor = (value: boolean) => {
+    if (post.authorId) void followingIds.setFollowing(post.authorId, value);
+  };
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const router = useRouter();
   const isOwnPost = Boolean(currentUserId && post.authorId === currentUserId && !post.repostOfId);
@@ -1044,7 +1049,7 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
               )}
               {!post.isAnonymous && <AiBadge user={post.author} />}
               {!post.isAnonymous && isCollegeVerifiedUser(post.author) && (
-                <VerifiedSticker size="sm" label="Verified" variant="flat" className="h-6 shrink-0 px-2" />
+                <VerifiedBadge size="sm" tone="plain" title="Verified student" className="-ml-0.5" />
               )}
             </div>
 

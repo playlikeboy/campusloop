@@ -1,6 +1,6 @@
 import { communityPostVisibleSql } from "@/lib/post-visibility";
 import { notAiAuthor } from "@/lib/ai-buddy/sql";
-import { eq, inArray, lt, or, type SQL, sql } from "drizzle-orm";
+import { eq, inArray, isNull, lt, ne, or, type SQL, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { posts, userProfiles } from "@/db/schema";
@@ -61,7 +61,7 @@ export async function GET(req: Request) {
       !url.searchParams.get("seenIds") &&
       !url.searchParams.get("excludeIds") &&
       !req.headers.get("x-seen-ids");
-    const anonKey = isCacheableAnon ? `feed:anon:v1:${url.search}` : null;
+    const anonKey = isCacheableAnon ? `feed:anon:v2:${url.search}` : null;
     if (anonKey) {
       let body = anonMemo.get(anonKey);
       if (!body) {
@@ -226,6 +226,12 @@ export async function GET(req: Request) {
       conditions.push(eq(posts.type, type as (typeof posts.type.enumValues)[number]));
     }
 
+    // A repost of a confession is a named copy of someone else's confession. It
+    // adds nothing to the Confessions feed and is stored with the reposter's name.
+    if (type === "CONFESSION") {
+      conditions.push(isNull(posts.repostOfId));
+    }
+
     // Confessions are by definition anonymous; never block them due to visibility filter
     if (type !== "CONFESSION") {
       const explicitVisibility = visibility && visibility !== "all" ? visibility : null;
@@ -266,9 +272,12 @@ export async function GET(req: Request) {
     const authorId = searchParams.get("authorId");
     const authorUsername = searchParams.get("authorUsername");
 
+    // A person's posts never include confessions, named or not: listing them
+    // under a profile would tie the confession to that person.
     if (authorId) {
       conditions.push(eq(posts.authorId, authorId));
       conditions.push(eq(posts.isAnonymous, false));
+      conditions.push(ne(posts.type, "CONFESSION"));
     } else if (authorUsername) {
       const targetUser = await db.query.userProfiles.findFirst({
         where: eq(userProfiles.username, authorUsername.toLowerCase().trim()),
@@ -276,6 +285,7 @@ export async function GET(req: Request) {
       if (targetUser) {
         conditions.push(eq(posts.authorId, targetUser.id));
         conditions.push(eq(posts.isAnonymous, false));
+        conditions.push(ne(posts.type, "CONFESSION"));
       }
     }
 

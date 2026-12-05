@@ -113,7 +113,7 @@ export default async function VanityProfilePage({ params, searchParams }: Vanity
           collegeName={college?.name ?? "Your college"}
           isAdmin={viewer.role === "ADMIN"}
         />
-        <div className="mx-auto min-h-dvh w-full max-w-7xl min-w-0 flex-1 px-2 py-4 sm:px-6 sm:py-6 lg:px-8">
+        <div className="mx-auto min-h-dvh w-full max-w-7xl min-w-0 flex-1 px-[var(--gutter)] py-4 sm:py-6">
           <main className="w-full min-w-0 pb-24 md:pb-8">
             <Suspense fallback={<ProfileSkeleton />}>
               <ProfileClientView

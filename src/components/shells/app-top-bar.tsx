@@ -106,37 +106,45 @@ export function AppTopBar({ profile, collegeName, isAdmin, canPost, onOpenDrawer
           )}
 
           {canPost && (
+            // 44px tap target, 36px visible disc: it sits level with the 20px line icons
+            // instead of filling the bar, and mr-1 keeps it clear of the bell.
             <Link
               href={ROUTES.newPost}
               prefetch
               onClick={navPress}
               aria-label="Create a post"
               {...postIcon.handlers}
-              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand text-brand-fg transition-ui hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-95 lg:hidden"
+              className="group mr-1 flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-none lg:hidden"
             >
-              <PlusIcon ref={postIcon.ref} size={20} className="[&_svg]:[stroke-width:2.5]" aria-hidden="true" />
+              <span className="flex size-9 items-center justify-center rounded-full bg-brand text-brand-fg transition-ui group-hover:bg-brand-hover group-focus-visible:ring-2 group-focus-visible:ring-ring group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-surface group-active:scale-95">
+                <PlusIcon ref={postIcon.ref} size={18} className="[&_svg]:[stroke-width:2.5]" aria-hidden="true" />
+              </span>
             </Link>
           )}
 
-          <Link
-            href={ROUTES.notifications}
-            prefetch
-            onClick={navPress}
-            {...bellIcon.handlers}
-            className={cn(iconButton, notificationsActive && "bg-brand-subtle text-brand-text")}
-            aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
-            aria-current={notificationsActive ? "page" : undefined}
-          >
-            <BellIcon ref={bellIcon.ref} size={20} aria-hidden="true" />
-            {unreadCount > 0 && (
-              <span
-                className="absolute right-1 top-1 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-brand px-1 text-[0.6875rem] font-bold tabular-nums leading-none text-brand-fg ring-2 ring-surface"
-                aria-hidden="true"
-              >
-                {formatCount(unreadCount)}
-              </span>
-            )}
-          </Link>
+          {/* Notifications are for members: signed-out visitors get Sign in instead. */}
+          {profile && (
+            <Link
+              href={ROUTES.notifications}
+              prefetch
+              onClick={navPress}
+              {...bellIcon.handlers}
+              className={cn(iconButton, notificationsActive && "bg-brand-subtle text-brand-text")}
+              aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+              aria-current={notificationsActive ? "page" : undefined}
+            >
+              <BellIcon ref={bellIcon.ref} size={20} aria-hidden="true" />
+              {unreadCount > 0 && (
+                <span
+                  // Anchored to the bell glyph's top-right (icon is 20px in a 44px button), ring = bar surface.
+                  className="pointer-events-none absolute left-1/2 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[0.625rem] font-bold tabular-nums leading-none text-brand-fg ring-2 ring-surface"
+                  aria-hidden="true"
+                >
+                  {formatCount(unreadCount)}
+                </span>
+              )}
+            </Link>
+          )}
 
           {profile ? (
             <div className="hidden lg:block">
@@ -145,7 +153,7 @@ export function AppTopBar({ profile, collegeName, isAdmin, canPost, onOpenDrawer
           ) : (
             <Link
               href="/sign-in"
-              className="ml-1 inline-flex h-10 items-center rounded-full bg-brand px-4 text-sm font-semibold text-brand-fg transition-ui hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              className="ml-1 inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full bg-brand px-4 text-sm font-semibold text-brand-fg transition-ui hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               Sign in
             </Link>

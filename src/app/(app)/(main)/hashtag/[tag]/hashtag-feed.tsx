@@ -8,7 +8,6 @@ import {
   Check,
   Code2,
   Flame,
-  Globe2,
   Hash,
   Image as ImageIcon,
   Loader2,
@@ -22,11 +21,11 @@ import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
+import { CollegeScopeControl } from "@/components/ui/college-scope-control";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FeedCard } from "@/components/ui/feed-card";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { FeedSkeleton } from "@/components/ui/skeleton-card";
 import { useFeed } from "@/hooks/use-feed";
 import { useProfile } from "@/hooks/use-profile";
@@ -246,16 +245,12 @@ export default function HashtagFeed() {
       </section>
 
       <div className="sticky top-[6.5rem] lg:top-14 z-20 bg-bg border-b border-border px-4 py-2 flex flex-wrap items-center gap-2">
-        <SegmentedControl
-          size="sm"
-          fullWidth
-          className="w-full sm:w-auto"
+        <CollegeScopeControl
+          className="w-full sm:w-80"
           value={scope}
           onChange={setScope}
-          options={[
-            { value: "GLOBAL", label: "All colleges", icon: <Globe2 className="size-3.5" aria-hidden /> },
-            { value: "CAMPUS", label: userCollege.length > 18 ? "My college" : userCollege, icon: <Building2 className="size-3.5" aria-hidden /> },
-          ]}
+          values={{ campus: "CAMPUS", all: "GLOBAL" }}
+          collegeName={userCollege}
         />
         <div className="no-scrollbar flex min-w-0 max-w-full items-center gap-1.5 overflow-x-auto">
           {tabs.map((t) => (

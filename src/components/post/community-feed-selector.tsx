@@ -225,7 +225,9 @@ export function CommunityFeedSelector({
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         className={cn(
-          "group inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition-ui cursor-pointer",
+          "group relative inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold transition-ui cursor-pointer",
+          // 36px to the eye, 44px to the thumb (same as the Button "row" size).
+          "after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
           disabled && "opacity-50 cursor-not-allowed",
           isMainFeed

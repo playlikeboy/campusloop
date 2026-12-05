@@ -3,6 +3,7 @@
 import { Gamepad2, Ghost, Home, Users } from "lucide-react";
 import Link from "next/link";
 import { navPress } from "@/components/shells/nav-utils";
+import { ScrollRail } from "@/components/ui/scroll-rail";
 import { cn } from "@/lib/utils";
 
 const HOME_TABS = [
@@ -17,7 +18,7 @@ export type HomeTabId = (typeof HOME_TABS)[number]["id"];
 /** Chip row at the top of Home: the feed, confessions, communities and Play live side by side. */
 export function HomeTabs({ active, className }: { active: HomeTabId; className?: string }) {
   return (
-    <nav aria-label="Home" className={cn("no-scrollbar flex gap-2 overflow-x-auto px-4 py-2", className)}>
+    <ScrollRail as="nav" aria-label="Home" className={cn("py-2", className)}>
       {HOME_TABS.map((tab) => {
         const selected = tab.id === active;
         const Icon = tab.icon;
@@ -41,6 +42,6 @@ export function HomeTabs({ active, className }: { active: HomeTabId; className?:
           </Link>
         );
       })}
-    </nav>
+    </ScrollRail>
   );
 }

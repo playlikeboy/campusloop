@@ -46,7 +46,7 @@ export function DocsHubClient({ features }: { features: DocsFeature[] }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search, e.g. confessions, polls, verification"
-            className="h-11 w-full rounded-full border border-border bg-surface pr-4 pl-11 text-sm text-fg outline-none transition-ui placeholder:text-fg-subtle focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-11 w-full rounded-full border border-border bg-surface pr-4 pl-11 text-base text-fg sm:text-sm outline-none transition-ui placeholder:text-fg-subtle focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
         <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">

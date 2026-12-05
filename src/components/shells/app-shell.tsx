@@ -181,7 +181,7 @@ export function AppShell({
   fullBleed,
 }: AppShellProps) {
   return (
-    <div className={cn("app-surface flex bg-bg text-fg", fullBleed ? "h-dvh overflow-hidden" : "min-h-dvh overflow-x-clip")}>
+    <div className={cn("app-surface isolate flex bg-bg text-fg", fullBleed ? "h-dvh overflow-hidden" : "min-h-dvh overflow-x-clip")}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[var(--z-toast)] focus:rounded-md focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-fg"

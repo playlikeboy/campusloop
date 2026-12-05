@@ -88,7 +88,7 @@ export function StickerPickerModal({ isOpen, onClose, onSelectSticker }: Sticker
             placeholder="Search stickers (maggi, tea, exam, 75%, pass)..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-9 pl-9 pr-3 rounded-sm border border-border bg-surface text-xs font-semibold text-fg placeholder:text-fg-subtle outline-none focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30 transition-colors"
+            className="w-full h-9 pl-9 pr-3 rounded-sm border border-border bg-surface text-base font-semibold text-fg placeholder:text-fg-subtle outline-none sm:text-xs focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30 transition-colors"
             autoFocus
           />
         </div>

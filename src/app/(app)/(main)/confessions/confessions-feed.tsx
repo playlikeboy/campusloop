@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, Lock, Plus, VenetianMask } from "lucide-react";
+import { Loader2, Lock, VenetianMask } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -13,8 +13,9 @@ import { useCampusStats } from "@/components/growth/use-campus-stats";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { FeedCard } from "@/components/ui/feed-card";
+import { CollegeScopeControl, collegeScopeLabel } from "@/components/ui/college-scope-control";
+import { ScrollRail } from "@/components/ui/scroll-rail";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import { QuestionSticker } from "@/components/ui/stickers";
 import { ConfessionsFeedSkeleton } from "@/components/ui/skeleton-card";
 import { type FeedPost, useFeed } from "@/hooks/use-feed";
 import { useProfile } from "@/hooks/use-profile";
@@ -138,7 +139,7 @@ export function ConfessionsFeed() {
     mutate();
   }
 
-  const campusShortName = profile?.institution?.name?.split(",")[0] || profile?.institution?.name || "Campus";
+  const campusShortName = collegeScopeLabel(profile?.institution?.name);
   // A college under the student threshold shows the unlock meter instead of its own confessions.
   const campusLocked = scope === "CAMPUS" && campus !== null && !campus.unlocked;
   const visibleFeed = signedOut ? uniqueFeed.slice(0, PREVIEW_POST_COUNT) : uniqueFeed;
@@ -146,56 +147,49 @@ export function ConfessionsFeed() {
   return (
     <div className="w-full max-w-7xl mx-auto px-0 sm:px-4 lg:px-6 sm:pb-3">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <main className="lg:col-span-8 flex flex-col min-h-dvh pb-28 sm:pb-12 sm:rounded-lg sm:border sm:border-border bg-bg overflow-hidden">
+        <main className="lg:col-span-8 flex flex-col min-h-dvh pb-4 sm:pb-12 sm:rounded-lg sm:border sm:border-border bg-bg overflow-hidden">
           <div className="sm:sticky sm:top-12 lg:top-0 z-30 bg-bg border-b border-border">
             <HomeTabs active="confessions" className="pb-0" />
-            <div className="flex items-center justify-between gap-3 px-4 pt-3 pb-2">
-              <div className="min-w-0">
-                <h1 className="flex items-center gap-2 text-xl">
-                  <VenetianMask className="size-5 text-fg-muted" aria-hidden />
-                  Confessions
-                </h1>
-                <p className="mt-0.5 flex items-center gap-1 text-xs text-fg-muted">
-                  <Lock className="size-3" aria-hidden />
-                  Your name is never shown here.
-                </p>
-              </div>
-              <Button asChild size="sm" className="shrink-0">
-                <Link href="/post/new?type=CONFESSION">
-                  <Plus className="size-4" aria-hidden />
-                  Confess
-                </Link>
-              </Button>
+            <div className="px-4 pt-3 pb-2">
+              <h1 className="flex items-center gap-2 text-xl">
+                <VenetianMask className="size-5 text-fg-muted" aria-hidden />
+                Confessions
+              </h1>
+              <p className="mt-0.5 flex items-center gap-1 text-xs text-fg-muted">
+                <Lock className="size-3" aria-hidden />
+                Your name is never shown here.
+              </p>
             </div>
 
             <div className="px-4 pb-2">
-              <SegmentedControl
-                size="sm"
-                fullWidth
+              <CollegeScopeControl
                 value={scope}
                 onChange={handleScopeToggle}
-                options={[
-                  { value: "GLOBAL", label: "All colleges" },
-                  { value: "CAMPUS", label: campusShortName },
-                ]}
+                values={{ campus: "CAMPUS", all: "GLOBAL" }}
+                collegeName={profile?.institution?.name}
+                aria-label="Show confessions from"
               />
             </div>
 
-            <div className="flex items-center gap-1.5 px-4 pb-2.5 overflow-x-auto no-scrollbar select-none">
-              {CONFESSION_SORTS.map((item) => (
+            {/* Sort and topic are two separate controls that combine: "Trending" + "Hostel". */}
+            <div className="flex items-center gap-2 px-4 pb-2">
+              <span className="text-xs font-medium text-fg-muted">Sort</span>
+              <SegmentedControl
+                size="sm"
+                value={currentSort}
+                onChange={handleSortChange}
+                aria-label="Sort confessions"
+                options={CONFESSION_SORTS.map((item) => ({ value: item.id, label: item.label }))}
+              />
+            </div>
+            <ScrollRail aria-label="Filter by topic" className="gap-1.5 pb-2.5 select-none">
+              <Chip size="sm" tone="soft" selected={!activeTag} onClick={() => handleTagSelect("")}>
+                All topics
+              </Chip>
+              {activeTag && !TOPIC_CHIPS.some((chip) => chip.tag === activeTag) && (
                 <Chip
-                  key={item.id}
                   size="sm"
-                  selected={currentSort === item.id}
-                  onClick={() => handleSortChange(item.id)}
-                >
-                  {item.label}
-                </Chip>
-              ))}
-              <span className="h-4 w-px bg-border shrink-0 mx-1" aria-hidden />
-              {activeTag && (
-                <Chip
-                  size="sm"
+                  tone="soft"
                   selected
                   onClick={() => handleTagSelect("")}
                   onRemove={() => handleTagSelect("")}
@@ -203,24 +197,35 @@ export function ConfessionsFeed() {
                   {activeTag}
                 </Chip>
               )}
-              {TOPIC_CHIPS.filter((chip) => chip.tag !== activeTag).map((chip) => (
-                <Chip key={chip.label} size="sm" onClick={() => handleTagSelect(chip.tag)}>
-                  {chip.label}
-                </Chip>
-              ))}
-            </div>
+              {TOPIC_CHIPS.map((chip) => {
+                const selected = chip.tag === activeTag;
+                return (
+                  <Chip
+                    key={chip.label}
+                    size="sm"
+                    tone="soft"
+                    selected={selected}
+                    onClick={() => handleTagSelect(selected ? "" : chip.tag)}
+                  >
+                    {chip.label}
+                  </Chip>
+                );
+              })}
+            </ScrollRail>
           </div>
 
+          {/* Phones: one compact trigger opens the full composer. */}
           <div className="sm:hidden px-4 py-3 border-b border-border">
-            <QuestionSticker variant="flat" prompt="Say it. No name attached.">
-              <Link
-                href="/post/new?type=CONFESSION"
-                className="flex min-h-11 items-center gap-2 rounded-md bg-surface-muted px-3.5 text-base text-fg-subtle transition-ui hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <VenetianMask className="size-4 text-fg-muted shrink-0" aria-hidden />
-                <span className="truncate">Write your confession…</span>
-              </Link>
-            </QuestionSticker>
+            <Link
+              href="/post/new?type=CONFESSION"
+              className="flex min-h-12 items-center gap-3 rounded-lg border border-border bg-surface px-3 transition-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-subtle text-brand-text">
+                <VenetianMask className="size-4" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1 truncate text-sm text-fg-subtle">Write a confession…</span>
+              <span className="shrink-0 text-xs font-medium text-fg-muted">No name</span>
+            </Link>
           </div>
 
           <div className="hidden sm:block p-4 border-b border-border">
@@ -239,7 +244,7 @@ export function ConfessionsFeed() {
             ) : uniqueFeed.length > 0 ? (
               <>
                 {visibleFeed.map((post) => (
-                  <FeedCard key={post.id} post={post} />
+                  <FeedCard key={post.id} post={post} confession />
                 ))}
 
                 {signedOut ? (

@@ -623,7 +623,7 @@ export function AcademicPdfViewer({
               toast.info(isNightMode ? "Reader night mode off" : "Night reading on");
             }}
             className={cn(
-              "p-1.5 rounded-full border transition-colors cursor-pointer",
+              "flex size-10 items-center justify-center rounded-full border transition-colors cursor-pointer",
               isNightMode
                 ? "bg-brand-subtle text-brand-text border-brand-subtle-border"
                 : "border-border/50 hover:bg-muted text-muted-foreground hover:text-foreground"
@@ -677,7 +677,7 @@ export function AcademicPdfViewer({
                 handleDownloadClick();
               }
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-brand hover:bg-brand-hover text-brand-fg shadow-xs cursor-pointer transition-colors active:scale-95"
+            className="flex h-10 min-w-10 items-center justify-center gap-1.5 px-3 rounded-full text-xs font-bold bg-brand hover:bg-brand-hover text-brand-fg shadow-xs cursor-pointer transition-colors active:scale-95"
             title={
               isYoutube
                 ? "Watch on YouTube"
@@ -722,7 +722,7 @@ export function AcademicPdfViewer({
                 navigator.clipboard.writeText(isDriveFolder ? cleanDriveFolderUrl : rawUrl);
                 toast.success("Link copied");
               }}
-              className="p-1.5 rounded-full border border-border/50 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              className="flex size-10 items-center justify-center rounded-full border border-border/50 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               title="Copy direct URL"
               aria-label="Copy direct URL"
             >

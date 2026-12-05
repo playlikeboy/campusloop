@@ -685,7 +685,7 @@ export function UploadAcademicClient() {
                 placeholder="e.g. CS201 Complete Course Notes, All PYQs & Revision Slides"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="h-11 w-full rounded-2xl border border-border/40 bg-muted/30 px-3.5 text-sm font-bold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary focus:bg-background transition-colors"
+                className="h-11 w-full rounded-2xl border border-border/40 bg-muted/30 px-3.5 text-base sm:text-sm font-bold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary focus:bg-background transition-colors"
               />
             </div>
 
@@ -752,7 +752,7 @@ export function UploadAcademicClient() {
                 placeholder="Topics, chapters, professor, exam year"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full rounded-2xl border border-border/40 bg-muted/30 p-3.5 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary focus:bg-background transition-colors resize-none"
+                className="w-full rounded-2xl border border-border/40 bg-muted/30 p-3.5 text-base sm:text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary focus:bg-background transition-colors resize-none"
               />
             </div>
 
@@ -848,7 +848,7 @@ export function UploadAcademicClient() {
                           placeholder="e.g. CS201, EC304, MA101"
                           value={subjectCode}
                           onChange={(e) => setSubjectCode(e.target.value.toUpperCase())}
-                          className="h-10 w-full rounded-2xl border border-border/40 bg-muted/30 px-3.5 text-xs sm:text-sm font-mono font-bold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary focus:bg-background transition-colors"
+                          className="h-10 w-full rounded-2xl border border-border/40 bg-muted/30 px-3.5 text-base sm:text-sm font-mono font-bold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary focus:bg-background transition-colors"
                         />
                       </div>
                       <div className="space-y-1.5">
@@ -858,7 +858,7 @@ export function UploadAcademicClient() {
                           placeholder="e.g. Data Structures & Algorithms"
                           value={subjectName}
                           onChange={(e) => setSubjectName(e.target.value)}
-                          className="h-10 w-full rounded-2xl border border-border/40 bg-muted/30 px-3.5 text-xs sm:text-sm font-semibold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary focus:bg-background transition-colors"
+                          className="h-10 w-full rounded-2xl border border-border/40 bg-muted/30 px-3.5 text-base sm:text-sm font-semibold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary focus:bg-background transition-colors"
                         />
                       </div>
                     </div>
@@ -897,7 +897,7 @@ export function UploadAcademicClient() {
                           placeholder="e.g. Unit 1 to 5, All Modules"
                           value={moduleOrChapter}
                           onChange={(e) => setModuleOrChapter(e.target.value)}
-                          className="h-10 w-full rounded-2xl border border-border/40 bg-muted/30 px-3.5 text-xs sm:text-sm font-semibold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary focus:bg-background transition-colors"
+                          className="h-10 w-full rounded-2xl border border-border/40 bg-muted/30 px-3.5 text-base sm:text-sm font-semibold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary focus:bg-background transition-colors"
                         />
                       </div>
                     </div>
@@ -929,7 +929,7 @@ export function UploadAcademicClient() {
                         handleAddTag(tagInput);
                       }
                     }}
-                    className="h-9.5 w-full rounded-2xl border border-border/40 bg-muted/30 pl-10 pr-3.5 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary focus:bg-background transition-colors"
+                    className="h-9.5 w-full rounded-2xl border border-border/40 bg-muted/30 pl-10 pr-3.5 text-base sm:text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary focus:bg-background transition-colors"
                   />
                 </div>
                 <button
@@ -1186,7 +1186,7 @@ function ModuleEditor({
           }
           value={module.title}
           onChange={(e) => onUpdateField({ title: e.target.value })}
-          className="flex-1 min-w-0 bg-transparent text-sm font-bold text-foreground placeholder:text-muted-foreground/70 placeholder:font-medium outline-none"
+          className="flex-1 min-w-0 bg-transparent text-base sm:text-sm font-bold text-foreground placeholder:text-muted-foreground/70 placeholder:font-medium outline-none"
         />
         <div className="flex items-center gap-1 shrink-0">
           {totalModules > 1 && (
@@ -1231,7 +1231,7 @@ function ModuleEditor({
           placeholder="What's in this module? (optional)"
           value={module.description}
           onChange={(e) => onUpdateField({ description: e.target.value })}
-          className="w-full bg-transparent text-xs text-muted-foreground placeholder:text-muted-foreground/60 outline-none border-b border-dashed border-border/30 pb-1.5"
+          className="w-full bg-transparent text-base sm:text-xs text-muted-foreground placeholder:text-muted-foreground/60 outline-none border-b border-dashed border-border/30 pb-1.5"
         />
       )}
 
@@ -1282,14 +1282,14 @@ function ModuleEditor({
               placeholder="https://drive.google.com/... or YouTube link"
               value={linkDraft.url}
               onChange={(e) => onLinkUrlChange(e.target.value)}
-              className="h-9 w-full rounded-xl border border-border/40 bg-background px-3 text-xs font-mono text-foreground placeholder:text-muted-foreground outline-none focus:border-primary transition-colors"
+              className="h-9 w-full rounded-xl border border-border/40 bg-background px-3 text-base sm:text-xs font-mono text-foreground placeholder:text-muted-foreground outline-none focus:border-primary transition-colors"
             />
             <input
               type="text"
               placeholder="Label (optional)"
               value={linkDraft.title}
               onChange={(e) => onLinkTitleChange(e.target.value)}
-              className="h-9 w-full rounded-xl border border-border/40 bg-background px-3 text-xs font-semibold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary transition-colors"
+              className="h-9 w-full rounded-xl border border-border/40 bg-background px-3 text-base sm:text-xs font-semibold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary transition-colors"
             />
           </div>
           <div className="flex justify-end gap-2">
@@ -1409,7 +1409,7 @@ function ModuleEditor({
                       placeholder="Notes for this video (shown under the player)"
                       value={att.notes || ""}
                       onChange={(e) => onUpdateAttachment(att.id, { notes: e.target.value })}
-                      className="w-full bg-muted/30 rounded-lg px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground outline-none border border-border/30 focus:border-primary transition-colors"
+                      className="w-full bg-muted/30 rounded-lg px-2.5 py-1.5 text-base sm:text-xs text-foreground placeholder:text-muted-foreground outline-none border border-border/30 focus:border-primary transition-colors"
                     />
                   </div>
                 )}
