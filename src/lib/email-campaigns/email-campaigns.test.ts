@@ -298,6 +298,29 @@ describe("batch sending idempotency", () => {
     expect(message.subject).toBe("Hi p0");
   });
 
+  it("a throttled send goes back to the queue, stops the run, and is sent on a later run", async () => {
+    const { store, rows } = memoryStore();
+    await enqueueRecipients(store, "c1", people);
+    let limit = 30;
+    const send = vi.fn(async (_o: SendEmailOptions) =>
+      limit-- > 0 ? { success: true, messageId: "m" } : { success: false, throttled: true, error: "limit" }
+    );
+    const sleep = vi.fn(async () => {});
+
+    const first = await processCampaignQueue({ store, send, sleep, batchSize: 50, maxBatches: 4, signToken });
+    expect(first.throttled).toBe(true);
+    expect(first.sent).toBe(30);
+    expect(first.failed).toBe(0);
+    expect(rows.filter((r) => r.status === "FAILED")).toHaveLength(0);
+    expect(rows.filter((r) => r.status === "QUEUED")).toHaveLength(90);
+
+    limit = 1000;
+    const second = await processCampaignQueue({ store, send, sleep, batchSize: 50, maxBatches: 4, signToken });
+    expect(second.sent).toBe(90);
+    const sentTo = send.mock.calls.filter((_c, i) => i < 30 || i >= send.mock.calls.length - 90).map(([o]) => o.to);
+    expect(new Set(sentTo).size).toBe(120);
+  });
+
   it("two overlapping runs never send to the same person", async () => {
     const { store } = memoryStore();
     await enqueueRecipients(store, "c1", people);

@@ -46,7 +46,8 @@ export interface RecipientContext {
 }
 
 export interface RecipientResult {
-  status: Exclude<RecipientStatus, "QUEUED" | "SENDING">;
+  /** QUEUED puts an unsent row back in the queue (the provider throttled us; nothing went out). */
+  status: Exclude<RecipientStatus, "SENDING">;
   error?: string | null;
   messageId?: string | null;
 }
@@ -90,6 +91,10 @@ export interface ProcessResult {
   sent: number;
   failed: number;
   skipped: number;
+  /** Rows handed back to the queue because the provider hit its sending limit. */
+  deferred: number;
+  /** True once the provider throttled us; the run stops so the next cron retries. */
+  throttled: boolean;
   staleFailed: number;
   campaigns: string[];
 }
@@ -160,6 +165,7 @@ async function sendOne(
   try {
     const message = buildCampaignMessage(campaign, { profileId: r.profileId, email }, ctx.vars, opts.signToken);
     const result = await opts.send(message);
+    if (!result.success && result.throttled) return { status: "QUEUED", error: "Sending limit reached; will retry" };
     if (!result.success) return { status: "FAILED", error: (result.error || "Send failed").slice(0, 300) };
     if (result.simulated && opts.treatSimulatedAsFailure) {
       return { status: "FAILED", error: "Email provider unavailable (send was only simulated)" };
@@ -186,7 +192,17 @@ export async function processCampaignQueue(options: ProcessOptions): Promise<Pro
   } = options;
 
   const startedAt = Date.now();
-  const result: ProcessResult = { batches: 0, claimed: 0, sent: 0, failed: 0, skipped: 0, staleFailed: 0, campaigns: [] };
+  const result: ProcessResult = {
+    batches: 0,
+    claimed: 0,
+    sent: 0,
+    failed: 0,
+    skipped: 0,
+    deferred: 0,
+    throttled: false,
+    staleFailed: 0,
+    campaigns: [],
+  };
   const campaigns = await store.activeCampaigns();
 
   for (const campaign of campaigns) {
@@ -203,6 +219,12 @@ export async function processCampaignQueue(options: ProcessOptions): Promise<Pro
       const contexts = await store.context(claimed.map((c) => c.profileId));
       for (let i = 0; i < claimed.length; i += SEND_CONCURRENCY) {
         const slice = claimed.slice(i, i + SEND_CONCURRENCY);
+        if (result.throttled) {
+          // Never sent: hand the rest of this batch back to the queue.
+          for (const r of slice) await store.finish(r.id, { status: "QUEUED", error: "Sending limit reached; will retry" }, now());
+          result.deferred += slice.length;
+          continue;
+        }
         const outcomes = await Promise.all(
           slice.map((r) => sendOne(campaign, r, contexts.get(r.profileId), { send, treatSimulatedAsFailure, signToken }))
         );
@@ -211,16 +233,20 @@ export async function processCampaignQueue(options: ProcessOptions): Promise<Pro
           await store.finish(slice[j].id, outcome, now());
           if (outcome.status === "SENT") result.sent++;
           else if (outcome.status === "FAILED") result.failed++;
-          else result.skipped++;
+          else if (outcome.status === "QUEUED") {
+            result.deferred++;
+            result.throttled = true;
+          } else result.skipped++;
         }
       }
 
       const { remaining } = await store.refresh(campaign.id, now());
-      if (remaining === 0) break;
+      if (remaining === 0 || result.throttled) break;
       if (result.batches < maxBatches) await sleep(pauseMs);
     }
 
     await store.refresh(campaign.id, now());
+    if (result.throttled) break;
     if (result.batches >= maxBatches || Date.now() - startedAt >= timeBudgetMs) break;
   }
 
@@ -376,6 +402,8 @@ export function createDbQueueStore(db: Db): QueueStore {
           error: outcome.error ?? null,
           messageId: outcome.messageId ?? null,
           sentAt: outcome.status === "SENT" ? now : null,
+          // A deferred row goes back to the queue without using up an attempt.
+          ...(outcome.status === "QUEUED" ? { attempts: sql`greatest(${emailCampaignRecipients.attempts} - 1, 0)` } : {}),
         })
         .where(and(eq(emailCampaignRecipients.id, recipientId), eq(emailCampaignRecipients.status, "SENDING")));
     },

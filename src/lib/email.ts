@@ -28,6 +28,8 @@ export interface SendEmailResult {
   messageId?: string;
   error?: string;
   simulated?: boolean;
+  /** The provider refused because of a sending limit; nothing was sent, so it is safe to retry later. */
+  throttled?: boolean;
   provider?: "cloudflare-api" | "cloudflare-worker" | "simulated";
 }
 
@@ -127,6 +129,8 @@ export async function sendEmail(options: SendEmailOptions): Promise<SendEmailRes
   // Format RFC 5322 "Name <email>" sender
   const formattedFrom = senderName ? `${senderName} <${senderEmail}>` : senderEmail;
 
+  let apiThrottled = false;
+
   // ─── 1. Primary: Cloudflare Email Sending REST API ───
   if (accountId && apiToken) {
     try {
@@ -174,6 +178,7 @@ export async function sendEmail(options: SendEmailOptions): Promise<SendEmailRes
         };
       } else {
         const errData = await res.text();
+        if (res.status === 429 || /throttled|rate.?limit/i.test(errData)) apiThrottled = true;
         console.warn("[Cloudflare Email REST API error]:", res.status, errData);
       }
     } catch (apiErr) {
@@ -202,6 +207,11 @@ export async function sendEmail(options: SendEmailOptions): Promise<SendEmailRes
     } catch (workerErr) {
       console.warn("[Cloudflare Email Worker send failed]:", workerErr);
     }
+  }
+
+  // A daily sending limit is not a reason to pretend: report it so queues can retry later.
+  if (apiThrottled) {
+    return { success: false, throttled: true, error: "Email provider sending limit reached" };
   }
 
   // ─── 3. Local Development Simulation Fallback ───
