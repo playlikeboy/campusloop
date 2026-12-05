@@ -158,16 +158,13 @@ export function usePushNotifications() {
 
     setIsSupported(true);
     setPermission(Notification.permission as PushPermission);
-    if (Notification.permission === "granted") {
-      setIsSubscribed(true);
-    }
+    // "On" means a real push subscription exists, not just browser permission:
+    // without one the server has nothing to deliver to.
 
     if ("serviceWorker" in navigator && "PushManager" in window) {
       navigator.serviceWorker.ready
         .then((reg) => reg.pushManager.getSubscription())
-        .then((sub) => {
-          if (sub) setIsSubscribed(true);
-        })
+        .then((sub) => setIsSubscribed(Boolean(sub)))
         .catch(() => {});
     }
 
@@ -183,7 +180,11 @@ export function usePushNotifications() {
       "PushManager" in window
     ) {
       pushSyncStarted = true;
-      registerPushSubscription(vapidPublicKey).catch((err) => {
+      registerPushSubscription(vapidPublicKey)
+        .then((ok) => {
+          if (ok) setIsSubscribed(true);
+        })
+        .catch((err) => {
         pushSyncStarted = false;
         console.warn("Background push subscription sync failed:", err);
       });
@@ -212,23 +213,25 @@ export function usePushNotifications() {
         return false;
       }
 
-      setIsSubscribed(true);
       writePushOptOut(false);
-      sounds.ting();
-      haptics.success();
-      toast.success("Campus notifications active! You'll receive instant alerts.");
 
-      // If VAPID is configured, register WebPush background subscription
+      // Only report success once the server has this browser's subscription.
+      let registered = false;
       if (vapidPublicKey && "serviceWorker" in navigator && "PushManager" in window) {
         try {
-          await registerPushSubscription(vapidPublicKey);
+          registered = await registerPushSubscription(vapidPublicKey);
         } catch (pushErr) {
-          console.warn(
-            "Optional WebPush subscription failed (browser notifications remain active):",
-            pushErr
-          );
+          console.warn("Push subscription failed:", pushErr);
         }
       }
+      setIsSubscribed(registered);
+      if (!registered) {
+        toast.error("Couldn't turn on notifications for this device. Try again in a moment.");
+        return false;
+      }
+      sounds.ting();
+      haptics.success();
+      toast.success("Notifications are on for this device.");
 
       // Trigger a celebratory welcome notification
       await triggerBrowserNotification("Notifications are on", {

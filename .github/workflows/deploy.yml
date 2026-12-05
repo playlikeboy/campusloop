@@ -86,3 +86,5 @@ jobs:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           GIPHY_API_KEY: ${{ secrets.GIPHY_API_KEY }}
           NEXT_PUBLIC_GIPHY_API_KEY: ${{ secrets.NEXT_PUBLIC_GIPHY_API_KEY }}
+          # Inlined into the client at build time; without it no browser can subscribe to push.
+          NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}
