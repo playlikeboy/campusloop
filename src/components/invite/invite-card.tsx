@@ -14,9 +14,14 @@ import { cn } from "@/lib/utils";
 import { buildInviteStoryImage } from "./story-image";
 
 const REWARD = LP_ACTION_REWARDS.REFERRAL_SIGNUP;
+const VERIFIED_BONUS = LP_ACTION_REWARDS.REFERRAL_VERIFIED_BONUS;
 
-/** The signed-in student's personal invite link, with one-tap ways to send it. */
-export function InviteCard({ className }: { className?: string }) {
+/**
+ * The signed-in student's personal invite link, with one-tap ways to send it.
+ * `invites` overrides the cached profile count, so a page that loaded a fresh
+ * count (the leaderboard) shows the same number everywhere.
+ */
+export function InviteCard({ className, invites: invitesOverride }: { className?: string; invites?: number }) {
   const { profile } = useProfile();
   const [copied, setCopied] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
@@ -25,9 +30,9 @@ export function InviteCard({ className }: { className?: string }) {
   if (!profile?.username) return null;
 
   const link = inviteUrl(profile.username);
-  const invites = profile.referralCount ?? 0;
+  const invites = invitesOverride ?? profile.referralCount ?? 0;
   const college = profile.institution?.name?.split(",")[0]?.trim() ?? null;
-  const message = `Join me on CampusLoop, the app only for students of our college. We both get ${REWARD} Loop Points when you join: ${link}`;
+  const message = `Join me on CampusLoop, the app for students of our college. We both get ${REWARD} Loop Points when you sign up: ${link}`;
 
   async function copy() {
     try {
@@ -91,8 +96,10 @@ export function InviteCard({ className }: { className?: string }) {
             Invite your friends
           </h2>
           <p className="text-sm text-fg-muted">
-            When a friend joins with their college email, you both get{" "}
-            <span className="font-semibold text-reward-text">+{REWARD} LP</span>.
+            When a friend signs up with your link, you both get{" "}
+            <span className="font-semibold text-reward-text">+{REWARD} LP</span>. You get{" "}
+            <span className="font-semibold text-reward-text">+{VERIFIED_BONUS} LP</span> more when they verify as a
+            student.
           </p>
         </div>
         <p className="shrink-0 text-right">

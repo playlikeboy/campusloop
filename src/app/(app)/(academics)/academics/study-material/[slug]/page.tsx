@@ -7,6 +7,7 @@ import { fitDescription, fitTitle, TITLE_MAX } from "@/lib/seo/describe";
 import { absoluteUrl } from "@/lib/seo/constants";
 import { JsonLd } from "@/lib/seo/json-ld-script";
 import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
+import { stripEmptyParens } from "@/lib/academics/display";
 
 export const dynamic = "force-dynamic";
 
@@ -33,30 +34,33 @@ export async function generateMetadata({ params }: AcademicSlugPageProps): Promi
   if (!resource) return { title: "File not found", robots: { index: false, follow: false } };
 
   const typeLabel = TYPE_LABELS[resource.resourceType] ?? "study material";
+  // Imported PYQs carry an empty "()" where the source had no course code.
+  const title = stripEmptyParens(resource.title);
+  const subjectName = stripEmptyParens(resource.subjectName);
   const college = resource.institution?.name ? ` at ${resource.institution.name}` : "";
-  const facts = `${resource.subjectName} (${resource.subjectCode}) ${typeLabel} for ${resource.branch}, semester ${resource.semester}${college}`;
+  const facts = `${subjectName} (${resource.subjectCode}) ${typeLabel} for ${resource.branch}, semester ${resource.semester}${college}`;
   const description = fitDescription(resource.description || facts, [
     resource.description ? facts : null,
     "Free to read and download on CampusLoop",
   ]);
   const code = resource.subjectCode?.trim();
-  const withCode = code && !resource.title.includes(code) ? `${resource.title} (${code})` : resource.title;
+  const withCode = code && !title.includes(code) ? `${title} (${code})` : title;
 
   return buildMetadata({
-    title: fitTitle(withCode.length <= TITLE_MAX ? withCode : resource.title),
+    title: fitTitle(withCode.length <= TITLE_MAX ? withCode : title),
     description,
     path: canonicalPath(resource.id),
     type: "article",
-    image: { url: "/og-academics.png", width: 1200, height: 630, alt: resource.title },
+    image: { url: "/og-academics.png", width: 1200, height: 630, alt: title },
     publishedTime: resource.createdAt ? new Date(resource.createdAt).toISOString() : undefined,
     modifiedTime: resource.updatedAt ? new Date(resource.updatedAt).toISOString() : undefined,
     authors: resource.uploader?.displayName ? [resource.uploader.displayName] : undefined,
     keywords: Array.from(
       new Set([
         resource.subjectCode,
-        resource.subjectName,
+        subjectName,
         `${resource.subjectCode} notes`,
-        `${resource.subjectName} PYQ`,
+        `${subjectName} PYQ`,
         resource.branch,
         `Semester ${resource.semester}`,
         ...(Array.isArray(resource.tags) ? (resource.tags as string[]) : []),

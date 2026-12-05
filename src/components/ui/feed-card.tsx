@@ -646,7 +646,7 @@ export function FeedCard({ post, currentUserId, disableNavigation }: FeedCardPro
         post={post}
         isOpen={showCommentsModal}
         onClose={() => setShowCommentsModal(false)}
-        onCommentCountChange={(newCount) => setCommentsCount(newCount)}
+        onCommentCountDelta={(delta) => setCommentsCount((count) => Math.max(0, (count ?? 0) + delta))}
       />
 
       {/* Dialog Modals */}

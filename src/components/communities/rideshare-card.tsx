@@ -1,14 +1,11 @@
 "use client";
 
-import { Car, Clock, MessageCircle, Share2, Users } from "lucide-react";
+import { Car, Clock, MessageCircle, Phone, Share2, Users } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import type { RidesharePool } from "@/db/schema";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 import { cn, getAvatarUrl } from "@/lib/utils";
 
 interface RideshareCardProps {
@@ -26,39 +23,24 @@ interface RideshareCardProps {
   variant?: "card" | "list";
 }
 
+/**
+ * A ride offer. Seats are arranged with the host directly: "Message host" opens
+ * a DM. There is no in-app seat booking (rideshare_pools has no reservation
+ * table), so the card never pretends to hold a seat.
+ */
 export function RideshareCard({ item, currentUserId }: RideshareCardProps) {
-  const [reserved, setReserved] = useState(false);
-  const [availableSeats, setAvailableSeats] = useState(item.availableSeats);
-
+  const availableSeats = item.availableSeats;
   const avatar = getAvatarUrl(item.creator.avatarUrl, item.creator.username);
   const isFull = availableSeats <= 0;
-
-  function handleReserveSeat() {
-    if (reserved) {
-      setReserved(false);
-      setAvailableSeats((prev) => prev + 1);
-      toast.info("Seat cancelled");
-    } else {
-      if (isFull) {
-        toast.error("This ride is full");
-        return;
-      }
-      sounds.match();
-      haptics.match();
-      setReserved(true);
-      setAvailableSeats((prev) => Math.max(0, prev - 1));
-      toast.success("Seat booked. Message the host to plan pickup.");
-    }
-  }
+  const isHost = Boolean(currentUserId) && currentUserId === item.creator.id;
 
   function handleCopyContact(e?: React.MouseEvent) {
     if (e) e.stopPropagation();
-    if (item.contactInfo) {
-      navigator.clipboard.writeText(item.contactInfo);
-      toast.success(`Host contact copied: ${item.contactInfo}`);
-    } else {
-      toast.info(`Message @${item.creator.username} directly on CampusLoop`);
-    }
+    if (!item.contactInfo) return;
+    navigator.clipboard
+      .writeText(item.contactInfo)
+      .then(() => toast.success(`Host contact copied: ${item.contactInfo}`))
+      .catch(() => toast.error("Could not copy the contact."));
   }
 
   function handleShare(e?: React.MouseEvent) {
@@ -175,24 +157,34 @@ export function RideshareCard({ item, currentUserId }: RideshareCardProps) {
           </Link>
 
           <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              onClick={handleCopyContact}
-              aria-label="Copy host contact"
-            >
-              <MessageCircle />
-            </Button>
+            {item.contactInfo && !isHost ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={handleCopyContact}
+                aria-label="Copy host contact"
+              >
+                <Phone />
+              </Button>
+            ) : null}
 
-            <Button
-              type="button"
-              variant={reserved ? "secondary" : "primary"}
-              onClick={handleReserveSeat}
-              disabled={isFull && !reserved}
-            >
-              {reserved ? "Cancel seat" : isFull ? "Full" : "Book a seat"}
-            </Button>
+            {isHost ? (
+              <span className="text-xs font-semibold text-muted-foreground">Your ride</span>
+            ) : isFull ? (
+              <Button type="button" variant="secondary" size="sm" disabled>
+                Full
+              </Button>
+            ) : (
+              <Button asChild variant="primary" size="sm">
+                <Link
+                  href={`/chat?userId=${encodeURIComponent(item.creator.id)}`}
+                  aria-label={`Message ${item.creator.displayName} about this ride`}
+                >
+                  <MessageCircle aria-hidden /> Message
+                </Link>
+              </Button>
+            )}
           </div>
         </div>
       </div>

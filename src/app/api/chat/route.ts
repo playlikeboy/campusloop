@@ -1,9 +1,10 @@
 import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
-import { and, desc, eq, gt, inArray, isNull, ne, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { conversationParticipants, conversations, messages, userProfiles } from "@/db/schema";
 import { isBlockedEitherWay } from "@/lib/blocks";
+import { directKeyFor, groupCreateError, openingMessageError } from "@/lib/chat-rules";
 import { requireProfile } from "@/lib/require-profile";
 import { runInBackground } from "@/lib/background";
 import { handleBuddyChatMessage } from "@/lib/ai-buddy/chat";
@@ -51,10 +52,12 @@ export async function GET() {
 
     const participationMap = new Map(userParticipations.map((p) => [p.conversationId, p]));
 
-    // Query conversations with the inbox-facing participant fields and only the
-    // latest message. Unread counts come from one grouped SQL count instead of
-    // being derived from a capped window of recent messages.
-    const [rawConversations, unreadRows] = await Promise.all([
+    // Query conversations with only the latest message. Member rows are loaded
+    // separately: community chats can have thousands of members, so those are
+    // only counted, and profiles are loaded for DIRECT and small group chats.
+    // Unread counts come from each member's own read point (last_read_at), so
+    // one member opening a group no longer clears it for everyone else.
+    const [rawConversations, unreadRows, memberCountRows] = await Promise.all([
       db.query.conversations.findMany({
         where: inArray(conversations.id, conversationIds),
         orderBy: [desc(conversations.updatedAt)],
@@ -68,12 +71,6 @@ export async function GET() {
               avatarUrl: true,
               description: true,
               points: true,
-            },
-          },
-          participants: {
-            columns: { userId: true },
-            with: {
-              user: { columns: INBOX_USER_COLUMNS },
             },
           },
           messages: {
@@ -106,7 +103,7 @@ export async function GET() {
           and(
             inArray(messages.conversationId, conversationIds),
             ne(messages.senderId, profile.id),
-            isNull(messages.readAt),
+            or(isNull(conversationParticipants.lastReadAt), gt(messages.createdAt, conversationParticipants.lastReadAt)),
             or(
               isNull(conversationParticipants.lastClearedAt),
               gt(messages.createdAt, conversationParticipants.lastClearedAt)
@@ -114,7 +111,34 @@ export async function GET() {
           )
         )
         .groupBy(messages.conversationId),
+      db
+        .select({
+          conversationId: conversationParticipants.conversationId,
+          count: sql<number>`count(*)::int`,
+        })
+        .from(conversationParticipants)
+        .where(inArray(conversationParticipants.conversationId, conversationIds))
+        .groupBy(conversationParticipants.conversationId),
     ]);
+
+    const memberCountMap = new Map(memberCountRows.map((r) => [r.conversationId, Number(r.count) || 0]));
+
+    // Profiles only where the inbox shows people: the other side of a DIRECT
+    // chat and the member list of a (capped) student group. Never community chats.
+    const peopleConvIds = rawConversations.filter((c) => c.type !== "COMMUNITY").map((c) => c.id);
+    const memberRows = peopleConvIds.length
+      ? await db.query.conversationParticipants.findMany({
+          where: inArray(conversationParticipants.conversationId, peopleConvIds),
+          columns: { conversationId: true, userId: true },
+          with: { user: { columns: INBOX_USER_COLUMNS } },
+        })
+      : [];
+    const membersByConv = new Map<string, typeof memberRows>();
+    for (const row of memberRows) {
+      const list = membersByConv.get(row.conversationId) ?? [];
+      list.push(row);
+      membersByConv.set(row.conversationId, list);
+    }
 
     const unreadMap = new Map(unreadRows.map((r) => [r.conversationId, Number(r.count) || 0]));
 
@@ -123,7 +147,9 @@ export async function GET() {
       .map((conv) => {
         const isCommunity = conv.type === "COMMUNITY";
         const isGroup = conv.type !== "DIRECT" && !isCommunity;
-        const otherUser = conv.participants.find((p) => p.userId !== profile.id)?.user;
+        const members = membersByConv.get(conv.id) ?? [];
+        const membersCount = memberCountMap.get(conv.id) ?? members.length;
+        const otherUser = members.find((p) => p.userId !== profile.id)?.user;
         const comm = conv.community;
 
         const otherParticipant = isCommunity
@@ -137,7 +163,7 @@ export async function GET() {
               points: comm?.points || 0,
               isCommunity: true,
               isGroup: true,
-              membersCount: conv.participants.length,
+              membersCount,
             } as unknown as typeof otherUser)
           : isGroup
             ? ({
@@ -146,12 +172,12 @@ export async function GET() {
                 displayName: conv.title || "Campus Group",
                 username: `grp_${conv.id.slice(0, 8)}`,
                 avatarUrl: conv.avatarUrl || null,
-                bio: `${conv.participants.length} campus members`,
+                bio: `${membersCount} campus members`,
                 points: 0,
                 isGroup: true,
                 category: conv.type,
-                membersCount: conv.participants.length,
-                participants: conv.participants.map((p) => p.user).filter(Boolean),
+                membersCount,
+                participants: members.map((p) => p.user).filter(Boolean),
               } as unknown as typeof otherUser)
             : otherUser;
 
@@ -241,19 +267,22 @@ export async function POST(req: Request) {
 
     // ── Group Chat Creation Flow ──
     if (bodyData.type === "GROUP" || (bodyData.participantIds && bodyData.participantIds.length > 0)) {
-      const title = bodyData.title?.trim() || "Campus Study Pod";
+      const title = (typeof bodyData.title === "string" ? bodyData.title.trim() : "") || "Campus Study Pod";
       const avatarUrl = bodyData.avatarUrl || null;
       // Group kinds come from a fixed list: a client-chosen "DIRECT" or "COMMUNITY" type would
       // borrow the rules (block checks, community membership) of a different conversation kind.
       const GROUP_KINDS = new Set(["GROUP", "STUDY_POD", "PROJECT_TEAM", "CAMPUS_CLUB", "HOSTEL_FLAT", "GENERAL_HANG"]);
       const requestedKind = bodyData.category || bodyData.type || "GROUP";
       const groupType = GROUP_KINDS.has(requestedKind) ? requestedKind : "GROUP";
-      const participantIds = Array.isArray(bodyData.participantIds) ? bodyData.participantIds : [];
+      const participantIds = Array.isArray(bodyData.participantIds)
+        ? bodyData.participantIds.filter((pid): pid is string => typeof pid === "string" && pid.length > 0)
+        : [];
 
       const allParticipantIds = Array.from(new Set([profile.id, ...participantIds]));
 
-      if (allParticipantIds.length < 2) {
-        return NextResponse.json({ error: "A group must have at least 2 members" }, { status: 400 });
+      const groupError = groupCreateError({ allParticipantIds, title, content: messageContent });
+      if (groupError) {
+        return NextResponse.json({ error: groupError }, { status: 400 });
       }
 
       // Verify all participants exist
@@ -350,6 +379,15 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "participantId or recipientId is required" }, { status: 400 });
     }
 
+    if (targetUserId === profile.id) {
+      return NextResponse.json({ error: "You can't start a chat with yourself" }, { status: 400 });
+    }
+
+    const openingError = openingMessageError(messageContent);
+    if (openingError) {
+      return NextResponse.json({ error: openingError }, { status: 400 });
+    }
+
     if (await isBlockedEitherWay(profile.id, targetUserId)) {
       return NextResponse.json({ error: "You can't message this person" }, { status: 403 });
     }
@@ -357,54 +395,85 @@ export async function POST(req: Request) {
     // Check if participant exists
     const targetUser = await db.query.userProfiles.findFirst({
       where: eq(userProfiles.id, targetUserId),
+      columns: { id: true },
     });
 
     if (!targetUser) {
       return NextResponse.json({ error: "Target user not found" }, { status: 404 });
     }
 
-    // Check if a direct conversation already exists between these two users
-    const myConvs = await db.query.conversationParticipants.findMany({
-      where: eq(conversationParticipants.userId, profile.id),
-    });
-    const targetConvs = await db.query.conversationParticipants.findMany({
-      where: eq(conversationParticipants.userId, targetUserId),
-    });
-
-    const directConvs = await db.query.conversations.findMany({
-      where: and(
-        inArray(
-          conversations.id,
-          myConvs.map((m) => m.conversationId)
-        ),
-        eq(conversations.type, "DIRECT")
-      ),
-    });
-
-    const directConvIds = new Set(directConvs.map((c) => c.id));
-    const commonConv = myConvs.find(
-      (mc) =>
-        directConvIds.has(mc.conversationId) &&
-        targetConvs.some((tc) => tc.conversationId === mc.conversationId)
-    );
-
-    let conversationId = commonConv?.conversationId;
+    // One DIRECT thread per pair: direct_key is unique, so a double click (two
+    // concurrent requests) creates one conversation and both get its id.
+    const directKey = directKeyFor(profile.id, targetUserId);
+    let conversationId = (
+      await db.query.conversations.findFirst({
+        where: eq(conversations.directKey, directKey),
+        columns: { id: true },
+      })
+    )?.id;
 
     if (!conversationId) {
-      // Create a new direct conversation session
-      const [newConv] = await db
-        .insert(conversations)
-        .values({
-          type: "DIRECT",
-        })
-        .returning();
-      conversationId = newConv.id;
+      // Threads made elsewhere (crush matches, Loopy) or before direct_key
+      // existed have no key yet: reuse the oldest one and give it the key.
+      const [legacy] = await db
+        .select({ id: conversations.id })
+        .from(conversations)
+        .innerJoin(
+          conversationParticipants,
+          and(eq(conversationParticipants.conversationId, conversations.id), eq(conversationParticipants.userId, profile.id))
+        )
+        .where(
+          and(
+            eq(conversations.type, "DIRECT"),
+            isNull(conversations.directKey),
+            sql`exists (select 1 from ${conversationParticipants} cp2 where cp2.conversation_id = ${conversations.id} and cp2.user_id = ${targetUserId})`,
+            sql`(select count(*) from ${conversationParticipants} cp3 where cp3.conversation_id = ${conversations.id}) = 2`
+          )
+        )
+        .orderBy(asc(conversations.createdAt))
+        .limit(1);
+      if (legacy) {
+        conversationId = legacy.id;
+        try {
+          await db
+            .update(conversations)
+            .set({ directKey })
+            .where(and(eq(conversations.id, legacy.id), isNull(conversations.directKey)));
+        } catch {
+          // Another request keyed a thread for this pair first; this one still works.
+        }
+      }
+    }
 
-      // Add participants
-      await db.insert(conversationParticipants).values([
-        { conversationId, userId: profile.id },
-        { conversationId, userId: targetUserId },
-      ]);
+    if (!conversationId) {
+      const [created] = await db
+        .insert(conversations)
+        .values({ type: "DIRECT", directKey })
+        .onConflictDoNothing({ target: conversations.directKey })
+        .returning({ id: conversations.id });
+
+      if (created) {
+        conversationId = created.id;
+        await db
+          .insert(conversationParticipants)
+          .values([
+            { conversationId, userId: profile.id },
+            { conversationId, userId: targetUserId },
+          ])
+          .onConflictDoNothing();
+      } else {
+        // Lost the race: the other request just created it.
+        conversationId = (
+          await db.query.conversations.findFirst({
+            where: eq(conversations.directKey, directKey),
+            columns: { id: true },
+          })
+        )?.id;
+      }
+    }
+
+    if (!conversationId) {
+      return NextResponse.json({ error: "Could not open this chat. Try again." }, { status: 500 });
     }
 
     // If message content was passed (e.g. story reply), insert message directly

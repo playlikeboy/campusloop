@@ -22,6 +22,7 @@ import {
   userProfiles,
   votes,
 } from "@/db/schema";
+import { rewardAcademicUpload } from "@/lib/academics/upload-reward";
 import { deriveAnonHandle, sealIdentity } from "@/lib/anonymity";
 import { runSafetyCheck } from "@/lib/moderation/rules";
 import { communityPostVisibleSql } from "@/lib/post-visibility";
@@ -1050,18 +1051,17 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
       })
       .returning();
 
-    // Reward student with +20 LP
-    await db
-      .update(userProfiles)
-      .set({ points: sql`${userProfiles.points} + 20` })
-      .where(eq(userProfiles.id, context.userId));
+    // Same capped reward as the web upload (src/lib/academics/upload-reward.ts).
+    const { credited } = await rewardAcademicUpload(newResource).catch(() => ({ credited: 0 }));
 
     return {
       success: true,
       resourceId: newResource.id,
       title: newResource.title,
-      pointsAwarded: 20,
-      message: "Academic note shared with campus vault! +20 Loop Points awarded.",
+      pointsAwarded: credited,
+      message: credited
+        ? `Academic note shared with campus vault! +${credited} Loop Points awarded.`
+        : "Academic note shared with campus vault! You've reached today's limit for upload points.",
     };
   },
 
@@ -1217,7 +1217,7 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
     const authorIds = [context.userId, ...following.map((f) => f.followingId)];
 
     const activeStories = await db.query.stories.findMany({
-      where: and(sql`${stories.expiresAt} > ${now}`, inArray(stories.userId, authorIds)),
+      where: and(sql`${stories.expiresAt} > ${now}`, sql`${stories.deletedAt} is null`, inArray(stories.userId, authorIds)),
       orderBy: [desc(stories.createdAt)],
       limit: 20,
       with: {

@@ -8,6 +8,9 @@ import type { NotificationItem } from "@/hooks/use-notifications";
 import { cn, formatTimeAgo, getAvatarUrl, initialOf } from "@/lib/utils";
 import { getNotificationMeta, pointsFromNotification, SYSTEM_TYPES, shortTimeAgo } from "./notification-meta";
 
+/** Types whose stored preview only restates the line ("X followed you: X started following you"). */
+const PREVIEW_REPEATS_LINE = new Set(["FOLLOW", "FRIEND", "STORY_LIKE"]);
+
 const TONE = {
   brand: "bg-brand-subtle text-brand-text",
   crush: "bg-crush-subtle text-crush-text",
@@ -78,7 +81,9 @@ export function NotificationRow({
                 {n.actor && <AiBadge user={n.actor} size="xs" className="align-middle" />} {text}
               </>
             )}
-            {n.previewText && <span className="text-fg-muted">: {n.previewText}</span>}
+            {n.previewText && !PREVIEW_REPEATS_LINE.has(n.type) && (
+              <span className="text-fg-muted">: {n.previewText}</span>
+            )}
           </p>
           {points !== null && <LoopPointsSticker points={points} size="sm" className="mt-1 w-fit" />}
         </div>

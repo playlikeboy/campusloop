@@ -104,19 +104,36 @@ export function isCollegeIndexable(c: {
 
 const cap = (text: string, max: number) => (text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`);
 
-/** Search title: short name plus what the page offers, kept inside the visible width. */
+/**
+ * The name to show in a search title. Keeps the campus after the first comma
+ * ("Birla Institute of Technology, Mesra"): many colleges share a name across
+ * campuses, and dropping it made BIT Mesra and BIT Patna read the same.
+ * Longer address tails ("..., Sector 5, Noida") are left out.
+ */
+function collegeTitleName(name: string): { full: string; short: string; campus: string | null } {
+  const [short = name, second] = name.split(",").map((part) => part.trim());
+  const campus = second && second.length <= 24 ? second : null;
+  return { full: campus ? `${short}, ${campus}` : short, short, campus };
+}
+
+/** Search title: name with campus plus what the page offers, kept inside the visible width. */
 export function collegeMetaTitle(c: Pick<CollegeFactsInput, "name" | "district" | "state">): string {
-  const short = collegeShortName(c.name);
+  const { full, short, campus } = collegeTitleName(c.name);
   const place = c.district || c.state;
+  // Skip the place when the campus already names it ("..., Mesra (Mesra)").
+  const placeSuffix = place && place.toLowerCase() !== campus?.toLowerCase() ? ` (${place})` : "";
   // 47 characters, so the full title stays within 60 once " · CampusLoop" is added.
   const options = [
-    `${short}${place ? ` (${place})` : ""}: notes, PYQs and students`,
-    `${short}: notes, PYQs and students`,
-    `${short}: notes and PYQs`,
-    place ? `${short} (${place})` : short,
-    short,
+    `${full}${placeSuffix}: notes, PYQs and students`,
+    `${full}: notes, PYQs and students`,
+    `${full}: notes and PYQs`,
+    `${full}${placeSuffix}`,
+    full,
   ];
-  return options.find((t) => t.length <= 47) ?? cap(short, 47);
+  const fit = options.find((t) => t.length <= 47);
+  if (fit) return fit;
+  // Too long even bare: shorten the name, never the campus.
+  return campus ? `${cap(short, 47 - campus.length - 2)}, ${campus}` : cap(short, 47);
 }
 
 /** Search description built from real numbers; never claims content the page does not have. */

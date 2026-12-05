@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { buttonVariants } from "@/components/ui/button";
 import { checkAndRecordDownload } from "@/lib/academic-download-limiter";
 import type { DeckAcademicResource } from "./deck-types";
+import { stripEmptyParens } from "@/lib/academics/display";
 
 interface DeckAcademicDropCardProps {
   resource: DeckAcademicResource;
@@ -70,11 +71,11 @@ export function DeckAcademicDropCard({ resource }: DeckAcademicDropCardProps) {
           </div>
 
           <h4 className="font-bold text-base text-foreground leading-snug">
-            {resource.title || resource.subjectName}
+            {stripEmptyParens(resource.title || resource.subjectName)}
           </h4>
 
           <p className="text-xs text-muted-foreground line-clamp-2">
-            Subject: <strong className="text-foreground">{resource.subjectName}</strong>
+            Subject: <strong className="text-foreground">{stripEmptyParens(resource.subjectName)}</strong>
           </p>
 
           <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">

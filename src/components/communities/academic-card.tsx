@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";
 import { checkAndRecordDownload } from "@/lib/academic-download-limiter";
+import { stripEmptyParens } from "@/lib/academics/display";
 import { trackAcademicDownload, trackAcademicLimitReached, trackAcademicShare } from "@/lib/analytics/ga4";
 import { fetcher } from "@/lib/api";
 import { haptics } from "@/lib/haptics";
@@ -275,7 +276,7 @@ export function AcademicCard({ item, currentUserId, isHighlighted }: AcademicCar
       navigator
         .share({
           title: item.title,
-          text: `Check out ${item.subjectCode}: ${item.subjectName} notes on CampusLoop!`,
+          text: `Check out ${item.subjectCode}: ${stripEmptyParens(item.subjectName)} notes on CampusLoop!`,
           url: shareUrl,
         })
         .catch(() => {});
@@ -403,7 +404,7 @@ export function AcademicCard({ item, currentUserId, isHighlighted }: AcademicCar
             <span className="font-semibold text-fg">{item.subjectCode}</span>
             <span className="text-muted-foreground/40">·</span>
             <span className="font-semibold text-foreground/90 truncate max-w-[280px] sm:max-w-[420px]">
-              {item.subjectName}
+              {stripEmptyParens(item.subjectName)}
             </span>
           </div>
 
@@ -424,7 +425,7 @@ export function AcademicCard({ item, currentUserId, isHighlighted }: AcademicCar
 
         {/* ── 3. Document Title ── */}
         <div className="pt-0.5">
-          <h2 className="line-clamp-2 text-base leading-snug font-semibold text-fg">{item.title}</h2>
+          <h2 className="line-clamp-2 text-base leading-snug font-semibold text-fg">{stripEmptyParens(item.title)}</h2>
         </div>
 
         {/* Keep long descriptions available without crowding every card by default. */}

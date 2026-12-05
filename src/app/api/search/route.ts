@@ -1,6 +1,6 @@
 import { communityPostVisibleSql } from "@/lib/post-visibility";
 import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
-import { and, desc, eq, ilike, or } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import {
@@ -9,10 +9,12 @@ import {
   articles,
   comments,
   communities,
+  communityMembers,
   events,
   institutions,
   posts,
   userProfiles,
+  votes,
 } from "@/db/schema";
 import { hexclaveServerApp } from "@/hexclave/server";
 import { formatApiFeedPosts } from "@/lib/feed";
@@ -146,10 +148,12 @@ export async function GET(request: Request) {
               author: { columns: PUBLIC_PROFILE_COLUMNS },
               institution: true,
               community: true,
-              votes: true,
+              // Only the newest comment (the card's preview); totals come from
+              // one aggregate query below instead of loading every vote and comment.
               comments: {
                 where: eq(comments.status, "PUBLISHED"),
                 orderBy: [desc(comments.createdAt)],
+                limit: 1,
                 with: { author: { columns: PUBLIC_PROFILE_COLUMNS } },
               },
               pollOptions: {
@@ -162,7 +166,17 @@ export async function GET(request: Request) {
       // 3. Communities
       shouldFetchCommunities
         ? db.query.communities.findMany({
-            where: or(ilike(communities.name, searchPattern), ilike(communities.description, searchPattern)),
+            where: and(
+              or(ilike(communities.name, searchPattern), ilike(communities.description, searchPattern)),
+              // PRIVATE and UNLISTED communities only show up for their creator and ACTIVE members.
+              viewerProfileId
+                ? or(
+                    eq(communities.privacy, "PUBLIC"),
+                    eq(communities.creatorId, viewerProfileId),
+                    sql`exists (select 1 from ${communityMembers} where ${communityMembers.communityId} = ${communities.id} and ${communityMembers.userId} = ${viewerProfileId} and ${communityMembers.status} = 'ACTIVE')`
+                  )
+                : eq(communities.privacy, "PUBLIC")
+            ),
             limit: entityLimit,
           })
         : Promise.resolve([]),
@@ -243,7 +257,27 @@ export async function GET(request: Request) {
         : Promise.resolve([]),
     ]);
 
-    const formattedPosts = await formatApiFeedPosts(foundPosts as any);
+    // Vote score and comment total per post, aggregated in SQL.
+    const postCountRows = foundPosts.length
+      ? await db
+          .select({
+            id: posts.id,
+            commentCount: sql<number>`coalesce((select count(*)::int from ${comments} where ${comments.postId} = ${posts.id} and ${comments.status} = 'PUBLISHED'), 0)`,
+            voteScore: sql<number>`coalesce((select sum(${votes.value})::int from ${votes} where ${votes.postId} = ${posts.id}), 0)`,
+          })
+          .from(posts)
+          .where(inArray(posts.id, foundPosts.map((p) => p.id)))
+      : [];
+    const postCounts = new Map(postCountRows.map((r) => [r.id, r]));
+    const postsWithCounts = foundPosts.map((p) => ({
+      ...p,
+      _counts: {
+        commentCount: Number(postCounts.get(p.id)?.commentCount) || 0,
+        voteScore: Number(postCounts.get(p.id)?.voteScore) || 0,
+      },
+    }));
+
+    const formattedPosts = await formatApiFeedPosts(postsWithCounts as any);
 
     // Build Normalized Search Results
     const normalizedPeople: SearchResult[] = foundUsers.map((u) => {

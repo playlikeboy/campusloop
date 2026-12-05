@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { academicResources } from "@/db/schema";
+import { revokeAcademicUploadReward } from "@/lib/academics/upload-reward";
 import { requireProfile } from "@/lib/require-profile";
 
 export const dynamic = "force-dynamic";
@@ -72,6 +73,14 @@ export async function DELETE(req: Request, { params }: RouteParams) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
+    // An uploader deleting their own fresh upload gives its reward back.
+    if (resource.uploaderId === profile.id && resource.uploaderId) {
+      await revokeAcademicUploadReward({
+        id: resource.id,
+        uploaderId: resource.uploaderId,
+        createdAt: resource.createdAt,
+      }).catch((error) => console.error("[academics] revoke upload reward failed:", error));
+    }
     await db.delete(academicResources).where(eq(academicResources.id, id));
 
     return NextResponse.json({ success: true });

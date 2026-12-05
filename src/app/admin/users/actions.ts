@@ -1,7 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { emailUnsubscribes, institutions, userProfiles } from "@/db/schema";
 import { userSanctions } from "@/db/schema/admin";
@@ -10,6 +10,7 @@ import { type AdminAction, recordAdminAction } from "@/lib/admin/audit";
 import { type AdminLimitBucket, assertAdminRateLimit } from "@/lib/admin/rate-limit";
 import { sendEmail } from "@/lib/email";
 import { createNotification } from "@/lib/notifications";
+import { creditInviteSafely } from "@/lib/referrals/credit";
 import { invalidateProfileCache } from "@/lib/server-cache";
 import { requireAdminProfile } from "../_lib/guard";
 
@@ -79,14 +80,18 @@ async function run(
 export async function setUserVerified(profileId: string, verified: boolean, reason?: string): Promise<ActionResult> {
   return run(profileId, { action: verified ? "USER_VERIFY" : "USER_UNVERIFY", selfAllowed: true, reason: cleanReason(reason) }, async ({ db, target }) => {
     const now = new Date();
-    await db
+    const changed = await db
       .update(userProfiles)
       .set(
         verified
           ? { isCollegeVerified: true, verificationMethod: "admin", verifiedAt: now, updatedAt: now }
           : { isCollegeVerified: false, verificationMethod: null, verifiedAt: null, updatedAt: now }
       )
-      .where(eq(userProfiles.id, target.id));
+      .where(and(eq(userProfiles.id, target.id), eq(userProfiles.isCollegeVerified, !verified)))
+      .returning({ id: userProfiles.id });
+    // Verifying pays the inviter's verification bonus, at most once per member
+    // (the referral ledger guards repeats after an unverify and re-verify).
+    if (verified && changed.length > 0) await creditInviteSafely(target.id, { verified: true });
     return {
       before: { verified: target.isCollegeVerified, method: target.verificationMethod },
       after: { verified, method: verified ? "admin" : null },

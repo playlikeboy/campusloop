@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { communities, communityMembers, userProfiles } from "@/db/schema";
 import { getCachedAuthUser } from "@/lib/server-cache";
+import { adjustCommunityPoints, COMMUNITY_JOIN_POINTS } from "@/lib/social-points";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +44,7 @@ export async function POST(request: Request, { params }: RouteProps) {
       );
     }
 
-    await db
+    const removed = await db
       .delete(communityMembers)
       // A ban row survives "leaving": deleting it would let a banned member rejoin a public community.
       .where(
@@ -52,7 +53,14 @@ export async function POST(request: Request, { params }: RouteProps) {
           eq(communityMembers.userId, profile.id),
           ne(communityMembers.status, "BANNED")
         )
-      );
+      )
+      .returning({ status: communityMembers.status });
+
+    // Joining as an ACTIVE member gave the community points; leaving takes them
+    // back, so leave-and-rejoin cannot farm them.
+    if (removed.some((row) => row.status === "ACTIVE")) {
+      await adjustCommunityPoints(comm.id, -COMMUNITY_JOIN_POINTS);
+    }
 
     revalidatePath(`/communities/${comm.slug || comm.id}`);
     revalidatePath("/communities");

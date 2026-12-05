@@ -38,6 +38,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { type ComboboxOption, SearchableCombobox } from "@/components/ui/searchable-combobox";
+import { ACADEMIC_UPLOAD_DAILY_REWARD_CAP, ACADEMIC_UPLOAD_REWARD } from "@/lib/academics/upload-reward-limits";
 import { getYoutubeEmbedInfo, isYoutubeUrl } from "@/lib/academics/youtube";
 import { haptics } from "@/lib/haptics";
 import { sounds } from "@/lib/sounds";
@@ -659,8 +660,10 @@ export function UploadAcademicClient() {
           <div className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-reward-subtle border border-reward/30 text-reward-text">
             <Zap className="size-4 text-reward fill-reward shrink-0" />
             <div className="text-left">
-              <p className="text-xs font-bold">+20 Loop Points</p>
-              <p className="text-xs text-fg-muted">For each upload</p>
+              <p className="text-xs font-bold">+{ACADEMIC_UPLOAD_REWARD} Loop Points</p>
+              <p className="text-xs text-fg-muted">
+                Each upload, up to {ACADEMIC_UPLOAD_DAILY_REWARD_CAP} a day
+              </p>
             </div>
           </div>
         </div>

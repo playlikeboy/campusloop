@@ -1,15 +1,17 @@
 import { viewerCanReadPost } from "@/lib/post-visibility";
 import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, ne, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { MAX_POST_CHARS } from "@/constants/feed";
 import { getDb } from "@/db";
-import { anonIdentityVault, comments, pollOptions, posts, userProfiles, votes } from "@/db/schema";
+import { anonIdentityVault, comments, pollOptions, pollVotes, posts, userProfiles, votes } from "@/db/schema";
 import { requireProfile } from "@/lib/require-profile";
 import { deriveAnonHandle, openSealedIdentity } from "@/lib/anonymity";
 import { runSafetyCheck } from "@/lib/moderation/rules";
 import { indexPostVector } from "@/lib/qdrant/indexer";
 import { getCachedAuthUser } from "@/lib/server-cache";
+import { editedPostStatus, isPostScope, isStaffRole, postEditRefusal } from "@/lib/post-rules";
+import { postPointsHolder, reversePostPoints } from "@/lib/social-points";
 
 export const dynamic = "force-dynamic";
 
@@ -106,23 +108,31 @@ export async function GET(req: Request, { params }: RouteParams) {
       return NextResponse.json({ error: "Post not found" }, { status: 404 });
     }
 
-    // Calculated vote aggregates (NEVER return raw votes rows)
-    const postVotes = (await db.query.votes.findMany({
-      where: eq(votes.postId, id),
-      columns: { value: true, userId: true },
-    })) || [];
+    // Vote and comment totals come from SQL aggregates, never from loaded rows
+    // (the comment list below is capped at 200, so its length undercounts).
+    const [[voteAgg], [commentAgg], viewerVoteRow] = await Promise.all([
+      db
+        .select({
+          up: sql<number>`count(*) filter (where ${votes.value} > 0)::int`,
+          down: sql<number>`count(*) filter (where ${votes.value} < 0)::int`,
+        })
+        .from(votes)
+        .where(eq(votes.postId, id)),
+      db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(comments)
+        .where(and(eq(comments.postId, id), eq(comments.status, "PUBLISHED"))),
+      viewerProfile
+        ? db.query.votes.findFirst({
+            where: and(eq(votes.postId, id), eq(votes.userId, viewerProfile.id)),
+            columns: { value: true },
+          })
+        : Promise.resolve(undefined),
+    ]);
 
-    let upvotesCount = 0;
-    let downvotesCount = 0;
-    let userVote = 0;
-
-    for (const v of postVotes) {
-      if (v.value > 0) upvotesCount++;
-      else if (v.value < 0) downvotesCount++;
-      if (viewerProfile && v.userId === viewerProfile.id) {
-        userVote = v.value;
-      }
-    }
+    const upvotesCount = Number(voteAgg?.up) || 0;
+    const downvotesCount = Number(voteAgg?.down) || 0;
+    const userVote = viewerVoteRow?.value ?? 0;
     const votesCount = upvotesCount - downvotesCount;
 
     // Fetch published comments (safe projection only)
@@ -145,7 +155,7 @@ export async function GET(req: Request, { params }: RouteParams) {
       },
     });
 
-    const commentsCount = postComments.length;
+    const commentsCount = Number(commentAgg?.count) || 0;
 
     const safeComments = postComments.map((c) => ({
       id: c.id,
@@ -183,23 +193,30 @@ export async function GET(req: Request, { params }: RouteParams) {
     }> = [];
 
     if (post.type === "POLL") {
-      const options = await db.query.pollOptions.findMany({
-        where: eq(pollOptions.postId, id),
-        orderBy: [asc(pollOptions.createdAt)],
-        with: {
-          votes: {
-            columns: { userId: true },
-          },
-        },
-      });
+      const [options, viewerPollVotes] = await Promise.all([
+        db
+          .select({
+            id: pollOptions.id,
+            text: pollOptions.text,
+            voteCount: sql<number>`(select count(*)::int from ${pollVotes} where ${pollVotes.optionId} = ${pollOptions.id})`,
+          })
+          .from(pollOptions)
+          .where(eq(pollOptions.postId, id))
+          .orderBy(asc(pollOptions.createdAt)),
+        viewerProfile
+          ? db
+              .select({ optionId: pollVotes.optionId })
+              .from(pollVotes)
+              .where(and(eq(pollVotes.postId, id), eq(pollVotes.userId, viewerProfile.id)))
+          : Promise.resolve([] as { optionId: string }[]),
+      ]);
+      const picked = new Set(viewerPollVotes.map((v) => v.optionId));
 
       pollOptionsData = options.map((opt) => ({
         id: opt.id,
         text: opt.text,
-        voteCount: opt.votes?.length || 0,
-        selectedByViewer: Boolean(
-          viewerProfile && opt.votes?.some((v) => v.userId === viewerProfile.id)
-        ),
+        voteCount: Number(opt.voteCount) || 0,
+        selectedByViewer: picked.has(opt.id),
       }));
     }
 
@@ -296,15 +313,24 @@ export async function PATCH(req: Request, { params }: RouteParams) {
       return NextResponse.json({ error: "Forbidden. You can only edit your own posts." }, { status: 403 });
     }
 
+    const refusal = postEditRefusal(targetPost.status, profile);
+    if (refusal) {
+      return NextResponse.json({ error: refusal.error }, { status: refusal.status });
+    }
+
     const payload = await req.json().catch(() => ({}));
     const { body, title, scope } = payload as {
       body?: string;
       title?: string | null;
-      scope?: "CAMPUS" | "GLOBAL";
+      scope?: unknown;
     };
 
     if (typeof body !== "string" || body.trim().length === 0) {
       return NextResponse.json({ error: "Post body cannot be empty" }, { status: 400 });
+    }
+
+    if (scope !== undefined && scope !== null && !isPostScope(scope)) {
+      return NextResponse.json({ error: "Invalid scope" }, { status: 400 });
     }
 
     if (body.length > MAX_POST_CHARS) {
@@ -331,10 +357,12 @@ export async function PATCH(req: Request, { params }: RouteParams) {
       .set({
         body: trimmedBody,
         title: trimmedTitle,
-        scope: scope || targetPost.scope,
+        scope: isPostScope(scope) ? scope : targetPost.scope,
         isEdited: true,
         updatedAt: new Date(),
-        status: safety.status,
+        // Keep moderation's decision: an edit never republishes a hidden, held
+        // or archived post. It can only send a live post into review.
+        status: editedPostStatus(targetPost.status, safety.status) as typeof posts.$inferSelect.status,
         riskScore: safety.riskScore,
       })
       .where(eq(posts.id, id))
@@ -386,8 +414,30 @@ export async function DELETE(req: Request, { params }: RouteParams) {
       return NextResponse.json({ error: "Forbidden. You can only delete your own posts." }, { status: 403 });
     }
 
-    // Mark as DELETED to maintain referential integrity with reposts/comments or delete cleanly
-    await db.update(posts).set({ status: "DELETED" }).where(eq(posts.id, id));
+    if (targetPost.status === "DELETED") {
+      return NextResponse.json({ success: true, message: "Post deleted successfully" });
+    }
+
+    // Mark as DELETED to maintain referential integrity with reposts/comments or delete cleanly.
+    // The status guard makes a double delete a no-op, so points are reversed once.
+    const [deleted] = await db
+      .update(posts)
+      .set({ status: "DELETED" })
+      .where(and(eq(posts.id, id), ne(posts.status, "DELETED")))
+      .returning({ id: posts.id });
+
+    if (deleted) {
+      const isStaff = isStaffRole(profile.role);
+      const isOwner = targetPost.authorId === profile.id || (targetPost.isAnonymous && !targetPost.authorId);
+      try {
+        await reversePostPoints(
+          targetPost,
+          postPointsHolder(targetPost, { id: profile.id, isStaff, isOwner })
+        );
+      } catch (err) {
+        console.warn("Post points reversal failed:", err);
+      }
+    }
 
     return NextResponse.json({ success: true, message: "Post deleted successfully" });
   } catch (error) {

@@ -2,7 +2,7 @@
 
 import { AiBadge } from "@/components/ui/ai-badge";
 import { MAX_COMMENT_CHARS } from "@/constants/feed";
-import { Copy, Link2, MoreHorizontal, Pin, User, VenetianMask } from "lucide-react";
+import { Copy, Link2, MoreHorizontal, Pin, Trash2, User, VenetianMask } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -76,6 +76,10 @@ interface CommentItemProps {
   setReplyIsAnon: (v: boolean) => void;
   isSubmitting: boolean;
   submitReply: (parentId: string) => void;
+  /** The viewer wrote this comment or is staff: show Delete in the menu. */
+  canDelete?: boolean;
+  /** Called after the server deleted the comment, so the list can drop it. */
+  onDeleted?: (commentId: string) => void;
 }
 
 export function CommentItem({
@@ -94,6 +98,8 @@ export function CommentItem({
   setReplyIsAnon,
   isSubmitting,
   submitReply,
+  canDelete = false,
+  onDeleted,
 }: CommentItemProps) {
   const [liked, setLiked] = useState(Boolean(comment.hasLiked));
   const [likesCount, setLikesCount] = useState(comment.likesCount || 0);
@@ -185,6 +191,24 @@ export function CommentItem({
       toast.success(res.isPinned ? "Pinned to top" : "Unpinned");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Couldn't pin. Try again.");
+    }
+  }
+
+  async function handleDeleteComment() {
+    setShowMenu(false);
+    const targetPostId = postId || comment.postId;
+    if (!targetPostId) return;
+    if (typeof window !== "undefined" && !window.confirm("Delete this comment? You can't undo this.")) return;
+    try {
+      const res = await fetch(`/api/posts/${targetPostId}/comments/${comment.id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(data.error || "Couldn't delete the comment. Try again.");
+      }
+      toast.success("Comment deleted");
+      onDeleted?.(comment.id);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Couldn't delete the comment. Try again.");
     }
   }
 
@@ -350,6 +374,12 @@ export function CommentItem({
                   <Copy aria-hidden />
                   Copy text
                 </DropdownMenuItem>
+                {canDelete && (
+                  <DropdownMenuItem variant="danger" onClick={handleDeleteComment}>
+                    <Trash2 aria-hidden />
+                    Delete comment
+                  </DropdownMenuItem>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, ChevronLeft, ChevronRight, Heart, Loader2, Send, Share2, X } from "lucide-react";
+import { Bookmark, ChevronLeft, ChevronRight, Heart, Loader2, Send, Share2, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -9,6 +9,7 @@ import { decodeStoryText, splitStoryClasses } from "@/components/stories/story-f
 import { StoryHighlightDialog } from "@/components/stories/story-highlight-dialog";
 import { StoryStickerStack } from "@/components/stories/story-stickers";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StoryProgress } from "@/components/ui/stickers";
 import { trackChatSend, trackShare } from "@/lib/analytics/ga4";
 import { haptics } from "@/lib/haptics";
@@ -69,6 +70,8 @@ export function StoryViewerClient({
   const [isReplying, setIsReplying] = useState(false);
   const [isHeld, setIsHeld] = useState(false);
   const [showHighlightDialog, setShowHighlightDialog] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [posted, setPosted] = useState("");
 
   const touchStart = useRef<{ x: number; y: number; t: number } | null>(null);
@@ -79,7 +82,7 @@ export function StoryViewerClient({
 
   const { background, text: textClasses } = splitStoryClasses(story.backgroundColor);
   const { stickers, body } = decodeStoryText(story.text);
-  const paused = isHeld || replyText.trim().length > 0 || showHighlightDialog;
+  const paused = isHeld || replyText.trim().length > 0 || showHighlightDialog || showDeleteConfirm;
 
   useEffect(() => setPosted(timeAgo(story.createdAt)), [story.createdAt]);
 
@@ -100,7 +103,7 @@ export function StoryViewerClient({
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if (replyText.length > 0 || showHighlightDialog) return;
+      if (replyText.length > 0 || showHighlightDialog || showDeleteConfirm) return;
       const el = e.target as HTMLElement | null;
       if (el?.closest("input, textarea, [contenteditable='true']")) return;
       if (e.key === "ArrowLeft") navigatePrev();
@@ -109,7 +112,25 @@ export function StoryViewerClient({
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [navigatePrev, navigateNext, closeViewer, replyText, showHighlightDialog]);
+  }, [navigatePrev, navigateNext, closeViewer, replyText, showHighlightDialog, showDeleteConfirm]);
+
+  async function handleDeleteStory() {
+    setIsDeleting(true);
+    try {
+      const res = await fetch(`/api/stories/${story.id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(data.error || "Couldn't delete the story. Try again.");
+      }
+      toast.success("Story deleted");
+      setShowDeleteConfirm(false);
+      navigateNext();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Couldn't delete the story. Try again.");
+    } finally {
+      setIsDeleting(false);
+    }
+  }
 
   function handleTouchStart(e: React.TouchEvent) {
     setIsHeld(true);
@@ -376,7 +397,7 @@ export function StoryViewerClient({
               </button>
             </form>
           ) : (
-            <div className="flex-1">
+            <div className="flex flex-1 items-center gap-2">
               <button
                 type="button"
                 onClick={() => setShowHighlightDialog(true)}
@@ -384,6 +405,14 @@ export function StoryViewerClient({
               >
                 <Bookmark className="size-4" aria-hidden />
                 Add to highlight
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowDeleteConfirm(true)}
+                className={glassless}
+                aria-label="Delete story"
+              >
+                <Trash2 className="size-5" aria-hidden />
               </button>
             </div>
           )}
@@ -413,6 +442,19 @@ export function StoryViewerClient({
       >
         <ChevronRight className="size-6" aria-hidden />
       </button>
+
+      {isOwner && (
+        <ConfirmDialog
+          isOpen={showDeleteConfirm}
+          onClose={() => setShowDeleteConfirm(false)}
+          onConfirm={handleDeleteStory}
+          isLoading={isDeleting}
+          title="Delete story?"
+          description="It disappears from everyone's tray, your archive and your highlights. You can't undo this."
+          confirmText={isDeleting ? "Deleting…" : "Delete"}
+          variant="danger"
+        />
+      )}
 
       {isOwner && (
         <StoryHighlightDialog

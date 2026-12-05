@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, inArray } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { follows, stories } from "@/db/schema";
@@ -7,6 +7,8 @@ import { getRankingVariant } from "@/lib/recommendations/experiments";
 import { getViewerAffinity } from "@/lib/recommendations/viewer-affinity";
 import { rankAndFilterStories, STORY_AUTHOR_COLUMNS } from "@/lib/stories-ranker";
 import { requireCapability } from "@/lib/trust-server";
+import { runSafetyCheck } from "@/lib/moderation/rules";
+import { isAllowedUploadUrl } from "@/lib/post-rules";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +33,7 @@ export async function GET() {
     // 2. Active stories from self and followings only, with public author fields
     const authorIds = [profile.id, ...userFollows.map((f) => f.followingId)];
     const activeStories = await db.query.stories.findMany({
-      where: and(gt(stories.expiresAt, now), inArray(stories.userId, authorIds)),
+      where: and(gt(stories.expiresAt, now), isNull(stories.deletedAt), inArray(stories.userId, authorIds)),
       orderBy: [desc(stories.createdAt)],
       limit: 500,
       with: {
@@ -80,8 +82,28 @@ export async function POST(req: Request) {
     if (!text && !mediaUrl) {
       return NextResponse.json({ error: "Add some text or a photo to your story." }, { status: 400 });
     }
+    if (text !== undefined && text !== null && typeof text !== "string") {
+      return NextResponse.json({ error: "Invalid story text." }, { status: 400 });
+    }
     if (typeof text === "string" && text.length > 2000) {
       return NextResponse.json({ error: "Your story text is too long. Keep it under 2,000 characters." }, { status: 400 });
+    }
+    if (mediaUrl !== undefined && mediaUrl !== null && mediaUrl !== "" && !isAllowedUploadUrl(mediaUrl)) {
+      return NextResponse.json({ error: "Photos must be uploaded through CampusLoop." }, { status: 400 });
+    }
+
+    // Stories have no review queue, so anything the checker would hold or block is refused.
+    if (typeof text === "string" && text.trim()) {
+      const safety = runSafetyCheck({ body: text });
+      if (safety.blocked || safety.status !== "PUBLISHED") {
+        return NextResponse.json(
+          {
+            error: safety.messages.join(" ") || "This story can't be shared. Edit the text and try again.",
+            messages: safety.messages,
+          },
+          { status: 400 }
+        );
+      }
     }
 
     const expiresAt = new Date();
@@ -93,7 +115,7 @@ export async function POST(req: Request) {
         userId: profile.id,
         text: text || null,
         backgroundColor: (typeof backgroundColor === "string" && backgroundColor.slice(0, 200)) || "bg-story-field",
-        mediaUrl: mediaUrl || null,
+        mediaUrl: isAllowedUploadUrl(mediaUrl) ? mediaUrl : null,
         expiresAt,
       })
       .returning();

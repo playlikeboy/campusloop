@@ -1,12 +1,9 @@
 "use client";
 
 import { AiBadge } from "@/components/ui/ai-badge";
-import { isAiProfile } from "@/lib/ai-buddy/config";
 import {
-  Archive,
   Bot,
   Copy,
-  Edit3,
   ExternalLink,
   Flag,
   Link2,
@@ -18,10 +15,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
-import { archivePost, deletePost } from "@/app/(app)/(main)/post/actions";
 import { RedditAttribution } from "@/components/reddit/reddit-attribution";
-import { AnimatedIcon, AnimateRepeat2, AnimateTrash2 } from "@/components/ui/animated-icon";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { usePostOwnerMenu } from "@/components/feed/use-post-owner-menu";
+import { AnimatedIcon, AnimateRepeat2 } from "@/components/ui/animated-icon";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,7 +26,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { VerifiedSticker } from "@/components/ui/stickers";
-import { UnverifiedLabel } from "@/components/ui/unverified-label";
 import type { FeedPost } from "@/hooks/use-feed";
 import { trackFollow } from "@/lib/analytics/ga4";
 import { isCollegeVerifiedUser } from "@/lib/user-verification";
@@ -62,9 +57,7 @@ export function FeedCardHeader({
   const { mutate } = useSWRConfig();
   const [isUndoingRepost, setIsUndoingRepost] = useState(false);
   const isOwnRepost = Boolean(currentUserId && post.authorId === currentUserId && post.repostOfId);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [isArchiving, setIsArchiving] = useState(false);
+  const ownerMenu = usePostOwnerMenu(post);
   const [isFollowing, setIsFollowing] = useState(false);
   const [isFollowPending, setIsFollowPending] = useState(false);
 
@@ -113,19 +106,6 @@ export function FeedCardHeader({
     }
   }
 
-  async function handleToggleArchive() {
-    setIsArchiving(true);
-    try {
-      const res = await archivePost(post.id);
-      toast.success(res.isArchived ? "Hidden from the feed. Only you can see it." : "Back on the feed");
-      router.refresh();
-    } catch {
-      toast.error("Couldn't update this post. Try again.");
-    } finally {
-      setIsArchiving(false);
-    }
-  }
-
   const isExternalReddit = Boolean(post.externalPost && post.externalPost.source === "reddit");
   const isBotPost = Boolean(
     post.pseudonym && (post.pseudonym.startsWith("\u{1F916}") || post.pseudonym.toLowerCase().includes("bot"))
@@ -156,14 +136,6 @@ export function FeedCardHeader({
   );
 
   const institutionDisplayName = getCollegeShortName(post.institution) || null;
-  // Quiet "Not verified" in the meta line, only when we know the author's status.
-  const showUnverified =
-    !isVerified &&
-    !isBotPost &&
-    !post.isAnonymous &&
-    !isExternalReddit &&
-    !isAiProfile(post.author) &&
-    typeof post.author?.isCollegeVerified === "boolean";
 
   return (
     <div className="w-full min-w-0 pb-0.5 select-none">
@@ -269,12 +241,6 @@ export function FeedCardHeader({
                 <span aria-hidden>·</span>
               </>
             )}
-            {showUnverified && (
-              <>
-                <UnverifiedLabel />
-                <span aria-hidden>·</span>
-              </>
-            )}
             <time className="whitespace-nowrap shrink-0 tabular-nums" dateTime={isoDate(post.createdAt)}>
               {formatTimeAgo(post.createdAt)}
             </time>
@@ -348,18 +314,7 @@ export function FeedCardHeader({
               {currentUserId && post.authorId === currentUserId && !post.repostOfId ? (
                 <>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => router.push(`/post/${post.id}/edit`)}>
-                    <Edit3 aria-hidden />
-                    Edit post
-                  </DropdownMenuItem>
-                  <DropdownMenuItem disabled={isArchiving} onClick={handleToggleArchive}>
-                    <Archive aria-hidden />
-                    {post.status === "ARCHIVED" ? "Show on feed again" : "Hide from feed"}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem variant="danger" onClick={() => setShowDeleteConfirm(true)}>
-                    <AnimatedIcon icon={AnimateTrash2} animation="shake" size={16} />
-                    Delete post
-                  </DropdownMenuItem>
+                  {ownerMenu.items}
                 </>
               ) : (
                 <>
@@ -389,27 +344,7 @@ export function FeedCardHeader({
         </div>
       )}
 
-      <ConfirmDialog
-        isOpen={showDeleteConfirm}
-        onClose={() => setShowDeleteConfirm(false)}
-        onConfirm={async () => {
-          setIsDeleting(true);
-          try {
-            await deletePost(post.id);
-            toast.success("Post deleted");
-            router.refresh();
-          } catch {
-            toast.error("Couldn't delete the post. Try again.");
-          } finally {
-            setIsDeleting(false);
-            setShowDeleteConfirm(false);
-          }
-        }}
-        title="Delete post?"
-        description="It will be removed from your profile and everyone's feed. You can't undo this."
-        confirmText={isDeleting ? "Deleting…" : "Delete"}
-        variant="danger"
-      />
+      {ownerMenu.dialog}
     </div>
   );
 }

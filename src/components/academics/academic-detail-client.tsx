@@ -42,6 +42,7 @@ import {
 import { haptics } from "@/lib/haptics";
 import { sounds } from "@/lib/sounds";
 import { cn, formatTimeAgo, getAvatarUrl } from "@/lib/utils";
+import { stripEmptyParens } from "@/lib/academics/display";
 
 interface AcademicDetailClientProps {
   initialResource: any;
@@ -198,7 +199,7 @@ export function AcademicDetailClient({
     if (canNativeShare) {
       navigator.share({
         title: resource.title,
-        text: `Download ${resource.subjectCode} (${resource.subjectName}) study materials on CampusLoop:`,
+        text: `Download ${resource.subjectCode} (${stripEmptyParens(resource.subjectName)}) study materials on CampusLoop:`,
         url,
       });
     } else {
@@ -332,7 +333,7 @@ export function AcademicDetailClient({
               {resource.subjectCode}
             </span>
             <span className="text-xs font-bold text-foreground/90 bg-muted/60 px-3 py-1 rounded-full border border-border/30">
-              {resource.subjectName}
+              {stripEmptyParens(resource.subjectName)}
             </span>
             <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-muted text-muted-foreground border border-border/40">
               {resource.resourceType?.replace("_", " ") || "Notes"}
@@ -347,7 +348,7 @@ export function AcademicDetailClient({
           {/* Title & Description */}
           <div className="space-y-2">
             <h1 className="text-xl sm:text-3xl font-bold text-foreground tracking-tight leading-snug">
-              {resource.title}
+              {stripEmptyParens(resource.title)}
             </h1>
             {resource.description && (
               <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-4xl">
@@ -663,7 +664,7 @@ export function AcademicDetailClient({
               <div className="py-2 flex items-center justify-between">
                 <span className="text-muted-foreground">Subject</span>
                 <span className="font-semibold text-foreground truncate max-w-[180px]">
-                  {resource.subjectName}
+                  {stripEmptyParens(resource.subjectName)}
                 </span>
               </div>
               <div className="py-2 flex items-center justify-between">

@@ -11,7 +11,7 @@ import {
   getGithubVerifyConfig,
   revokeGithubToken,
 } from "@/lib/github-verify";
-import { creditInviter } from "@/lib/referrals/credit";
+import { creditInviteSafely } from "@/lib/referrals/credit";
 import { getCachedAuthUser, getCachedBareProfile, invalidateProfileCache } from "@/lib/server-cache";
 import { isVerifiedStudent } from "@/lib/trust";
 import { logAdminEvent } from "@/lib/telegram/admin-log";
@@ -70,8 +70,11 @@ export async function GET(req: NextRequest) {
     });
     if (claimed) return finish("taken");
 
+    let newlyVerified: { id: string } | undefined;
     try {
-      await db
+      // Guarded UPDATE ... RETURNING: only a profile that was not verified yet
+      // changes, so the one-time side effects below run once.
+      [newlyVerified] = await db
         .update(userProfiles)
         .set({
           isCollegeVerified: true,
@@ -81,21 +84,19 @@ export async function GET(req: NextRequest) {
           githubLogin: identity.login,
           updatedAt: new Date(),
         })
-        .where(eq(userProfiles.id, profile.id));
+        .where(and(eq(userProfiles.id, profile.id), eq(userProfiles.isCollegeVerified, false)))
+        .returning({ id: userProfiles.id });
     } catch (error) {
       // The unique index on github_user_id closes the race between two profiles.
       if ((error as { code?: string }).code === "23505") return finish("taken");
       throw error;
     }
     invalidateProfileCache(user.id);
+    if (!newlyVerified) return finish("already");
     logAdminEvent({ type: "verified", profileId: profile.id, method: "GitHub Student" });
 
-    // Same as the college email upgrade: the first verification credits the inviter.
-    if (profile.referredById && profile.referredById !== profile.id) {
-      await creditInviter(profile.referredById, profile.id).catch((error) =>
-        console.error("[verify/github] Failed to credit inviter:", error)
-      );
-    }
+    // Same as the college email upgrade: the first verification pays the inviter's bonus.
+    await creditInviteSafely(profile.id, { verified: true });
     return finish("verified");
   } catch (error) {
     console.error("[verify/github] callback failed:", error);

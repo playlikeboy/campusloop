@@ -8,6 +8,11 @@ if (process.env.NODE_ENV === "development") {
 const nextConfig: NextConfig = {
   compress: true,
   poweredByHeader: false,
+  // Resolve metadata before the first byte for every visitor, not only bots.
+  // With streaming metadata the 200 status is sent before generateMetadata or
+  // the page can call notFound(), so missing profiles, posts and events came
+  // back as soft 404s (HTTP 200 + noindex).
+  htmlLimitedBots: /.*/,
   experimental: {
     staleTimes: {
       dynamic: 180,

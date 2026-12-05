@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useScrollIsolation } from "@/hooks/use-scroll-isolation";
 import { fetcher } from "@/lib/api";
 import { getAvatarUrl, initialOf } from "@/lib/utils";
+import { stripEmptyParens } from "@/lib/academics/display";
 
 interface AcademicContextRailProps {
   onSelectTopic?: (topic: string) => void;
@@ -104,7 +105,7 @@ export function AcademicContextRail({
                   className="flex min-h-11 items-start justify-between gap-2 rounded-sm px-2 py-2 transition-ui hover:bg-surface-muted"
                 >
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-medium text-fg">{item.subjectName}</span>
+                    <span className="block truncate text-sm font-medium text-fg">{stripEmptyParens(item.subjectName)}</span>
                     <span className="block text-xs text-fg-muted">
                       {item.subjectCode} · {TYPE_LABELS[item.resourceType] ?? "Notes"}
                     </span>

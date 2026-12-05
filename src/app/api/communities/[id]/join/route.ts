@@ -1,4 +1,4 @@
-import { and, eq, or, sql } from "drizzle-orm";
+import { and, eq, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
@@ -8,6 +8,7 @@ import { notifyCommunityJoinRequest } from "@/lib/community-notifications";
 import { recordStreakActivity } from "@/lib/streaks/streak-service";
 import { getCachedAuthUser } from "@/lib/server-cache";
 import { requireCapability } from "@/lib/trust-server";
+import { adjustCommunityPoints, COMMUNITY_JOIN_POINTS } from "@/lib/social-points";
 
 export const dynamic = "force-dynamic";
 
@@ -69,10 +70,8 @@ export async function POST(request: Request, { params }: RouteProps) {
     });
 
     if (status === "ACTIVE") {
-      await db
-        .update(communities)
-        .set({ points: sql`${communities.points} + 15` })
-        .where(eq(communities.id, comm.id));
+      // Reversed when the member leaves (POST /api/communities/[id]/leave).
+      await adjustCommunityPoints(comm.id, COMMUNITY_JOIN_POINTS);
 
       runInBackground(
         recordStreakActivity({

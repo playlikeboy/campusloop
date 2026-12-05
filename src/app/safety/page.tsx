@@ -153,8 +153,10 @@ export default function SafetyPage() {
                 add each other.
               </>,
               <>
-                <strong className="font-semibold text-fg">Block any time.</strong> Blocking removes the chat
-                and hides you from each other.
+                <strong className="font-semibold text-fg">Block any time</strong> from their profile menu.
+                Neither of you can then message, follow, comment on, reply to or like the other, no
+                notifications pass between you, and your posts stay out of each other&apos;s feeds. Your old
+                chat stays until you delete it.
               </>,
               <>
                 <strong className="font-semibold text-fg">Meet safely.</strong> Meet in a public place on

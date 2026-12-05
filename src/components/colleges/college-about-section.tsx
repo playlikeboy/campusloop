@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { type CollegeFactsInput, collegeFacts, collegeFaqs, collegeShortName, collegeSummary } from "./college-facts";
+import { stripEmptyParens } from "@/lib/academics/display";
 
 interface NearbyLink {
   id: string;
@@ -126,7 +127,7 @@ export function CollegeAboutSection({
               <li key={note.id}>
                 <Link href={`/academics/study-material/${note.id}`} className={linkCard}>
                   <span className="block truncate font-semibold text-fg">{note.title}</span>
-                  {note.subjectName && <span className="block truncate text-fg-muted">{note.subjectName}</span>}
+                  {note.subjectName && <span className="block truncate text-fg-muted">{stripEmptyParens(note.subjectName)}</span>}
                 </Link>
               </li>
             ))}

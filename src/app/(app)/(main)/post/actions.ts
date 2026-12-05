@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/db";
 import { comments, pollOptions, pollVotes, posts, userProfiles, votes } from "@/db/schema";
 import { hexclaveServerApp } from "@/hexclave/server";
+import { postPointsHolder, reversePostPoints } from "@/lib/social-points";
 
 export async function deletePost(postId: string) {
   const user = await hexclaveServerApp.getUser();
@@ -47,7 +48,20 @@ export async function deletePost(postId: string) {
     .delete(pollOptions)
     .where(eq(pollOptions.postId, postId))
     .catch(() => {});
-  await db.delete(posts).where(eq(posts.id, postId));
+  const removed = await db.delete(posts).where(eq(posts.id, postId)).returning({ id: posts.id });
+
+  // Take back the post's points (author and community) once, only if this call
+  // removed a post that had not already been soft-deleted.
+  if (removed.length > 0 && post.status !== "DELETED") {
+    try {
+      await reversePostPoints(
+        post,
+        postPointsHolder(post, { id: profile.id, isStaff: isAdmin && !isAuthor, isOwner: isAuthor })
+      );
+    } catch (err) {
+      console.warn("Post points reversal failed:", err);
+    }
+  }
 
   revalidatePath("/feeds");
   revalidatePath("/profile");

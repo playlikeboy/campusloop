@@ -6,7 +6,11 @@ export async function fetcher<T = unknown>(url: string): Promise<T> {
   const res = await fetch(url);
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
-    throw new Error((errorData as { error?: string }).error || `Request failed with status ${res.status}`);
+    // `status` lets callers tell "signed out" (401) apart from a network or server failure.
+    throw Object.assign(
+      new Error((errorData as { error?: string }).error || `Request failed with status ${res.status}`),
+      { status: res.status }
+    );
   }
   return res.json() as Promise<T>;
 }

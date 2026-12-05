@@ -239,6 +239,11 @@ export function ProfileClientView({
               onPickCover={() => setCoverPickerOpen(true)}
               onUploadCover={() => bannerInputRef.current?.click()}
               onRepositionCover={() => currentBannerUrl && openCrop(currentBannerUrl, "banner")}
+              blockTarget={
+                currentUserId && !isOwnProfile
+                  ? { id: profile.id, username: profile.username, displayName: profile.displayName }
+                  : null
+              }
             />
           }
           avatarSlot={

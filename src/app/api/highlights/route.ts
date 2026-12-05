@@ -1,5 +1,5 @@
 import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
-import { desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { stories, storyHighlights, userProfiles } from "@/db/schema";
@@ -51,7 +51,7 @@ export async function GET(req: Request) {
     const storiesMap = new Map<string, any>();
     if (allStoryIds.length > 0) {
       const fetchedStories = await db.query.stories.findMany({
-        where: inArray(stories.id, allStoryIds),
+        where: and(inArray(stories.id, allStoryIds), isNull(stories.deletedAt)),
         with: {
           user: { columns: PUBLIC_PROFILE_COLUMNS },
           likes: true,
@@ -117,7 +117,7 @@ export async function POST(req: Request) {
 
     // Verify all stories belong to this user
     const userStories = await db.query.stories.findMany({
-      where: inArray(stories.id, storyIds),
+      where: and(inArray(stories.id, storyIds), isNull(stories.deletedAt)),
     });
 
     const validStoryIds = userStories.filter((s) => s.userId === profile.id).map((s) => s.id);

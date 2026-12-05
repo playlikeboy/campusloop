@@ -1,4 +1,4 @@
-import { count, eq } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { savedPosts, userProfiles } from "@/db/schema";
@@ -7,7 +7,7 @@ import { runInBackground } from "@/lib/background";
 import { checkCampusUpgradeEligibility } from "@/lib/campus-upgrade";
 import { sendEmail } from "@/lib/email";
 import { buildWelcomeEmail } from "@/lib/email-templates";
-import { creditInviter } from "@/lib/referrals/credit";
+import { creditInviteSafely } from "@/lib/referrals/credit";
 import { invalidateProfileCache } from "@/lib/server-cache";
 import { logAdminEvent } from "@/lib/telegram/admin-log";
 
@@ -74,29 +74,36 @@ export async function POST(req: Request) {
     await collegeChannel.update({ isPrimary: true, usedForAuth: true });
 
     const db = getDb();
-    await db
+    const profileFields = {
+      institutionId: institution.id,
+      role: "STUDENT" as const,
+      email,
+      status: "ACTIVE" as const,
+    };
+    // Flip the verified flag with a guarded UPDATE ... RETURNING. Only the
+    // request that actually changes it from false to true runs the one-time
+    // side effects below, so two confirms racing each other credit once.
+    const [newlyVerified] = await db
       .update(userProfiles)
       .set({
-        institutionId: institution.id,
-        role: "STUDENT",
-        email,
+        ...profileFields,
         isCollegeVerified: true,
         verificationMethod: "college_email",
         verifiedAt: new Date(),
-        status: "ACTIVE",
       })
-      .where(eq(userProfiles.id, profile.id));
+      .where(and(eq(userProfiles.id, profile.id), eq(userProfiles.isCollegeVerified, false)))
+      .returning({ id: userProfiles.id });
+    if (!newlyVerified) {
+      // Already verified (another way, or a parallel confirm): still move the
+      // primary address and campus, but keep the original verification record.
+      await db.update(userProfiles).set(profileFields).where(eq(userProfiles.id, profile.id));
+    }
     invalidateProfileCache(user.id);
-    if (!profile.isCollegeVerified) logAdminEvent({ type: "verified", profileId: profile.id, method: "college email upgrade" });
-
-    // A student who joined in Campus Preview through an invite link counts for
-    // their inviter now, the first time they become verified.
-    if (!profile.isCollegeVerified && profile.referredById && profile.referredById !== profile.id) {
-      try {
-        await creditInviter(profile.referredById, profile.id);
-      } catch (error) {
-        console.error("[invite] Failed to credit inviter on upgrade:", error);
-      }
+    if (newlyVerified) {
+      logAdminEvent({ type: "verified", profileId: profile.id, method: "college email upgrade" });
+      // A member who joined through an invite link earns their inviter the
+      // verification bonus now, the first time they become verified.
+      await creditInviteSafely(profile.id, { verified: true });
     }
 
     // Dispatch welcome / verification email asynchronously via mail.campusloop.space

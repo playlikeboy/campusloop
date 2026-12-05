@@ -1,9 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { MAX_POST_CHARS } from "@/constants/feed";
 import { getDb } from "@/db";
-import { anonIdentityVault, communities, pollOptions, posts, userProfiles } from "@/db/schema";
+import { anonIdentityVault, pollOptions, posts } from "@/db/schema";
 import { requireProfile } from "@/lib/require-profile";
 import { deriveAnonHandle, sealIdentity } from "@/lib/anonymity";
 import { runInBackground } from "@/lib/background";
@@ -15,6 +14,8 @@ import { notifyFollowersOfNewPost } from "@/lib/post-notifications";
 import { indexPostVector } from "@/lib/qdrant/indexer";
 import { recordStreakActivity } from "@/lib/streaks/streak-service";
 import { isVerifiedStudent } from "@/lib/trust";
+import { awardPoints } from "@/lib/gamification-server";
+import { adjustCommunityPoints, COMMUNITY_POST_POINTS, POST_CREATE_POINTS } from "@/lib/social-points";
 import { requireCapability, shouldHoldMemberPost } from "@/lib/trust-server";
 
 const ALLOWED_POST_TYPES = new Set([
@@ -202,18 +203,11 @@ export async function POST(req: Request) {
       })
       .returning();
 
-    // Award +5 points to author
-    await db
-      .update(userProfiles)
-      .set({ points: sql`${userProfiles.points} + 5` })
-      .where(eq(userProfiles.id, profile.id));
-
-    // Award +5 points to community if posted inside a community
+    // Award post points to the author (through the capped ledger) and to the
+    // community. Deleting the post takes both back (see DELETE /api/posts/[id]).
+    await awardPoints(profile.id, POST_CREATE_POINTS, "CREATE_POST", { bypassCaps: true });
     if (targetCommunity) {
-      await db
-        .update(communities)
-        .set({ points: sql`${communities.points} + 5` })
-        .where(eq(communities.id, targetCommunity.id));
+      await adjustCommunityPoints(targetCommunity.id, COMMUNITY_POST_POINTS);
     }
 
     if (pollTexts.length > 0) {

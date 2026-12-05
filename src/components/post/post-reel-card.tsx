@@ -1,10 +1,8 @@
 "use client";
 
 import { AiBadge } from "@/components/ui/ai-badge";
-import { isAiProfile } from "@/lib/ai-buddy/config";
 import {
   Bookmark,
-  Edit3,
   Flag,
   Flame,
   MessageCircle,
@@ -20,6 +18,8 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { usePostOwnerMenu } from "@/components/feed/use-post-owner-menu";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { FeedSocialContextBar } from "@/components/feed/feed-social-context";
@@ -29,7 +29,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLinkItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -49,7 +48,6 @@ import { haptics } from "@/lib/haptics";
 import { extractMediaAttachments, stripMediaAttachmentMarkers } from "@/lib/media-attachments";
 import { sounds } from "@/lib/sounds";
 import { isCollegeVerifiedUser } from "@/lib/user-verification";
-import { UnverifiedLabel } from "@/components/ui/unverified-label";
 import { cleanSnippet, cn, formatTimeAgo, getAvatarUrl, getCollegeShortName, initialOf } from "@/lib/utils";
 import { extractVideoStreamInfo } from "@/lib/video/stream-helper";
 
@@ -86,7 +84,9 @@ interface PostReelCardProps {
 export function PostReelCard({ post, currentUserId, onOpenComments, isActive = false }: PostReelCardProps) {
   const [userVote, setUserVote] = useState(post.userVote);
   const [votesCount, setVotesCount] = useState(post.votesCount);
-  const [commentsCount, setCommentsCount] = useState(post.commentsCount);
+  // Comment totals live in the parent deck (updated with deltas from the
+  // comments drawer); this card only reads them.
+  const commentsCount = post.commentsCount;
   const [isSaved, setIsSaved] = useState(Boolean(post.isSaved));
   // Landscape clips are letterboxed instead of cropped to fill the portrait frame.
   const [isLandscape, setIsLandscape] = useState(false);
@@ -104,6 +104,18 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
   const [isExpandedCaption, setIsExpandedCaption] = useState(false);
   const [isFollowingAuthor, setIsFollowingAuthor] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
+  const router = useRouter();
+  const isOwnPost = Boolean(currentUserId && post.authorId === currentUserId && !post.repostOfId);
+  const ownerMenu = usePostOwnerMenu(post, {
+    onDeleted: () => {
+      // The post page has nothing left to show once its post is gone.
+      if (typeof window !== "undefined" && window.location.pathname.startsWith(`/post/${post.id}`)) {
+        router.push("/feeds");
+      } else {
+        router.refresh();
+      }
+    },
+  });
 
   const [showReport, setShowReport] = useState(false);
   const [showRepostModal, setShowRepostModal] = useState(false);
@@ -207,44 +219,21 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
     const rawFoundTags = (rawBody.match(HASHTAG_EXTRACTION_REGEX) || []).map((t) => t.trim());
     const uniqueTags = Array.from(new Set(rawFoundTags));
 
-    if (uniqueTags.length === 0) {
-      const lower = rawBody.toLowerCase();
-      if (
-        lower.includes("exam") ||
-        lower.includes("mid-sem") ||
-        lower.includes("study") ||
-        lower.includes("productive")
-      ) {
-        uniqueTags.push("#Academics", "#Productivity", "#StudentLife");
-      } else if (
-        lower.includes("crush") ||
-        lower.includes("dating") ||
-        lower.includes("love") ||
-        post.type === "CONFESSION"
-      ) {
-        uniqueTags.push("#Confessions", "#CampusCrush", "#StudentLife");
-      } else if (
-        lower.includes("mess") ||
-        lower.includes("food") ||
-        lower.includes("canteen") ||
-        lower.includes("hostel")
-      ) {
-        uniqueTags.push("#HostelDiaries", "#CampusFood", "#StudentLife");
-      } else {
-        uniqueTags.push("#CampusLife", "#Discussion", "#StudentLife");
-      }
-    }
+    // Only tags the author wrote. No invented ones.
 
     // The headline is plain text: "**What's new**" must not show its asterisks.
     return { headline: stripInlineMarkdown(h), descriptionText: cleanedDesc, tags: uniqueTags.slice(0, 3) };
-  }, [post.body, post.title, post.type]);
+  }, [post.body, post.title]);
 
+  // Reset local vote/save state only when the card shows a different post. A
+  // parent re-render (e.g. a new comment count) must not overwrite a vote the
+  // student just cast.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: keyed on the post id on purpose
   useEffect(() => {
     setUserVote(post.userVote);
     setVotesCount(post.votesCount);
-    setCommentsCount(post.commentsCount);
     setIsSaved(Boolean(post.isSaved));
-  }, [post.userVote, post.votesCount, post.commentsCount, post.isSaved]);
+  }, [post.id]);
 
   // Video time update progress
   function handleTimeUpdate() {
@@ -292,29 +281,33 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
       return;
     }
 
-    const isUpvoted = userVote === 1;
+    const previousVote = userVote;
+    const isUpvoted = previousVote === 1;
     const newValue = isUpvoted && !reactionEmoji ? 0 : 1;
-    const newCount = isUpvoted && !reactionEmoji ? votesCount - 1 : isUpvoted ? votesCount : votesCount + 1;
+    // votesCount is a score (up minus down), so it moves by the vote's change.
+    const delta = newValue - previousVote;
 
     sounds.pop();
     haptics.medium();
 
     setUserVote(newValue);
-    setVotesCount(newCount);
+    setVotesCount((count) => count + delta);
     if (reactionEmoji) {
       toast.success("Reaction added");
     }
 
     try {
       const data = await voteOnPost(post.id, newValue);
-      setUserVote(data.userVote);
       trackVote("post", { item_id: post.id, direction: newValue > 0 ? "up" : newValue < 0 ? "down" : "remove" });
-      if (typeof (data as any)?.votesCount === "number") {
-        setVotesCount((data as any).votesCount);
+      if (typeof data.userVote === "number" && data.userVote !== newValue) {
+        // The server kept a different vote: correct the score by the difference.
+        const serverVote = data.userVote;
+        setUserVote(serverVote);
+        setVotesCount((count) => count + (serverVote - newValue));
       }
     } catch {
-      setUserVote(userVote);
-      setVotesCount(votesCount);
+      setUserVote(previousVote);
+      setVotesCount((count) => count - delta);
     }
   }
 
@@ -570,25 +563,7 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
             <MoreHorizontal className="size-4.5" aria-hidden />
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="end" className="w-48">
-            {currentUserId && post.authorId === currentUserId && (
-              <DropdownMenuLinkItem render={<Link href={`/post/${post.id}/edit`} />}>
-                <Edit3 aria-hidden />
-                Edit post
-              </DropdownMenuLinkItem>
-            )}
-            <DropdownMenuItem onClick={() => setShowRepostModal(true)}>
-              <Repeat2 aria-hidden />
-              Repost
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={handleShare}>
-              <Share2 aria-hidden />
-              Copy link
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem variant="danger" onClick={() => setShowReport(true)}>
-              <Flag aria-hidden />
-              Report
-            </DropdownMenuItem>
+            {renderMoreMenuItems()}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
@@ -709,32 +684,39 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
           <MoreHorizontal className="size-4.5" aria-hidden />
         </DropdownMenuTrigger>
         <DropdownMenuContent side="left" align="end" className="w-48">
-          {currentUserId && post.authorId === currentUserId && (
-            <DropdownMenuLinkItem render={<Link href={`/post/${post.id}/edit`} />}>
-              <Edit3 aria-hidden />
-              Edit post
-            </DropdownMenuLinkItem>
-          )}
-          <DropdownMenuItem onClick={() => setShowRepostModal(true)}>
-            <Repeat2 aria-hidden />
-            Repost
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={handleShare}>
-            <Share2 aria-hidden />
-            Copy link
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem variant="danger" onClick={() => setShowReport(true)}>
-            <Flag aria-hidden />
-            Report
-          </DropdownMenuItem>
+          {renderMoreMenuItems()}
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
   );
 
+  // Same owner actions as the feed card: your own post gets Edit, Hide and
+  // Delete; anyone else's gets Report. Never Report on your own post.
+  const renderMoreMenuItems = () => (
+    <>
+      <DropdownMenuItem onClick={() => setShowRepostModal(true)}>
+        <Repeat2 aria-hidden />
+        Repost
+      </DropdownMenuItem>
+      <DropdownMenuItem onClick={handleShare}>
+        <Share2 aria-hidden />
+        Copy link
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
+      {isOwnPost ? (
+        ownerMenu.items
+      ) : (
+        <DropdownMenuItem variant="danger" onClick={() => setShowReport(true)}>
+          <Flag aria-hidden />
+          Report
+        </DropdownMenuItem>
+      )}
+    </>
+  );
+
   const renderModals = () => (
     <>
+      {isOwnPost && ownerMenu.dialog}
       {showRepostModal && (
         <FeedCardRepostModal
           isOpen={showRepostModal}
@@ -1064,10 +1046,6 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
               {!post.isAnonymous && isCollegeVerifiedUser(post.author) && (
                 <VerifiedSticker size="sm" label="Verified" variant="flat" className="h-6 shrink-0 px-2" />
               )}
-              {!post.isAnonymous &&
-                !isAiProfile(post.author) &&
-                typeof post.author?.isCollegeVerified === "boolean" &&
-                !isCollegeVerifiedUser(post.author) && <UnverifiedLabel className="shrink-0 text-xs" />}
             </div>
 
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5 min-w-0">

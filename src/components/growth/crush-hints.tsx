@@ -97,7 +97,7 @@ export function CrushHints() {
             ))}
           </ul>
           <p className="text-sm text-fg">
-            Unlock by inviting {data.invitesNeeded} friends who join and get verified
+            Unlock by inviting {data.invitesNeeded} friends who sign up with your link
             {invitesLeft < data.invitesNeeded ? ` (${invitesLeft} to go)` : ""}, or once for {data.cost} Loop
             Points.
           </p>

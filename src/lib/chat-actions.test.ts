@@ -126,5 +126,5 @@ describe("Chat Media & Links Extractor", () => {
     // Regular conversation without product inquiries returns null
     const normalText = "Hey are you coming to the lab today?";
     expect(parseMarketplaceInquiry(normalText)).toBeNull();
-  });
+  }, 30_000); // The component import is slow when the full suite runs in parallel.
 });

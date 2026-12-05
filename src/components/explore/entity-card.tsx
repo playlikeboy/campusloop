@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { buttonVariants } from "@/components/ui/button";
 import { MentionTag } from "@/components/ui/stickers";
+import { stripEmptyParens } from "@/lib/academics/display";
 import { trackFollow } from "@/lib/analytics/ga4";
 import { cn, initialOf } from "@/lib/utils";
 
@@ -139,9 +140,9 @@ export function AcademicPreviewCard({
           )}
         </div>
         <h3 className="text-sm font-semibold leading-snug text-fg group-hover:text-brand-text transition-ui line-clamp-2">
-          {resource.title}
+          {stripEmptyParens(resource.title)}
         </h3>
-        <p className="text-xs text-muted-foreground truncate">{resource.subjectName}</p>
+        <p className="text-xs text-muted-foreground truncate">{stripEmptyParens(resource.subjectName)}</p>
       </div>
     </Link>
   );

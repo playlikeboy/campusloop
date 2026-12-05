@@ -73,7 +73,8 @@ interface FastCommentsModalProps {
   post: FeedPost;
   isOpen: boolean;
   onClose: () => void;
-  onCommentCountChange?: (newCount: number) => void;
+  /** Called with +1 / -1 as comments are added or removed, so the parent keeps one count. */
+  onCommentCountDelta?: (delta: number) => void;
 }
 
 const fetcher = <T,>(url: string): Promise<T> =>
@@ -82,9 +83,16 @@ const fetcher = <T,>(url: string): Promise<T> =>
     return res.json() as Promise<T>;
   });
 
-export function FastCommentsModal({ post, isOpen, onClose, onCommentCountChange }: FastCommentsModalProps) {
+export function FastCommentsModal({ post, isOpen, onClose, onCommentCountDelta }: FastCommentsModalProps) {
   const { profile } = useProfile();
   const [mounted, setMounted] = useState(false);
+  // Comments added or removed while this drawer is mounted. The shown total is
+  // the post's server count plus this, never the length of the loaded page.
+  const [countDelta, setCountDelta] = useState(0);
+  function applyCountDelta(delta: number) {
+    setCountDelta((d) => d + delta);
+    onCommentCountDelta?.(delta);
+  }
 
   const [commentText, setCommentText] = useState("");
   const [isAnonymous, setIsAnonymous] = useState(false);
@@ -373,7 +381,7 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountChange 
     setCommentText("");
     setReplyingTo(null);
     setIsSubmitting(true);
-    onCommentCountChange?.(updatedList.length);
+    applyCountDelta(1);
     setTimeout(scrollToBottom, 60);
 
     try {
@@ -389,20 +397,51 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountChange 
       });
 
       if (!res.ok) {
-        const errData = (await res.json()) as { error?: string };
+        const errData = (await res.json().catch(() => ({}))) as { error?: string };
         throw new Error(errData.error || "Couldn't post your comment. Try again.");
       }
+      const created = (await res.json().catch(() => ({}))) as { status?: string };
       trackCommentCreate("post", { item_id: post.id, anonymous: isAnonymous });
+      if (created.status && created.status !== "PUBLISHED") {
+        // Held for review: it is not public yet, so it does not count.
+        applyCountDelta(-1);
+        toast.info("Your comment is waiting for a quick review before it shows.");
+      }
 
       await mutate();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Couldn't post your comment. Try again.");
       mutate(currentList, false);
-      onCommentCountChange?.(currentList.length);
+      applyCountDelta(-1);
     } finally {
       setIsSubmitting(false);
     }
   };
+
+  const isStaff = profile?.role === "ADMIN" || profile?.role === "MODERATOR";
+
+  async function handleDeleteComment(comment: FastComment) {
+    if (comment.id.startsWith("temp-")) return;
+    const previous = comments || [];
+    mutate(
+      previous.filter((c) => c.id !== comment.id),
+      false
+    );
+    applyCountDelta(-1);
+    try {
+      const res = await fetch(`/api/posts/${post.id}/comments/${comment.id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(data.error || "Couldn't delete the comment. Try again.");
+      }
+      toast.success("Comment deleted");
+      await mutate();
+    } catch (err) {
+      mutate(previous, false);
+      applyCountDelta(1);
+      toast.error(err instanceof Error ? err.message : "Couldn't delete the comment. Try again.");
+    }
+  }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -427,7 +466,7 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountChange 
   const postAuthorId = post.authorId;
 
   // Group comments into root comments and nested replies (2-level flat tree)
-  const { rootComments, repliesMap, totalCount } = useMemo(() => {
+  const { rootComments, repliesMap } = useMemo(() => {
     const list = comments || [];
     const commentMap = new Map<string, FastComment>();
     for (const c of list) commentMap.set(c.id, c);
@@ -483,10 +522,10 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountChange 
       });
     }
 
-    return { rootComments: roots, repliesMap: replies, totalCount: list.length };
+    return { rootComments: roots, repliesMap: replies };
   }, [comments, sortMode, postAuthorId]);
 
-  const displayCount = comments !== undefined ? totalCount : (post.commentsCount ?? 0);
+  const displayCount = Math.max(0, (post.commentsCount ?? 0) + countDelta);
 
   if (!mounted) return null;
 
@@ -616,6 +655,8 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountChange 
                         currentUserId={profile?.id}
                         postAuthorId={post.authorId}
                         onClose={onClose}
+                        canDelete={isStaff || Boolean(profile?.id && rootComment.authorId === profile.id)}
+                        onDelete={handleDeleteComment}
                       />
 
                       {/* Nested Replies with Subtle Connector Line */}
@@ -632,6 +673,8 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountChange 
                               currentUserId={profile?.id}
                               postAuthorId={post.authorId}
                               onClose={onClose}
+                              canDelete={isStaff || Boolean(profile?.id && reply.authorId === profile.id)}
+                              onDelete={handleDeleteComment}
                             />
                           ))}
 
@@ -835,6 +878,8 @@ function CommentRowItem({
   currentUserId,
   postAuthorId,
   onClose,
+  canDelete = false,
+  onDelete,
 }: {
   comment: FastComment;
   isReply?: boolean;
@@ -844,7 +889,16 @@ function CommentRowItem({
   currentUserId?: string | null;
   postAuthorId?: string | null;
   onClose: () => void;
+  canDelete?: boolean;
+  onDelete?: (c: FastComment) => void;
 }) {
+  // Two taps to delete: the first arms the button for a few seconds.
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  useEffect(() => {
+    if (!confirmingDelete) return;
+    const t = setTimeout(() => setConfirmingDelete(false), 3500);
+    return () => clearTimeout(t);
+  }, [confirmingDelete]);
   const isAnon = comment.isAnonymous;
   const cDisplayName = isAnon ? "Anonymous Student" : comment.author?.displayName || "Student";
   const cHandle = isAnon ? comment.pseudonym || "anonymous" : comment.author?.username || "student";
@@ -979,6 +1033,27 @@ function CommentRowItem({
               className="text-xs font-medium text-fg-subtle hover:text-fg transition-colors cursor-pointer"
             >
               Reply
+            </button>
+          )}
+
+          {canDelete && onDelete && !comment.id.startsWith("temp-") && (
+            <button
+              type="button"
+              onClick={() => {
+                if (confirmingDelete) {
+                  setConfirmingDelete(false);
+                  onDelete(comment);
+                } else {
+                  setConfirmingDelete(true);
+                }
+              }}
+              aria-label={confirmingDelete ? "Tap again to delete this comment" : "Delete comment"}
+              className={cn(
+                "text-xs font-medium transition-colors cursor-pointer",
+                confirmingDelete ? "text-danger font-semibold" : "text-fg-subtle hover:text-danger"
+              )}
+            >
+              {confirmingDelete ? "Tap again to delete" : "Delete"}
             </button>
           )}
         </div>

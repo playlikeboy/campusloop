@@ -1,7 +1,15 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 import { GET } from "@/app/join/route";
-import { buildJoinTarget, canCreditInvite, cleanInviteCode, inviteUrl, pickInviter } from "./invite";
+import {
+  buildJoinTarget,
+  checkInviteCredit,
+  cleanInviteCode,
+  inviteUrl,
+  normalizeEmail,
+  pickInviter,
+  REFERRAL_DAILY_CREDIT_CAP,
+} from "./invite";
 
 describe("cleanInviteCode", () => {
   it("normalises a username", () => {
@@ -37,21 +45,41 @@ describe("buildJoinTarget", () => {
   });
 });
 
-describe("canCreditInvite", () => {
-  const base = {
-    inviterUserId: "u1",
-    invitedUserId: "u2",
-    isVerifiedStudent: true,
-    wasAlreadyOnboarded: false,
-  };
-  it("credits a new verified student once", () => {
-    expect(canCreditInvite(base)).toBe(true);
+describe("normalizeEmail", () => {
+  it("drops +tags, case and Gmail dots", () => {
+    expect(normalizeEmail(" Riya.K+campus@GoogleMail.com ")).toEqual({ local: "riyak", domain: "gmail.com" });
+    expect(normalizeEmail("a.b+x@bitmesra.ac.in")).toEqual({ local: "a.b", domain: "bitmesra.ac.in" });
   });
-  it("never credits a self-invite, a repeat onboarding, or an unverified account", () => {
-    expect(canCreditInvite({ ...base, inviterUserId: "u2" })).toBe(false);
-    expect(canCreditInvite({ ...base, wasAlreadyOnboarded: true })).toBe(false);
-    expect(canCreditInvite({ ...base, isVerifiedStudent: false })).toBe(false);
-    expect(canCreditInvite({ ...base, inviterUserId: null })).toBe(false);
+  it("rejects non-addresses", () => {
+    for (const bad of ["", "nope", "@x.com", "a@", null, undefined]) expect(normalizeEmail(bad)).toBeNull();
+  });
+});
+
+describe("checkInviteCredit", () => {
+  const inviter = { id: "p1", userId: "u1", email: "riya@gmail.com", status: "ACTIVE", isAi: false };
+  const invited = { id: "p2", userId: "u2", email: "arjun@yahoo.com", status: "ACTIVE", isAi: false };
+
+  it("credits a different, active member with any email", () => {
+    expect(checkInviteCredit({ inviter, invited })).toEqual({ ok: true });
+  });
+  it("refuses a self-invite by profile or auth user", () => {
+    expect(checkInviteCredit({ inviter, invited: { ...invited, id: "p1" } })).toEqual({ ok: false, reason: "self" });
+    expect(checkInviteCredit({ inviter, invited: { ...invited, userId: "u1" } })).toEqual({ ok: false, reason: "self" });
+  });
+  it("refuses a second account on the same mailbox or the same handle elsewhere", () => {
+    const alias = { ...invited, email: "r.i.y.a+alt@googlemail.com" };
+    expect(checkInviteCredit({ inviter, invited: alias })).toEqual({ ok: false, reason: "same_email" });
+    const otherProvider = { ...invited, email: "riya@outlook.com" };
+    expect(checkInviteCredit({ inviter, invited: otherProvider })).toEqual({ ok: false, reason: "same_email" });
+  });
+  it("refuses banned or suspended accounts and AI inviters", () => {
+    expect(checkInviteCredit({ inviter: { ...inviter, status: "BANNED" }, invited }).ok).toBe(false);
+    expect(checkInviteCredit({ inviter, invited: { ...invited, status: "SUSPENDED" } }).ok).toBe(false);
+    expect(checkInviteCredit({ inviter: { ...inviter, isAi: true }, invited }).ok).toBe(false);
+    expect(checkInviteCredit({ inviter: null, invited }).ok).toBe(false);
+  });
+  it("caps credited invites at 20 a day", () => {
+    expect(REFERRAL_DAILY_CREDIT_CAP).toBe(20);
   });
 });
 

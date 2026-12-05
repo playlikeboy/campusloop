@@ -7,6 +7,9 @@ import { openSealedIdentity } from "@/lib/anonymity";
 import { createNotification } from "@/lib/notifications";
 import { bumpPostStat } from "@/lib/recommendations/engagement-stats";
 import { requireCapability } from "@/lib/trust-server";
+import { runInBackground } from "@/lib/background";
+import { isBlockedEitherWay } from "@/lib/blocks";
+import { viewerCanReadPost } from "@/lib/post-visibility";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -122,6 +125,14 @@ export async function POST(req: Request, { params }: RouteParams) {
       return NextResponse.json({ error: "Post or Reel not found" }, { status: 404 });
     }
 
+    // Only live posts the viewer can read take votes, and never across a block.
+    if (targetPost.status !== "PUBLISHED" || !(await viewerCanReadPost(db, targetPost, profile.id))) {
+      return NextResponse.json({ error: "Post not found" }, { status: 404 });
+    }
+    if (targetPost.authorId && (await isBlockedEitherWay(profile.id, targetPost.authorId))) {
+      return NextResponse.json({ error: "You can't vote on this post" }, { status: 403 });
+    }
+
     // Check if vote already exists for this post
     const existingVote = await db.query.votes.findFirst({
       where: and(eq(votes.postId, id), eq(votes.userId, profile.id)),
@@ -138,7 +149,7 @@ export async function POST(req: Request, { params }: RouteParams) {
 
         // Trigger notification if updated to an upvote
         if (value === 1) {
-          sendLikeNotification(id, profile.id).catch(() => {});
+          runInBackground(sendLikeNotification(id, profile.id), "like notification");
           bumpPostStat(id, "votes");
         }
 
@@ -158,7 +169,7 @@ export async function POST(req: Request, { params }: RouteParams) {
 
         // Trigger notification if it's an upvote
         if (value === 1) {
-          sendLikeNotification(id, profile.id).catch(() => {});
+          runInBackground(sendLikeNotification(id, profile.id), "like notification");
           bumpPostStat(id, "votes");
         }
 

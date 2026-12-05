@@ -71,11 +71,25 @@ describe("college facts", () => {
 
 describe("college search metadata", () => {
   it("keeps titles within 47 characters (60 with the site name)", () => {
-    expect(collegeMetaTitle(base)).toBe("Birla Institute of Technology: notes and PYQs");
+    expect(collegeMetaTitle(base)).toBe("Birla Institute of Technology, Mesra (Ranchi)");
     const long = collegeMetaTitle({ name: "Shri Mata Vaishno Devi University of Advanced Research", state: "J&K" });
     expect(long.length).toBeLessThanOrEqual(47);
     expect(collegeMetaTitle({ name: "IIT Delhi", district: "New Delhi" })).toBe(
       "IIT Delhi (New Delhi): notes, PYQs and students"
+    );
+  });
+
+  it("keeps the campus so same-name colleges stay distinct", () => {
+    const mesra = collegeMetaTitle(base);
+    const patna = collegeMetaTitle({ ...base, name: "Birla Institute of Technology, Patna", district: "Patna" });
+    expect(mesra).toContain("Mesra");
+    expect(patna).toContain("Patna");
+    expect(patna).not.toContain("(Patna)");
+    const long = collegeMetaTitle({ name: "Sri Venkateswara College of Engineering and Technology, Chittoor" });
+    expect(long.endsWith(", Chittoor")).toBe(true);
+    expect(long.length).toBeLessThanOrEqual(47);
+    expect(collegeMetaTitle({ name: "Amity University, Sector 125, Noida", state: "UP" })).toBe(
+      "Amity University, Sector 125: notes and PYQs"
     );
   });
 

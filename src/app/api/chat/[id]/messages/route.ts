@@ -1,7 +1,7 @@
 import { and, desc, eq, isNull, ne, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
-import { conversations, messages } from "@/db/schema";
+import { conversationParticipants, conversations, messages } from "@/db/schema";
 import { isDirectChatBlocked } from "@/lib/blocks";
 import { CHAT_USER_COLUMNS } from "@/lib/chat-columns";
 import { requireProfile } from "@/lib/require-profile";
@@ -37,7 +37,14 @@ export async function GET(req: Request, { params }: RouteParams) {
 
     recordHeartbeat(profile.id).catch(() => {});
 
-    // Auto-mark peer's messages as read (Seen status)
+    // Move this member's own read point; unread counts in the inbox use it, so
+    // opening a group clears it only for the person who opened it.
+    await db
+      .update(conversationParticipants)
+      .set({ lastReadAt: new Date() })
+      .where(and(eq(conversationParticipants.conversationId, id), eq(conversationParticipants.userId, profile.id)));
+
+    // Auto-mark peer's messages as read (the sender's "Seen" tick)
     await db
       .update(messages)
       .set({ readAt: new Date() })
@@ -117,6 +124,11 @@ export async function POST(req: Request, { params }: RouteParams) {
 
     // Update conversation updatedAt to trigger re-sorting in conversation list
     await db.update(conversations).set({ updatedAt: new Date() }).where(eq(conversations.id, id));
+    // Replying means the sender has seen the thread up to now.
+    await db
+      .update(conversationParticipants)
+      .set({ lastReadAt: new Date() })
+      .where(and(eq(conversationParticipants.conversationId, id), eq(conversationParticipants.userId, profile.id)));
 
     // Ping the other participants' devices. Fire-and-forget: the sender's
     // request must not wait on push delivery, and a push failure must not

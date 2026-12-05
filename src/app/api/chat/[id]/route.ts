@@ -178,6 +178,10 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
 
       case "mark_read":
         await db
+          .update(conversationParticipants)
+          .set({ lastReadAt: new Date() })
+          .where(eq(conversationParticipants.id, participation.id));
+        await db
           .update(messages)
           .set({ readAt: new Date() })
           .where(and(eq(messages.conversationId, conversationId), ne(messages.senderId, profile.id)));
@@ -191,6 +195,11 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
         });
         if (lastReceived && lastReceived.senderId !== profile.id) {
           await db.update(messages).set({ readAt: null }).where(eq(messages.id, lastReceived.id));
+          // Put this member's read point just before that message so it counts as unread again.
+          await db
+            .update(conversationParticipants)
+            .set({ lastReadAt: new Date(new Date(lastReceived.createdAt).getTime() - 1) })
+            .where(eq(conversationParticipants.id, participation.id));
         }
         break;
       }

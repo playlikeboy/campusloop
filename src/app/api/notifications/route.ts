@@ -1,8 +1,15 @@
 import { HIDDEN_ACTOR, maskNotificationActor } from "@/lib/notification-anonymity";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lt, notInArray, or, type SQL, sql } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/db";
-import { notifications } from "@/db/schema";
+import { notifications, userProfiles } from "@/db/schema";
+import {
+  ACTOR_HIDDEN_TYPES,
+  decodeNotificationCursor,
+  encodeNotificationCursor,
+  notificationTabTypes,
+  parseNotificationLimit,
+} from "@/lib/notification-tabs";
 import { requireProfile } from "@/lib/require-profile";
 
 export const dynamic = "force-dynamic";
@@ -17,29 +24,40 @@ export async function GET(req: NextRequest) {
 
     const { searchParams } = new URL(req.url);
     const tab = searchParams.get("tab") || "all";
+    const limit = parseNotificationLimit(searchParams.get("limit"));
+    const cursor = decodeNotificationCursor(searchParams.get("cursor"));
 
     // Base query conditions
-    const whereConditions = [eq(notifications.userId, profile.id)];
+    const whereConditions: SQL[] = [eq(notifications.userId, profile.id)];
 
-    if (tab === "mentions") {
-      whereConditions.push(eq(notifications.type, "MENTION"));
-    } else if (tab === "replies") {
+    const tabTypes = notificationTabTypes(tab);
+    if (tabTypes) whereConditions.push(inArray(notifications.type, tabTypes));
+
+    if (tab === "verified") {
+      // Actors with a verified college account, decided in SQL so the page is
+      // full. Hidden-actor types stay out: listing them here would reveal that
+      // an anonymous actor is verified.
       whereConditions.push(
-        inArray(notifications.type, ["COMMENT", "ARTICLE_COMMENT", "REPLY", "STORY_REPLY"])
+        notInArray(notifications.type, ACTOR_HIDDEN_TYPES),
+        sql`exists (select 1 from ${userProfiles} where ${userProfiles.id} = ${notifications.actorId} and ${userProfiles.isCollegeVerified} = true)`
       );
-    } else if (tab === "reactions") {
-      whereConditions.push(inArray(notifications.type, ["LIKE", "REPOST", "STORY_LIKE"]));
-    } else if (tab === "crushes") {
-      whereConditions.push(inArray(notifications.type, ["CRUSH_ALERT", "MATCH"]));
-    } else if (tab === "messages") {
-      whereConditions.push(eq(notifications.type, "MESSAGE"));
-    } else if (tab === "posts") {
-      whereConditions.push(eq(notifications.type, "NEW_POST"));
+    }
+
+    if (cursor) {
+      // Rows after the cursor in (created_at desc, id desc) order. The cursor
+      // time is in milliseconds, so rows inside that millisecond tie-break on id.
+      const next = new Date(cursor.createdAt.getTime() + 1);
+      whereConditions.push(
+        or(
+          lt(notifications.createdAt, cursor.createdAt),
+          and(gte(notifications.createdAt, cursor.createdAt), lt(notifications.createdAt, next), lt(notifications.id, cursor.id))
+        ) as SQL
+      );
     }
 
     const rawNotifications = await db.query.notifications.findMany({
       where: and(...whereConditions),
-      orderBy: [desc(notifications.createdAt)],
+      orderBy: [desc(notifications.createdAt), desc(notifications.id)],
       with: {
         actor: {
           columns: {
@@ -50,6 +68,7 @@ export async function GET(req: NextRequest) {
             points: true,
             institutionId: true,
             role: true,
+            isCollegeVerified: true,
           },
           with: {
             institution: {
@@ -62,18 +81,17 @@ export async function GET(req: NextRequest) {
           },
         },
       },
-      limit: 60,
+      limit: limit + 1,
     });
 
+    const hasMore = rawNotifications.length > limit;
+    const page = hasMore ? rawNotifications.slice(0, limit) : rawNotifications;
+    const nextCursor = hasMore ? encodeNotificationCursor(page[page.length - 1]) : null;
+
     // Hide the actor (object and raw actorId) for secret crushes and anonymous comments, replies and mentions.
-    let sanitized = rawNotifications.map((n) =>
+    const sanitized = page.map((n) =>
       maskNotificationActor(n, { ...HIDDEN_ACTOR, username: "secret_crush", displayName: "Anonymous Student" })
     );
-
-    // If verified tab is chosen, filter where actor is verified (points >= 150 or admin)
-    if (tab === "verified") {
-      sanitized = sanitized.filter((n) => (n.actor?.points || 0) >= 150 || n.actor?.role === "ADMIN");
-    }
 
     // Count total unread notifications for this user
     const [unreadRow] = await db
@@ -86,6 +104,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       notifications: sanitized,
       unreadCount,
+      nextCursor,
     });
   } catch (error) {
     console.error("GET /api/notifications error:", error);
@@ -154,19 +173,8 @@ export async function DELETE(req: NextRequest) {
 
       // Clearing from a filtered tab only clears that tab, which is what the
       // visible list implies.
-      if (tab === "mentions") {
-        conditions.push(eq(notifications.type, "MENTION"));
-      } else if (tab === "replies") {
-        conditions.push(inArray(notifications.type, ["COMMENT", "ARTICLE_COMMENT", "REPLY", "STORY_REPLY"]));
-      } else if (tab === "reactions") {
-        conditions.push(inArray(notifications.type, ["LIKE", "REPOST", "STORY_LIKE"]));
-      } else if (tab === "crushes") {
-        conditions.push(inArray(notifications.type, ["CRUSH_ALERT", "MATCH"]));
-      } else if (tab === "messages") {
-        conditions.push(eq(notifications.type, "MESSAGE"));
-      } else if (tab === "posts") {
-        conditions.push(eq(notifications.type, "NEW_POST"));
-      }
+      const tabTypes = notificationTabTypes(tab);
+      if (tabTypes) conditions.push(inArray(notifications.type, tabTypes));
 
       await db.delete(notifications).where(and(...conditions));
       return NextResponse.json({ success: true, deleted: "all" });

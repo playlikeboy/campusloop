@@ -527,11 +527,13 @@ export function PostReelsDeck({ initialItems, currentUserId, campusName }: PostR
           post={selectedPostForComments}
           isOpen={Boolean(selectedPostForComments)}
           onClose={() => setSelectedPostForComments(null)}
-          onCommentCountChange={(newCount) => {
+          onCommentCountDelta={(delta) => {
+            // The deck item is the single source of the count; apply the change.
+            const targetId = selectedPostForComments.id;
             setItems((prev) =>
               prev.map((i) =>
-                i.type === "POST" && i.post.id === selectedPostForComments.id
-                  ? { ...i, post: { ...i.post, commentsCount: newCount } }
+                (i.type === "POST" || i.type === "POLL_SPOTLIGHT") && i.post.id === targetId
+                  ? { ...i, post: { ...i.post, commentsCount: Math.max(0, (i.post.commentsCount ?? 0) + delta) } }
                   : i
               )
             );

@@ -1,11 +1,13 @@
 import { and, eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
-import { anonIdentityVault, comments, commentVotes, userProfiles } from "@/db/schema";
+import { anonIdentityVault, comments, commentVotes, posts, userProfiles } from "@/db/schema";
 import { requireProfile } from "@/lib/require-profile";
 import { openSealedIdentity } from "@/lib/anonymity";
 import { cleanNotificationSnippet, createNotification } from "@/lib/notifications";
 import { requireCapability } from "@/lib/trust-server";
+import { isBlockedEitherWay } from "@/lib/blocks";
+import { viewerCanReadPost } from "@/lib/post-visibility";
 
 interface RouteParams {
   params: Promise<{ id: string; commentId: string }>;
@@ -28,8 +30,20 @@ export async function POST(req: Request, { params }: RouteParams) {
       where: and(eq(comments.id, commentId), eq(comments.postId, postId)),
     });
 
-    if (!targetComment || targetComment.status === "DELETED") {
+    if (!targetComment || targetComment.status !== "PUBLISHED") {
       return NextResponse.json({ error: "Comment not found" }, { status: 404 });
+    }
+
+    const parentPost = await db.query.posts.findFirst({
+      where: eq(posts.id, postId),
+      columns: { status: true, communityId: true },
+    });
+    if (!parentPost || parentPost.status !== "PUBLISHED" || !(await viewerCanReadPost(db, parentPost, profile.id))) {
+      return NextResponse.json({ error: "Comment not found" }, { status: 404 });
+    }
+
+    if (targetComment.authorId && (await isBlockedEitherWay(profile.id, targetComment.authorId))) {
+      return NextResponse.json({ error: "You can't react to this comment" }, { status: 403 });
     }
 
     // Check existing vote

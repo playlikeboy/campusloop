@@ -4,6 +4,7 @@ import { findBranchBySlug } from "@/constants";
 import { getDb } from "@/db";
 import { userProfiles } from "@/db/schema";
 import { hexclaveServerApp } from "@/hexclave/server";
+import { containsPattern } from "@/lib/academics/search-pattern";
 
 export const dynamic = "force-dynamic";
 
@@ -33,10 +34,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
     const conditions: SQL[] = [
       eq(userProfiles.status, "ACTIVE"),
       or(
-        ilike(userProfiles.branch, `%${searchTerm}%`),
-        ilike(userProfiles.course, `%${searchTerm}%`),
-        sql`${userProfiles.branch} ILIKE ${`%${slug}%`}`,
-        sql`${userProfiles.course} ILIKE ${`%${slug}%`}`
+        ilike(userProfiles.branch, containsPattern(searchTerm)),
+        ilike(userProfiles.course, containsPattern(searchTerm)),
+        sql`${userProfiles.branch} ILIKE ${containsPattern(slug)}`,
+        sql`${userProfiles.course} ILIKE ${containsPattern(slug)}`
       )!,
     ];
 
@@ -47,9 +48,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
     if (query.trim()) {
       conditions.push(
         or(
-          ilike(userProfiles.displayName, `%${query.trim()}%`),
-          ilike(userProfiles.username, `%${query.trim()}%`),
-          ilike(userProfiles.bio, `%${query.trim()}%`)
+          ilike(userProfiles.displayName, containsPattern(query.trim())),
+          ilike(userProfiles.username, containsPattern(query.trim())),
+          ilike(userProfiles.bio, containsPattern(query.trim()))
         )!
       );
     }

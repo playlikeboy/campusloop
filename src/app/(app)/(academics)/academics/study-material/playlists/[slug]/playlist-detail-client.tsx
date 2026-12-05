@@ -24,6 +24,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { haptics } from "@/lib/haptics";
 import { sounds } from "@/lib/sounds";
 import { cn, initialOf } from "@/lib/utils";
+import { stripEmptyParens } from "@/lib/academics/display";
 
 interface PlaylistItemData {
   id: string;
@@ -461,7 +462,7 @@ export function PlaylistDetailClient({ slugOrId }: { slugOrId: string }) {
                         {currentItem.resource.subjectCode}
                       </span>
                       <span className="text-xs font-bold text-muted-foreground">
-                        {currentItem.resource.subjectName}
+                        {stripEmptyParens(currentItem.resource.subjectName)}
                       </span>
                     </div>
                     <h2 className="text-sm sm:text-base font-bold text-foreground truncate mt-1">

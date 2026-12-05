@@ -43,7 +43,7 @@ export function CampusUnlockMeter({ campus }: { campus: CampusStats }) {
         </p>
       </div>
       <p className="text-sm text-fg-muted">
-        Until then, read confessions from all colleges. Every friend who joins with their college email gets you
+        Until then, read confessions from all colleges. Every friend who signs up with your invite link gets you
         both 50 Loop Points.
       </p>
       <Button asChild className="w-full sm:w-auto">

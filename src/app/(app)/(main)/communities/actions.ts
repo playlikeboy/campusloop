@@ -8,6 +8,7 @@ import { communities, communityMembers, communityWebhooks, posts, userProfiles }
 import { hexclaveServerApp } from "@/hexclave/server";
 import { notifyCommunityJoinApproved, notifyCommunityJoinRequest } from "@/lib/community-notifications";
 import { assertCapability } from "@/lib/trust-server";
+import { adjustCommunityPoints, COMMUNITY_JOIN_POINTS } from "@/lib/social-points";
 
 export interface CreateCommunityInput {
   name: string;
@@ -191,6 +192,11 @@ export async function joinCommunity(communityId: string) {
     await db
       .delete(communityMembers)
       .where(and(eq(communityMembers.communityId, communityId), eq(communityMembers.userId, profile.id)));
+    // An ACTIVE member's join gave the community points; take them back so
+    // leave-and-rejoin cannot farm them.
+    if (existing.status === "ACTIVE") {
+      await adjustCommunityPoints(communityId, -COMMUNITY_JOIN_POINTS);
+    }
 
     revalidatePath(`/communities/${communityId}`);
     revalidatePath("/communities");

@@ -92,14 +92,23 @@ export function FeedQuickComposer({ profile, scope }: { profile: Profile; scope:
         const err = (await res.json().catch(() => ({}))) as { error?: string };
         throw new Error(err.error || "Couldn't post. Try again in a moment.");
       }
-      const serverPost = (await res.json()) as { id: string; createdAt?: string | Date };
+      const serverPost = (await res.json()) as { id: string; createdAt?: string | Date; status?: string };
+      if (serverPost.status === "PENDING_REVIEW") {
+        // Held for review: not in the feed yet, so take the optimistic card back out.
+        revertOptimisticPost(optimisticPost.id);
+        toast.success("Sent for review", { description: "A moderator checks it first. It goes live once approved." });
+        return;
+      }
       confirmOptimisticPost(optimisticPost.id, {
         ...optimisticPost,
         id: serverPost.id,
         createdAt: serverPost.createdAt ? new Date(serverPost.createdAt) : optimisticPost.createdAt,
       });
       trackPostCreate({ content_type: "post", anonymous: false, feature: "quick_composer" });
-      toast.success("Posted");
+      toast.success("Posted", {
+        description: "It's at the top of your feed",
+        action: { label: "View", onClick: () => router.push(`/post/${serverPost.id}`) },
+      });
     } catch (err: unknown) {
       revertOptimisticPost(optimisticPost.id);
       setText(trimmed);

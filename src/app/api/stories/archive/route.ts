@@ -1,4 +1,4 @@
-import { and, desc, eq, lt } from "drizzle-orm";
+import { and, desc, eq, isNull, lt } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { stories, storyHighlights } from "@/db/schema";
@@ -21,7 +21,7 @@ export async function GET(req: Request) {
 
     // Newest slice of the user's stories; `?before=` pages further back
     const userStories = await db.query.stories.findMany({
-      where: and(eq(stories.userId, profile.id), before ? lt(stories.createdAt, before) : undefined),
+      where: and(eq(stories.userId, profile.id), isNull(stories.deletedAt), before ? lt(stories.createdAt, before) : undefined),
       orderBy: [desc(stories.createdAt)],
       limit,
       with: {

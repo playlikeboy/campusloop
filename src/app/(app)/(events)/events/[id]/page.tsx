@@ -1,8 +1,9 @@
 import { and, desc, eq, ne, or, sql } from "drizzle-orm";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { getDb } from "@/db";
 import { eventRegistrations, events } from "@/db/schema";
-import { breadcrumbJsonLd, buildMetadata, eventJsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, buildMetadata, eventJsonLd, ogImageUrl } from "@/lib/seo";
 import { fitDescription, fitTitle } from "@/lib/seo/describe";
 import { JsonLd } from "@/lib/seo/json-ld-script";
 import { EventDetailClient } from "./event-detail-client";
@@ -46,10 +47,16 @@ function shortCollegeName(name: string | null | undefined) {
   return name ? name.split(",")[0].trim() : null;
 }
 
+/** The share image for an event: its banner when it has one, else the /og card. */
+function eventShareImage(event: { title: string; bannerUrl: string | null }): string {
+  return event.bannerUrl?.startsWith("https://") ? event.bannerUrl : ogImageUrl(event.title, "Events");
+}
+
 export async function generateMetadata({ params }: EventPageProps): Promise<Metadata> {
   try {
     const { id } = await params;
     const event = await findEvent(id);
+    // The page body throws the real 404 (notFound below).
     if (!event) return { title: "Event not found", robots: { index: false, follow: false } };
 
     const key = event.slug || event.id;
@@ -67,7 +74,8 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
       title: fitTitle(event.title),
       description,
       path: `/e/${key}`,
-      image: event.bannerUrl?.startsWith("https://") ? event.bannerUrl : undefined,
+      // The event's own banner, else a generated share card with its title.
+      image: eventShareImage(event),
       keywords: [event.title, event.clubName, event.institution?.name ?? "college event"].filter(Boolean),
       noindex: !isPublicEvent(event),
     });
@@ -150,8 +158,18 @@ export default async function EventPage({ params }: EventPageProps) {
   let initialEvent: unknown;
   let initialRelated: unknown[] | undefined;
 
+  // Unknown ids and slugs are real 404s. A lookup that fails (database
+  // hiccup) still renders the page, which retries through the API.
+  let event: EventRow | undefined;
+  let lookupFailed = false;
   try {
-    const event = await findEvent(id);
+    event = await findEvent(id);
+  } catch {
+    lookupFailed = true;
+  }
+  if (!event && !lookupFailed) notFound();
+
+  try {
     if (event && isPublicEvent(event)) {
       const [payload, related] = await Promise.all([publicEventPayload(event), publicRelatedEvents(event)]);
       // JSON round trip so the client gets exactly what the API would send (dates as strings).

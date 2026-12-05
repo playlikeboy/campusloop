@@ -1,12 +1,12 @@
-const CACHE_NAME = "campusloop-shell-v10";
+// Bumping the version deletes every older cache on activate. v10 and earlier
+// cached signed-in HTML and /api responses; v11 drops them all.
+const CACHE_NAME = "campusloop-shell-v11";
+const OFFLINE_URL = "/offline";
+// Only public, session-free files. Never a signed-in page or an API response:
+// on a shared phone those would show one student's feed, chats or profile to
+// the next person.
 const STATIC_SHELL = [
-  "/",
-  "/feeds",
-  "/chat",
-  "/discover",
-  "/colleges",
-  "/communities",
-  "/notifications",
+  OFFLINE_URL,
   "/manifest.json",
   "/favicon.svg",
   "/logo.png",
@@ -14,15 +14,23 @@ const STATIC_SHELL = [
   "/icons/icon-512x512.png",
 ];
 
-// Install: Pre-cache core shell
+async function precacheShell() {
+  const cache = await caches.open(CACHE_NAME);
+  await cache.addAll(STATIC_SHELL).catch((err) => {
+    console.warn("PWA: Pre-caching some assets failed:", err);
+  });
+}
+
+/** Drops every cache, then restores the public shell. Used on sign-out. */
+async function clearAllCaches() {
+  const keys = await caches.keys();
+  await Promise.all(keys.map((key) => caches.delete(key)));
+  await precacheShell();
+}
+
+// Install: Pre-cache the public shell and the offline page
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(STATIC_SHELL).catch((err) => {
-        console.warn("PWA: Pre-caching some assets failed:", err);
-      });
-    })
-  );
+  event.waitUntil(precacheShell());
   self.skipWaiting();
 });
 
@@ -31,26 +39,35 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => {
-        return Promise.all(
-          keys.map((key) => {
-            if (key !== CACHE_NAME) {
-              return caches.delete(key);
-            }
-          })
-        );
-      })
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
 
-// Fetch: High-Performance Caching Strategy
+// A page can ask for an explicit wipe, e.g. after signing out in-app.
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "campusloop:clear-cache") event.waitUntil(clearAllCaches());
+});
+
+// Fetch: cache public static files only
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
   // Skip non-GET requests and Hexclave auth handlers
   if (request.method !== "GET" || url.pathname.startsWith("/handler/")) {
+    return;
+  }
+
+  // Signing out: wipe the caches (the /logout response also sends
+  // Clear-Site-Data: "cache" for the HTTP cache).
+  if (url.origin === self.location.origin && url.pathname === "/logout") {
+    event.waitUntil(clearAllCaches());
+    return;
+  }
+
+  // API responses are per-session data: never cached here, always the network.
+  if (url.origin === self.location.origin && url.pathname.startsWith("/api/")) {
     return;
   }
 
@@ -84,57 +101,20 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 2. Read-Only API Endpoints: Network-first with Cache Fallback (Stale-While-Revalidate)
-  if (
-    url.pathname.startsWith("/api/colleges") ||
-    url.pathname.startsWith("/api/communities") ||
-    url.pathname.startsWith("/api/feed") ||
-    url.pathname.startsWith("/api/profile/") ||
-    url.pathname.startsWith("/api/dating/profiles")
-  ) {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.status === 200) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return response;
-        })
-        .catch(() => {
-          return caches.match(request).then((cached) => {
-            if (cached) return cached;
-            return new Response(JSON.stringify({ error: "Offline", offline: true }), {
-              headers: { "Content-Type": "application/json", "Retry-After": "5" },
-              status: 503,
-              statusText: "Offline",
-            });
-          });
-        })
-    );
-    return;
-  }
-
-  // 3. Navigation / HTML Pages: Network-first with Dedicated App-Shell Fallback
+  // 2. Navigation / HTML pages: network only, never stored. When the network
+  // fails, show the precached offline page.
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.status === 200) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return response;
-        })
-        .catch(async () => {
-          const cached = await caches.match(request);
-          if (cached) return cached;
-
-          // Main Student App isolated shell
-          const appShell = await caches.match("/feeds");
-          if (appShell) return appShell;
-          return caches.match("/");
-        })
+      fetch(request).catch(async () => {
+        const offline = await caches.match(OFFLINE_URL);
+        return (
+          offline ||
+          new Response("You're offline. Check your connection and try again.", {
+            status: 503,
+            headers: { "Content-Type": "text/plain; charset=utf-8" },
+          })
+        );
+      })
     );
   }
 });

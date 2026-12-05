@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { userProfiles } from "@/db/schema";
 import { followUser, getFollowCounts, unfollowUser } from "@/lib/follows";
+import { isBlockedEitherWay } from "@/lib/blocks";
 import { createNotification } from "@/lib/notifications";
 import { getCachedAuthUser } from "@/lib/server-cache";
 
@@ -63,6 +64,10 @@ export async function POST(_request: Request, { params }: RouteContext) {
     if (!resolved.ok) return resolved.response;
 
     const { viewer, target } = resolved;
+
+    if (await isBlockedEitherWay(viewer.id, target.id)) {
+      return NextResponse.json({ error: "You can't follow this person" }, { status: 403 });
+    }
 
     const result = await followUser(viewer.id, target.id);
 

@@ -14,6 +14,8 @@ export const stories = pgTable(
     backgroundColor: text("background_color"),
     createdAt,
     expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
+    /** Set when the owner or staff deletes the story; deleted stories are hidden everywhere. */
+    deletedAt: timestamp("deleted_at", { withTimezone: true, mode: "date" }),
   },
   (table) => [
     index("stories_user_idx").on(table.userId),

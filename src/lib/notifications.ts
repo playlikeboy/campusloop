@@ -1,7 +1,8 @@
-import { inArray, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import { getDb } from "@/db";
-import { notifications, userProfiles } from "@/db/schema";
+import { blocks, notifications, userProfiles } from "@/db/schema";
 import { runInBackground } from "@/lib/background";
+import { isBlockedEitherWay } from "@/lib/blocks";
 import { dmKindForNotification, sendTelegramDmAlert } from "@/lib/telegram/dm-alerts";
 import {
   channelForType,
@@ -73,6 +74,38 @@ export interface CreateNotificationParams {
  */
 const SELF_ADDRESSED_TYPES = new Set<NotificationType>(["MILESTONE", "EVENT_REMINDER"]);
 
+/**
+ * Types a student can trigger repeatedly by toggling (like/unlike, follow/
+ * unfollow). A second notification for the same actor, recipient, type and
+ * target inside {@link NOTIFICATION_DEDUPE_WINDOW_MS} is dropped, so toggling
+ * cannot spam someone's phone.
+ */
+export const DEDUPED_NOTIFICATION_TYPES = new Set<string>(["LIKE", "FOLLOW", "FRIEND", "STORY_LIKE", "REPOST"]);
+
+export const NOTIFICATION_DEDUPE_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+/** True when an identical toggle-type notification already went out in the dedupe window. */
+async function recentDuplicateExists(params: CreateNotificationParams): Promise<boolean> {
+  if (!DEDUPED_NOTIFICATION_TYPES.has(params.type)) return false;
+  try {
+    const since = new Date(Date.now() - NOTIFICATION_DEDUPE_WINDOW_MS);
+    const existing = await getDb().query.notifications.findFirst({
+      where: and(
+        eq(notifications.userId, params.userId),
+        eq(notifications.actorId, params.actorId),
+        eq(notifications.type, params.type),
+        params.referenceId ? eq(notifications.referenceId, params.referenceId) : isNull(notifications.referenceId),
+        gt(notifications.createdAt, since)
+      ),
+      columns: { id: true },
+    });
+    return Boolean(existing);
+  } catch (error) {
+    console.warn("Notification dedupe check failed:", error);
+    return false;
+  }
+}
+
 /** Types that should buzz a phone immediately rather than ride the normal queue. */
 const HIGH_URGENCY_TYPES = new Set<NotificationType>(["MATCH", "MESSAGE", "EVENT_REMINDER"]);
 
@@ -121,6 +154,13 @@ export async function createNotification(input: CreateNotificationParams): Promi
   if (params.userId === params.actorId && !SELF_ADDRESSED_TYPES.has(params.type)) {
     return false;
   }
+
+  // A block in either direction silences every notification between the two.
+  if (params.userId !== params.actorId && (await isBlockedEitherWay(params.userId, params.actorId))) {
+    return false;
+  }
+
+  if (await recentDuplicateExists(params)) return false;
 
   const allowed = await isNotificationAllowed({
     userId: params.userId,
@@ -205,14 +245,28 @@ export async function createNotificationsForMany({
     // Types without a channel (event reminders, community approvals) have no
     // switch to turn off, so every recipient gets them — the same rule
     // `createNotification` applies. Returning early here used to drop them all.
-    const allowed = channel ? await filterAllowedRecipients({ recipientIds: unique, actorId, channel }) : unique;
+    const db = getDb();
+    // Nobody hears from someone they blocked, or who blocked them.
+    const blockRows = await db
+      .select({ blockerId: blocks.blockerId, blockedUserId: blocks.blockedUserId })
+      .from(blocks)
+      .where(
+        or(
+          and(eq(blocks.blockerId, actorId), inArray(blocks.blockedUserId, unique)),
+          and(eq(blocks.blockedUserId, actorId), inArray(blocks.blockerId, unique))
+        )
+      );
+    const blockedIds = new Set(blockRows.map((row) => (row.blockerId === actorId ? row.blockedUserId : row.blockerId)));
+    const unblocked = unique.filter((id) => !blockedIds.has(id));
+    if (unblocked.length === 0) return 0;
+
+    const allowed = channel ? await filterAllowedRecipients({ recipientIds: unblocked, actorId, channel }) : unblocked;
     // A viral account should not be able to turn one post into an unbounded
     // write amplification; the newest followers past the cap simply see the
     // post in their feed instead of on their lock screen.
     const audience = allowed.slice(0, maxRecipients);
     if (audience.length === 0) return 0;
 
-    const db = getDb();
     const snippet = previewText ? cleanNotificationSnippet(previewText) : null;
 
     await db.insert(notifications).values(

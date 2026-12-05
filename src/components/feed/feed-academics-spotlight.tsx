@@ -6,6 +6,7 @@ import useSWR from "swr";
 import { FeedSpotlightHeader } from "@/components/feed/feed-spotlight-header";
 import { fetcher } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { stripEmptyParens } from "@/lib/academics/display";
 
 interface AcademicItem {
   id: string;
@@ -62,10 +63,10 @@ export function FeedAcademicsSpotlight({ className }: { className?: string }) {
 
                 <div className="mt-2.5">
                   <p className="line-clamp-2 text-sm font-semibold leading-snug text-fg group-hover:text-brand-text transition-ui">
-                    {res.title}
+                    {stripEmptyParens(res.title)}
                   </p>
                   <p className="mt-1 truncate text-xs font-medium text-muted-foreground">
-                    {res.subjectName} ({res.subjectCode})
+                    {stripEmptyParens(res.subjectName)} ({res.subjectCode})
                   </p>
                 </div>
               </div>

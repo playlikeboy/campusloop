@@ -22,6 +22,8 @@ import { bumpPostStat } from "@/lib/recommendations/engagement-stats";
 import { MAX_COMMENT_CHARS } from "@/constants/feed";
 import { viewerCanReadPost } from "@/lib/post-visibility";
 import { requireCapability } from "@/lib/trust-server";
+import { isBlockedEitherWay } from "@/lib/blocks";
+import { canSeePostThread, isAllowedUploadUrl, isStaffRole, replyToUserIdIsValid } from "@/lib/post-rules";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -42,23 +44,36 @@ export async function GET(req: Request, { params }: RouteParams) {
 
     // Optional user authentication for personalized like hydration
     let currentProfileId: string | null = null;
+    let currentRole: string | null = null;
     try {
       const user = await getCachedAuthUser();
       if (user) {
         const profile = await db.query.userProfiles.findFirst({
           where: eq(userProfiles.userId, user.id),
-          columns: { id: true },
+          columns: { id: true, role: true },
         });
         currentProfileId = profile?.id ?? null;
+        currentRole = profile?.role ?? null;
       }
     } catch {
       // Unauthenticated viewers are supported
     }
 
-    // Comments of a private-community post are members-only, like the post itself.
-    const parentPost = await db.query.posts.findFirst({ where: eq(posts.id, id), columns: { communityId: true } });
-    if (parentPost && !(await viewerCanReadPost(db, parentPost, currentProfileId))) {
-      return NextResponse.json({ error: "Post not found" }, { status: 404 });
+    // A deleted, hidden or held post has no public thread: only its author and
+    // staff see the comments. Comments of a private-community post are
+    // members-only, like the post itself.
+    const parentPost = await db.query.posts.findFirst({
+      where: eq(posts.id, id),
+      columns: { communityId: true, status: true, authorId: true },
+    });
+    if (parentPost) {
+      const viewer = currentProfileId ? { id: currentProfileId, role: currentRole } : null;
+      if (!canSeePostThread(parentPost, viewer)) {
+        return NextResponse.json({ error: "Post not found" }, { status: 404 });
+      }
+      if (!isStaffRole(currentRole) && !(await viewerCanReadPost(db, parentPost, currentProfileId))) {
+        return NextResponse.json({ error: "Post not found" }, { status: 404 });
+      }
     }
 
     const commentConditions = [eq(comments.postId, id), eq(comments.status, "PUBLISHED")];
@@ -209,8 +224,11 @@ export async function POST(req: Request, { params }: RouteParams) {
       imageUrl?: string;
     };
 
-    if (!body || body.trim().length === 0) {
+    if (typeof body !== "string" || body.trim().length === 0) {
       return NextResponse.json({ error: "Comment cannot be empty" }, { status: 400 });
+    }
+    if (imageUrl !== undefined && imageUrl !== null && imageUrl !== "" && !isAllowedUploadUrl(imageUrl)) {
+      return NextResponse.json({ error: "Images must be uploaded through CampusLoop." }, { status: 400 });
     }
     if (body.trim().length > MAX_COMMENT_CHARS) {
       return NextResponse.json(
@@ -317,8 +335,19 @@ export async function POST(req: Request, { params }: RouteParams) {
       return NextResponse.json({ error: "Post is not available for commenting" }, { status: 400 });
     }
 
+    // Private-community posts take comments from members only, like reading them.
+    if (!(await viewerCanReadPost(db, targetPost, profile.id))) {
+      return NextResponse.json({ error: "Post not found" }, { status: 404 });
+    }
+
+    // No commenting on the post of someone you blocked or who blocked you.
+    if (targetPost.authorId && (await isBlockedEitherWay(profile.id, targetPost.authorId))) {
+      return NextResponse.json({ error: "You can't comment on this post" }, { status: 403 });
+    }
+
+    let parentComment: typeof comments.$inferSelect | null | undefined = null;
     if (parentId) {
-      const parentComment = await db.query.comments.findFirst({
+      parentComment = await db.query.comments.findFirst({
         where: eq(comments.id, parentId),
       });
 
@@ -333,6 +362,16 @@ export async function POST(req: Request, { params }: RouteParams) {
       if (parentComment.status === "DELETED") {
         return NextResponse.json({ error: "Cannot reply to a deleted comment" }, { status: 400 });
       }
+
+      if (parentComment.authorId && (await isBlockedEitherWay(profile.id, parentComment.authorId))) {
+        return NextResponse.json({ error: "You can't reply to this comment" }, { status: 403 });
+      }
+    }
+
+    // replyToUserId names whose comment this answers; it must be the parent's
+    // (named) author, never an arbitrary student to ping.
+    if (!replyToUserIdIsValid(replyToUserId, parentComment)) {
+      return NextResponse.json({ error: "Invalid reply target" }, { status: 400 });
     }
 
     // Direct sequential insert (no nested db.transaction which breaks in Neon HTTP driver)
@@ -344,8 +383,8 @@ export async function POST(req: Request, { params }: RouteParams) {
         authorId: anonymous ? null : profile.id,
         pseudonym: anonHandle,
         parentId: parentId || null,
-        replyToUserId: replyToUserId || null,
-        imageUrl: imageUrl || null,
+        replyToUserId: typeof replyToUserId === "string" && replyToUserId ? replyToUserId : null,
+        imageUrl: isAllowedUploadUrl(imageUrl) ? imageUrl : null,
         body: body.trim(),
         isAnonymous: anonymous,
         status: safety.status,
@@ -402,74 +441,71 @@ export async function POST(req: Request, { params }: RouteParams) {
       "streak activity"
     );
 
-    // Trigger in-app notifications safely without blocking the comment response
-    try {
-      const snippet = cleanNotificationSnippet(body);
+    // Trigger in-app notifications safely without blocking the comment response.
+    // A comment held for review is not visible yet, so nobody is pinged about it.
+    if (safety.status === "PUBLISHED") {
+      try {
+        const snippet = cleanNotificationSnippet(body);
 
-      if (parentId) {
-        const parentComment = await db.query.comments.findFirst({
-          where: eq(comments.id, parentId),
-        });
-        let parentAuthorId = parentComment?.authorId;
-        if (!parentAuthorId && parentComment?.isAnonymous && parentComment?.pseudonym) {
-          const vault = await db.query.anonIdentityVault.findFirst({
-            where: eq(anonIdentityVault.handle, parentComment.pseudonym),
-          });
-          if (vault?.sealedIdentity) {
-            try {
-              parentAuthorId = openSealedIdentity(vault.sealedIdentity);
-            } catch {}
+        if (parentId) {
+          let parentAuthorId = parentComment?.authorId;
+          if (!parentAuthorId && parentComment?.isAnonymous && parentComment?.pseudonym) {
+            const vault = await db.query.anonIdentityVault.findFirst({
+              where: eq(anonIdentityVault.handle, parentComment.pseudonym),
+            });
+            if (vault?.sealedIdentity) {
+              try {
+                parentAuthorId = openSealedIdentity(vault.sealedIdentity);
+              } catch {}
+            }
+          }
+          if (parentAuthorId && parentAuthorId !== profile.id) {
+            await createNotification({
+              userId: parentAuthorId,
+              type: "REPLY",
+              actorId: profile.id,
+              referenceId: id,
+              previewText: snippet,
+              anonymous,
+            });
+          }
+        } else {
+          let postAuthorId = targetPost?.authorId;
+          if (!postAuthorId && targetPost?.isAnonymous && targetPost?.pseudonym) {
+            const vault = await db.query.anonIdentityVault.findFirst({
+              where: eq(anonIdentityVault.handle, targetPost.pseudonym),
+            });
+            if (vault?.sealedIdentity) {
+              try {
+                postAuthorId = openSealedIdentity(vault.sealedIdentity);
+              } catch {}
+            }
+          }
+          if (postAuthorId && postAuthorId !== profile.id) {
+            await createNotification({
+              userId: postAuthorId,
+              type: "COMMENT",
+              actorId: profile.id,
+              referenceId: id,
+              previewText: snippet,
+              anonymous,
+            });
           }
         }
-        if (parentAuthorId && parentAuthorId !== profile.id) {
-          await createNotification({
-            userId: parentAuthorId,
-            type: "REPLY",
+
+        // Also trigger @mention notifications from comment body
+        runInBackground(
+          notifyMentions({
+            text: body,
             actorId: profile.id,
             referenceId: id,
-            previewText: snippet,
             anonymous,
-          });
-        }
-      } else {
-        const targetPost = await db.query.posts.findFirst({
-          where: eq(posts.id, id),
-        });
-        let postAuthorId = targetPost?.authorId;
-        if (!postAuthorId && targetPost?.isAnonymous && targetPost?.pseudonym) {
-          const vault = await db.query.anonIdentityVault.findFirst({
-            where: eq(anonIdentityVault.handle, targetPost.pseudonym),
-          });
-          if (vault?.sealedIdentity) {
-            try {
-              postAuthorId = openSealedIdentity(vault.sealedIdentity);
-            } catch {}
-          }
-        }
-        if (postAuthorId && postAuthorId !== profile.id) {
-          await createNotification({
-            userId: postAuthorId,
-            type: "COMMENT",
-            actorId: profile.id,
-            referenceId: id,
-            previewText: snippet,
-            anonymous,
-          });
-        }
+          }),
+          "comment mention notifications"
+        );
+      } catch (notifErr) {
+        console.warn("Notification insert warning:", notifErr);
       }
-
-      // Also trigger @mention notifications from comment body
-      runInBackground(
-        notifyMentions({
-          text: body,
-          actorId: profile.id,
-          referenceId: id,
-          anonymous,
-        }),
-        "comment mention notifications"
-      );
-    } catch (notifErr) {
-      console.warn("Notification insert warning:", notifErr);
     }
 
     const hydratedResponse = {

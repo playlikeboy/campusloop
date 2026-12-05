@@ -12,22 +12,33 @@ export const revalidate = 3600;
  * from "@/lib/seo", add its path prefix here too.
  */
 /**
- * AI search engines and "fetch this link for the user" agents. They may read every
- * public page (same private paths blocked as for everyone). Training crawlers
- * (GPTBot, ClaudeBot, CCBot, Google-Extended) are not listed and stay blocked by the
- * Cloudflare managed rules.
+ * AI policy, one rule for everyone:
+ * - AI search engines and "fetch this link for the user" agents (OAI-SearchBot,
+ *   ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot, ...) are treated
+ *   like any search engine: they follow the `*` group, so they may read public
+ *   pages and never the private paths. They get no group of their own, because
+ *   a named group replaces the `*` group for that crawler.
+ * - Crawlers that collect pages to train models are blocked everywhere.
+ *
+ * Cloudflare's "Managed robots.txt" prepends its own block to this file in
+ * production (a second `User-agent: *` group plus Disallow: / for the AI user
+ * agents above). That contradicts this policy and should be turned off in the
+ * dashboard; this file is then the whole robots.txt.
  */
-const AI_READERS = [
-  "OAI-SearchBot",
-  "ChatGPT-User",
-  "Claude-SearchBot",
-  "Claude-User",
-  "PerplexityBot",
-  "Perplexity-User",
-  "MistralAI-User",
-  "Google-Agent",
-  "DuckAssistBot",
-  "Applebot",
+const AI_TRAINING_CRAWLERS = [
+  "GPTBot",
+  "ClaudeBot",
+  "anthropic-ai",
+  "CCBot",
+  "Google-Extended",
+  "Applebot-Extended",
+  "Bytespider",
+  "meta-externalagent",
+  "Amazonbot",
+  "cohere-ai",
+  "MistralAI-Training",
+  "Diffbot",
+  "omgili",
 ];
 
 const PRIVATE_PATHS = [
@@ -71,9 +82,9 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       { userAgent: "*", disallow: PRIVATE_PATHS },
-      { userAgent: AI_READERS, allow: "/", disallow: PRIVATE_PATHS },
+      { userAgent: AI_TRAINING_CRAWLERS, disallow: "/" },
     ],
+    // No `host`: it is a Yandex-only directive that other parsers flag as invalid.
     sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
   };
 }

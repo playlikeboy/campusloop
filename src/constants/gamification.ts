@@ -26,7 +26,7 @@ export const LP_ACTION_REWARDS = {
   STORY_LIKE_RECEIVED: 1,
 
   // Academic Study Vault
-  UPLOAD_ACADEMIC_NOTE: 30,
+  UPLOAD_ACADEMIC_NOTE: 20,
   CREATE_STUDY_PLAYLIST: 20,
   ACADEMIC_NOTE_DOWNLOADED: 5, // Rewarded to uploader when peer downloads
   ACADEMIC_VOTE_RECEIVED: 2,
@@ -44,6 +44,8 @@ export const LP_ACTION_REWARDS = {
   REFERRAL_SIGNUP: 50,
   /** Paid to the friend who joined through an invite link, on top of the inviter's reward. */
   REFERRAL_WELCOME: 50,
+  /** Paid to the inviter when the friend they invited later verifies as a student. */
+  REFERRAL_VERIFIED_BONUS: 50,
   CAMPUS_AMBASSADOR_MILESTONE: 100,
 } as const;
 

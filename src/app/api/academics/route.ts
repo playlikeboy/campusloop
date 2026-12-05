@@ -1,9 +1,11 @@
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
-import { academicResources, userProfiles } from "@/db/schema";
+import { academicResources } from "@/db/schema";
 import { requireProfile } from "@/lib/require-profile";
 import { validateResourceUrl } from "@/lib/academics/pdf-validator";
+import { containsPattern, escapeLike } from "@/lib/academics/search-pattern";
+import { rewardAcademicUpload } from "@/lib/academics/upload-reward";
 import { runInBackground } from "@/lib/background";
 import { indexAcademicResourceVector } from "@/lib/qdrant/indexer";
 import {
@@ -84,7 +86,7 @@ export async function GET(req: Request) {
     // Search query with multi-term keyword matching & exact subject code boost
     const rawClean = searchQuery?.trim() || "";
     if (rawClean) {
-      const q = `%${rawClean}%`;
+      const q = containsPattern(rawClean);
       const words = rawClean
         .split(/\s+/)
         .map((w) => w.trim())
@@ -92,7 +94,7 @@ export async function GET(req: Request) {
 
       if (words.length > 1) {
         const wordConditions = words.map((w) => {
-          const wLike = `%${w}%`;
+          const wLike = containsPattern(w);
           return or(
             ilike(academicResources.title, wLike),
             ilike(academicResources.subjectCode, wLike),
@@ -127,9 +129,9 @@ export async function GET(req: Request) {
     if ((sort === "relevance" || !sort) && rawClean) {
       const relevanceScore = sql<number>`(CASE
         WHEN LOWER(${academicResources.subjectCode}) = LOWER(${rawClean}) THEN 100
-        WHEN LOWER(${academicResources.subjectCode}) LIKE LOWER(${`${rawClean}%`}) THEN 80
-        WHEN LOWER(${academicResources.title}) ILIKE ${`%${rawClean}%`} THEN 50
-        WHEN LOWER(${academicResources.subjectName}) ILIKE ${`%${rawClean}%`} THEN 40
+        WHEN LOWER(${academicResources.subjectCode}) LIKE LOWER(${`${escapeLike(rawClean)}%`}) THEN 80
+        WHEN LOWER(${academicResources.title}) ILIKE ${containsPattern(rawClean)} THEN 50
+        WHEN LOWER(${academicResources.subjectName}) ILIKE ${containsPattern(rawClean)} THEN 40
         ELSE 10
       END + (${academicResources.upvotesCount} * 0.5) + (CASE WHEN ${academicResources.isVerified} THEN 15 ELSE 0 END))`;
       orderByClause = [
@@ -428,13 +430,14 @@ export async function POST(req: Request) {
       institutionId: created.institutionId,
     });
 
-    // Reward uploader with Loop Points (LP) and record streak for verified academic contribution
+    // Reward the uploader through awardPoints, for at most
+    // ACADEMIC_UPLOAD_DAILY_REWARD_CAP uploads in any 24 hours.
+    let pointsAwarded = 0;
     try {
-      await db
-        .update(userProfiles)
-        .set({ points: sql`${userProfiles.points} + 20` })
-        .where(eq(userProfiles.id, profile.id));
-    } catch {}
+      pointsAwarded = (await rewardAcademicUpload(created)).credited;
+    } catch (error) {
+      console.error("[academics] upload reward failed:", error);
+    }
 
     runInBackground(
       recordStreakActivity({
@@ -472,6 +475,7 @@ export async function POST(req: Request) {
           points: profile.points,
         },
       },
+      pointsAwarded,
     });
   } catch (error) {
     console.error("Error creating academic resource:", error);

@@ -1,5 +1,5 @@
 import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
-import { desc, eq, gt } from "drizzle-orm";
+import { and, desc, eq, gt, isNull } from "drizzle-orm";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getDb } from "@/db";
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { id } = await params;
   const db = getDb();
   const story = await db.query.stories.findFirst({
-    where: eq(stories.id, id),
+    where: and(eq(stories.id, id), isNull(stories.deletedAt)),
     with: { user: { columns: PUBLIC_PROFILE_COLUMNS } },
   });
   // Stories are private and last 24 hours: never indexed.
@@ -37,7 +37,7 @@ export default async function StoryPage({ params }: PageProps) {
 
   // Fetch story details with user and likes
   const rawStory = await db.query.stories.findFirst({
-    where: eq(stories.id, id),
+    where: and(eq(stories.id, id), isNull(stories.deletedAt)),
     with: {
       user: {
         columns: PUBLIC_PROFILE_COLUMNS,
@@ -55,7 +55,7 @@ export default async function StoryPage({ params }: PageProps) {
 
   // Fetch all active story IDs for prev/next navigation
   const allStories = await db.query.stories.findMany({
-    where: gt(stories.expiresAt, new Date()),
+    where: and(gt(stories.expiresAt, new Date()), isNull(stories.deletedAt)),
     orderBy: [desc(stories.createdAt)],
     columns: { id: true },
   });

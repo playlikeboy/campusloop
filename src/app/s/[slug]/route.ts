@@ -1,7 +1,8 @@
 import { eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
-import { linkClicks, shortLinks } from "@/db/schema";
+import { linkClicks, shortLinks, userProfiles } from "@/db/schema";
+import { cleanInviteCode, REF_COOKIE } from "@/lib/referrals/invite";
 
 export const dynamic = "force-dynamic";
 
@@ -112,13 +113,27 @@ export async function GET(req: Request, props: { params: Promise<{ slug: string 
 
     const redirectResponse = NextResponse.redirect(targetUrl, { status: 302 });
 
-    // Also attach referral attribution cookie
-    redirectResponse.cookies.set("campusloop_ref", cleanSlug, {
-      maxAge: 30 * 24 * 60 * 60,
-      path: "/",
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-    });
+    // Referral attribution: onboarding reads this cookie as a username and
+    // credits that member, so it must hold the link owner's username, never
+    // the slug. Links without an owner (or owned by an admin account that
+    // is not a member profile) set nothing.
+    const ownerUsername = link.createdBy
+      ? (
+          await db.query.userProfiles.findFirst({
+            where: eq(userProfiles.id, link.createdBy),
+            columns: { username: true },
+          })
+        )?.username
+      : null;
+    const ref = cleanInviteCode(ownerUsername);
+    if (ref) {
+      redirectResponse.cookies.set(REF_COOKIE, ref, {
+        maxAge: 30 * 24 * 60 * 60,
+        path: "/",
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+      });
+    }
 
     return redirectResponse;
   } catch (err) {

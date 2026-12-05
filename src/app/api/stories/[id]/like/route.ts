@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { stories, storyLikes } from "@/db/schema";
@@ -6,6 +6,7 @@ import { requireProfile } from "@/lib/require-profile";
 import { runInBackground } from "@/lib/background";
 import { createNotification } from "@/lib/notifications";
 import { requireCapability } from "@/lib/trust-server";
+import { isBlockedEitherWay } from "@/lib/blocks";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,7 @@ export async function POST(req: Request, { params }: RouteParams) {
       where: eq(stories.id, id),
     });
 
-    if (!targetStory) {
+    if (!targetStory || targetStory.deletedAt) {
       return NextResponse.json({ error: "Story not found" }, { status: 404 });
     }
 
@@ -42,15 +43,18 @@ export async function POST(req: Request, { params }: RouteParams) {
       await db.delete(storyLikes).where(eq(storyLikes.id, existingLike.id));
       liked = false;
     } else {
+      if (await isBlockedEitherWay(profile.id, targetStory.userId)) {
+        return NextResponse.json({ error: "You can't like this story" }, { status: 403 });
+      }
       await db.insert(storyLikes).values({
         storyId: id,
         userId: profile.id,
       });
       liked = true;
 
-      // The notifications tab has always rendered STORY_LIKE, but nothing ever
-      // created one — liking a vibe was silent. Only on the like, never the
-      // unlike, so toggling a heart cannot be used to spam someone.
+      // Sent on the like, never the unlike. A like after an unlike would
+      // notify again, so createNotification drops a repeat STORY_LIKE from the
+      // same person for the same story within 24 hours.
       runInBackground(
         createNotification({
           userId: targetStory.userId,
@@ -63,11 +67,12 @@ export async function POST(req: Request, { params }: RouteParams) {
       );
     }
 
-    const allLikes = await db.query.storyLikes.findMany({
-      where: eq(storyLikes.storyId, id),
-    });
+    const [likeAgg] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(storyLikes)
+      .where(eq(storyLikes.storyId, id));
 
-    return NextResponse.json({ success: true, liked, likesCount: allLikes.length });
+    return NextResponse.json({ success: true, liked, likesCount: Number(likeAgg?.count) || 0 });
   } catch (error) {
     console.error("Error liking story:", error);
     return NextResponse.json({ error: "Failed to like story" }, { status: 500 });

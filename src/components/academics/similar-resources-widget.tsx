@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetcher } from "@/lib/api";
 import { getAvatarUrl } from "@/lib/utils";
+import { stripEmptyParens } from "@/lib/academics/display";
 
 interface SimilarResourcesWidgetProps {
   resourceId: string;
@@ -119,7 +120,7 @@ export function SimilarResourcesWidget({ resourceId, subjectCode }: SimilarResou
                   </div>
 
                   <h4 className="mt-1.5 text-[14px] sm:text-[15px] font-extrabold leading-snug tracking-tight text-foreground line-clamp-2 group-hover:text-primary transition-colors">
-                    {item.title}
+                    {stripEmptyParens(item.title)}
                   </h4>
 
                   <div className="mt-1.5 flex items-center gap-1.5 flex-wrap text-xs text-muted-foreground">

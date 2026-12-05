@@ -1,5 +1,5 @@
 import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { stories, storyHighlights } from "@/db/schema";
@@ -32,7 +32,7 @@ export async function GET(req: Request, { params }: RouteParams) {
 
     if (storyIds.length > 0) {
       const rawStories = await db.query.stories.findMany({
-        where: inArray(stories.id, storyIds),
+        where: and(inArray(stories.id, storyIds), isNull(stories.deletedAt)),
         with: {
           user: { columns: PUBLIC_PROFILE_COLUMNS },
           likes: true,

@@ -1,4 +1,4 @@
-import { index, integer, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
+import { index, integer, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core";
 import { createdAt, id, updatedAt } from "./common";
 import { userProfiles } from "./users";
 
@@ -40,6 +40,32 @@ export const linkClicks = pgTable(
     index("link_clicks_short_link_idx").on(table.shortLinkId),
     index("link_clicks_ref_code_idx").on(table.refCode),
     index("link_clicks_created_at_idx").on(table.createdAt),
+  ]
+);
+
+/**
+ * One row per credited invite event (drizzle/manual/0024_referral_credits.sql).
+ * kind = 'JOIN' when the invited member finishes onboarding, 'VERIFIED' when
+ * they later verify. The unique (invited_id, kind) index is what makes each
+ * credit happen at most once; see src/lib/referrals/credit.ts.
+ */
+export const referralCredits = pgTable(
+  "referral_credits",
+  {
+    id: id(),
+    inviterId: text("inviter_id")
+      .notNull()
+      .references(() => userProfiles.id, { onDelete: "cascade" }),
+    invitedId: text("invited_id")
+      .notNull()
+      .references(() => userProfiles.id, { onDelete: "cascade" }),
+    kind: text("kind").$type<"JOIN" | "VERIFIED">().notNull(),
+    points: integer("points").default(0).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("referral_credits_invited_kind_idx").on(table.invitedId, table.kind),
+    index("referral_credits_inviter_created_idx").on(table.inviterId, table.createdAt),
   ]
 );
 

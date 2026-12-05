@@ -2,6 +2,7 @@ import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { academicPlaylistItems, academicPlaylists, institutions, userProfiles } from "@/db/schema";
+import { containsPattern } from "@/lib/academics/search-pattern";
 import { requireProfile } from "@/lib/require-profile";
 import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
 import { requireCapability } from "@/lib/trust-server";
@@ -67,7 +68,7 @@ export async function GET(req: Request) {
     }
 
     if (searchQuery && searchQuery.trim()) {
-      const q = `%${searchQuery.trim()}%`;
+      const q = containsPattern(searchQuery.trim());
       conditions.push(
         or(
           ilike(academicPlaylists.title, q),

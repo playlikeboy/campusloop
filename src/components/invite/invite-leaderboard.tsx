@@ -39,11 +39,12 @@ export function InviteLeaderboard() {
       <header className="space-y-1">
         <h1 className="text-2xl text-fg">Top inviters</h1>
         <p className="text-sm text-fg-muted">
-          Students who brought the most friends. An invite counts when your friend joins with a college email.
+          Students who brought the most friends. An invite counts when a friend signs up with your link and
+          finishes their profile.
         </p>
       </header>
 
-      <InviteCard />
+      <InviteCard invites={data?.me.invites} />
 
       <SegmentedControl
         options={SCOPES}

@@ -1,6 +1,6 @@
 "use server";
 
-import { and, count, eq, inArray, ne } from "drizzle-orm";
+import { and, count, eq, inArray, isNull, ne } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { getDb } from "@/db";
 import { institutionDomains, institutions, userProfiles } from "@/db/schema";
@@ -13,13 +13,14 @@ import { findWhitelistedDomain } from "@/lib/institutions";
 import { createNotification } from "@/lib/notifications";
 import { getRecommendedUsers } from "@/lib/recommendations/recommended-users";
 import { seedInterestVector } from "@/lib/recommendations/interest-vector";
-import { creditInviter } from "@/lib/referrals/credit";
-import { canCreditInvite, INVITE_COOKIE, pickInviter, REF_COOKIE } from "@/lib/referrals/invite";
+import { creditInviteSafely } from "@/lib/referrals/credit";
+import { INVITE_COOKIE, pickInviter, REF_COOKIE } from "@/lib/referrals/invite";
 import { logAdminEvent } from "@/lib/telegram/admin-log";
 import { invalidateProfileCache } from "@/lib/server-cache";
 import { defaultCharacterAvatarUrl, isPlaceholderAvatarUrl } from "@/lib/avatars/characters";
 import { validateDisplayName, validateUsername } from "@/lib/validation";
 import { getViewerInstitutionId } from "@/lib/viewer";
+import { parseOnboardingFields } from "./onboarding-fields";
 
 export type OnboardingResult =
   | { success: true; profileId: string; isVerifiedStudent: boolean }
@@ -48,24 +49,21 @@ export async function completeOnboarding(formData: FormData): Promise<Onboarding
   const displayName = formData.get("displayName") as string;
   const rawGender = formData.get("gender") as string;
   const avatarUrl = (formData.get("avatarUrl") as string) || null;
-  const course = (formData.get("course") as string)?.trim() || null;
-  const branch = (formData.get("branch") as string)?.trim() || null;
-  const rawYear = formData.get("year");
-  const year = rawYear ? Number(rawYear) || 1 : null;
-  const bio = (formData.get("bio") as string)?.trim() || null;
-  const dob = (formData.get("dob") as string)?.trim() || null;
+  const fields = parseOnboardingFields({
+    course: formData.get("course"),
+    branch: formData.get("branch"),
+    year: formData.get("year"),
+    bio: formData.get("bio"),
+    dob: formData.get("dob"),
+    interests: formData.get("interests") ?? "[]",
+  });
+  if (!fields.ok) return { success: false, error: fields.error, step: fields.step };
+  const { course, branch, year, bio, dob, interests } = fields.value;
   const isDobPrivate = formData.get("isDobPrivate") === "true" || formData.get("isDobPrivate") === "on";
-  const interestsRaw = (formData.get("interests") as string) || "[]";
-  let interests: string[] = [];
-  try {
-    interests = JSON.parse(interestsRaw);
-  } catch {
-    interests = [];
-  }
 
   // Campus Preview (aspirant) fields. An aspirant has no year of study, and
   // picks the campuses they are aiming for instead of a branch.
-  const aspirantStage = (formData.get("aspirantStage") as string)?.trim() || null;
+  const aspirantStage = (formData.get("aspirantStage") as string)?.trim().slice(0, 60) || null;
   const targetIdsRaw = (formData.get("targetInstitutionIds") as string) || "[]";
   let targetInstitutionIds: string[] = [];
   try {
@@ -144,8 +142,9 @@ export async function completeOnboarding(formData: FormData): Promise<Onboarding
     : {};
 
   // Invite tracking. The inviter is remembered on the profile for everyone who
-  // joined through a link, and credited once the invited student is verified
-  // (here, or later in the campus upgrade flow).
+  // joined through a link and credited when onboarding finishes, with any email
+  // (anti-abuse checks in src/lib/referrals). Verifying later, here or in the
+  // campus upgrade flow, pays the inviter a bonus.
   const cookieStore = await cookies();
   const inviterUsername = pickInviter(
     cookieStore.get(INVITE_COOKIE)?.value,
@@ -204,7 +203,6 @@ export async function completeOnboarding(formData: FormData): Promise<Onboarding
         interests,
         targetInstitutionIds,
         institutionId,
-        referredById: referrerId,
         onboardingCompleted: true,
         isCollegeVerified: isVerifiedCollegeEmail,
         ...verifiedFields,
@@ -233,8 +231,6 @@ export async function completeOnboarding(formData: FormData): Promise<Onboarding
           onboardingCompleted: true,
           // Never overwrite a gender chosen earlier with "not given".
           ...(gender ? { gender } : {}),
-          // A profile row created before onboarding has no inviter yet.
-          ...(referrerId && !wasAlreadyOnboarded ? { referredById: referrerId } : {}),
         },
       })
       .returning({ id: userProfiles.id });
@@ -253,21 +249,24 @@ export async function completeOnboarding(formData: FormData): Promise<Onboarding
       logAdminEvent({ type: "verified", profileId: savedProfileId, method: "college email" });
     }
 
-    if (
-      referrerProfile &&
-      canCreditInvite({
-        inviterUserId: referrerProfile.userId,
-        invitedUserId: user.id,
-        isVerifiedStudent: isVerifiedCollegeEmail,
-        wasAlreadyOnboarded,
-      })
-    ) {
-      try {
-        // Both sides get Loop Points: the inviter and the student who just joined.
-        await creditInviter(referrerProfile.id, savedProfileId || undefined);
-      } catch (error) {
-        console.error("[invite] Failed to credit inviter:", error);
-      }
+    // Claim the inviter with one guarded UPDATE ... RETURNING: only the request
+    // that sets referred_by_id goes on to credit, so a double submit (or two
+    // tabs) cannot credit the same invite twice. The ledger insert in
+    // creditInviteOnJoin is a second, independent at-most-once guard.
+    let claimedInvite = false;
+    if (savedProfileId && referrerId && !wasAlreadyOnboarded && referrerId !== savedProfileId) {
+      const claimed = await db
+        .update(userProfiles)
+        .set({ referredById: referrerId })
+        .where(and(eq(userProfiles.id, savedProfileId), isNull(userProfiles.referredById)))
+        .returning({ id: userProfiles.id });
+      claimedInvite = claimed.length > 0;
+    }
+    if (savedProfileId && (claimedInvite || isVerifiedCollegeEmail)) {
+      // Both sides get Loop Points on join; a verified college email also pays
+      // the inviter's verification bonus straight away. Both steps are no-ops
+      // when there is nothing (or nothing new) to credit.
+      await creditInviteSafely(savedProfileId, { join: claimedInvite, verified: isVerifiedCollegeEmail });
     }
     try {
       cookieStore.delete(INVITE_COOKIE);

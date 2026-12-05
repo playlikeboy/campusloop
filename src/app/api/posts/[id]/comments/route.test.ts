@@ -1,0 +1,150 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createFakeDb, type FakeDb, fakeProfile } from "@/test/fake-db";
+
+let db: FakeDb;
+let profile = fakeProfile();
+let authUser: { id: string } | null = null;
+const createNotification = vi.fn(async () => true);
+const notifyMentions = vi.fn(async () => {});
+const isBlockedEitherWay = vi.fn(async () => false);
+const viewerCanReadPost = vi.fn(async () => true);
+
+vi.mock("@/db", () => ({ getDb: () => db }));
+vi.mock("@/lib/require-profile", () => ({
+  requireProfile: vi.fn(async () => ({ ok: true, user: { id: "user-me" }, profile })),
+}));
+vi.mock("@/lib/trust-server", () => ({ requireCapability: vi.fn(async () => null) }));
+vi.mock("@/lib/server-cache", () => ({ getCachedAuthUser: vi.fn(async () => authUser) }));
+vi.mock("@/lib/notifications", () => ({
+  createNotification,
+  notifyMentions,
+  cleanNotificationSnippet: (t: string) => t,
+}));
+vi.mock("@/lib/blocks", () => ({ isBlockedEitherWay }));
+vi.mock("@/lib/post-visibility", () => ({ viewerCanReadPost }));
+vi.mock("@/lib/background", () => ({ runInBackground: (p: Promise<unknown>) => p?.catch?.(() => {}) }));
+vi.mock("@/lib/streaks/streak-service", () => ({ recordStreakActivity: vi.fn(async () => {}) }));
+vi.mock("@/lib/recommendations/engagement-stats", () => ({ bumpPostStat: vi.fn() }));
+const safetyStatus = { value: "PUBLISHED" };
+vi.mock("@/lib/moderation/rules", () => ({
+  runSafetyCheck: vi.fn(() => ({ status: safetyStatus.value, riskScore: 0, blocked: false, messages: [] })),
+}));
+
+const { GET, POST } = await import("./route");
+
+const params = { params: Promise.resolve({ id: "p1" }) };
+const post = (overrides: Record<string, unknown> = {}) => ({
+  id: "p1",
+  authorId: "author",
+  isAnonymous: false,
+  pseudonym: null,
+  status: "PUBLISHED",
+  communityId: null,
+  ...overrides,
+});
+const send = (body: Record<string, unknown>) =>
+  POST(new Request("http://x/api/posts/p1/comments", { method: "POST", body: JSON.stringify(body) }), params);
+
+beforeEach(() => {
+  db = createFakeDb();
+  profile = fakeProfile();
+  authUser = null;
+  createNotification.mockClear();
+  notifyMentions.mockClear();
+  isBlockedEitherWay.mockReset().mockResolvedValue(false);
+  viewerCanReadPost.mockReset().mockResolvedValue(true);
+  safetyStatus.value = "PUBLISHED";
+});
+
+describe("GET /api/posts/[id]/comments", () => {
+  it("404s for a deleted post", async () => {
+    db.rows.posts = [post({ status: "DELETED" })];
+    db.rows.comments = [{ id: "c1" }];
+    const res = await GET(new Request("http://x/api/posts/p1/comments"), params);
+    expect(res.status).toBe(404);
+  });
+
+  it("404s for a hidden post when the viewer is a stranger", async () => {
+    db.rows.posts = [post({ status: "HIDDEN" })];
+    const res = await GET(new Request("http://x/api/posts/p1/comments"), params);
+    expect(res.status).toBe(404);
+  });
+
+  it("shows a held post's comments to its author", async () => {
+    authUser = { id: "user-author" };
+    db.rows.userProfiles = [{ id: "author", role: "STUDENT" }];
+    db.rows.posts = [post({ status: "PENDING_REVIEW" })];
+    db.rows.comments = [{ id: "c1", isAnonymous: false, createdAt: new Date() }];
+    const res = await GET(new Request("http://x/api/posts/p1/comments"), params);
+    expect(res.status).toBe(200);
+  });
+});
+
+describe("POST /api/posts/[id]/comments", () => {
+  it("404s when the viewer cannot read the post (private community)", async () => {
+    db.rows.posts = [post({ communityId: "c1" })];
+    viewerCanReadPost.mockResolvedValue(false);
+    const res = await send({ body: "hi" });
+    expect(res.status).toBe(404);
+    expect(db.writes.filter((w) => w.op === "insert")).toHaveLength(0);
+  });
+
+  it("403s when the post's author and the commenter have a block", async () => {
+    db.rows.posts = [post()];
+    isBlockedEitherWay.mockResolvedValue(true);
+    const res = await send({ body: "hi" });
+    expect(res.status).toBe(403);
+  });
+
+  it("403s a reply to a comment by someone blocked", async () => {
+    db.rows.posts = [post()];
+    db.rows.comments = [{ id: "parent", postId: "p1", authorId: "blocked", status: "PUBLISHED" }];
+    isBlockedEitherWay.mockImplementation(async (_a: string, b: string) => b === "blocked");
+    const res = await send({ body: "hi", parentId: "parent" });
+    expect(res.status).toBe(403);
+  });
+
+  it("rejects an image that was not uploaded through CampusLoop", async () => {
+    db.rows.posts = [post()];
+    const res = await send({ body: "look", imageUrl: "https://evil.example/x.png" });
+    expect(res.status).toBe(400);
+  });
+
+  it("accepts an ImgBB image", async () => {
+    db.rows.posts = [post()];
+    const res = await send({ body: "look", imageUrl: "https://i.ibb.co/a/b.png" });
+    expect(res.status).toBe(201);
+  });
+
+  it("rejects a replyToUserId that is not the parent comment's author", async () => {
+    db.rows.posts = [post()];
+    db.rows.comments = [{ id: "parent", postId: "p1", authorId: "bob", status: "PUBLISHED" }];
+    const res = await send({ body: "hi", parentId: "parent", replyToUserId: "eve" });
+    expect(res.status).toBe(400);
+  });
+
+  it("rejects a replyToUserId without a parent", async () => {
+    db.rows.posts = [post()];
+    const res = await send({ body: "hi", replyToUserId: "eve" });
+    expect(res.status).toBe(400);
+  });
+
+  it("notifies the post author for a published comment", async () => {
+    db.rows.posts = [post()];
+    const res = await send({ body: "nice post" });
+    expect(res.status).toBe(201);
+    expect(createNotification).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: "author", type: "COMMENT", actorId: "me" })
+    );
+  });
+
+  it("does not notify anyone about a comment held for review", async () => {
+    db.rows.posts = [post()];
+    safetyStatus.value = "PENDING_REVIEW";
+    const res = await send({ body: "hey @someone" });
+    expect(res.status).toBe(201);
+    expect(((await res.json()) as { status: string }).status).toBe("PENDING_REVIEW");
+    expect(createNotification).not.toHaveBeenCalled();
+    expect(notifyMentions).not.toHaveBeenCalled();
+  });
+});

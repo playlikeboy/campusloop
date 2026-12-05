@@ -11,11 +11,14 @@ export const conversations = pgTable(
     type: text("type").default("DIRECT").notNull(),
     title: text("title"),
     avatarUrl: text("avatar_url"),
+    /** DIRECT chats only: "<lower profile id>:<higher profile id>", unique, so one thread per pair. */
+    directKey: text("direct_key"),
     createdAt,
     updatedAt,
   },
   (table) => [
     index("conversations_updated_idx").on(table.updatedAt),
+    uniqueIndex("conversations_direct_key_unique").on(table.directKey),
     index("conversations_community_idx").on(table.communityId),
   ]
 );
@@ -34,6 +37,8 @@ export const conversationParticipants = pgTable(
     isMuted: boolean("is_muted").default(false).notNull(),
     isPinned: boolean("is_pinned").default(false).notNull(),
     lastClearedAt: timestamp("last_cleared_at", { withTimezone: true }),
+    /** This member's read point: messages from others after it count as unread for them. */
+    lastReadAt: timestamp("last_read_at", { withTimezone: true }),
     createdAt,
   },
   (table) => [

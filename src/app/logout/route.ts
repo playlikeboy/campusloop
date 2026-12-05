@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { type NextRequest, NextResponse } from "next/server";
 import { sanitizeReturnTo } from "@/lib/auth-redirect";
+import { INVITE_COOKIE, REF_COOKIE } from "@/lib/referrals/invite";
 
 export const dynamic = "force-dynamic";
 
@@ -34,8 +35,16 @@ const KNOWN_COOKIE_NAMES = [
   "cl_auth_token",
 ];
 
+/**
+ * Not auth state: the invite attribution must survive a sign-out, or a friend
+ * who opens an invite link while someone else is signed in on the device loses
+ * it on the way to sign-up.
+ */
+const KEEP_COOKIE_NAMES = new Set([INVITE_COOKIE, REF_COOKIE]);
+
 function isAuthCookie(name: string): boolean {
   const lower = name.toLowerCase();
+  if (KEEP_COOKIE_NAMES.has(lower)) return false;
   return (
     KNOWN_COOKIE_NAMES.includes(lower) || AUTH_COOKIE_PATTERNS.some((pattern) => lower.includes(pattern))
   );
@@ -68,6 +77,10 @@ function clearAllAuthCookies(res: NextResponse, reqCookies: { name: string; valu
 
   res.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
   res.headers.set("Pragma", "no-cache");
+  // Drop the HTTP cache and the service worker's caches for this origin, so
+  // pages and API responses from the signed-in session can't be replayed
+  // from cache by the next person on a shared device.
+  res.headers.set("Clear-Site-Data", '"cache"');
 }
 
 export async function GET(req: NextRequest) {

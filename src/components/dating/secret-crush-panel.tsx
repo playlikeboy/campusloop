@@ -2,7 +2,8 @@
 
 import { Heart, HeartCrack, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Sticker } from "@/components/ui/stickers";
@@ -20,6 +21,22 @@ export function SecretCrushPanel({ onNavigate }: { onNavigate?: () => void }) {
   const excludeIds = useMemo(() => new Set(crush.crushes.map((c) => c.targetId)), [crush.crushes]);
 
   if (crush.isLoading && !crush.data) return <SecretCrushSkeleton />;
+
+  if (crush.error && !crush.data && (crush.error as { status?: number }).status === 401) {
+    const returnTo = typeof window !== "undefined" ? encodeURIComponent(window.location.pathname) : "";
+    return (
+      <EmptyState
+        icon={Heart}
+        title="Sign in to use Secret Crush"
+        description="Add up to 5 people you like. Nobody is told unless they add you too."
+        action={
+          <Link href={`/sign-in?returnTo=${returnTo}`} className={buttonVariants()}>
+            Sign in
+          </Link>
+        }
+      />
+    );
+  }
 
   if (crush.error && !crush.data) {
     return (
