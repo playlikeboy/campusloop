@@ -12,7 +12,7 @@ import { useClientShellProfile } from "@/hooks/use-client-shell-profile";
 import type { ShellProfile } from "@/lib/server-cache";
 import type { ClientTrust } from "@/lib/trust";
 import { useUnreadNotificationsCount } from "@/hooks/use-notifications";
-import { cn, getAvatarUrl } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { AppBottomNav } from "./app-bottom-nav";
 import { AppSidebar } from "./app-sidebar";
 import { AppTopBar } from "./app-top-bar";
@@ -123,7 +123,14 @@ export function AppChrome({ topBar = "full", children, trust, ...server }: AppCh
   const topBarNode =
     topBar === "none" ? null : (
       // The wrapper is what sticks: a sticky child cannot leave a parent of its own height.
-      <div className={cn("sticky top-0 z-[var(--z-sticky-nav)]", topBar === "mobile" && "lg:hidden")}>
+      // Phones: the composer is a focused screen with its own header, so the app bar steps aside.
+      <div
+        className={cn(
+          "sticky top-0 z-[var(--z-sticky-nav)]",
+          topBar === "mobile" && "lg:hidden",
+          pathname === ROUTES.newPost && "max-lg:hidden"
+        )}
+      >
         <AppTopBar
           profile={profile}
           collegeName={collegeName}
@@ -158,12 +165,7 @@ export function AppChrome({ topBar = "full", children, trust, ...server }: AppCh
         onAnonModeChange={changeAnonMode}
         onOpenSearch={openSearch}
       />
-      <AppBottomNav
-        restricted={!profile}
-        username={profile?.username}
-        avatarUrl={profile ? getAvatarUrl(profile.avatarUrl, profile.username) : null}
-        displayName={profile?.displayName}
-      />
+      <AppBottomNav restricted={!profile} />
       <GlobalSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
       <SeasonDecoration />
     </TrustProvider>

@@ -1,9 +1,8 @@
+import { findOrCreateDirectConversation } from "@/lib/direct-conversation";
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import {
-  conversationParticipants,
-  conversations,
   messages,
   swipes,
   userProfiles,
@@ -95,49 +94,17 @@ export async function POST(req: Request) {
       });
 
       if (mutual) {
-        // Ensure idempotent conversation creation: check if a DIRECT conversation already exists
-        const myConvs = await db.query.conversationParticipants.findMany({
-          where: eq(conversationParticipants.userId, profile.id),
-        });
-        const targetConvs = await db.query.conversationParticipants.findMany({
-          where: eq(conversationParticipants.userId, targetId),
-        });
+        // The pair's one DIRECT chat, keyed by direct_key so concurrent swipes
+        // (or an existing DM) never produce a second thread.
+        const direct = await findOrCreateDirectConversation(profile.id, targetId);
+        if (!direct) throw new Error("Could not open the match chat");
+        const conversationId = direct.id;
+        const isNewMatch = direct.created;
 
-        const myConvIds = new Set(myConvs.map((m) => m.conversationId));
-        const commonConvParticipant = targetConvs.find((tc) => myConvIds.has(tc.conversationId));
-
-        let conversationId: string | null = null;
-        if (commonConvParticipant) {
-          const existingConv = await db.query.conversations.findFirst({
-            where: and(
-              eq(conversations.id, commonConvParticipant.conversationId),
-              eq(conversations.type, "DIRECT")
-            ),
-          });
-          if (existingConv) {
-            conversationId = existingConv.id;
-          }
-        }
-
-        let isNewMatch = false;
-        if (!conversationId) {
-          const [newConv] = await db
-            .insert(conversations)
-            .values({
-              type: "DIRECT",
-            })
-            .returning();
-          conversationId = newConv.id;
-          isNewMatch = true;
-
-          await db.insert(conversationParticipants).values([
-            { conversationId: newConv.id, userId: profile.id },
-            { conversationId: newConv.id, userId: targetId },
-          ]);
-
+        if (isNewMatch) {
           // Send match greeting
           await db.insert(messages).values({
-            conversationId: newConv.id,
+            conversationId,
             senderId: profile.id,
             body: "You matched! You both liked each other. Say hello.",
           });

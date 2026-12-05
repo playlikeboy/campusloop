@@ -31,7 +31,11 @@ interface AppTopBarProps {
 const iconButton =
   "relative flex size-11 shrink-0 items-center justify-center rounded-full text-fg-muted transition-ui hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95";
 
-/** Top bar: menu + logo (mobile), search, Loop Points, Post (mobile), notifications, account (desktop). Solid surface. */
+/**
+ * Top bar: menu + logo (mobile), search, Loop Points, Post (mobile),
+ * notifications, then your avatar (every size; on phones it replaced the You
+ * tab). Signed out, Sign in takes the avatar's place. Solid surface.
+ */
 export function AppTopBar({ profile, collegeName, isAdmin, canPost, onOpenDrawer, onOpenSearch }: AppTopBarProps) {
   const pathname = usePathname() || ROUTES.home;
   const unreadCount = useUnreadNotificationsCount();
@@ -65,7 +69,8 @@ export function AppTopBar({ profile, collegeName, isAdmin, canPost, onOpenDrawer
 
         <div className="flex min-w-0 items-center gap-2 lg:hidden">
           <span className="relative inline-flex shrink-0">
-            <BrandLogo href={ROUTES.home} size="sm" />
+            {/* Under 375px the avatar needs the room: the mark stays, the wordmark steps out. */}
+            <BrandLogo href={ROUTES.home} size="sm" className="max-[374px]:[&>span]:hidden" />
             <SeasonLogoEmblem size="sm" />
           </span>
           {campus && <span className="hidden truncate text-sm text-fg-muted sm:inline">{campus}</span>}
@@ -100,9 +105,9 @@ export function AppTopBar({ profile, collegeName, isAdmin, canPost, onOpenDrawer
             <SearchIcon ref={searchIcon.ref} size={20} aria-hidden="true" />
           </button>
 
-          {/* On narrow phones the Post button takes this slot; points stay in the menu and on your profile. */}
+          {/* Phones give this slot to Post and the avatar; points stay in the avatar menu and on your profile. */}
           {profile && (
-            <PointsChip points={profile.points ?? 0} className={cn(canPost && "hidden min-[400px]:flex")} />
+            <PointsChip points={profile.points ?? 0} className={cn(canPost && "hidden min-[480px]:flex")} />
           )}
 
           {canPost && (
@@ -114,7 +119,7 @@ export function AppTopBar({ profile, collegeName, isAdmin, canPost, onOpenDrawer
               onClick={navPress}
               aria-label="Create a post"
               {...postIcon.handlers}
-              className="group mr-1 flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-none lg:hidden"
+              className="group flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-none lg:hidden"
             >
               <span className="flex size-9 items-center justify-center rounded-full bg-brand text-brand-fg transition-ui group-hover:bg-brand-hover group-focus-visible:ring-2 group-focus-visible:ring-ring group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-surface group-active:scale-95">
                 <PlusIcon ref={postIcon.ref} size={18} className="[&_svg]:[stroke-width:2.5]" aria-hidden="true" />
@@ -147,7 +152,8 @@ export function AppTopBar({ profile, collegeName, isAdmin, canPost, onOpenDrawer
           )}
 
           {profile ? (
-            <div className="hidden lg:block">
+            // -mr-1.5 lets the 44px target use the gutter so the bar fits 360px; the 32px photo stays inside it.
+            <div className="-mr-1.5 lg:mr-0">
               <AccountMenu profile={profile} campus={campus} isAdmin={isAdmin} />
             </div>
           ) : (

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, or, type SQL, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne, or, type SQL, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
 import { hidesAuthor, isConfession, stripHiddenAuthor } from "@/lib/confession-privacy";
@@ -85,6 +85,8 @@ export function getFeedFilter(value?: string) {
   return normalizeFilter(value);
 }
 
+const hiddenAuthorSql = sql`(${posts.isAnonymous} = true or ${posts.type} = 'CONFESSION')`;
+
 function feedSelect() {
   return {
     id: posts.id,
@@ -97,8 +99,9 @@ function feedSelect() {
     status: posts.status,
     riskScore: posts.riskScore,
     createdAt: posts.createdAt,
-    authorDisplayName: userProfiles.displayName,
-    authorUsername: userProfiles.username,
+    // Anonymous posts and every confession leave without an author name.
+    authorDisplayName: sql<string | null>`case when ${hiddenAuthorSql} then null else ${userProfiles.displayName} end`,
+    authorUsername: sql<string | null>`case when ${hiddenAuthorSql} then null else ${userProfiles.username} end`,
     institutionName: institutions.name,
     institutionState: institutions.state,
     commentCount: commentCountSql,
@@ -194,7 +197,7 @@ export async function getVisibleProfilePosts(profileId: string) {
     .from(posts)
     .leftJoin(userProfiles, eq(posts.authorId, userProfiles.id))
     .innerJoin(institutions, eq(posts.institutionId, institutions.id))
-    .where(and(published, eq(posts.authorId, profileId), eq(posts.isAnonymous, false)))
+    .where(and(published, eq(posts.authorId, profileId), eq(posts.isAnonymous, false), ne(posts.type, "CONFESSION")))
     .orderBy(desc(posts.createdAt))
     .limit(30);
 }

@@ -1,18 +1,21 @@
 "use client";
 
 import { ExternalLink, Link2 } from "lucide-react";
-import { type RefObject, useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useState } from "react";
 import { MarkdownContent } from "@/components/common/markdown-content";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { CourseLecture } from "@/db/schema";
+import { VideoPlayer, type VideoPlayerHandle } from "@/components/video-player/video-player";
 import { UpNext } from "./up-next";
-import { type PlayerHandle, YouTubePlayer } from "./youtube-player";
 
 interface Props {
   lecture: CourseLecture;
+  /** Explicit start from a ?t= link; beats any saved position. */
   startAt: number;
-  playerRef: RefObject<PlayerHandle | null>;
+  /** Server-side saved position, used when this device has none. */
+  savedAt: number;
+  playerRef: RefObject<VideoPlayerHandle | null>;
   nextTitle?: string;
   onProgress: (sec: number) => void;
   onComplete: () => void;
@@ -22,6 +25,7 @@ interface Props {
 export function LectureMedia({
   lecture,
   startAt,
+  savedAt,
   playerRef,
   nextTitle,
   onProgress,
@@ -29,7 +33,6 @@ export function LectureMedia({
   onNext,
 }: Props) {
   const [ended, setEnded] = useState(false);
-  const fileRef = useRef<HTMLVideoElement>(null);
   useEffect(() => setEnded(false), [lecture.id]);
 
   const handleEnded = () => {
@@ -98,18 +101,42 @@ export function LectureMedia({
     );
   }
 
+  const upNext = ended && nextTitle && (
+    <UpNext title={nextTitle} onGo={onNext} onCancel={() => setEnded(false)} />
+  );
+  const ref = lecture.videoRef;
+  const playable =
+    ref && lecture.videoProvider === "youtube"
+      ? ({ kind: "youtube", videoId: ref } as const)
+      : ref &&
+          (lecture.videoProvider === "archiveorg" || lecture.videoProvider === "file") &&
+          ref.startsWith("http") &&
+          !ref.includes("/embed/")
+        ? ({ kind: "file", src: ref } as const)
+        : null;
+
+  if (playable) {
+    return (
+      <VideoPlayer
+        ref={playerRef}
+        source={playable}
+        title={lecture.title}
+        startAt={startAt}
+        fallbackStart={savedAt}
+        autoplay
+        keyboard="global"
+        onProgress={(s) => onProgress(s)}
+        onAlmostDone={onComplete}
+        onEnded={handleEnded}
+      >
+        {upNext}
+      </VideoPlayer>
+    );
+  }
+
   return (
     <div className="relative aspect-video w-full bg-black">
-      {lecture.videoProvider === "youtube" && lecture.videoRef ? (
-        <YouTubePlayer
-          ref={playerRef}
-          videoId={lecture.videoRef}
-          startAt={startAt}
-          onProgress={(s) => onProgress(s)}
-          onAlmostDone={onComplete}
-          onEnded={handleEnded}
-        />
-      ) : lecture.videoProvider === "vimeo" && lecture.videoRef ? (
+      {lecture.videoProvider === "vimeo" && lecture.videoRef ? (
         <iframe
           src={`https://player.vimeo.com/video/${lecture.videoRef}?autoplay=1#t=${Math.floor(startAt)}s`}
           title={lecture.title}
@@ -134,47 +161,26 @@ export function LectureMedia({
           className="absolute inset-0 h-full w-full border-0"
         />
       ) : (lecture.videoProvider === "archiveorg" || lecture.videoProvider === "file") && lecture.videoRef ? (
-        lecture.videoRef.startsWith("http") && !lecture.videoRef.includes("/embed/") ? (
-          // biome-ignore lint/a11y/useMediaCaption: user-supplied lecture video; captions not available
-          <video
-            ref={fileRef}
-            src={lecture.videoRef}
-            controls
-            autoPlay
-            playsInline
-            className="absolute inset-0 h-full w-full"
-            onLoadedMetadata={(e) => {
-              if (startAt > 0) e.currentTarget.currentTime = startAt;
-            }}
-            onTimeUpdate={(e) => {
-              const v = e.currentTarget;
-              if (Math.floor(v.currentTime) % 5 === 0) onProgress(v.currentTime);
-              if (v.duration && v.currentTime / v.duration >= 0.9) onComplete();
-            }}
-            onEnded={handleEnded}
-          />
-        ) : (
-          <iframe
-            src={
-              lecture.videoRef.startsWith("http")
-                ? lecture.videoRef
-                : `https://archive.org/embed/${lecture.videoRef}`
-            }
-            title={lecture.title}
-            allow="autoplay; fullscreen"
-            // videoRef can be any user-supplied URL: no top-level navigation, so the frame can't redirect the page.
-            sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-forms"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
-            className="absolute inset-0 h-full w-full border-0"
-          />
-        )
+        <iframe
+          src={
+            lecture.videoRef.startsWith("http")
+              ? lecture.videoRef
+              : `https://archive.org/embed/${lecture.videoRef}`
+          }
+          title={lecture.title}
+          allow="autoplay; fullscreen"
+          // videoRef can be any user-supplied URL: no top-level navigation, so the frame can't redirect the page.
+          sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-forms"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+          className="absolute inset-0 h-full w-full border-0"
+        />
       ) : (
         <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-white">
           This video can't be played. Try the next lecture or check the Resources tab.
         </p>
       )}
-      {ended && nextTitle && <UpNext title={nextTitle} onGo={onNext} onCancel={() => setEnded(false)} />}
+      {upNext}
     </div>
   );
 }

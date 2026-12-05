@@ -121,10 +121,15 @@ export default async function GamePage({ params }: Props) {
         </h2>
         <p className="max-w-prose text-base text-fg">{game.description}</p>
         {game.tags.length > 0 && (
-          <ul className="flex flex-wrap gap-2 pt-1" aria-label="Tags">
+          <ul className="flex flex-wrap gap-x-2 gap-y-3 pt-1" aria-label="Tags">
             {game.tags.map((tag) => (
               <li key={tag}>
-                <Badge variant="outline" render={<Link href={`${GAMES_PATH}?q=${encodeURIComponent(tag)}`} rel="nofollow" />}>
+                {/* The chip stays small; an invisible ::after layer gives it a 44 px tap area. */}
+                <Badge
+                  variant="outline"
+                  className="relative overflow-visible after:absolute after:left-1/2 after:top-1/2 after:h-11 after:w-full after:min-w-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']"
+                  render={<Link href={`${GAMES_PATH}?q=${encodeURIComponent(tag)}`} rel="nofollow" />}
+                >
                   {tag}
                 </Badge>
               </li>

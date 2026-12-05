@@ -24,6 +24,7 @@ import {
 } from "@/db/schema";
 import { rewardAcademicUpload } from "@/lib/academics/upload-reward";
 import { deriveAnonHandle, sealIdentity } from "@/lib/anonymity";
+import { publicAuthorFields, publicAuthorLabel, publicCommentAuthorLabel } from "@/lib/confession-privacy";
 import { runSafetyCheck } from "@/lib/moderation/rules";
 import { communityPostVisibleSql } from "@/lib/post-visibility";
 import { getUserStreakState, recordStreakActivity } from "@/lib/streaks/streak-service";
@@ -142,9 +143,7 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
           body: p.body,
           type: p.type,
           scope: p.scope,
-          isAnonymous: p.isAnonymous,
-          pseudonym: p.isAnonymous ? p.pseudonym || "Anonymous" : null,
-          author: p.isAnonymous ? null : p.author,
+          ...publicAuthorFields(p),
           college: p.institution?.name || "Campus",
           community: p.community ? { id: p.community.id, name: p.community.name } : null,
           votesCount: score,
@@ -227,7 +226,7 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
           id: p.id,
           title: p.title,
           excerpt: p.body?.slice(0, 200),
-          author: p.isAnonymous ? p.pseudonym || "Anonymous" : p.author?.displayName,
+          author: publicAuthorLabel(p),
           college: p.institution?.name,
           community: p.community ? { id: p.community.id, name: p.community.name } : null,
           votesCount: score,
@@ -309,9 +308,7 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
       body: post.body,
       type: post.type,
       scope: post.scope,
-      isAnonymous: post.isAnonymous,
-      pseudonym: post.isAnonymous ? post.pseudonym || "Anonymous" : null,
-      author: post.isAnonymous ? null : post.author,
+      ...publicAuthorFields(post),
       college: post.institution?.name,
       community: post.community ? { id: post.community.id, name: post.community.name, slug: post.community.slug } : null,
       votesCount: score,
@@ -321,7 +318,7 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
       comments: topComments.map((c) => ({
         id: c.id,
         body: c.body,
-        author: c.isAnonymous ? c.pseudonym || "Anonymous" : c.author?.displayName || "Student",
+        author: publicCommentAuthorLabel(post, c),
         createdAt: c.createdAt,
       })),
     };

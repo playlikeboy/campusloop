@@ -50,7 +50,8 @@ export function CurriculumSidebar({
 
   return (
     <div className={cn("flex flex-col bg-surface", scrollable && "h-full")}>
-      <div className="flex h-14 shrink-0 items-center justify-between px-4">
+      {/* In the phone tab the "Lectures" tab already names this list. */}
+      <div className={cn("flex h-14 shrink-0 items-center justify-between px-4", !scrollable && "sr-only")}>
         <h2 className="text-base font-bold text-fg">Course content</h2>
         {onClose && (
           <Button variant="ghost" size="icon" onClick={onClose} aria-label="Hide course content">

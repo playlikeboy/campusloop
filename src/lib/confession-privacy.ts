@@ -45,3 +45,68 @@ export function stripHiddenAuthor<T extends AuthorFields>(row: T): T {
   if (isConfession(row) && "pseudonym" in safe) safe.pseudonym = null;
   return safe;
 }
+
+/**
+ * True when a notification about a comment must not name the commenter.
+ * Anonymous comments always hide their author. On a confession, a comment by
+ * the confession's own author hides them too: "X replied to your comment" on a
+ * confession thread would tell the recipient who wrote the confession.
+ */
+export function hidesCommentActor({
+  post,
+  commenterId,
+  postAuthorId,
+  commentIsAnonymous,
+}: {
+  post: { type?: string | null } | null | undefined;
+  commenterId: string;
+  /** The post's real author, already unsealed from the vault when anonymous. */
+  postAuthorId: string | null | undefined;
+  commentIsAnonymous: boolean;
+}): boolean {
+  if (commentIsAnonymous) return true;
+  return isConfession(post) && Boolean(postAuthorId) && postAuthorId === commenterId;
+}
+
+/**
+ * Author fields for a post leaving through an API or tool that builds its own
+ * shape (MCP tools, digests). Hidden posts carry no author; confessions also
+ * drop the stable pseudonym, which would link one person's confessions.
+ */
+export function publicAuthorFields<A>(post: {
+  isAnonymous: boolean;
+  type?: string | null;
+  pseudonym?: string | null;
+  author?: A | null;
+}): { isAnonymous: boolean; pseudonym: string | null; author: A | null } {
+  if (!hidesAuthor(post)) return { isAnonymous: false, pseudonym: null, author: post.author ?? null };
+  return {
+    isAnonymous: true,
+    pseudonym: isConfession(post) ? "Anonymous" : post.pseudonym || "Anonymous",
+    author: null,
+  };
+}
+
+/** One-line author label for a post: its pseudonym or "Anonymous" when hidden, else the display name. */
+export function publicAuthorLabel(
+  post: { isAnonymous: boolean; type?: string | null; pseudonym?: string | null; author?: { displayName?: string | null } | null },
+  fallback = "Student"
+): string {
+  const fields = publicAuthorFields(post);
+  if (fields.isAnonymous) return fields.pseudonym || "Anonymous";
+  return post.author?.displayName || fallback;
+}
+
+/**
+ * Comment author label under a post. On a confession no commenter is named:
+ * a named reply could be the confessor answering their own post.
+ */
+export function publicCommentAuthorLabel(
+  post: { type?: string | null },
+  comment: { isAnonymous: boolean; pseudonym?: string | null; author?: { displayName?: string | null } | null },
+  fallback = "Student"
+): string {
+  if (isConfession(post)) return "Anonymous";
+  if (comment.isAnonymous) return comment.pseudonym || "Anonymous";
+  return comment.author?.displayName || fallback;
+}

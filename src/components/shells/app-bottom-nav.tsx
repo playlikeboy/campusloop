@@ -3,23 +3,17 @@
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type MouseEvent, type Ref, useEffect, useImperativeHandle, useRef } from "react";
+import { type MouseEvent, useEffect, useRef } from "react";
 import useSWR from "swr";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { IconHandle } from "@/components/ui/animated-icon";
 import { MOBILE_BOTTOM_ITEMS, type NavItem, ROUTES } from "@/constants/navigation";
-import { cn, initialOf } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { BOTTOM_NAV_ICON_OVERRIDES, NavIcon } from "./nav-icons";
 import { formatCount, isPathActive, navPress, shouldHideBottomNav } from "./nav-utils";
 
 interface AppBottomNavProps {
   /** Hide Chat for preview accounts and signed-out visitors. */
   restricted?: boolean;
-  /** Kept for callers; the You tab always opens /profile, which is your own page. */
-  username?: string | null;
-  /** Signed-in avatar for the You tab. Falls back to the person icon. */
-  avatarUrl?: string | null;
-  displayName?: string | null;
 }
 
 interface InboxRow {
@@ -45,16 +39,21 @@ function useUnreadChats(enabled: boolean) {
   return data.filter((c) => (c.unreadCount ?? 0) > 0 && !c.isMuted).length;
 }
 
-function isItemActive(pathname: string, item: NavItem) {
+export function isBottomTabActive(pathname: string, item: NavItem) {
   return isPathActive(pathname, item.href) || Boolean(item.match?.some((href) => isPathActive(pathname, href)));
 }
 
 /**
- * Mobile tab bar: Home, Events, Learn, Chat, You.
- * A pill slides to the active tab, icons play their animation on tap and when
- * they become active, Chat shows unread conversations, and You shows your photo.
+ * Mobile tab bar: Home, Explore, Confessions, Learn, Chat. Your profile lives
+ * on the avatar in the top bar.
+ *
+ * Every tab has the same anatomy, so nothing moves when the selection changes:
+ * a 24px icon at one stroke weight inside a 64x32 slot, then an 11px label.
+ * The active tab gets a tinted pill that slides between slots, the brand
+ * colour on icon and label, and aria-current. Chat carries the unread count
+ * on the icon's top-right corner.
  */
-export function AppBottomNav({ restricted, avatarUrl, displayName }: AppBottomNavProps) {
+export function AppBottomNav({ restricted }: AppBottomNavProps) {
   const pathname = usePathname() || ROUTES.home;
   const hidden = shouldHideBottomNav(pathname);
   const unreadChats = useUnreadChats(!restricted);
@@ -71,21 +70,19 @@ export function AppBottomNav({ restricted, avatarUrl, displayName }: AppBottomNa
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ type: "spring", stiffness: 520, damping: 42, mass: 0.8 }}
-            className="fixed inset-x-0 bottom-0 z-[var(--z-sticky-nav)] border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] shadow-[0_-1px_12px_-6px_rgb(0_0_0/0.12)] lg:hidden"
+            className="fixed inset-x-0 bottom-0 z-[var(--z-sticky-nav)] border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:hidden"
           >
             <ul
-              className="mx-auto grid h-[var(--nav-mobile-h)] max-w-lg items-stretch"
+              className="mx-auto grid h-[var(--nav-mobile-h)] max-w-lg items-stretch px-1"
               style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
             >
               {items.map((item) => (
                 <BottomTab
                   key={item.href}
                   item={item}
-                  active={isItemActive(pathname, item)}
+                  active={isBottomTabActive(pathname, item)}
                   exact={pathname === item.href || (item.href === ROUTES.home && pathname === "/")}
                   badge={item.href === ROUTES.chat ? unreadChats : 0}
-                  avatarUrl={item.href === ROUTES.profile ? avatarUrl : undefined}
-                  displayName={displayName}
                 />
               ))}
             </ul>
@@ -102,11 +99,9 @@ interface BottomTabProps {
   /** On the tab's own page (not a sub page): a second tap scrolls to the top. */
   exact: boolean;
   badge: number;
-  avatarUrl?: string | null;
-  displayName?: string | null;
 }
 
-function BottomTab({ item, active, exact, badge, avatarUrl, displayName }: BottomTabProps) {
+function BottomTab({ item, active, exact, badge }: BottomTabProps) {
   const iconRef = useRef<IconHandle>(null);
   const reduceMotion = useReducedMotion();
   const wasActive = useRef(active);
@@ -127,7 +122,6 @@ function BottomTab({ item, active, exact, badge, avatarUrl, displayName }: Botto
   };
 
   const label = badge > 0 ? `${item.label}, ${badge} unread` : item.label;
-  const showAvatar = Boolean(avatarUrl);
 
   return (
     <li className="min-w-0">
@@ -138,14 +132,14 @@ function BottomTab({ item, active, exact, badge, avatarUrl, displayName }: Botto
         aria-label={label}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "group flex h-full min-h-11 w-full touch-manipulation select-none flex-col items-center justify-center gap-1 text-[0.6875rem] leading-none transition-colors",
+          "group flex h-full min-h-11 w-full touch-manipulation select-none flex-col items-center justify-center gap-1 rounded-md transition-colors",
           "focus-visible:outline-none [-webkit-tap-highlight-color:transparent]",
-          active ? "font-semibold text-brand-text" : "font-medium text-fg-muted hover:text-fg"
+          active ? "text-brand-text" : "text-fg-muted hover:text-fg"
         )}
       >
         <span
           className={cn(
-            "relative flex h-8 w-14 items-center justify-center rounded-full transition-transform duration-150 group-active:scale-90",
+            "relative flex h-8 w-16 max-w-full items-center justify-center rounded-full transition-transform duration-150 group-active:scale-90",
             "group-focus-visible:ring-2 group-focus-visible:ring-ring"
           )}
         >
@@ -157,82 +151,34 @@ function BottomTab({ item, active, exact, badge, avatarUrl, displayName }: Botto
               transition={{ type: "spring", stiffness: 500, damping: 38 }}
             />
           )}
-          {showAvatar ? (
-            <AvatarIcon ref={iconRef} src={avatarUrl ?? ""} name={displayName} active={active} />
-          ) : (
-            <NavIcon
-              ref={iconRef}
-              href={item.href}
-              icon={item.icon}
-              size={22}
-              active={active}
-              override={BOTTOM_NAV_ICON_OVERRIDES[item.href]}
-              className="relative"
-            />
-          )}
+          <NavIcon
+            ref={iconRef}
+            href={item.href}
+            icon={item.icon}
+            size={24}
+            strokeWidth={2}
+            override={BOTTOM_NAV_ICON_OVERRIDES[item.href]}
+            className="relative"
+          />
           {badge > 0 && (
             <span
               aria-hidden="true"
-              className="absolute -top-1 left-1/2 ml-1.5 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-brand px-1 text-[0.625rem] font-bold tabular-nums leading-none text-brand-fg ring-2 ring-surface"
+              // Sits on the icon's top-right corner: icon is 24px centred in the slot.
+              className="absolute left-[calc(50%+0.375rem)] top-0 flex h-[1.125rem] min-w-[1.125rem] -translate-y-0.5 items-center justify-center rounded-full bg-danger px-1 text-[0.625rem] font-bold tabular-nums leading-none text-danger-fg ring-2 ring-surface"
             >
               {formatCount(badge)}
             </span>
           )}
         </span>
-        <span className="max-w-full truncate px-0.5">{item.label}</span>
+        <span
+          className={cn(
+            "max-w-full truncate px-0.5 text-[0.6875rem] leading-none tracking-[-0.01em]",
+            active ? "font-semibold" : "font-medium"
+          )}
+        >
+          {item.label}
+        </span>
       </Link>
     </li>
-  );
-}
-
-/** Your photo as the You tab, ringed when active. Pops on tap like the other icons. */
-function AvatarIcon({
-  ref,
-  src,
-  name,
-  active,
-}: {
-  ref: Ref<IconHandle>;
-  src: string;
-  name?: string | null;
-  active: boolean;
-}) {
-  const reduceMotion = useReducedMotion();
-  const spanRef = useRef<HTMLSpanElement>(null);
-  useImperativeHandle(
-    ref,
-    () => ({
-      startAnimation: () => {
-        if (reduceMotion) return;
-        spanRef.current?.animate(
-          [
-            { transform: "scale(1)" },
-            { transform: "scale(0.86)" },
-            { transform: "scale(1.08)" },
-            { transform: "scale(1)" },
-          ],
-          { duration: 360, easing: "ease-out" }
-        );
-      },
-      stopAnimation: () => {},
-    }),
-    [reduceMotion]
-  );
-
-  return (
-    <span
-      ref={spanRef}
-      className={cn(
-        "relative inline-flex rounded-full ring-offset-1 ring-offset-surface transition-shadow",
-        active ? "ring-2 ring-brand" : "ring-1 ring-border"
-      )}
-    >
-      <Avatar className="size-6 after:hidden">
-        <AvatarImage src={src} alt="" />
-        <AvatarFallback className="bg-surface-muted text-[0.625rem] font-semibold text-fg">
-          {initialOf(name ?? "", "U")}
-        </AvatarFallback>
-      </Avatar>
-    </span>
   );
 }

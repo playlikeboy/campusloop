@@ -49,13 +49,13 @@ export function CatalogResults({ params, result, categories }: Props) {
 
   return (
     <div className="pb-20">
-      <div className="space-y-4 px-4 pt-2 sm:px-0">
+      <div className="space-y-3 sm:space-y-4 sm:pt-2">
         <CatalogSearchBar initial={params.q} />
         <CategoryNav categories={categories} active={params.category} />
       </div>
 
-      <div className="mt-6 px-4 sm:px-0">
-        <h1 className="text-2xl text-fg sm:text-3xl">{heading}</h1>
+      <div className="mt-4 sm:mt-6">
+        <h1 className="text-xl text-fg sm:text-3xl">{heading}</h1>
         <p className="mt-1 text-sm tabular-nums text-fg-muted" aria-live="polite">
           {result.courses.length === 0
             ? "No courses found"
@@ -63,7 +63,7 @@ export function CatalogResults({ params, result, categories }: Props) {
         </p>
       </div>
 
-      <div className="mt-4 flex items-center gap-2 px-4 py-2 sm:px-0">
+      <div className="mt-2 flex items-center gap-2 py-1 sm:mt-4 sm:py-2">
         <FilterSheet active={chips.length + (params.category && !params.q ? 1 : 0)} total={result.total}>
           <FilterPanel params={params} categories={categories} />
         </FilterSheet>
@@ -101,7 +101,7 @@ export function CatalogResults({ params, result, categories }: Props) {
             <FilterPanel params={params} categories={categories} />
           </div>
         </aside>
-        <div className="min-w-0 px-2 sm:px-0">
+        <div className="min-w-0">
           {result.courses.length === 0 ? (
             <EmptyState
               icon={SearchX}
@@ -116,7 +116,7 @@ export function CatalogResults({ params, result, categories }: Props) {
           ) : (
             <ul className="divide-y divide-border">
               {result.courses.map((c) => (
-                <li key={c.id} className="py-1">
+                <li key={c.id} className="sm:py-1">
                   <CourseListItem course={c} />
                 </li>
               ))}

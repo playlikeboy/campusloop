@@ -20,18 +20,23 @@ export function communityPostVisibleSql(
   mode: "listing" | "direct" = "listing"
 ): SQL {
   const viewer = viewerProfileId ?? null;
-  const openPrivacy = mode === "direct" ? sql`${communities.privacy} <> 'PRIVATE'` : sql`${communities.privacy} = 'PUBLIC'`;
+  // Inner tables use their own aliases (vis_c, vis_cm) written out by name. Inside a
+  // relational query (`db.query.posts.findMany`) Drizzle re-qualifies every column
+  // reference with the root table's alias, so `${communities.id}` would render as
+  // "posts"."id" and the query would fail with "column ... does not exist".
+  // Only the outer `${posts.communityId}` is interpolated, and that one belongs to the root.
+  const openPrivacy = mode === "direct" ? sql`vis_c.privacy <> 'PRIVATE'` : sql`vis_c.privacy = 'PUBLIC'`;
   const viewerAccess = viewer
-    ? sql` or ${communities.creatorId} = ${viewer} or exists (
-        select 1 from ${communityMembers}
-        where ${communityMembers.communityId} = ${communities.id}
-          and ${communityMembers.userId} = ${viewer}
-          and ${communityMembers.status} = 'ACTIVE'
+    ? sql` or vis_c.creator_id = ${viewer} or exists (
+        select 1 from community_members vis_cm
+        where vis_cm.community_id = vis_c.id
+          and vis_cm.user_id = ${viewer}
+          and vis_cm.status = 'ACTIVE'
       )`
     : sql``;
   return sql`(${posts.communityId} is null or exists (
-    select 1 from ${communities}
-    where ${communities.id} = ${posts.communityId}
+    select 1 from communities vis_c
+    where vis_c.id = ${posts.communityId}
       and (${openPrivacy}${viewerAccess})
   ))`;
 }

@@ -82,6 +82,8 @@ interface NavIconProps {
   active?: boolean;
   /** Use another animated icon for this href. */
   override?: AnimateIconComponent;
+  /** One fixed stroke for every state (the bottom bar). Wins over `active`. */
+  strokeWidth?: number;
   className?: string;
 }
 
@@ -91,13 +93,16 @@ interface NavIconProps {
  * decides when it plays: on row hover, on tap, or when it becomes active.
  */
 export const NavIcon = forwardRef<IconHandle, NavIconProps>(function NavIcon(
-  { href, icon, size = 20, active, override, className },
+  { href, icon, size = 20, active, override, strokeWidth, className },
   ref
 ) {
   const Animated = override ?? NAV_ANIMATED_ICONS[href];
-  const stroke = active
-    ? "[&_svg]:[stroke-width:2.25]"
-    : "[&_svg]:[stroke-width:1.75]";
+  const stroke =
+    strokeWidth === 2
+      ? "[&_svg]:[stroke-width:2]"
+      : active
+        ? "[&_svg]:[stroke-width:2.25]"
+        : "[&_svg]:[stroke-width:1.75]";
   if (Animated) {
     return (
       <Animated

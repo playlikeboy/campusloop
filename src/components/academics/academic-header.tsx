@@ -17,10 +17,10 @@ export function AcademicHeader({ scope, onScopeChange, campusName, totalCount }:
   const shortCampus = campusName?.split(",")[0]?.trim();
 
   return (
-    <header className="space-y-4 pt-2 pb-3">
+    <header className="space-y-3 pb-3 sm:space-y-4 sm:pt-2">
       <div className="space-y-1">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="min-w-0 text-3xl text-fg sm:text-4xl">Study material</h1>
+          <h1 className="min-w-0 text-2xl text-fg sm:text-4xl">Study material</h1>
 
           <Button asChild size="header" className="shrink-0">
             <Link
@@ -35,7 +35,7 @@ export function AcademicHeader({ scope, onScopeChange, campusName, totalCount }:
             </Link>
           </Button>
         </div>
-        <p className="text-sm text-fg-muted">
+        <p className="hidden text-sm text-fg-muted sm:block">
           Notes and past papers (PYQs) for your branch and semester.
           {typeof totalCount === "number" && totalCount > 0 && (
             <span className="tabular-nums"> {totalCount.toLocaleString("en-IN")} files.</span>

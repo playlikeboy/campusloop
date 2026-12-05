@@ -19,7 +19,7 @@ const browse = (
 );
 
 function Grid({ children }: { children: React.ReactNode }) {
-  return <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{children}</ul>;
+  return <ul className="grid gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">{children}</ul>;
 }
 
 export function MyLearningClient() {
@@ -42,6 +42,7 @@ export function MyLearningClient() {
       {items.map((l) => (
         <li key={l.course.id}>
           <CourseCard
+            rowOnPhone
             course={l.course}
             href={`/learn/${l.course.slug}`}
             progress={
@@ -78,9 +79,9 @@ export function MyLearningClient() {
   }
 
   return (
-    <div className="px-4 pb-16 sm:px-0">
-      <h1 className="text-3xl text-fg">My learning</h1>
-      <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="mt-5 gap-6">
+    <div className="pb-16">
+      <h1 className="text-2xl text-fg sm:text-3xl">My learning</h1>
+      <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="mt-3 gap-4 sm:mt-5 sm:gap-6">
         <TabsList aria-label="My learning sections" className="no-scrollbar max-w-full overflow-x-auto">
           {tabs.map((t) => (
             <TabsTrigger key={t.id} value={t.id} className="min-h-11 flex-none">
@@ -101,7 +102,7 @@ export function MyLearningClient() {
                   action={browse}
                 />
               ) : (
-                <div className="space-y-10">
+                <div className="space-y-8 sm:space-y-10">
                   {inProgress.length > 0 && (
                     <section aria-labelledby="in-progress">
                       <h2 id="in-progress" className="mb-3 text-lg text-fg">
@@ -133,7 +134,7 @@ export function MyLearningClient() {
                 <Grid>
                   {wishlist.map((c) => (
                     <li key={c.id}>
-                      <CourseCard course={c} />
+                      <CourseCard course={c} rowOnPhone />
                     </li>
                   ))}
                 </Grid>

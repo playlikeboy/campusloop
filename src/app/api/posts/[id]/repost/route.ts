@@ -6,6 +6,7 @@ import { getDb } from "@/db";
 import { posts } from "@/db/schema";
 import { requireProfile } from "@/lib/require-profile";
 import { runInBackground } from "@/lib/background";
+import { isConfession } from "@/lib/confession-privacy";
 import { createNotification } from "@/lib/notifications";
 import { requireCapability } from "@/lib/trust-server";
 
@@ -69,6 +70,9 @@ export async function POST(req: Request, { params }: RouteParams) {
           type: "REPOST",
           referenceId: originalPost.id,
           previewText: commentary || originalPost.body,
+          // A repost of a confession is shown without its reposter's name, so
+          // the notification must not name them either.
+          anonymous: isConfession(originalPost),
         }),
         "repost notification"
       );

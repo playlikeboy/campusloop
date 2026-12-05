@@ -1,10 +1,8 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Gauge } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-
-const RATES = [0.75, 1, 1.25, 1.5, 1.75, 2];
 
 interface Props {
   title: string;
@@ -13,17 +11,15 @@ interface Props {
   hasPrev: boolean;
   hasNext: boolean;
   done: boolean;
-  rate: number | null;
   onPrev: () => void;
   onNext: () => void;
   onDone: (done: boolean) => void;
-  onRate: (rate: number) => void;
 }
 
 /**
- * Row under the video. Phones get the lecture title and done/speed here, and
+ * Row under the video. Phones get the lecture title and done here, and
  * previous/next live in the thumb bar at the bottom (LectureNavBar).
- * Desktop keeps previous, done, speed and next on one row.
+ * Desktop keeps previous, done and next on one row. Speed lives in the player.
  */
 export function LectureToolbar({
   title,
@@ -32,60 +28,34 @@ export function LectureToolbar({
   hasPrev,
   hasNext,
   done,
-  rate,
   onPrev,
   onNext,
   onDone,
-  onRate,
 }: Props) {
+  const doneToggle = (
+    <label className="inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full px-3 text-sm font-medium text-fg transition-ui hover:bg-surface-muted">
+      <Checkbox checked={done} onCheckedChange={(v) => onDone(Boolean(v))} />
+      {done ? "Done" : "Mark as done"}
+    </label>
+  );
   return (
     <div className="border-b border-border bg-surface">
-      <div className="px-4 pt-3 lg:hidden">
-        <p className="text-xs font-semibold tabular-nums text-fg-muted">
-          Lecture {position} of {total}
-        </p>
-        <h2 className="mt-0.5 line-clamp-2 font-sans text-base font-semibold leading-snug text-fg">
-          {title}
-        </h2>
+      {/* Phones: title and done share one row so the tabs start higher. */}
+      <div className="flex items-center gap-2 py-1.5 pl-4 pr-1 lg:hidden">
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-semibold tabular-nums text-fg-muted">
+            Lecture {position} of {total}
+          </p>
+          <h2 className="line-clamp-2 font-sans text-sm font-semibold leading-snug text-fg">{title}</h2>
+        </div>
+        {doneToggle}
       </div>
-      <div className="flex items-center gap-1 px-2 py-1 sm:px-4 lg:py-1.5">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-11 max-lg:hidden"
-          onClick={onPrev}
-          disabled={!hasPrev}
-        >
+      <div className="flex items-center gap-1 px-4 py-1.5 max-lg:hidden">
+        <Button variant="ghost" size="sm" className="h-11" onClick={onPrev} disabled={!hasPrev}>
           <ChevronLeft aria-hidden /> Previous
         </Button>
-        <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full px-3 text-sm font-medium text-fg transition-ui hover:bg-surface-muted">
-          <Checkbox checked={done} onCheckedChange={(v) => onDone(Boolean(v))} />
-          {done ? "Done" : "Mark as done"}
-        </label>
-        {rate !== null && (
-          <label className="inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-sm text-fg-muted transition-ui hover:bg-surface-muted max-lg:ml-auto">
-            <Gauge className="size-4" aria-hidden />
-            <span className="sr-only">Playback speed</span>
-            <select
-              value={rate}
-              onChange={(e) => onRate(Number(e.target.value))}
-              className="cursor-pointer bg-transparent text-base font-medium tabular-nums text-fg focus-visible:outline-none sm:text-sm"
-            >
-              {RATES.map((r) => (
-                <option key={r} value={r}>
-                  {r}x
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <Button
-          variant="secondary"
-          size="sm"
-          className="ml-auto h-11 px-4 max-lg:hidden"
-          onClick={onNext}
-          disabled={!hasNext}
-        >
+        {doneToggle}
+        <Button variant="secondary" size="sm" className="ml-auto h-11 px-4" onClick={onNext} disabled={!hasNext}>
           Next <ChevronRight aria-hidden />
         </Button>
       </div>

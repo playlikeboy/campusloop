@@ -1,11 +1,12 @@
 import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
-import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getDb } from "@/db";
 import { stories, storyHighlights, userProfiles } from "@/db/schema";
 import { hexclaveServerApp } from "@/hexclave/server";
 import { privateMetadata } from "@/lib/seo";
+import { adjacentStoryIds, getStoryTray } from "@/lib/stories-tray";
 import { StoryViewerClient } from "./story-viewer-client";
 
 interface PageProps {
@@ -63,18 +64,10 @@ export default async function StoryPage({ params }: PageProps) {
     if (highlighted.length === 0) notFound();
   }
 
-  // Fetch all active story IDs for prev/next navigation
-  const allStories = await db.query.stories.findMany({
-    where: and(gt(stories.expiresAt, new Date()), isNull(stories.deletedAt)),
-    orderBy: [desc(stories.createdAt)],
-    columns: { id: true },
-  });
-
-  const storyIds = allStories.map((s) => s.id);
-  const currentIndex = storyIds.indexOf(id);
-  const prevStoryId = currentIndex > 0 ? storyIds[currentIndex - 1] : null;
-  const nextStoryId =
-    currentIndex >= 0 && currentIndex < storyIds.length - 1 ? storyIds[currentIndex + 1] : null;
+  // Prev/next follow the story tray the viewer saw: their own stories, then
+  // the people they follow ranked by closeness (same query as GET /api/stories).
+  const tray = await getStoryTray(profile.id).catch(() => []);
+  const { prevStoryId, nextStoryId } = adjacentStoryIds(tray, id);
 
   const initialLiked = rawStory.likes ? rawStory.likes.some((l) => l.userId === profile.id) : false;
   const initialLikesCount = rawStory.likes ? rawStory.likes.length : 0;

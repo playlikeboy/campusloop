@@ -17,7 +17,7 @@ import { PlayerHeader } from "./player-header";
 import { QaPanel } from "./qa-panel";
 import { ShortcutsHelp } from "./shortcuts-help";
 import { usePlayerKeys } from "./use-player-keys";
-import type { PlayerHandle } from "./youtube-player";
+import type { VideoPlayerHandle } from "@/components/video-player/video-player";
 
 type Tab = "content" | "overview" | "notes" | "qa" | "resources" | "reviews";
 
@@ -41,10 +41,9 @@ export function PlayerShell({
   const [completed, setCompleted] = useState<Set<string>>(() => new Set(viewer.completedIds));
   const [sidebar, setSidebar] = useState(true);
   const [tab, setTab] = useState<Tab>("overview");
-  const [rate, setRate] = useState(1);
   const [certBusy, setCertBusy] = useState(false);
   const [showKeys, setShowKeys] = useState(false);
-  const playerRef = useRef<PlayerHandle | null>(null);
+  const playerRef = useRef<VideoPlayerHandle | null>(null);
   const lastSaved = useRef(0);
   const isMobile = useRef(false);
 
@@ -132,7 +131,7 @@ export function PlayerShell({
     }),
     [go, next, prev, lecture, completed, setDone]
   );
-  usePlayerKeys(playerRef, keyActions);
+  usePlayerKeys(keyActions);
 
   useEffect(() => {
     try {
@@ -175,7 +174,8 @@ export function PlayerShell({
             <LectureMedia
               key={lecture.id}
               lecture={lecture}
-              startAt={startAt || viewer.positions[lecture.id] || 0}
+              startAt={startAt}
+              savedAt={viewer.positions[lecture.id] || 0}
               playerRef={playerRef}
               nextTitle={next?.title}
               onProgress={saveProgress}
@@ -190,14 +190,9 @@ export function PlayerShell({
             hasPrev={Boolean(prev)}
             hasNext={Boolean(next)}
             done={completed.has(lecture.id)}
-            rate={lecture.videoProvider === "youtube" ? rate : null}
             onPrev={() => go(prev?.id)}
             onNext={() => go(next?.id)}
             onDone={(d) => setDone(lecture.id, d)}
-            onRate={(r) => {
-              setRate(r);
-              playerRef.current?.setRate(r);
-            }}
           />
 
           <Tabs
@@ -223,7 +218,7 @@ export function PlayerShell({
                 ))}
               </TabsList>
             </div>
-            <div className="pt-5">
+            <div className="pt-3 lg:pt-5">
               <TabsContent value="content" className="-mx-4 lg:hidden">
                 <CurriculumSidebar
                   slug={slug}

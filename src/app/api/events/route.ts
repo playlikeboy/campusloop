@@ -385,7 +385,8 @@ export async function GET(req: Request) {
         bannerUrl: ev.bannerUrl,
         clubName: ev.clubName,
         organizer: ev.organizer,
-        institution: ev.institution,
+        // The placeholder campus means "no host college": send none.
+        institution: (ev.institution as { slug?: string } | null)?.slug === "viewer-hub" ? null : ev.institution,
         eligibleInstitutionIds: ev.eligibleInstitutionIds,
         eventType: ev.eventType,
         mode: ev.mode,

@@ -31,19 +31,19 @@ const ROW_HREF: Record<string, string> = {
 export function CatalogBrowse({ params, rows, categories, all }: Props) {
   return (
     <div className="pb-20">
-      <header className="pt-2 sm:pt-4">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="text-3xl text-fg sm:text-4xl">Free courses</h1>
-            <p className="mt-1 max-w-xl text-fg-muted">
+      <header className="sm:pt-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-2xl text-fg sm:text-4xl">Free courses</h1>
+            <p className="mt-1 hidden max-w-xl text-fg-muted sm:block">
               Video courses from universities and YouTube teachers. Track your progress and get a certificate
               when you finish.
             </p>
           </div>
-          <div className="flex gap-2">
-            <Button asChild variant="secondary">
-              <Link href="/courses/my">
-                <BookMarked aria-hidden /> My learning
+          <div className="flex shrink-0 gap-2">
+            <Button asChild variant="secondary" className="max-sm:w-11 max-sm:px-0">
+              <Link href="/courses/my" aria-label="My learning">
+                <BookMarked aria-hidden /> <span className="max-sm:hidden">My learning</span>
               </Link>
             </Button>
             <Button asChild>
@@ -53,13 +53,13 @@ export function CatalogBrowse({ params, rows, categories, all }: Props) {
             </Button>
           </div>
         </div>
-        <div className="mt-5 space-y-4">
+        <div className="mt-3 space-y-3 sm:mt-5 sm:space-y-4">
           <CatalogSearchBar />
           <CategoryNav categories={categories} active={null} />
         </div>
       </header>
 
-      <div className="mt-8">
+      <div className="mt-6 sm:mt-8">
         <ContinueLearning />
         {rows.map((r) => (
           <CourseRow
@@ -73,7 +73,7 @@ export function CatalogBrowse({ params, rows, categories, all }: Props) {
 
       <section
         aria-labelledby="teach"
-        className="mx-4 mt-12 flex flex-col gap-4 rounded-lg border border-border bg-surface p-5 sm:mx-0 sm:flex-row sm:items-center sm:p-6"
+        className="mt-8 flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 sm:mt-12 sm:flex-row sm:items-center sm:gap-4 sm:p-6"
       >
         <div className="min-w-0 flex-1">
           <h2 id="teach" className="text-lg text-fg">
@@ -89,7 +89,7 @@ export function CatalogBrowse({ params, rows, categories, all }: Props) {
         </Button>
       </section>
 
-      <p className="mx-4 mt-6 text-sm text-fg-muted sm:mx-0">
+      <p className="mt-4 text-sm text-fg-muted sm:mt-6">
         Practising for placements?{" "}
         <a
           href="https://dsaloop.campusloop.space"
@@ -101,16 +101,16 @@ export function CatalogBrowse({ params, rows, categories, all }: Props) {
         </a>
       </p>
 
-      <section className="mt-12" aria-labelledby="all-courses">
-        <div className="flex items-end justify-between px-4 sm:px-0">
+      <section className="mt-8 sm:mt-12" aria-labelledby="all-courses">
+        <div className="flex items-end justify-between">
           <h2 id="all-courses" className="text-xl text-fg">
             All courses
           </h2>
           <p className="text-sm tabular-nums text-fg-muted">{all.total.toLocaleString("en-IN")} courses</p>
         </div>
-        <ul className="mt-2 divide-y divide-border px-2 sm:px-0">
+        <ul className="mt-1 divide-y divide-border sm:mt-2">
           {all.courses.map((c) => (
-            <li key={c.id} className="py-1">
+            <li key={c.id} className="sm:py-1">
               <CourseListItem course={c} />
             </li>
           ))}

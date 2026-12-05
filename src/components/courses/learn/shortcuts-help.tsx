@@ -1,9 +1,14 @@
 const KEYS: [string, string][] = [
-  ["Space", "Play or pause"],
+  ["Space / K", "Play or pause"],
+  ["J / L", "Back or forward 10 seconds"],
   ["Left / Right", "Back or forward 5 seconds"],
+  ["F", "Fullscreen"],
+  ["M", "Mute"],
+  ["C", "Captions"],
+  ["< / >", "Slower or faster"],
   ["N", "Next lecture"],
   ["P", "Previous lecture"],
-  ["M", "Mark as done"],
+  ["D", "Mark as done"],
   ["[", "Show or hide course content"],
   ["?", "Show or hide this list"],
 ];

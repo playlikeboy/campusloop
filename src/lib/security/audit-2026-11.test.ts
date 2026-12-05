@@ -55,7 +55,10 @@ describe("notifications never name an anonymous actor", async () => {
 
   it("comment and post routes pass the anonymous flag to every notification", () => {
     const comments = read("src/app/api/posts/[id]/comments/route.ts");
-    expect(comments.match(/anonymous,\n/g)?.length ?? 0).toBeGreaterThanOrEqual(3);
+    // `hideActor` is the comment's anonymous flag, widened to cover a confessor
+    // replying on their own confession (see hidesCommentActor).
+    expect(comments).toMatch(/hidesCommentActor\(\{[^}]*commentIsAnonymous: anonymous,/s);
+    expect(comments.match(/anonymous: hideActor,\n/g)?.length ?? 0).toBeGreaterThanOrEqual(3);
     expect(comments).not.toContain("anon_${profile.id.slice(0, 8)}");
     expect(read("src/app/api/posts/route.ts")).toMatch(/notifyMentions\(\{[^}]*anonymous,/s);
   });

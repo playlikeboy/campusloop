@@ -1,11 +1,8 @@
-import { and, desc, eq, gt, inArray, isNull } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
-import { follows, stories } from "@/db/schema";
+import { stories } from "@/db/schema";
 import { requireProfile } from "@/lib/require-profile";
-import { getRankingVariant } from "@/lib/recommendations/experiments";
-import { getViewerAffinity } from "@/lib/recommendations/viewer-affinity";
-import { rankAndFilterStories, STORY_AUTHOR_COLUMNS } from "@/lib/stories-ranker";
+import { getStoryTray } from "@/lib/stories-tray";
 import { requireCapability } from "@/lib/trust-server";
 import { runSafetyCheck } from "@/lib/moderation/rules";
 import { isAllowedUploadUrl } from "@/lib/post-rules";
@@ -18,41 +15,8 @@ export async function GET() {
     if (!auth.ok) return auth.response;
     const { profile } = auth;
 
-    const db = getDb();
-
-    const now = new Date();
-
-    // 1. Who the viewer follows, plus learned closeness and blocks
-    const [userFollows, affinity] = await Promise.all([
-      db.query.follows.findMany({
-        where: eq(follows.followerId, profile.id),
-      }),
-      getViewerAffinity(profile.id),
-    ]);
-
-    // 2. Active stories from self and followings only, with public author fields
-    const authorIds = [profile.id, ...userFollows.map((f) => f.followingId)];
-    const activeStories = await db.query.stories.findMany({
-      where: and(gt(stories.expiresAt, now), isNull(stories.deletedAt), inArray(stories.userId, authorIds)),
-      orderBy: [desc(stories.createdAt)],
-      limit: 500,
-      with: {
-        user: { columns: STORY_AUTHOR_COLUMNS },
-      },
-    });
-
-    const followingIds = userFollows.map((f) => f.followingId);
-    const friendIds = userFollows.filter((f) => f.isMutual).map((f) => f.followingId);
-
-    // 3. Rank and filter: Friends prioritized first, then general followings, only show followings + self
-    const rankedResult = rankAndFilterStories({
-      viewerProfileId: profile.id,
-      activeStories,
-      followingIds,
-      friendIds,
-      engagedAuthorIds: getRankingVariant(profile.id) !== "control" ? affinity.engagedAuthorIds : [],
-      blockedUserIds: affinity.blockedUserIds,
-    });
+    // Self first, then the people the viewer follows, ranked by closeness.
+    const rankedResult = await getStoryTray(profile.id);
 
     return NextResponse.json(rankedResult);
   } catch (error) {

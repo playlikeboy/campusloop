@@ -32,6 +32,7 @@ export default async function AcademicWatchPage({ params }: WatchPageProps) {
       title={resource.title}
       subjectCode={resource.subjectCode}
       modules={modules}
+      fallbackUrl={resource.fileUrl || resource.driveUrl}
     />
   );
 }

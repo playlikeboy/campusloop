@@ -1,10 +1,11 @@
 import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
-import { and, asc, desc, eq, gt, inArray, isNull, ne, or, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { conversationParticipants, conversations, messages, userProfiles } from "@/db/schema";
 import { isBlockedEitherWay } from "@/lib/blocks";
-import { directKeyFor, groupCreateError, openingMessageError } from "@/lib/chat-rules";
+import { groupCreateError, openingMessageError } from "@/lib/chat-rules";
+import { findOrCreateDirectConversation } from "@/lib/direct-conversation";
 import { requireProfile } from "@/lib/require-profile";
 import { runInBackground } from "@/lib/background";
 import { handleBuddyChatMessage } from "@/lib/ai-buddy/chat";
@@ -404,73 +405,7 @@ export async function POST(req: Request) {
 
     // One DIRECT thread per pair: direct_key is unique, so a double click (two
     // concurrent requests) creates one conversation and both get its id.
-    const directKey = directKeyFor(profile.id, targetUserId);
-    let conversationId = (
-      await db.query.conversations.findFirst({
-        where: eq(conversations.directKey, directKey),
-        columns: { id: true },
-      })
-    )?.id;
-
-    if (!conversationId) {
-      // Threads made elsewhere (crush matches, Loopy) or before direct_key
-      // existed have no key yet: reuse the oldest one and give it the key.
-      const [legacy] = await db
-        .select({ id: conversations.id })
-        .from(conversations)
-        .innerJoin(
-          conversationParticipants,
-          and(eq(conversationParticipants.conversationId, conversations.id), eq(conversationParticipants.userId, profile.id))
-        )
-        .where(
-          and(
-            eq(conversations.type, "DIRECT"),
-            isNull(conversations.directKey),
-            sql`exists (select 1 from ${conversationParticipants} cp2 where cp2.conversation_id = ${conversations.id} and cp2.user_id = ${targetUserId})`,
-            sql`(select count(*) from ${conversationParticipants} cp3 where cp3.conversation_id = ${conversations.id}) = 2`
-          )
-        )
-        .orderBy(asc(conversations.createdAt))
-        .limit(1);
-      if (legacy) {
-        conversationId = legacy.id;
-        try {
-          await db
-            .update(conversations)
-            .set({ directKey })
-            .where(and(eq(conversations.id, legacy.id), isNull(conversations.directKey)));
-        } catch {
-          // Another request keyed a thread for this pair first; this one still works.
-        }
-      }
-    }
-
-    if (!conversationId) {
-      const [created] = await db
-        .insert(conversations)
-        .values({ type: "DIRECT", directKey })
-        .onConflictDoNothing({ target: conversations.directKey })
-        .returning({ id: conversations.id });
-
-      if (created) {
-        conversationId = created.id;
-        await db
-          .insert(conversationParticipants)
-          .values([
-            { conversationId, userId: profile.id },
-            { conversationId, userId: targetUserId },
-          ])
-          .onConflictDoNothing();
-      } else {
-        // Lost the race: the other request just created it.
-        conversationId = (
-          await db.query.conversations.findFirst({
-            where: eq(conversations.directKey, directKey),
-            columns: { id: true },
-          })
-        )?.id;
-      }
-    }
+    const conversationId = (await findOrCreateDirectConversation(profile.id, targetUserId))?.id;
 
     if (!conversationId) {
       return NextResponse.json({ error: "Could not open this chat. Try again." }, { status: 500 });

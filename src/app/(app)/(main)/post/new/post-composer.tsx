@@ -5,23 +5,23 @@ import StarterKit from "@tiptap/starter-kit";
 import {
   AlertTriangle,
   ArrowLeft,
+  ArrowUpRight,
   BarChart3,
+  CalendarPlus,
   Check,
-  ChevronDown,
   FileText,
-  Globe,
   HelpCircle,
   Laugh,
   Loader2,
   Mic,
-  School,
   Smile,
   Type,
-  Users,
   VenetianMask,
   Video,
   X,
 } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -31,20 +31,15 @@ import { AudioPlayer } from "@/components/media/audio-player";
 import { DocumentCard } from "@/components/media/document-card";
 import { VideoPlayer } from "@/components/media/video-player";
 import { VoiceRecorderModal } from "@/components/media/voice-recorder-modal";
-import { CommunityFeedSelector } from "@/components/post/community-feed-selector";
+import { ComposerAudience } from "@/components/post/composer-audience";
 import { ComposerOverflowMenu } from "@/components/post/composer-overflow-menu";
 import { PollOptionsEditor } from "@/components/post/poll-options-editor";
+import { composerPrompts, dayPartIST } from "@/components/post/composer-prompts";
 import { PostComposerToolbar } from "@/components/post/post-composer-toolbar";
 import { AnimateImage, AnimateZap } from "@/components/ui/animated-icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { GifPickerModal } from "@/components/ui/gif-picker-modal";
 import {
   detectMentionTrigger,
@@ -52,10 +47,10 @@ import {
   type TriggerContext,
 } from "@/components/ui/mention-autocomplete";
 import { StickerPickerModal } from "@/components/ui/sticker-picker-modal";
-import { QuestionSticker } from "@/components/ui/stickers";
 import { useTrust } from "@/components/trust/trust-provider";
 import { useCommunities } from "@/hooks/use-communities";
 import type { FeedPost } from "@/hooks/use-feed";
+import { useKeyboardInset } from "@/hooks/use-keyboard-inset";
 import { useProfile } from "@/hooks/use-profile";
 import { trackPostCreate } from "@/lib/analytics/ga4";
 import { fetcher } from "@/lib/api";
@@ -65,22 +60,57 @@ import { haptics } from "@/lib/haptics";
 import { sounds } from "@/lib/sounds";
 import type { TrendingHashtag } from "@/lib/trending-hashtags";
 import { uploadImageToImgBB, uploadMediaFile } from "@/lib/upload";
-import { cn, initialOf } from "@/lib/utils";
+import { cn, getCollegeShortName, initialOf } from "@/lib/utils";
 
 export type PostType = "NORMAL" | "MEME" | "CONFESSION" | "POLL" | "QUESTION";
 
 const MAX_CHARS = 2000;
+/** The count appears only this close to the limit; before that it is noise. */
+const COUNT_FROM = 200;
+const DRAFT_KEY = "campusloop_composer_draft_v1";
+const DRAFT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+interface SavedDraft {
+  text: string;
+  type: PostType;
+  pollOptions?: string[];
+  /** Only uploaded (https) images: local previews die with the tab. */
+  images?: string[];
+  savedAt: number;
+}
+
+function readDraft(): SavedDraft | null {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    const draft = JSON.parse(raw) as SavedDraft;
+    if (!draft || typeof draft.text !== "string" || Date.now() - draft.savedAt > DRAFT_MAX_AGE_MS) {
+      localStorage.removeItem(DRAFT_KEY);
+      return null;
+    }
+    return draft;
+  } catch {
+    return null;
+  }
+}
+
+function clearDraft() {
+  try {
+    localStorage.removeItem(DRAFT_KEY);
+  } catch {}
+}
 
 const POST_TYPES: { id: PostType; label: string; icon: React.ElementType; accent: string }[] = [
-  { id: "NORMAL", label: "Post", icon: Type, accent: "text-fg-muted" },
-  { id: "MEME", label: "Meme", icon: Laugh, accent: "text-fg-muted" },
+  { id: "NORMAL", label: "Text", icon: Type, accent: "text-fg-muted" },
   { id: "POLL", label: "Poll", icon: BarChart3, accent: "text-fg-muted" },
   { id: "QUESTION", label: "Question", icon: HelpCircle, accent: "text-fg-muted" },
   { id: "CONFESSION", label: "Confession", icon: VenetianMask, accent: "text-fg-muted" },
+  { id: "MEME", label: "Meme", icon: Laugh, accent: "text-fg-muted" },
 ];
 
 // Shown directly in the action bar; everything else lives under "More".
-const PRIMARY_ACTION_IDS = ["photo", "video", "gif", "anon"];
+// Three plus "More" so tools, the count and Post share one row at 360px.
+const PRIMARY_ACTION_IDS = ["photo", "gif", "anon"];
 
 interface PostComposerProps {
   communityId?: string;
@@ -135,6 +165,9 @@ export function PostComposer({
   const [pollOptions, setPollOptions] = useState<string[]>(["", ""]);
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [charCount, setCharCount] = useState(0);
+  const [draftSavedAt, setDraftSavedAt] = useState<number | null>(null);
+  const reduceMotion = useReducedMotion();
+  const keyboardInset = useKeyboardInset(!isModal);
 
   interface UploadedVideoItem {
     localUrl: string;
@@ -166,11 +199,6 @@ export function PostComposer({
 
   const firstName = profile?.displayName?.split(" ")[0];
   const [mentionTrigger, setMentionTrigger] = useState<TriggerContext | null>(null);
-
-  const selectedCommunityObj = useMemo(() => {
-    if (!selectedCommunityId || selectedCommunityId === "NONE") return null;
-    return communities.find((c) => c.id === selectedCommunityId) || null;
-  }, [communities, selectedCommunityId]);
 
   // Client-side search params resolution for c/{slug} when navigating directly
   useEffect(() => {
@@ -342,12 +370,17 @@ export function PostComposer({
   const editor = useEditor({
     extensions: [StarterKit],
     content: initialContent || "",
+    // The page exists to write: put the caret in the box straight away.
+    autofocus: isModal ? false : "end",
     editorProps: {
       attributes: {
+        "aria-label": "Post text",
+        "aria-multiline": "true",
+        role: "textbox",
         class: cn(
-          "w-full outline-none prose prose-lg dark:prose-invert max-w-none",
-          "px-5 py-4 text-[17px] leading-relaxed",
-          isModal ? "min-h-[120px]" : "min-h-[180px] sm:min-h-[220px]"
+          "w-full outline-none prose dark:prose-invert max-w-none select-text",
+          "px-4 py-3 text-lg leading-relaxed text-fg sm:text-xl",
+          isModal ? "min-h-[120px]" : "min-h-32 sm:min-h-40"
         ),
       },
       handlePaste: (_view, event) => {
@@ -426,6 +459,37 @@ export function PostComposer({
     } catch {}
 
     const textToRestore = initialContent || searchParamText || sessionDraft;
+
+    // Nothing handed over: bring back the last unposted draft from this device.
+    if (!textToRestore && !isModal && !editor.getText().trim()) {
+      const saved = readDraft();
+      if (saved && (saved.text.trim() || saved.images?.length)) {
+        editor.commands.setContent(saved.text);
+        setCharCount(saved.text.length);
+        if (!initialType && saved.type) setPostType(saved.type);
+        if (saved.pollOptions?.length) setPollOptions(saved.pollOptions);
+        if (saved.images?.length) setUploadedImages(saved.images);
+        setDraftSavedAt(saved.savedAt);
+        editor.commands.focus("end");
+        toast("Picked up your draft", {
+          id: "draft-restored",
+          duration: 8000,
+          action: {
+            label: "Start fresh",
+            onClick: () => {
+              clearDraft();
+              editor.commands.clearContent();
+              setCharCount(0);
+              setUploadedImages([]);
+              setPollOptions(["", ""]);
+              setDraftSavedAt(null);
+            },
+          },
+        });
+      }
+      return;
+    }
+
     if (textToRestore && !editor.getText().trim()) {
       editor.commands.setContent(textToRestore);
       setCharCount(textToRestore.length);
@@ -442,7 +506,36 @@ export function PostComposer({
         sessionStorage.removeItem("campusloop_draft_post");
       } catch {}
     }
+    // Runs once per editor: restoring is a mount-time decision.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editor, initialContent]);
+
+  // Autosave the draft on this device (page only), a moment after typing stops.
+  useEffect(() => {
+    if (isModal || !editor) return;
+    const text = editor.getText();
+    const images = uploadedImages.filter((u) => u.startsWith("https://"));
+    const hasPoll = postType === "POLL" && pollOptions.some((o) => o.trim());
+    const timer = setTimeout(() => {
+      try {
+        if (!text.trim() && images.length === 0 && !hasPoll) {
+          localStorage.removeItem(DRAFT_KEY);
+          setDraftSavedAt(null);
+          return;
+        }
+        const draft: SavedDraft = {
+          text,
+          type: postType,
+          pollOptions: postType === "POLL" ? pollOptions : undefined,
+          images,
+          savedAt: Date.now(),
+        };
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+        setDraftSavedAt(draft.savedAt);
+      } catch {}
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [isModal, editor, charCount, postType, pollOptions, uploadedImages]);
 
   function handleSelectSuggestion(replacement: string, trigger: TriggerContext) {
     if (!editor) return;
@@ -603,6 +696,7 @@ export function PostComposer({
     try {
       sessionStorage.removeItem("campusloop_draft_post");
     } catch {}
+    if (!isModal) clearDraft();
 
     if (isModal) {
       onPublished?.(optimisticPost);
@@ -650,9 +744,10 @@ export function PostComposer({
         trackPostCreate({ content_type: postType === "CONFESSION" ? "confession" : postType === "POLL" ? "poll" : "post", anonymous: anon, feature: "composer" });
 
         // Only now do we have a real id to link to.
-        toast.success("Posted", {
+        toast.success(anon ? "Posted anonymously" : "Posted", {
           id: toastId,
-          description: "+5 LP earned · it's live at the top of your feed",
+          icon: <PostedMark />,
+          description: "It's live at the top of your feed.",
           action: {
             label: "View post",
             onClick: () => router.push(`/post/${serverPost.id}`),
@@ -717,10 +812,7 @@ export function PostComposer({
     });
   }
 
-  // ── Circular character meter (Twitter-style ring) ──
-  const ringRadius = 9;
-  const ringCircumference = 2 * Math.PI * ringRadius;
-  const ringProgress = Math.min(charCount / MAX_CHARS, 1);
+  // ── Characters left (shown only near the limit) ──
   const remaining = MAX_CHARS - charCount;
 
   const mediaActions = [
@@ -821,6 +913,38 @@ export function PostComposer({
     router.push(query ? `/stories/new?${query}` : "/stories/new");
   }
 
+  // ── Rotating writing prompts for the empty box ──
+  const campusShort = profile?.institution?.name
+    ? getCollegeShortName({ name: profile.institution.name }) || profile.institution.name.split(",")[0]
+    : null;
+  const [dayPart, setDayPart] = useState<ReturnType<typeof dayPartIST> | null>(null);
+  useEffect(() => setDayPart(dayPartIST()), []);
+  const prompts = useMemo(
+    () => composerPrompts({ type: postType, firstName, campus: campusShort, dayPart: dayPart ?? "afternoon" }),
+    [postType, firstName, campusShort, dayPart]
+  );
+  const [promptIndex, setPromptIndex] = useState(0);
+  useEffect(() => setPromptIndex(0), [postType]);
+  useEffect(() => {
+    if (charCount > 0 || reduceMotion || prompts.length < 2) return;
+    const timer = setInterval(() => setPromptIndex((i) => (i + 1) % prompts.length), 3800);
+    return () => clearInterval(timer);
+  }, [charCount, reduceMotion, prompts.length]);
+  const placeholder = prompts[promptIndex % prompts.length];
+
+  const title = lockedCommunityName
+    ? `Post to c/${lockedCommunityName}`
+    : isConfession
+      ? "New confession"
+      : postType === "POLL"
+        ? "New poll"
+        : postType === "QUESTION"
+          ? "New question"
+          : postType === "MEME"
+            ? "New meme"
+            : "New post";
+  const showCount = remaining <= COUNT_FROM;
+
   function handleContainerPaste(e: React.ClipboardEvent) {
     const items = Array.from(e.clipboardData?.items || []);
     const imageFiles = items
@@ -870,197 +994,95 @@ export function PostComposer({
       <div
         className={cn(
           "flex flex-col bg-background",
-          isModal ? "rounded-xl overflow-hidden bg-surface-raised shadow-lg" : "min-h-dvh"
+          isModal ? "rounded-xl overflow-hidden bg-surface-raised shadow-lg" : "min-h-dvh lg:min-h-[calc(100dvh-4rem)]"
         )}
       >
-        {/* ─── Sticky top bar (Twitter / X minimalist style) ─── */}
-        <div className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-bg px-4 py-2.5">
+        {/* ─── Top bar: close, what you're making, draft state ─── */}
+        <div className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-bg px-2 sm:px-3">
           <button
             type="button"
             onClick={() => (onCancel ? onCancel() : router.back())}
-            className="flex size-11 items-center justify-center rounded-full text-fg-muted transition-ui hover:bg-surface-muted hover:text-fg cursor-pointer"
-            aria-label="Cancel and go back"
+            className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-fg-muted transition-ui hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label={isModal ? "Close" : "Go back"}
           >
             {isModal ? <X className="size-5" aria-hidden /> : <ArrowLeft className="size-5" aria-hidden />}
           </button>
-
-          <h1 className="flex-1 text-center font-sans text-base font-semibold text-fg truncate">
-            {lockedCommunityName
-              ? `Post to c/${lockedCommunityName}`
-              : selectedCommunityObj
-                ? `Post in c/${
-                    selectedCommunityObj.slug ||
-                    selectedCommunityObj.name
-                      .toLowerCase()
-                      .replace(/[^\w\s-]/g, "")
-                      .replace(/\s+/g, "-")
-                  }`
-                : isConfession
-                  ? "New confession"
-                  : postType === "POLL"
-                    ? "New poll"
-                    : postType === "QUESTION"
-                      ? "New question"
-                      : postType === "MEME"
-                        ? "New meme"
-                        : "New post"}
+          <h1 className="min-w-0 flex-1 truncate font-display text-lg font-bold tracking-[-0.02em] text-fg">
+            {title}
           </h1>
-
-          <div className="flex items-center gap-2">
-            <Button type="submit" size="sm" disabled={!canPost} loading={isLoading}>
-              {isConfession ? "Post anonymously" : "Post"}
-            </Button>
-          </div>
+          {!isModal && (
+            <span aria-live="polite" className="shrink-0 pr-2 text-xs text-fg-subtle">
+              {draftSavedAt && hasContent ? "Draft saved" : ""}
+            </span>
+          )}
         </div>
 
-        {/* ─── Post type segmented chips ─── */}
-        <fieldset
-          className="m-0 flex min-w-0 items-center gap-1.5 overflow-x-auto no-scrollbar border-0 px-4 pt-3"
-          aria-label="Post type"
-        >
-          {POST_TYPES.filter((t) => allowAnonymous || t.id !== "CONFESSION").map((t) => {
-            const active = postType === t.id;
-            return (
-              <Chip
-                key={t.id}
-                size="sm"
-                selected={active}
-                onClick={() => selectPostType(t.id)}
-                icon={<t.icon aria-hidden />}
-              >
-                {t.label}
-              </Chip>
-            );
-          })}
-        </fieldset>
-
-        {/* ─── Identity + audience row (Twitter style) ─── */}
-        <div className="flex items-start gap-3 px-4 pt-4">
-          <Avatar
-            className={cn(
-              "size-11 shrink-0 border-2 transition-colors",
-              anonActive ? "border-border grayscale" : "border-border"
-            )}
-          >
-            <AvatarImage src={anonActive ? "" : profile?.avatarUrl || ""} />
-            <AvatarFallback className="text-xs font-bold flex items-center justify-center">
-              {anonActive ? (
-                <VenetianMask className="size-4 text-fg-muted" aria-hidden />
-              ) : (
-                initialOf(profile?.displayName, "U")
-              )}
+        {/* ─── Who's posting, and where ─── */}
+        <div className="flex items-center gap-3 px-4 pt-4">
+          <Avatar className={cn("size-10 shrink-0 transition-[filter]", anonActive && "grayscale")}>
+            <AvatarImage src={anonActive ? "" : profile?.avatarUrl || ""} alt="" />
+            <AvatarFallback className="flex items-center justify-center bg-surface-muted text-xs font-bold text-fg-muted">
+              {anonActive ? <VenetianMask className="size-4" aria-hidden /> : initialOf(profile?.displayName, "U")}
             </AvatarFallback>
           </Avatar>
-
-          <div className="min-w-0 flex-1 pt-0.5">
-            <p className="truncate text-[15px] font-semibold text-fg">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold text-fg">
               {anonActive
                 ? profile?.anonymousUsername
                   ? `@${profile.anonymousUsername}`
                   : "Anonymous"
                 : profile?.displayName || "Student"}
+              {anonActive && <span className="ml-1.5 font-normal text-fg-muted">· name hidden</span>}
             </p>
-
-            <div className="mt-1.5 flex flex-wrap items-center gap-2">
-              {lockedCommunityName ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-surface-muted px-2.5 py-1 text-xs font-medium text-fg-muted">
-                  <Users className="size-3.5" aria-hidden /> c/{lockedCommunityName}
-                </span>
-              ) : (
-                <>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger className="relative flex h-9 cursor-pointer items-center gap-1 rounded-full after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] bg-brand-subtle px-3 text-xs font-semibold text-brand-text transition-ui hover:bg-brand hover:text-brand-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                      {scope === "GLOBAL" ? (
-                        <Globe className="size-3.5" aria-hidden />
-                      ) : (
-                        <School className="size-3.5" aria-hidden />
-                      )}
-                      {scope === "GLOBAL" ? "All colleges" : "My college"}
-                      <ChevronDown className="size-3.5" aria-hidden />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent className="w-60">
-                      {[
-                        {
-                          id: "GLOBAL" as const,
-                          icon: Globe,
-                          label: "All colleges",
-                          desc: "Anyone on CampusLoop",
-                        },
-                        {
-                          id: "CAMPUS" as const,
-                          icon: School,
-                          label: "My college",
-                          desc: profile?.institution?.name?.split(",")[0] || "Only your college",
-                        },
-                      ].map((opt) => (
-                        <DropdownMenuItem key={opt.id} onClick={() => setScope(opt.id)}>
-                          <opt.icon aria-hidden />
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate font-medium">{opt.label}</span>
-                            <span className="block truncate text-xs text-fg-muted">{opt.desc}</span>
-                          </span>
-                          {scope === opt.id && <Check aria-hidden />}
-                        </DropdownMenuItem>
-                      ))}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-
-                  <CommunityFeedSelector
-                    selectedCommunityId={selectedCommunityId}
-                    onSelectCommunity={(commId) => setSelectedCommunityId(commId)}
-                    lockedCommunityName={lockedCommunityName}
-                  />
-                </>
-              )}
-
-              {anonActive && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-surface-muted px-2.5 py-1 text-xs font-medium text-fg-muted">
-                  <VenetianMask className="size-3.5" aria-hidden /> Anonymous
-                </span>
-              )}
+            <div className="mt-1">
+              <ComposerAudience
+                scope={scope}
+                onScopeChange={setScope}
+                communityId={selectedCommunityId}
+                onCommunityChange={setSelectedCommunityId}
+                campusName={campusShort}
+                lockedCommunityName={lockedCommunityName}
+              />
             </div>
           </div>
         </div>
 
-        {/* ─── Editor in a question box: the violet strip says what you're writing ─── */}
-        <QuestionSticker
-          variant="flat"
-          className="mx-4 mt-4"
-          prompt={
-            isConfession
-              ? "Confess anonymously"
-              : postType === "MEME"
-                ? "Drop a meme"
-                : postType === "QUESTION"
-                  ? "Ask your campus"
-                  : postType === "POLL"
-                    ? "Ask a poll question"
-                    : `What's happening${firstName ? `, ${firstName}` : ""}?`
-          }
+        {/* ─── The writing box: big, focused, with a prompt that fits the moment ─── */}
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: tapping the empty area just moves the caret into the editor, which stays keyboard reachable */}
+        <div
+          className={cn("relative", !isModal && "cursor-text")}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) editor?.commands.focus("end");
+          }}
         >
-          <div className="relative -m-4">
-            <MentionSuggestions
-              trigger={mentionTrigger}
-              onSelect={handleSelectSuggestion}
-              onClose={() => setMentionTrigger(null)}
-              className="top-12 left-5"
-            />
-            {charCount === 0 && (
-              <span className="pointer-events-none absolute left-5 top-4 text-[17px] text-fg-subtle select-none">
-                {isConfession
-                  ? "Your name won't be shown."
-                  : postType === "MEME"
-                    ? "Add a caption, then a photo"
-                    : postType === "QUESTION"
-                      ? "Type your question"
-                      : postType === "POLL"
-                        ? "Type the question people vote on"
-                        : "Write something"}
-              </span>
-            )}
-            <EditorContent editor={editor} />
-          </div>
-        </QuestionSticker>
+          <MentionSuggestions
+            trigger={mentionTrigger}
+            onSelect={handleSelectSuggestion}
+            onClose={() => setMentionTrigger(null)}
+            className="top-12 left-5"
+          />
+          {charCount === 0 && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-4 top-3 overflow-hidden text-lg leading-relaxed text-fg-subtle select-none sm:text-xl"
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={placeholder}
+                  className="block truncate"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  {placeholder}
+                </motion.span>
+              </AnimatePresence>
+            </div>
+          )}
+          <EditorContent editor={editor} />
+        </div>
+
 
         {/* ─── Suggested tags when MEME is selected ─── */}
         {postType === "MEME" && (
@@ -1251,71 +1273,99 @@ export function PostComposer({
           </div>
         )}
 
-        {/* ─── Sticky bottom action bar (Twitter style) ─── */}
-        <div className="sticky bottom-0 z-20 flex items-center justify-between gap-1 border-t border-border bg-bg px-3 py-2">
-          <div className="flex items-center gap-0.5">
-            {primaryActions.map((action) => (
-              <button
-                key={action.id}
-                type="button"
-                title={action.label}
-                aria-label={action.label}
-                disabled={action.disabled}
-                onClick={action.onClick}
-                className={cn(
-                  "flex size-11 cursor-pointer items-center justify-center rounded-full transition-ui hover:bg-surface-muted active:scale-90 disabled:cursor-not-allowed disabled:opacity-40",
-                  action.color
-                )}
-              >
-                {action.loading ? (
-                  <Loader2 className="size-5 animate-spin" />
-                ) : (
-                  <action.icon className="size-5" />
-                )}
-              </button>
-            ))}
-            <ComposerOverflowMenu actions={overflowActions} onAddStory={handleAddStory} />
-          </div>
+        {/* Fills short pages down to the bottom stack; a tap here also lands in the editor. */}
+        {!isModal && (
+          <div aria-hidden="true" className="min-h-6 flex-1 cursor-text" onClick={() => editor?.commands.focus("end")} />
+        )}
 
-          <div className="flex items-center gap-2">
-            {charCount > 0 && (
-              <div className="flex items-center gap-1.5">
-                {remaining <= 200 && (
-                  <span
+        {/* ─── Bottom stack: post type, tools and Post. Sticks to the bottom and rides above the keyboard. ─── */}
+        <div
+          className="sticky bottom-0 z-20 border-t border-border bg-bg pb-[env(safe-area-inset-bottom)]"
+          style={keyboardInset ? { bottom: keyboardInset } : undefined}
+        >
+          {/* ─── One tap to change what kind of post this is ─── */}
+          <fieldset
+            className="m-0 flex min-w-0 items-center gap-1.5 overflow-x-auto no-scrollbar border-0 px-3 pt-2 sm:px-4"
+            aria-label="Post type"
+          >
+            {POST_TYPES.filter((t) => allowAnonymous || t.id !== "CONFESSION").map((t) => {
+              const active = postType === t.id;
+              return (
+                <Chip
+                  key={t.id}
+                  size="sm"
+                  selected={active}
+                  aria-pressed={active}
+                  onClick={() => selectPostType(t.id)}
+                  icon={<t.icon aria-hidden />}
+                >
+                  {t.label}
+                </Chip>
+              );
+            })}
+            {!isModal && !lockedCommunityName && (
+              <Link
+                href="/events/new"
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-fg-muted transition-ui hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11"
+              >
+                <CalendarPlus className="size-4" aria-hidden />
+                Event
+                <ArrowUpRight className="size-3.5" aria-hidden />
+              </Link>
+            )}
+          </fieldset>
+          <div className="flex items-center gap-1 px-2 py-2 sm:px-3">
+            <div className="flex min-w-0 items-center">
+              {primaryActions.map((action) => {
+                const pressed = action.id === "anon" ? anonActive : undefined;
+                return (
+                  <button
+                    key={action.id}
+                    type="button"
+                    title={action.label}
+                    aria-label={action.id === "anon" ? "Hide my name" : action.label}
+                    aria-pressed={pressed}
+                    disabled={action.disabled}
+                    onClick={action.onClick}
                     className={cn(
-                      "text-xs font-semibold tabular-nums",
-                      overLimit ? "text-destructive" : "text-muted-foreground"
+                      "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-ui hover:bg-surface-muted active:scale-90 disabled:cursor-not-allowed disabled:opacity-40",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      action.color,
+                      pressed && "bg-brand-subtle"
                     )}
                   >
-                    {remaining}
-                  </span>
-                )}
-                <svg width="24" height="24" viewBox="0 0 24 24" className="-rotate-90" aria-hidden="true">
-                  <circle
-                    cx="12"
-                    cy="12"
-                    r={ringRadius}
-                    fill="none"
-                    strokeWidth="2.5"
-                    className="stroke-surface-sunken"
-                  />
-                  <circle
-                    cx="12"
-                    cy="12"
-                    r={ringRadius}
-                    fill="none"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeDasharray={ringCircumference}
-                    strokeDashoffset={ringCircumference * (1 - ringProgress)}
-                    className={cn(
-                      "transition-colors duration-200",
-                      overLimit ? "stroke-destructive" : remaining <= 200 ? "stroke-warning" : "stroke-brand"
+                    {action.loading ? (
+                      <Loader2 className="size-5 animate-spin" aria-hidden />
+                    ) : (
+                      <action.icon className="size-5" aria-hidden />
                     )}
-                  />
-                </svg>
-              </div>
+                  </button>
+                );
+              })}
+              <ComposerOverflowMenu actions={overflowActions} onAddStory={handleAddStory} />
+            </div>
+
+            <div className="ml-auto flex shrink-0 items-center gap-2.5">
+              {showCount && (
+              <span
+                aria-live="polite"
+                className={cn("text-sm font-semibold tabular-nums", overLimit ? "text-danger" : "text-warning")}
+              >
+                {remaining}
+                <span className="sr-only"> characters left</span>
+              </span>
             )}
+            <Button
+                type="submit"
+                disabled={!canPost}
+                loading={isLoading}
+                aria-label={anonActive ? "Post anonymously" : undefined}
+                className="min-w-[5.5rem] px-5"
+              >
+                {anonActive && !isLoading && <VenetianMask className="size-4" aria-hidden />}
+                Post
+              </Button>
+            </div>
           </div>
         </div>
       </div>
@@ -1338,5 +1388,14 @@ export function PostComposer({
         onAudioRecorded={handleAudioRecorded}
       />
     </form>
+  );
+}
+
+/** Toast mark for a published post: a check that pops in once (static with reduced motion). */
+function PostedMark() {
+  return (
+    <span className="sticker-pop flex size-5 items-center justify-center rounded-full bg-success text-success-fg [--pop-from:-8deg] motion-reduce:animate-none">
+      <Check className="size-3.5" strokeWidth={3} aria-hidden />
+    </span>
   );
 }

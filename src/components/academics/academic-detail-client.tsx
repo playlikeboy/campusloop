@@ -253,10 +253,10 @@ export function AcademicDetailClient({
   }
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-2 sm:px-4 lg:px-6 py-4 space-y-6 pb-24 text-foreground">
+    <div className="w-full max-w-7xl mx-auto px-2 sm:px-4 lg:px-6 pt-1 sm:pt-4 space-y-4 sm:space-y-6 pb-24 text-foreground">
       {/* ─── Breadcrumb Navigation & Share Bar ─── */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-        <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+      <div className="flex items-center justify-between gap-2 sm:gap-3 sm:px-1">
+        <div className="flex min-w-0 flex-1 items-center gap-2 text-xs text-muted-foreground">
           <Link
             href="/academics"
 
@@ -329,9 +329,10 @@ export function AcademicDetailClient({
       </div>
 
       {/* ─── Resource Hero Header Card ─── */}
-      <div className="relative rounded-2xl border border-border/40 bg-surface p-5 sm:p-7 overflow-hidden">
+      {/* Phones: the summary sits on the page itself, not in a card. */}
+      <div className="relative overflow-hidden sm:rounded-2xl sm:border sm:border-border/40 sm:bg-surface sm:p-7">
         {/* Subtle background ambient mesh */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
+        <div className="absolute top-0 right-0 hidden w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20 sm:block" />
 
         <div className="relative flex flex-col gap-4">
           {/* Badge Chips Row */}
@@ -423,9 +424,9 @@ export function AcademicDetailClient({
       </div>
 
       {/* ─── 12-Column Responsive Workspace Grid (Full PC Utilization) ─── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
         {/* ─── Left Stage: Document Viewer & Discussion (8 cols) ─── */}
-        <div className="lg:col-span-8 space-y-6 min-w-0">
+        <div className="lg:col-span-8 space-y-4 sm:space-y-6 min-w-0">
           {/* Interactive Document Previewer & Reader */}
           <AcademicPdfViewer
             fileUrl={resource.fileUrl}

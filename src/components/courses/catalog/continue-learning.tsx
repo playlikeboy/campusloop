@@ -12,9 +12,9 @@ export function ContinueLearning() {
   const items = (data?.learning ?? []).filter((l) => !l.completedAt).slice(0, 8);
   if (items.length === 0) return null;
   return (
-    <section className="mb-10" aria-labelledby="continue-learning">
-      <div className="mb-3 flex items-center justify-between px-4 sm:px-0">
-        <h2 id="continue-learning" className="text-xl text-fg">
+    <section className="mb-6 sm:mb-10" aria-labelledby="continue-learning">
+      <div className="mb-1 flex items-center justify-between gap-3 sm:mb-3">
+        <h2 id="continue-learning" className="min-w-0 truncate text-lg text-fg sm:text-xl">
           Pick up where you left off
         </h2>
         <Link
@@ -24,13 +24,13 @@ export function ContinueLearning() {
           My learning
         </Link>
       </div>
-      <ul className="no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:scroll-px-0 sm:px-0">
+      <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:scroll-px-0 sm:px-0">
         {items.map((l) => {
           const pct = l.course.lecturesCount
             ? Math.round((l.completedLectures / l.course.lecturesCount) * 100)
             : 0;
           return (
-            <li key={l.course.id} className="w-[72%] shrink-0 snap-start sm:w-60">
+            <li key={l.course.id} className="w-[64%] max-w-64 shrink-0 snap-start sm:w-60">
               <CourseCard
                 course={l.course}
                 progress={pct}

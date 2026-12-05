@@ -13,6 +13,7 @@ import {
 } from "@/db/schema";
 import { requireProfile } from "@/lib/require-profile";
 import { deriveAnonHandle, openSealedIdentity, sealIdentity } from "@/lib/anonymity";
+import { hidesAuthor, hidesCommentActor } from "@/lib/confession-privacy";
 import { runInBackground } from "@/lib/background";
 import { runSafetyCheck } from "@/lib/moderation/rules";
 import { cleanNotificationSnippet, createNotification, notifyMentions } from "@/lib/notifications";
@@ -447,6 +448,25 @@ export async function POST(req: Request, { params }: RouteParams) {
       try {
         const snippet = cleanNotificationSnippet(body);
 
+        // The post's real author, unsealed from the vault for anonymous posts.
+        let postAuthorId = targetPost?.authorId ?? null;
+        if (!postAuthorId && targetPost?.pseudonym && hidesAuthor(targetPost)) {
+          const vault = await db.query.anonIdentityVault.findFirst({
+            where: eq(anonIdentityVault.handle, targetPost.pseudonym),
+          });
+          if (vault?.sealedIdentity) {
+            try {
+              postAuthorId = openSealedIdentity(vault.sealedIdentity);
+            } catch {}
+          }
+        }
+        const hideActor = hidesCommentActor({
+          post: targetPost,
+          commenterId: profile.id,
+          postAuthorId,
+          commentIsAnonymous: anonymous,
+        });
+
         if (parentId) {
           let parentAuthorId = parentComment?.authorId;
           if (!parentAuthorId && parentComment?.isAnonymous && parentComment?.pseudonym) {
@@ -466,31 +486,18 @@ export async function POST(req: Request, { params }: RouteParams) {
               actorId: profile.id,
               referenceId: id,
               previewText: snippet,
-              anonymous,
+              anonymous: hideActor,
             });
           }
-        } else {
-          let postAuthorId = targetPost?.authorId;
-          if (!postAuthorId && targetPost?.isAnonymous && targetPost?.pseudonym) {
-            const vault = await db.query.anonIdentityVault.findFirst({
-              where: eq(anonIdentityVault.handle, targetPost.pseudonym),
-            });
-            if (vault?.sealedIdentity) {
-              try {
-                postAuthorId = openSealedIdentity(vault.sealedIdentity);
-              } catch {}
-            }
-          }
-          if (postAuthorId && postAuthorId !== profile.id) {
-            await createNotification({
-              userId: postAuthorId,
-              type: "COMMENT",
-              actorId: profile.id,
-              referenceId: id,
-              previewText: snippet,
-              anonymous,
-            });
-          }
+        } else if (postAuthorId && postAuthorId !== profile.id) {
+          await createNotification({
+            userId: postAuthorId,
+            type: "COMMENT",
+            actorId: profile.id,
+            referenceId: id,
+            previewText: snippet,
+            anonymous: hideActor,
+          });
         }
 
         // Also trigger @mention notifications from comment body
@@ -499,7 +506,7 @@ export async function POST(req: Request, { params }: RouteParams) {
             text: body,
             actorId: profile.id,
             referenceId: id,
-            anonymous,
+            anonymous: hideActor,
           }),
           "comment mention notifications"
         );

@@ -41,4 +41,25 @@ describe("GET /api/search", () => {
     expect(params).toContain("PUBLIC");
     expect(params).not.toContain("UNLISTED");
   });
+  it("never returns the author of a confession, even a named one", async () => {
+    db.rows.posts = [
+      {
+        id: "c1",
+        type: "CONFESSION",
+        isAnonymous: false,
+        authorId: "prof_real",
+        author: { id: "prof_real", username: "realname", displayName: "Real Name" },
+        pseudonym: "anon_abc",
+        body: "my exam confession",
+        title: null,
+        comments: [],
+      },
+    ];
+    const res = await GET(new Request("http://x/api/search?q=exam&type=POSTS"));
+    const json = (await res.json()) as { posts: Record<string, unknown>[]; results: { subtitle: string }[] };
+    expect(json.posts[0]).toMatchObject({ author: null, authorId: null, pseudonym: null, isAnonymous: true });
+    expect(json.results[0].subtitle).toBe("Anonymous confession");
+    expect(JSON.stringify(json)).not.toContain("Real Name");
+    expect(JSON.stringify(json)).not.toContain("prof_real");
+  });
 });

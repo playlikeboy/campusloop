@@ -1,20 +1,25 @@
 "use client";
 
-import { Settings, ShieldCheck, User } from "lucide-react";
+import { Bell, Bookmark, Flame, Settings, ShieldCheck, User, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { SignOutButton } from "@/components/ui/sign-out-button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { ROUTES } from "@/constants/navigation";
 import type { ShellProfile } from "@/lib/server-cache";
-import { getAvatarUrl, initialOf } from "@/lib/utils";
-import { navPress, profileHref } from "./nav-utils";
+import { cn, getAvatarUrl, initialOf } from "@/lib/utils";
+import { isPathActive, navPress, profileHref } from "./nav-utils";
 
 const itemClass =
   "flex min-h-11 items-center gap-2.5 rounded-md px-3 text-sm font-medium text-fg transition-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-/** Desktop avatar button with a small account popover. Escape and outside click close it. */
+/**
+ * Avatar button in the top bar (phone and desktop) with the account popover:
+ * your profile and the pages the old You tab covered. Escape and outside
+ * click close it.
+ */
 export function AccountMenu({
   profile,
   campus,
@@ -28,6 +33,15 @@ export function AccountMenu({
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const avatar = getAvatarUrl(profile.avatarUrl, profile.username);
+  // Rings the avatar on the pages the old You tab owned, so you still see where you are.
+  const onYourPages = [
+    profileHref(profile.username),
+    ROUTES.profile,
+    ROUTES.saved,
+    ROUTES.streaks,
+    ROUTES.invites,
+    ROUTES.settings,
+  ].some((href) => isPathActive(pathname || "", href));
 
   useEffect(() => {
     setOpen(false);
@@ -62,7 +76,12 @@ export function AccountMenu({
         aria-haspopup="menu"
         aria-expanded={open}
       >
-        <Avatar className="size-8">
+        <Avatar
+          className={cn(
+            "size-8 ring-offset-2 ring-offset-surface transition-shadow",
+            onYourPages ? "ring-2 ring-brand" : "ring-1 ring-border"
+          )}
+        >
           <AvatarImage src={avatar} alt="" />
           <AvatarFallback className="bg-surface-muted text-xs font-semibold text-fg">
             {initialOf(profile.displayName, "U")}
@@ -74,19 +93,39 @@ export function AccountMenu({
         <div
           role="menu"
           aria-label="Account"
-          className="sticker-pop absolute right-0 top-12 z-[var(--z-dropdown)] w-64 origin-top-right rounded-lg bg-surface-raised p-1.5 shadow-lg [--pop-from:2deg]"
+          className="sticker-pop absolute right-0 top-12 z-[var(--z-dropdown)] max-h-[calc(100dvh-5rem)] w-64 overflow-y-auto overscroll-contain origin-top-right rounded-lg bg-surface-raised p-1.5 shadow-lg [--pop-from:2deg]"
         >
           <div className="px-3 py-2">
             <p className="truncate text-sm font-semibold text-fg">{profile.displayName}</p>
             <p className="truncate text-xs text-fg-muted">@{profile.username}</p>
             {campus && <p className="mt-1 truncate text-xs text-fg-subtle">{campus}</p>}
+            <p className="mt-1 text-xs text-fg-muted">
+              <span className="font-semibold tabular-nums text-fg">{(profile.points ?? 0).toLocaleString("en-IN")}</span>{" "}
+              Loop Points
+            </p>
           </div>
           <div className="my-1 border-t border-border" />
           <Link href={profileHref(profile.username)} role="menuitem" className={itemClass}>
             <User className="size-4 text-fg-muted" aria-hidden="true" />
             Your profile
           </Link>
-          <Link href="/settings" role="menuitem" className={itemClass}>
+          <Link href={ROUTES.notifications} role="menuitem" className={itemClass}>
+            <Bell className="size-4 text-fg-muted" aria-hidden="true" />
+            Notifications
+          </Link>
+          <Link href={ROUTES.saved} role="menuitem" className={itemClass}>
+            <Bookmark className="size-4 text-fg-muted" aria-hidden="true" />
+            Saved
+          </Link>
+          <Link href={ROUTES.streaks} role="menuitem" className={itemClass}>
+            <Flame className="size-4 text-fg-muted" aria-hidden="true" />
+            Streaks
+          </Link>
+          <Link href={ROUTES.invites} role="menuitem" className={itemClass}>
+            <UserPlus className="size-4 text-fg-muted" aria-hidden="true" />
+            Invite friends
+          </Link>
+          <Link href={ROUTES.settings} role="menuitem" className={itemClass}>
             <Settings className="size-4 text-fg-muted" aria-hidden="true" />
             Settings
           </Link>

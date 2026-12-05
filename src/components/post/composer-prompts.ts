@@ -1,0 +1,62 @@
+import type { PostType } from "@/app/(app)/(main)/post/new/post-composer";
+
+type DayPart = "morning" | "afternoon" | "evening" | "night";
+
+/** Part of the day in India time, so the prompt matches the student's clock. */
+export function dayPartIST(date = new Date()): DayPart {
+  const hour = Number(
+    new Intl.DateTimeFormat("en-IN", { hour: "numeric", hour12: false, timeZone: "Asia/Kolkata" }).format(date)
+  );
+  if (hour >= 5 && hour < 12) return "morning";
+  if (hour >= 12 && hour < 17) return "afternoon";
+  if (hour >= 17 && hour < 22) return "evening";
+  return "night";
+}
+
+const BY_DAY_PART: Record<DayPart, string[]> = {
+  morning: ["Who else has an 8 am class?", "Breakfast at the mess: good or skip?"],
+  afternoon: ["How's the day going so far?", "Best thing that happened in class today?"],
+  evening: ["Plans for tonight?", "What's the evening scene on campus?"],
+  night: ["Still awake? Say what's on your mind.", "Late night thoughts?"],
+};
+
+/**
+ * Friendly writing prompts for the empty editor, built only from what we
+ * know: the post type, the student's first name, their campus and the time.
+ */
+export function composerPrompts({
+  type,
+  firstName,
+  campus,
+  dayPart,
+}: {
+  type: PostType;
+  firstName?: string;
+  campus?: string | null;
+  dayPart: DayPart;
+}): string[] {
+  switch (type) {
+    case "CONFESSION":
+      return [
+        "Say it. Your name won't be shown.",
+        "Something you've never told anyone on campus?",
+        campus ? `What does nobody at ${campus} know about you?` : "What does nobody know about you?",
+      ];
+    case "POLL":
+      return ["Type the question people vote on", "Hostel food or outside food?", "Ask your campus to pick one"];
+    case "QUESTION":
+      return [
+        campus ? `Ask anyone at ${campus}` : "Ask your campus",
+        "Which elective is actually worth it?",
+        "Need notes, a room or advice? Ask here.",
+      ];
+    case "MEME":
+      return ["Add a caption, then a photo", "Caption the chaos", "Which prof is this about?"];
+    default:
+      return [
+        firstName ? `What's happening, ${firstName}?` : "What's happening?",
+        campus ? `What's going on at ${campus}?` : "What's going on on campus?",
+        ...BY_DAY_PART[dayPart],
+      ];
+  }
+}

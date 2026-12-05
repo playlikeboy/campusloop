@@ -1,6 +1,6 @@
 "use client";
 
-import { Gamepad2, Ghost, Home, Users } from "lucide-react";
+import { Calendar, Gamepad2, Ghost, Home, Users } from "lucide-react";
 import Link from "next/link";
 import { navPress } from "@/components/shells/nav-utils";
 import { ScrollRail } from "@/components/ui/scroll-rail";
@@ -11,11 +11,13 @@ const HOME_TABS = [
   { id: "confessions", href: "/confessions", label: "Confessions", icon: Ghost },
   { id: "communities", href: "/communities", label: "Communities", icon: Users },
   { id: "play", href: "/play", label: "Play", icon: Gamepad2 },
+  // Events has no bottom tab, so Home's rail keeps it one tap away.
+  { id: "events", href: "/events", label: "Events", icon: Calendar },
 ] as const;
 
 export type HomeTabId = (typeof HOME_TABS)[number]["id"];
 
-/** Chip row at the top of Home: the feed, confessions, communities and Play live side by side. */
+/** Chip row at the top of Home: the feed, confessions, communities, Play and Events live side by side. */
 export function HomeTabs({ active, className }: { active: HomeTabId; className?: string }) {
   return (
     <ScrollRail as="nav" aria-label="Home" className={cn("py-2", className)}>

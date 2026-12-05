@@ -31,6 +31,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import type { AcademicAttachment } from "@/db/schema/academic-resources";
 import { buildAcademicStudyPrompt, getChatGptStudyUrl, getClaudeStudyUrl } from "@/lib/academics/ai-prompts";
+import { VideoPlayer } from "@/components/video-player/video-player";
 import { getYoutubeEmbedInfo } from "@/lib/academics/youtube";
 import { haptics } from "@/lib/haptics";
 import { sounds } from "@/lib/sounds";
@@ -400,7 +401,10 @@ export function AcademicPdfViewer({
         "w-full min-w-0 max-w-full rounded-xl border border-border bg-surface overflow-hidden relative flex flex-col select-none",
         isFullscreen
           ? "fixed inset-0 z-50 rounded-none h-dvh bg-background"
-          : "h-[62vh] min-h-[360px] max-h-[680px] sm:h-[620px]",
+          : // A video sizes itself (16:9); documents get a tall reading frame.
+            isYoutube && (ytVideoId || ytPlaylistId)
+            ? ""
+            : "h-[62vh] min-h-[360px] max-h-[680px] sm:h-[620px]",
         className
       )}
     >
@@ -743,7 +747,7 @@ export function AcademicPdfViewer({
               <p className="font-bold text-xs truncate">
                 {isYoutubePlaylist ? "YouTube playlist" : "YouTube lecture"}
               </p>
-              <p className="text-xs text-muted-foreground truncate">Watch full screen and take notes.</p>
+              <p className="hidden text-xs text-muted-foreground truncate sm:block">Watch full screen and take notes.</p>
             </div>
           </div>
 
@@ -851,7 +855,14 @@ export function AcademicPdfViewer({
 
       {/* ─── Viewer Body Canvas ─── */}
       <div className="flex-1 w-full min-w-0 max-w-full h-full relative overflow-hidden bg-surface-sunken flex items-center justify-center">
-        {embedUrl ? (
+        {isYoutube && (ytVideoId || ytPlaylistId) ? (
+          <VideoPlayer
+            key={rawUrl}
+            source={{ kind: "youtube", videoId: ytVideoId ?? undefined, playlistId: ytPlaylistId ?? undefined }}
+            title={currentDocTitle}
+            className="max-h-full"
+          />
+        ) : embedUrl ? (
           <div
             className="w-full h-full transition-transform duration-200 origin-center flex items-center justify-center overflow-auto relative"
             style={{

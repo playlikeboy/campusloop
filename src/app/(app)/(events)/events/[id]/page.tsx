@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
     if (!event) return { title: "Event not found", robots: { index: false, follow: false } };
 
     const key = event.slug || event.id;
-    const college = shortCollegeName(event.institution?.name);
+    const college = event.institution?.slug === "viewer-hub" ? null : shortCollegeName(event.institution?.name);
     const date = eventDateLabel(event.startDate);
     const where = event.mode === "ONLINE" ? "Online" : event.venue || college;
     const description = fitDescription(event.tagline || event.description, [
@@ -179,7 +179,8 @@ export default async function EventPage({ params }: EventPageProps) {
     if (event?.startDate && isPublicEvent(event)) {
       const path = `/e/${event.slug || event.id}`;
       const mode = event.mode || "OFFLINE";
-      const college = event.institution;
+      // The placeholder campus stands for "no host college"; never show or link it.
+      const college = event.institution?.slug === "viewer-hub" ? null : event.institution;
       const venueName = event.venue || college?.name;
       const fee = Number.parseFloat((event.entryFee ?? "").replace(/[^\d.]/g, ""));
       jsonLd = [

@@ -147,4 +147,30 @@ describe("POST /api/posts/[id]/comments", () => {
     expect(createNotification).not.toHaveBeenCalled();
     expect(notifyMentions).not.toHaveBeenCalled();
   });
+  it("does not name the confessor when they reply on their own confession", async () => {
+    db.rows.posts = [post({ type: "CONFESSION", authorId: "me" })];
+    db.rows.comments = [{ id: "parent", postId: "p1", authorId: "bob", status: "PUBLISHED", isAnonymous: false }];
+    const res = await send({ body: "thanks @bob", parentId: "parent" });
+    expect(res.status).toBe(201);
+    expect(createNotification).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: "bob", type: "REPLY", anonymous: true })
+    );
+    expect(notifyMentions).toHaveBeenCalledWith(expect.objectContaining({ anonymous: true }));
+  });
+
+  it("still names an ordinary commenter on someone else's confession", async () => {
+    db.rows.posts = [post({ type: "CONFESSION", authorId: "author" })];
+    const res = await send({ body: "same here" });
+    expect(res.status).toBe(201);
+    expect(createNotification).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: "author", type: "COMMENT", actorId: "me", anonymous: false })
+    );
+  });
+
+  it("hides the actor of an anonymous comment", async () => {
+    db.rows.posts = [post()];
+    const res = await send({ body: "psst", isAnonymous: true });
+    expect(res.status).toBe(201);
+    expect(createNotification).toHaveBeenCalledWith(expect.objectContaining({ type: "COMMENT", anonymous: true }));
+  });
 });

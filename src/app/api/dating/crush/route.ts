@@ -1,9 +1,8 @@
+import { findOrCreateDirectConversation } from "@/lib/direct-conversation";
 import { and, count, eq, gte } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/db";
 import {
-  conversationParticipants,
-  conversations,
   messages,
   secretCrushAttempts,
   secretCrushes,
@@ -217,34 +216,10 @@ export async function POST(req: NextRequest) {
         .where(eq(secretCrushes.id, reverseCrush.id));
 
       // 2. Find or create 1-on-1 chat conversation
-      let conversationId: string | null = null;
-
-      const userConvs = await db.query.conversationParticipants.findMany({
-        where: eq(conversationParticipants.userId, profile.id),
-      });
-
-      for (const uc of userConvs) {
-        const peerMatch = await db.query.conversationParticipants.findFirst({
-          where: and(
-            eq(conversationParticipants.conversationId, uc.conversationId),
-            eq(conversationParticipants.userId, targetId)
-          ),
-        });
-        if (peerMatch) {
-          conversationId = uc.conversationId;
-          break;
-        }
-      }
-
-      if (!conversationId) {
-        const [newConv] = await db.insert(conversations).values({}).returning();
-        conversationId = newConv.id;
-
-        await db.insert(conversationParticipants).values([
-          { conversationId, userId: profile.id },
-          { conversationId, userId: targetId },
-        ]);
-      }
+      // The pair's one DIRECT chat, keyed by direct_key so a match can never
+      // open a second thread next to an existing DM.
+      const conversationId = (await findOrCreateDirectConversation(profile.id, targetId))?.id ?? null;
+      if (!conversationId) throw new Error("Could not open the match chat");
 
       // 3. Post mutual match greeting message
       await db.insert(messages).values({

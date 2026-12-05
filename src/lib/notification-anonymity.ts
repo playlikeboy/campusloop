@@ -13,6 +13,7 @@ const ANON_TO_BASE = {
   ANON_COMMENT: "COMMENT",
   ANON_REPLY: "REPLY",
   ANON_MENTION: "MENTION",
+  ANON_REPOST: "REPOST",
 } as const;
 
 export type AnonymousNotificationType = keyof typeof ANON_TO_BASE;
@@ -21,6 +22,7 @@ const BASE_TO_ANON: Record<string, AnonymousNotificationType> = {
   COMMENT: "ANON_COMMENT",
   REPLY: "ANON_REPLY",
   MENTION: "ANON_MENTION",
+  REPOST: "ANON_REPOST",
 };
 
 /** The display type (COMMENT for ANON_COMMENT) used for copy, icons, links and preferences. */

@@ -10,7 +10,7 @@
 const TAB_TYPES: Record<string, string[]> = {
   mentions: ["MENTION", "ANON_MENTION"],
   replies: ["COMMENT", "ANON_COMMENT", "ARTICLE_COMMENT", "REPLY", "ANON_REPLY", "STORY_REPLY"],
-  reactions: ["LIKE", "REPOST", "STORY_LIKE"],
+  reactions: ["LIKE", "REPOST", "ANON_REPOST", "STORY_LIKE"],
   crushes: ["CRUSH_ALERT", "MATCH"],
   messages: ["MESSAGE"],
   posts: ["NEW_POST"],
@@ -25,7 +25,7 @@ export function notificationTabTypes(tab: string | null | undefined): string[] |
  * Types whose actor is hidden from the recipient. The "verified" tab leaves
  * them out, otherwise it would reveal that an anonymous actor is verified.
  */
-export const ACTOR_HIDDEN_TYPES = ["CRUSH_ALERT", "ANON_COMMENT", "ANON_REPLY", "ANON_MENTION"];
+export const ACTOR_HIDDEN_TYPES = ["CRUSH_ALERT", "ANON_COMMENT", "ANON_REPLY", "ANON_MENTION", "ANON_REPOST"];
 
 export type NotificationCursor = { createdAt: Date; id: string };
 

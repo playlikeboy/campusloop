@@ -9,7 +9,6 @@ import {
   articles,
   comments,
   communities,
-  communityMembers,
   events,
   institutions,
   posts,
@@ -17,6 +16,8 @@ import {
   votes,
 } from "@/db/schema";
 import { hexclaveServerApp } from "@/hexclave/server";
+import { sanitizeAnonRow } from "@/lib/anonymity";
+import { hidesAuthor, isConfession } from "@/lib/confession-privacy";
 import { formatApiFeedPosts } from "@/lib/feed";
 import { getShowSeededPosts } from "@/lib/platform-config";
 import { rememberSearch } from "@/lib/search-history";
@@ -173,7 +174,9 @@ export async function GET(request: Request) {
                 ? or(
                     eq(communities.privacy, "PUBLIC"),
                     eq(communities.creatorId, viewerProfileId),
-                    sql`exists (select 1 from ${communityMembers} where ${communityMembers.communityId} = ${communities.id} and ${communityMembers.userId} = ${viewerProfileId} and ${communityMembers.status} = 'ACTIVE')`
+                    // Inner table written by name: in a relational query Drizzle re-qualifies
+                    // interpolated columns with the root alias ("communities"."community_id").
+                    sql`exists (select 1 from community_members cm where cm.community_id = ${communities.id} and cm.user_id = ${viewerProfileId} and cm.status = 'ACTIVE')`
                   )
                 : eq(communities.privacy, "PUBLIC")
             ),
@@ -269,8 +272,10 @@ export async function GET(request: Request) {
           .where(inArray(posts.id, foundPosts.map((p) => p.id)))
       : [];
     const postCounts = new Map(postCountRows.map((r) => [r.id, r]));
+    // Strip hidden authors here as well as in the formatter: anonymous posts
+    // and every confession must never ship an author, whatever the caller does next.
     const postsWithCounts = foundPosts.map((p) => ({
-      ...p,
+      ...sanitizeAnonRow(p),
       _counts: {
         commentCount: Number(postCounts.get(p.id)?.commentCount) || 0,
         voteScore: Number(postCounts.get(p.id)?.voteScore) || 0,
@@ -302,7 +307,11 @@ export async function GET(request: Request) {
 
     const normalizedPosts: SearchResult[] = (formattedPosts as any[]).map((p) => {
       const author = p.author;
-      const subtitle = p.isAnonymous ? "Anonymous Confession" : author?.displayName || (author?.username ? `@${author.username}` : "Student");
+      const subtitle = hidesAuthor(p)
+        ? isConfession(p)
+          ? "Anonymous confession"
+          : "Anonymous"
+        : author?.displayName || (author?.username ? `@${author.username}` : "Student");
       const media = p.mediaUrls?.[0] || p.media?.[0]?.url || p.externalPost?.media?.[0]?.url || null;
       return {
         id: p.id,

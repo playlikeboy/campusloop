@@ -1,12 +1,13 @@
 import "server-only";
 
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { getDb } from "@/db";
-import { comments, conversationParticipants, conversations, messages, reports } from "@/db/schema";
+import { comments, conversations, messages, reports } from "@/db/schema";
 import { runInBackground } from "@/lib/background";
 import { notifyNewMessage } from "@/lib/chat-notifications";
 import { cleanNotificationSnippet, createNotification } from "@/lib/notifications";
 import { bumpPostStat } from "@/lib/recommendations/engagement-stats";
+import { findOrCreateDirectConversation } from "@/lib/direct-conversation";
 
 /**
  * How Loopy's words reach the app: a DM in its own direct chat, a comment on
@@ -14,28 +15,15 @@ import { bumpPostStat } from "@/lib/recommendations/engagement-stats";
  * a member's action would use, so the AI badge shows wherever they render.
  */
 
-/** The existing direct chat between Loopy and a member, or a new one. */
+/**
+ * The existing direct chat between Loopy and a member, or a new one. Keyed by
+ * direct_key like every other 1:1 chat, so it is the same thread the member
+ * opens from Loopy's profile.
+ */
 export async function ensureDirectConversation(buddyId: string, memberId: string): Promise<string> {
-  const db = getDb();
-  const mine = await db
-    .select({ conversationId: conversationParticipants.conversationId })
-    .from(conversationParticipants)
-    .innerJoin(conversations, eq(conversations.id, conversationParticipants.conversationId))
-    .where(and(eq(conversationParticipants.userId, buddyId), eq(conversations.type, "DIRECT")));
-  const ids = mine.map((r) => r.conversationId);
-  if (ids.length) {
-    const shared = await db.query.conversationParticipants.findFirst({
-      where: and(eq(conversationParticipants.userId, memberId), inArray(conversationParticipants.conversationId, ids)),
-      columns: { conversationId: true },
-    });
-    if (shared) return shared.conversationId;
-  }
-  const [conv] = await db.insert(conversations).values({ type: "DIRECT" }).returning({ id: conversations.id });
-  await db.insert(conversationParticipants).values([
-    { conversationId: conv.id, userId: buddyId },
-    { conversationId: conv.id, userId: memberId },
-  ]);
-  return conv.id;
+  const direct = await findOrCreateDirectConversation(buddyId, memberId);
+  if (!direct) throw new Error("Could not open a direct chat with the member");
+  return direct.id;
 }
 
 export async function sendBuddyMessage(conversationId: string, buddyId: string, body: string): Promise<string> {

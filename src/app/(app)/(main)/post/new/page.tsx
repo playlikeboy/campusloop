@@ -90,7 +90,9 @@ export default async function NewPostPage({ searchParams }: NewPostPageProps) {
   const initialScope = scope?.toUpperCase() === "CAMPUS" ? ("CAMPUS" as const) : ("GLOBAL" as const);
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col min-h-dvh border-border bg-background pb-12 sm:border-x sm:pb-0">
+    // The shell pads the bottom for the tab bar, which this screen hides: pull that space back
+    // so the composer's own action bar meets the bottom edge.
+    <div className="mx-auto -mb-[calc(var(--nav-mobile-h)+env(safe-area-inset-bottom)+1rem)] flex w-full max-w-2xl flex-col border-border bg-bg sm:border-x lg:-mb-8">
       <PostComposer
         initialType={initialType}
         initialContent={text}

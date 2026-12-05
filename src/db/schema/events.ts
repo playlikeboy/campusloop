@@ -60,6 +60,8 @@ export const events = pgTable(
     loopPointsReward: integer("loop_points_reward").default(25).notNull(),
     status: varchar("status", { length: 16 }).default("PUBLISHED").notNull(),
     visibility: varchar("visibility", { length: 16 }).default("PUBLIC").notNull(),
+    // Official page the facts of an imported event came from (drizzle/manual/0028).
+    sourceUrl: text("source_url"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },

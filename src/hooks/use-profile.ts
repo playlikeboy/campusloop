@@ -1,5 +1,6 @@
 import useSWR from "swr";
 import { fetcher, updateProfile as updateProfileApi } from "@/lib/api";
+import { hasAuthCookie } from "@/lib/auth-cookie";
 import type { SocialLinks } from "@/lib/social-links";
 
 export interface UserProfileData {
@@ -37,9 +38,19 @@ export interface UserProfileData {
   } | null;
 }
 
+/**
+ * Signed-out visitors have no session cookie, so the request could only return
+ * 401 (and log it in the console). Fail the same way without making it. The
+ * SWR key stays set, so server and hydration renders are unchanged.
+ */
+export async function profileFetcher(url: string): Promise<UserProfileData> {
+  if (!hasAuthCookie()) throw Object.assign(new Error("Unauthorized"), { status: 401 });
+  return fetcher<UserProfileData>(url);
+}
+
 /** `enabled: false` skips the request (signed-out visitors would only get a 401). */
 export function useProfile({ enabled = true }: { enabled?: boolean } = {}) {
-  const { data, error, isLoading, mutate } = useSWR<UserProfileData>(enabled ? "/api/profile/me" : null, fetcher, {
+  const { data, error, isLoading, mutate } = useSWR<UserProfileData>(enabled ? "/api/profile/me" : null, profileFetcher, {
     revalidateIfStale: true,
     keepPreviousData: true,
     dedupingInterval: 15000,

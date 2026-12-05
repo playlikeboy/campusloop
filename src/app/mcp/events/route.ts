@@ -74,10 +74,13 @@ async function resolveOrganizerAndInstitution(
   }
 
   if (!institutionId) {
-    const firstInst = await db.query.institutions.findFirst({
+    // No host college: file it under the placeholder campus that college
+    // directories hide, never under whichever college happens to come first.
+    const placeholder = await db.query.institutions.findFirst({
+      where: eq(institutions.slug, "viewer-hub"),
       columns: { id: true },
     });
-    institutionId = firstInst?.id;
+    institutionId = placeholder?.id;
   }
 
   let organizerProfileId = requestedOrganizerId;

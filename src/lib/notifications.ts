@@ -44,7 +44,8 @@ export type NotificationType =
   /** Stored twins of COMMENT, REPLY and MENTION for anonymous actions; see src/lib/notification-anonymity.ts. */
   | "ANON_COMMENT"
   | "ANON_REPLY"
-  | "ANON_MENTION";
+  | "ANON_MENTION"
+  | "ANON_REPOST";
 
 export interface CreateNotificationParams {
   userId: string;
@@ -80,7 +81,7 @@ const SELF_ADDRESSED_TYPES = new Set<NotificationType>(["MILESTONE", "EVENT_REMI
  * target inside {@link NOTIFICATION_DEDUPE_WINDOW_MS} is dropped, so toggling
  * cannot spam someone's phone.
  */
-export const DEDUPED_NOTIFICATION_TYPES = new Set<string>(["LIKE", "FOLLOW", "FRIEND", "STORY_LIKE", "REPOST"]);
+export const DEDUPED_NOTIFICATION_TYPES = new Set<string>(["LIKE", "FOLLOW", "FRIEND", "STORY_LIKE", "REPOST", "ANON_REPOST"]);
 
 export const NOTIFICATION_DEDUPE_WINDOW_MS = 24 * 60 * 60 * 1000;
 

@@ -172,7 +172,7 @@ export function EventDetailClient({ eventId, initialEvent, initialRelated }: Eve
   const openUntilMs = regClosesMs !== null && regClosesMs < endMs ? regClosesMs : endMs;
 
   return (
-    <article className="mx-auto w-full max-w-3xl pt-2 pb-24 sm:pt-5 lg:pb-12">
+    <article className="mx-auto w-full max-w-3xl pt-2 pb-36 sm:pt-5 lg:pb-12">
       <div className="flex items-center justify-between gap-2">
         <Button variant="ghost" onClick={() => router.back()} className="-ml-3">
           <ArrowLeft aria-hidden /> Back
@@ -241,7 +241,7 @@ export function EventDetailClient({ eventId, initialEvent, initialRelated }: Eve
         <p className="text-base text-fg-muted">
           {event.tagline ? `${event.tagline} · ` : ""}
           {event.clubName}
-          {event.institution?.slug && event.institution?.name && (
+          {event.institution?.slug && event.institution.slug !== "viewer-hub" && event.institution?.name && (
             <>
               {" · "}
               <Link
@@ -312,23 +312,27 @@ export function EventDetailClient({ eventId, initialEvent, initialRelated }: Eve
               {event.reminderSet ? <BellRing /> : <Bell />}
             </Button>
           </div>
+          {/* Secondary action sits under the primary one, inside the same bar. */}
+          {externalUrl && !event.isRegistered && !regClosed && (
+            <div className="mx-auto flex max-w-3xl justify-center lg:justify-start">
+              <Button
+                variant="link"
+                size="sm"
+                className="min-h-11 lg:px-0"
+                onClick={() => {
+                  haptics.medium();
+                  setShowRegModal(true);
+                }}
+              >
+                Or register on CampusLoop
+              </Button>
+            </div>
+          )}
         </div>
       )}
 
       {!hasEnded && (
         <div className="mt-4 space-y-1">
-          {externalUrl && !event.isRegistered && !regClosed && (
-            <Button
-              variant="link"
-              className="min-h-11"
-              onClick={() => {
-                haptics.medium();
-                setShowRegModal(true);
-              }}
-            >
-              Or register on CampusLoop
-            </Button>
-          )}
           <div className="flex flex-wrap items-center gap-x-3 text-sm text-fg-muted">
             <span className="inline-flex items-center gap-1.5">
               <CalendarPlus className="size-4" aria-hidden /> Add to calendar:

@@ -13,7 +13,7 @@ interface RepostModalProps {
   setQuoteThoughts: (val: string) => void;
   isReposting: boolean;
   onExecuteRepost: (withCommentary: boolean) => void;
-  originalPostAuthorHandle: string;
+  originalPostAuthorHandle: string | null;
 }
 
 export function FeedCardRepostModal({
@@ -44,7 +44,11 @@ export function FeedCardRepostModal({
             id={fieldId}
             value={quoteThoughts}
             onChange={(e) => setQuoteThoughts(e.target.value)}
-            placeholder={`What do you think of @${originalPostAuthorHandle}'s post?`}
+            placeholder={
+              originalPostAuthorHandle
+                ? `What do you think of @${originalPostAuthorHandle}'s post?`
+                : "What do you think of this post?"
+            }
             rows={3}
           />
 

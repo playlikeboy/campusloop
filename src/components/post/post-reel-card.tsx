@@ -265,10 +265,18 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
     sounds.tap();
   }
 
-  const authorName = post.isAnonymous
-    ? post.pseudonym || "Anonymous Student"
-    : post.author?.displayName || "Student";
-  const authorHandle = post.isAnonymous ? post.pseudonym || "anonymous" : post.author?.username || "student";
+  // A confession reads like the feed: "Anonymous · <college> · <time>", with no handle.
+  const confession = post.type === "CONFESSION";
+  const authorName = confession
+    ? "Anonymous"
+    : post.isAnonymous
+      ? post.pseudonym || "Anonymous Student"
+      : post.author?.displayName || "Student";
+  const authorHandle = confession
+    ? null
+    : post.isAnonymous
+      ? post.pseudonym || null
+      : post.author?.username || "student";
   const avatarFallback: React.ReactNode = post.isAnonymous ? (
     <VenetianMask className="size-4 text-brand-text" />
   ) : (
@@ -1032,6 +1040,21 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
             </Avatar>
           </Link>
 
+          {confession ? (
+            <p className="flex min-w-0 flex-1 items-center gap-1.5 text-xs text-muted-foreground">
+              <span className="font-bold text-sm sm:text-base text-foreground shrink-0">{authorName}</span>
+              {post.institution?.name && (
+                <>
+                  <span aria-hidden className="text-muted-foreground/40 shrink-0">·</span>
+                  <span className="truncate min-w-0 font-medium">{getCollegeShortName(post.institution)}</span>
+                </>
+              )}
+              <span aria-hidden className="text-muted-foreground/40 shrink-0">·</span>
+              <span className="shrink-0 whitespace-nowrap font-medium">
+                {formatTimeAgo(new Date(post.createdAt))}
+              </span>
+            </p>
+          ) : (
           <div className="min-w-0 flex-1 leading-tight">
             <div className="flex items-center gap-1.5 min-w-0">
               {post.isAnonymous ? (
@@ -1095,6 +1118,7 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
               </div>
             )}
           </div>
+          )}
         </div>
 
         {/* Follow Button if not own post and not anonymous */}

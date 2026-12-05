@@ -250,7 +250,10 @@ export const DESKTOP_NAV_SECTIONS: NavGroup[] = [
 export const DESKTOP_NAV_ITEMS: NavItem[] = DESKTOP_NAV_SECTIONS.flatMap((g) => g.items);
 
 /**
- * Mobile bottom tab bar. Exactly five. Posting lives in the top bar and the drawer.
+ * Mobile bottom tab bar. Exactly five: Home, Explore, Confessions, Learn, Chat.
+ * Your profile (and everything the old You tab held) is the avatar in the top
+ * bar. Events left the bar but stays in the sidebar, drawer, More page and
+ * Home's chip rail. Posting lives in the top bar.
  * `match` lists the other pages that belong to each tab.
  */
 export const MOBILE_BOTTOM_ITEMS: NavItem[] = [
@@ -258,21 +261,13 @@ export const MOBILE_BOTTOM_ITEMS: NavItem[] = [
     icon: Home,
     href: ROUTES.home,
     label: "Home",
-    // Only the pages in Home's own tab rail (Feed, Confessions, Communities, Play).
-    // Explore has no bottom tab, so it lights none.
-    match: [ROUTES.confessions, ROUTES.communities, "/posts", ROUTES.play],
+    // Home's own pages. Confessions has its own tab now, so it is not here.
+    match: [ROUTES.communities, "/posts", ROUTES.play],
   },
-  { icon: Calendar, href: ROUTES.events, label: "Events" },
+  { icon: Compass, href: ROUTES.explore, label: "Explore", match: ["/search", "/hashtag"] },
+  { icon: Ghost, href: ROUTES.confessions, label: "Confessions" },
   { icon: GraduationCap, href: ROUTES.courses, label: "Learn", match: [ROUTES.academics, ROUTES.articles] },
   { icon: MessageCircle, href: ROUTES.chat, label: "Chat" },
-  {
-    icon: User,
-    href: ROUTES.profile,
-    label: "You",
-    // Only your own pages. Crush, the board and its marketplaces are campus
-    // features, not "You", and have no bottom tab, so they light none.
-    match: [ROUTES.notifications, ROUTES.saved, ROUTES.streaks, ROUTES.invites, ROUTES.settings],
-  },
 ];
 
 /** Mobile drawer: every group, in order. */

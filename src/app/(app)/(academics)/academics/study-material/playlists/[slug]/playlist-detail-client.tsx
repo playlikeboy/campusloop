@@ -228,7 +228,7 @@ export function PlaylistDetailClient({ slugOrId }: { slugOrId: string }) {
   const currentItem = items[activeIndex];
 
   return (
-    <div className="min-h-dvh pb-20 max-w-7xl mx-auto px-2 sm:px-4 py-4 space-y-4">
+    <div className="min-h-dvh pb-20 max-w-7xl mx-auto px-2 sm:px-4 pt-1 sm:pt-4 space-y-4">
       {/* ─── Top Navigation & Meta Banner ─── */}
       <div
         className={cn(
@@ -354,7 +354,8 @@ export function PlaylistDetailClient({ slugOrId }: { slugOrId: string }) {
           {/* Left Column: Playlist Queue (4 cols on lg) */}
           <div
             className={cn(
-              "lg:col-span-4 rounded-xl border border-border bg-surface p-3 space-y-2.5 transition-colors",
+              // Phones: the queue is a plain list on the page, not a card around cards.
+              "lg:col-span-4 space-y-2 transition-colors lg:space-y-2.5 lg:rounded-xl lg:border lg:border-border lg:bg-surface lg:p-3",
               !isQueueOpen && "lg:col-span-1"
             )}
           >
@@ -377,7 +378,7 @@ export function PlaylistDetailClient({ slugOrId }: { slugOrId: string }) {
               </button>
             </div>
 
-            <div className="space-y-1 max-h-[460px] sm:max-h-[560px] overflow-y-auto pr-1">
+            <div className="space-y-1 max-h-[45dvh] overflow-y-auto overscroll-contain lg:max-h-[560px] lg:pr-1">
               {items.map((item, idx) => {
                 const isActive = idx === activeIndex;
                 return (
