@@ -201,6 +201,27 @@ export function renderBodyHtml(body: string, vars: Partial<CampaignVariables>): 
 
   const html = blocks.map((block) => {
     const lines = block.split("\n").map((l) => l.trim());
+    // A line that is only ![alt](https://...) becomes a full-width image.
+    const image = lines.length === 1 ? /^!\[([^\]\n]*)\]\(([^)\s]+)\)$/.exec(lines[0]) : null;
+    if (image) {
+      const url = safeUrl(fromPlaceholders(unescapeEntities(image[2]), store, encodeURIComponent));
+      if (!url) return "";
+      const alt = escapeHtml(fromPlaceholders(image[1], store, (v) => v));
+      return `<img src="${escapeHtml(url)}" alt="${alt}" width="520" style="display:block;width:100%;max-width:520px;height:auto;border:0;border-radius:16px;margin:4px 0 20px;">`;
+    }
+    // Lines that are only [[Label]](url) become a row of pill buttons.
+    const pills = lines.map((l) => /^\[\[([^\]\n]+)\]\]\(([^)\s]+)\)$/.exec(l));
+    if (pills.every(Boolean)) {
+      const cells = pills
+        .map((m) => {
+          const url = safeUrl(fromPlaceholders(unescapeEntities((m as RegExpExecArray)[2]), store, encodeURIComponent));
+          if (!url) return "";
+          const label = escapeHtml(fromPlaceholders((m as RegExpExecArray)[1], store, (v) => v));
+          return `<a href="${escapeHtml(url)}" target="_blank" style="display:inline-block;margin:0 8px 10px 0;padding:11px 18px;border-radius:999px;border:1px solid #d8ccfb;background:#f5f1ff;color:#5b21b6;font-weight:600;font-size:14px;text-decoration:none;">${label}</a>`;
+        })
+        .join("");
+      return `<p style="${STYLE.p}">${cells}</p>`;
+    }
     if (lines.every((l) => /^[-*]\s+/.test(l))) {
       const items = lines
         .map((l) => `<li style="${STYLE.li}">${inlineMarkdown(escapeHtml(l.replace(/^[-*]\s+/, "")), store)}</li>`)
@@ -220,6 +241,12 @@ export function renderBodyHtml(body: string, vars: Partial<CampaignVariables>): 
 /** Plain-text alternative: markdown markers removed, links as "label (url)". */
 export function renderBodyText(body: string, vars: Partial<CampaignVariables>): string {
   return substituteVariables(body.replace(/\r\n?/g, "\n"), vars)
+    .replace(/^!\[[^\]\n]*\]\([^)\s]+\)$/gm, "")
+    .replace(/^\[\[([^\]\n]+)\]\]\(([^)\s]+)\)$/gm, (_m, label: string, href: string) => {
+      const url = safeUrl(href);
+      return url ? `${label}: ${url}` : label;
+    })
+    .replace(/\n{3,}/g, "\n\n")
     .replace(/\[([^\]\n]+)\]\(([^)\s]+)\)/g, (_m, label: string, href: string) => {
       const url = safeUrl(href);
       return url ? `${label} (${url})` : label;

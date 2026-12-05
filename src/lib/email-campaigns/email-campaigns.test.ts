@@ -12,7 +12,7 @@ import {
   type RecipientContext,
   type RecipientResult,
 } from "./queue";
-import { renderBodyHtml, renderCampaignEmail, renderSubject, safeUrl, substituteVariables } from "./render";
+import { renderBodyHtml, renderBodyText, renderCampaignEmail, renderSubject, safeUrl, substituteVariables } from "./render";
 import { DEFAULT_SEGMENT, normalizeSegment } from "./segment-spec";
 import { buildSegmentConditions, filterSegmentRows, isDeliverableEmail, type SegmentRow } from "./segments";
 import { listUnsubscribeHeaders, signUnsubscribeToken, verifyUnsubscribeToken } from "./unsubscribe-token";
@@ -339,5 +339,21 @@ describe("batch sending idempotency", () => {
     const r = await processCampaignQueue({ store, send, sleep: async () => {}, signToken });
     expect(r.sent).toBe(0);
     expect(send).not.toHaveBeenCalled();
+  });
+});
+
+describe("campaign body images and pill buttons", () => {
+  it("renders an image line as a full-width https image", () => {
+    const html = renderBodyHtml("![Winter](https://campusloop.space/email/winter.png)", {});
+    expect(html).toContain('<img src="https://campusloop.space/email/winter.png" alt="Winter"');
+  });
+  it("drops images with unsafe urls", () => {
+    expect(renderBodyHtml("![x](javascript:alert(1))", {})).not.toContain("<img");
+  });
+  it("renders pill buttons and keeps them in plain text", () => {
+    const body = "[[Join group]](https://t.me/campusloop)\n[[Instagram]](https://instagram.com/campusloop.space)";
+    const html = renderBodyHtml(body, {});
+    expect(html.match(/border-radius:999px/g)?.length).toBe(2);
+    expect(renderBodyText(body, {})).toContain("Join group: https://t.me/campusloop");
   });
 });
