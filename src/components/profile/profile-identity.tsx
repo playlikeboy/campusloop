@@ -2,6 +2,7 @@ import { GraduationCap } from "lucide-react";
 import { AiBadge } from "@/components/ui/ai-badge";
 import Link from "next/link";
 import type * as React from "react";
+import { CountryBadge } from "@/components/colleges/country-badge";
 import { ConnectorBadge } from "@/components/invite/connector-badge";
 import { ProfileSocialLinks } from "@/components/profile/profile-social-links";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -22,7 +23,7 @@ export interface ProfileIdentityProps {
   username: string;
   avatarUrl?: string | null;
   bannerUrl?: string | null;
-  institution?: { name: string; slug?: string | null } | null;
+  institution?: { name: string; slug?: string | null; countryCode?: string | null } | null;
   course?: string | null;
   branch?: string | null;
   year?: number | null;
@@ -148,7 +149,10 @@ export function ProfileIdentity({
           {(study || institution?.name) && (
             <p className="flex items-start gap-2 text-sm text-fg-muted">
               <GraduationCap aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-              <span>{[study, institution?.name].filter(Boolean).join(" at ")}</span>
+              <span>
+                {[study, institution?.name].filter(Boolean).join(" at ")}
+                <CountryBadge code={institution?.countryCode} className="ml-1.5 align-[1px]" />
+              </span>
             </p>
           )}
 

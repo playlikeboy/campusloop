@@ -122,7 +122,7 @@ function render(searchParams: URLSearchParams) {
       </div>
 
       <div style={{ display: "flex", color: ON_FIELD_MUTED, fontSize: 26 }}>
-        Made for college students in India
+        Made for college students
       </div>
     </div>,
     {

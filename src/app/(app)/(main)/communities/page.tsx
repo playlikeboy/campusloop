@@ -23,7 +23,7 @@ export async function generateMetadata({
   return buildMetadata({
     title: "Communities",
     description:
-      "Find clubs, branch groups and interest communities from colleges across India. Read their posts, join the group chat, or start your own for free.",
+      "Find clubs, branch groups and interest communities from colleges in India and beyond. Read their posts, join the group chat, or start your own for free.",
     path: "/communities",
     image: { url: "/og-communities.png", width: 1200, height: 630, alt: "Communities on CampusLoop" },
     noindex: filtered,
@@ -281,7 +281,7 @@ export default async function CommunitiesPage({
     "@id": `${absoluteUrl("/communities")}#page`,
     url: absoluteUrl("/communities"),
     name: "Communities",
-    description: "Clubs, branch groups and interest communities from colleges across India.",
+    description: "Clubs, branch groups and interest communities from colleges in India and beyond.",
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: communityRows.length,

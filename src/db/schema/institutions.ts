@@ -50,6 +50,10 @@ export const institutions = pgTable(
       naacGrade?: string;
     }>(),
     country: text("country").default("India").notNull(),
+    /** ISO 3166-1 alpha-2, e.g. "IN", "US". See drizzle/manual/0034_world_colleges.sql. */
+    countryCode: text("country_code").default("IN").notNull(),
+    /** Wikidata sitelink count. Higher means better known; search sorts by it. */
+    popularity: integer("popularity").default(0).notNull(),
     source: text("source").default("colleges_csv").notNull(),
     createdAt,
     updatedAt,
@@ -58,6 +62,8 @@ export const institutions = pgTable(
     uniqueIndex("institutions_aishe_code_idx").on(table.aisheCode),
     uniqueIndex("institutions_slug_idx").on(table.slug),
     index("institutions_search_idx").on(table.name, table.state, table.district, table.websiteDomain),
+    index("institutions_country_popularity_idx").on(table.countryCode, table.popularity),
+    index("institutions_popularity_idx").on(table.popularity, table.name),
   ]
 );
 

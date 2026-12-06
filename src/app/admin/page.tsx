@@ -9,7 +9,8 @@ import { KpiTile } from "./_components/overview/kpi-tile";
 import { ScopeFilter } from "./_components/overview/scope-filter";
 import { ColumnSeries, ContentMixChart, LineSeriesChart } from "./_components/overview/time-charts";
 import { resolveAdminSession } from "./_lib/guard";
-import { getCollegeOptions, getOverview, RETENTION_WEEKS } from "./_lib/overview-queries";
+import { countryFlag, countryName } from "@/lib/country";
+import { getCollegeOptions, getMembersByCountry, getOverview, RETENTION_WEEKS } from "./_lib/overview-queries";
 
 export const metadata: Metadata = privateMetadata("Overview");
 export const dynamic = "force-dynamic";
@@ -27,9 +28,10 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
   const college = rawCollege && ID_RE.test(rawCollege) ? rawCollege : null;
   const fresh = one(sp.fresh) === "1";
 
-  const [o, colleges] = await Promise.all([
+  const [o, colleges, countries] = await Promise.all([
     getOverview(db, { period, college }, { fresh }),
     getCollegeOptions(db).catch(() => []),
+    getMembersByCountry(db).catch(() => null),
   ]);
   const collegeName = college ? (colleges.find((c) => c.id === college)?.name ?? "This college") : null;
   const failed = new Set(o.failed);
@@ -120,6 +122,23 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
           {failed.has("retention") ? <BlockError what="retention" /> : <RetentionHeatmap data={o.retention} weeks={RETENTION_WEEKS} />}
         </Card>
       </div>
+
+      <Card title="Members by country" subtitle="Real members, by the country of the college they joined" id="ov-countries">
+        {countries === null ? (
+          <BlockError what="countries" />
+        ) : (
+          <RankedBars
+            rows={countries.slice(0, 12).map((c) => ({
+              id: c.code,
+              label: `${countryFlag(c.code)} ${countryName(c.code)}`,
+              value: c.members,
+              href: `/admin/users?country=${c.code}`,
+            }))}
+            empty="No members yet."
+            unit="members"
+          />
+        )}
+      </Card>
 
       <Card
         title="New member activation"

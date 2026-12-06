@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { currencyForCountry, currencySymbol } from "@/lib/locale-format";
 import { privateMetadata } from "@/lib/seo";
 import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
 import { CreateListingClient } from "./create-listing-client";
@@ -13,5 +14,5 @@ export default async function NewBuyAndSellPage() {
   const profile = await getCachedUserProfile(user.id);
   if (!profile) redirect("/onboarding");
 
-  return <CreateListingClient profileId={profile.id} />;
+  return <CreateListingClient profileId={profile.id} currencySymbol={currencySymbol(currencyForCountry(profile.institution?.country))} />;
 }

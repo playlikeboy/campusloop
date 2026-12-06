@@ -26,6 +26,8 @@ import { HubTypeFields } from "./hub-type-fields";
 interface HubCreateClientProps {
   initialType?: DedicatedHubType;
   profileId: string;
+  /** Currency symbol of the student's college, for price labels. */
+  currencySymbol?: string;
 }
 
 const FORM_ID = "hub-create-form";
@@ -94,7 +96,7 @@ function buildPayload(
   return payload;
 }
 
-export function HubCreateClient({ initialType = "lost_found" }: HubCreateClientProps) {
+export function HubCreateClient({ initialType = "lost_found", currencySymbol }: HubCreateClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryType = searchParams.get("type") as DedicatedHubType | null;
@@ -192,7 +194,7 @@ export function HubCreateClient({ initialType = "lost_found" }: HubCreateClientP
 
         {PHOTO_TYPES.includes(hubType) && <HubPhotoField imageUrl={imageUrl} onChange={setImageUrl} />}
 
-        <HubTypeFields hubType={hubType} values={values} set={set} />
+        <HubTypeFields hubType={hubType} values={values} set={set} symbol={currencySymbol} />
 
         <FormField label="Details">
           <Textarea

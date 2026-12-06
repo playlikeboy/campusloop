@@ -134,7 +134,7 @@ export async function GET(req: NextRequest) {
         body: cleanBody,
         priority,
         scope: topPost.scope,
-        institutionName: topPost.scope === "INDIA" ? "All Indian Campuses" : topPost.institutionName || "Target Campus",
+        institutionName: topPost.scope === "INDIA" ? "All campuses" : topPost.institutionName || "Target Campus",
         bannerImageUrl,
         actionLabel,
         actionUrl,

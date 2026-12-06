@@ -10,6 +10,7 @@ import { fieldClassName } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { addDomain, deleteCollege, removeDomain } from "./actions";
 import { type CollegeEditData, EditCollegeModal } from "./edit-college-modal";
+import { countryFlag, countryName } from "@/lib/country";
 
 interface CollegeRow {
   id: string;
@@ -18,6 +19,7 @@ interface CollegeRow {
   district: string | null;
   state: string | null;
   country: string;
+  countryCode?: string | null;
   website?: string | null;
   yearOfEstablishment?: number | null;
   logoUrl?: string | null;
@@ -186,6 +188,9 @@ export function CollegesTable({ initialColleges }: { initialColleges: CollegeRow
                     <span className="font-medium text-fg">
                       {college.district ? `${college.district}, ` : ""}
                       {college.state || college.country}
+                    </span>
+                    <span className="block text-xs text-fg-subtle">
+                      {countryFlag(college.countryCode)} {countryName(college.countryCode, college.country)}
                     </span>
                     {college.nirfRank && (
                       <span className="block text-xs text-warning font-bold">NIRF #{college.nirfRank}</span>

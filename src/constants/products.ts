@@ -58,7 +58,7 @@ export const PRODUCTS: ProductInfo[] = [
     group: "campus",
     status: "live",
     price: "Free for students",
-    audience: "Students at Indian colleges",
+    audience: "College students, in India and worldwide",
     highlights: [
       "Feed, confessions, polls and stories from your campus",
       "Chat, communities, events and Secret Crush",

@@ -23,6 +23,8 @@ export function whereFor(f: UserFilters): SQL {
     parts.push(sql`(p.username ilike ${like} or p.display_name ilike ${like} or p.email ilike ${like} or i.name ilike ${like})`);
   }
   if (f.college) parts.push(sql`p.institution_id = ${f.college}`);
+  if (f.country === "INTL") parts.push(sql`i.country_code <> 'IN'`);
+  else if (f.country) parts.push(sql`i.country_code = ${f.country}`);
   if (f.verified === "yes") parts.push(sql`p.is_college_verified`);
   if (f.verified === "no") parts.push(sql`not p.is_college_verified`);
   if (f.onboarding === "done") parts.push(sql`p.onboarding_completed`);
@@ -60,6 +62,8 @@ export type AdminUserRow = {
   avatarUrl: string | null;
   college: string;
   collegeId: string;
+  /** ISO alpha-2 of the college's country. */
+  countryCode: string;
   verified: boolean;
   verificationMethod: string | null;
   onboarded: boolean;
@@ -75,7 +79,7 @@ export type AdminUserRow = {
 };
 
 const SELECT = sql`
-  p.id, p.user_id, p.username, p.display_name, p.email, p.avatar_url, i.name as college, i.id as college_id,
+  p.id, p.user_id, p.username, p.display_name, p.email, p.avatar_url, i.name as college, i.id as college_id, i.country_code,
   p.is_college_verified, p.verification_method, p.onboarding_completed, p.status, p.role, p.points,
   coalesce(s.shadow_limited, false) as shadow_limited, s.suspended_until,
   ref.username as invited_by, p.last_seen_at, p.created_at,
@@ -99,6 +103,7 @@ function mapRow(r: Record<string, unknown>): AdminUserRow {
     avatarUrl: r.avatar_url ? String(r.avatar_url) : null,
     college: String(r.college ?? ""),
     collegeId: String(r.college_id ?? ""),
+    countryCode: String(r.country_code ?? "IN"),
     verified: Boolean(r.is_college_verified),
     verificationMethod: r.verification_method ? String(r.verification_method) : null,
     onboarded: Boolean(r.onboarding_completed),

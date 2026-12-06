@@ -61,12 +61,16 @@ function getDatabaseUrl() {
 
 const globalForDb = globalThis as typeof globalThis & {
   campusloopDb?: ReturnType<typeof drizzle<typeof schema>>;
+  campusloopDbSchema?: typeof schema;
 };
 
 export function getDb() {
-  if (!globalForDb.campusloopDb) {
+  // In dev, editing a schema file reloads this module with a new `schema`
+  // object; rebuild the client so relational queries see the new columns.
+  if (!globalForDb.campusloopDb || globalForDb.campusloopDbSchema !== schema) {
     const sql = createResilientSql(getDatabaseUrl());
     globalForDb.campusloopDb = drizzle({ client: sql, schema });
+    globalForDb.campusloopDbSchema = schema;
   }
 
   return globalForDb.campusloopDb;

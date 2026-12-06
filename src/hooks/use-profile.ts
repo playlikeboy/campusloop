@@ -35,6 +35,7 @@ export interface UserProfileData {
     id: string;
     name: string;
     slug?: string | null;
+    country?: string | null;
   } | null;
 }
 

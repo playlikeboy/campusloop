@@ -30,7 +30,7 @@ interface FilterProps {
 }
 
 const SCOPE_OPTIONS = [
-  { value: "global" as const, label: "All India", icon: <Globe className="size-4" aria-hidden="true" /> },
+  { value: "global" as const, label: "All colleges", icon: <Globe className="size-4" aria-hidden="true" /> },
   {
     value: "campus" as const,
     label: "My college",

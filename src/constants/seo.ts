@@ -3,7 +3,7 @@ export const SITE_METADATA = {
   shortName: "CampusLoop",
   domain: "campusloop.space",
   url: "https://campusloop.space",
-  tagline: "A verified campus community for Indian college students",
+  tagline: "A verified campus community for college students",
   description:
     "CampusLoop brings campus conversations, communities, events, notes and PYQs into one place for verified college students.",
   creator: "CampusLoop",
@@ -18,6 +18,7 @@ export const SITE_METADATA = {
     "college PYQs",
     "college events",
     "Indian college directory",
+    "college social network worldwide",
   ],
   ogImage: "https://campusloop.space/og-image.png",
   twitterHandle: "@mycampusloop",

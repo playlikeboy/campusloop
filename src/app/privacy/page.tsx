@@ -121,7 +121,7 @@ export default function PrivacyPage() {
             ]}
           />
           <DocNote>
-            Anonymity protects you from classmates, not from Indian law. It never covers threats, extortion,
+            Anonymity protects you from classmates, not from the law. It never covers threats, extortion,
             bullying or content involving minors.
           </DocNote>
         </DocSection>

@@ -11,7 +11,7 @@ import { JsonLd } from "@/lib/seo/json-ld-script";
 export const metadata = buildMetadata({
   title: "About",
   description:
-    "CampusLoop is a free app for Indian colleges, started at BIT Mesra. A campus feed, notes, clubs, events and games in one place, with a badge for verified students.",
+    "CampusLoop is a free app for college students, started at BIT Mesra in India. A campus feed, notes, clubs, events and games in one place, with a badge for verified students.",
   path: "/about",
 });
 
@@ -22,7 +22,7 @@ export default async function AboutPage() {
   const directory =
     stats.directoryColleges > 0
       ? `${stats.directoryColleges.toLocaleString("en-IN")} colleges are in our directory`
-      : "Colleges across India are in our directory";
+      : "Colleges in India and beyond are in our directory";
 
   return (
     <MarketingShell>
@@ -71,7 +71,7 @@ export default async function AboutPage() {
             <div>
               <dt className="font-semibold text-fg">Who it's for</dt>
               <dd className="mt-1 text-fg-muted">
-                Students at Indian colleges. Anyone can join with any email and pick their college as a
+                College students, in India and anywhere else. Anyone can join with any email and pick their college as a
                 member. Verify with a college email or the GitHub Student Developer Pack to get the verified
                 badge. Some things, like Campus Match and anonymous posts, are for verified students.
               </dd>

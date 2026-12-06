@@ -8,6 +8,8 @@ import { HousingCard } from "@/components/communities/housing-card";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { fetcher } from "@/lib/api";
+import { useMoney } from "@/hooks/use-viewer-locale";
+import { useProfile } from "@/hooks/use-profile";
 import { FilterSheet } from "./filter-sheet";
 import { ChipRow, HubLayout, HubSearch } from "./hub-layout";
 import { HubResults } from "./hub-results";
@@ -25,12 +27,13 @@ interface FeedResponse {
   hasMore: boolean;
 }
 
-const BUDGET_FILTERS = [
+/** Bands are plain numbers; the label uses the student's college currency. */
+const budgetFilters = (money: (n: number) => string) => [
   { id: "all", label: "Any rent" },
-  { id: "under_5k", label: "Under ₹5,000" },
-  { id: "5k_10k", label: "₹5,000 to ₹10,000" },
-  { id: "above_10k", label: "Over ₹10,000" },
-] as const;
+  { id: "under_5k", label: `Under ${money(5000)}` },
+  { id: "5k_10k", label: `${money(5000)} to ${money(10000)}` },
+  { id: "above_10k", label: `Over ${money(10000)}` },
+];
 
 const GENDER_FILTERS = [
   { id: "all", label: "Anyone" },
@@ -48,6 +51,8 @@ const OCCUPANCY_FILTERS = [
 ] as const;
 
 export function HousingPanel({ profileId }: Props) {
+  const money = useMoney();
+  const { profile } = useProfile();
   const { searchParams, urlSearch, page, searchQuery, setSearchQuery, setParam, clearParams } = useHubQuery();
 
   const budget = searchParams.get("budget") || "all";
@@ -109,7 +114,7 @@ export function HousingPanel({ profileId }: Props) {
       </div>
 
       <ChipRow label="Monthly rent">
-        {BUDGET_FILTERS.map((b) => (
+        {budgetFilters((n) => money(n, profile?.institution?.country)).map((b) => (
           <Chip key={b.id} size="sm" selected={budget === b.id} onClick={() => setParam("budget", b.id)}>
             {b.label}
           </Chip>

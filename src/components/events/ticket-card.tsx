@@ -1,5 +1,7 @@
 "use client";
 
+import { useViewerLocale } from "@/hooks/use-viewer-locale";
+import { eventLocale, formatDate, formatTime, isMidnightInIndia } from "@/lib/locale-format";
 import { ExternalLink, MapPin, Video } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -55,7 +57,11 @@ export function TicketCard({
   const reg = event.userRegistration;
   const status = REG_STATUS[reg?.status || "CONFIRMED"] ?? REG_STATUS.CONFIRMED;
   const start = new Date(event.startDate);
-  const when = `${start.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}, ${start.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}`;
+  const viewer = useViewerLocale();
+  const opts = eventLocale(start, viewer);
+  const when = isMidnightInIndia(start)
+    ? (formatDate(start, { weekday: "short" }, opts) ?? "")
+    : `${formatDate(start, { weekday: "short" }, opts) ?? ""}, ${formatTime(start, opts) ?? ""}`;
   const href = `/events/${event.slug || event.id}`;
   const meetingUrl = event.meetingUrl?.startsWith("http") ? event.meetingUrl : null;
 

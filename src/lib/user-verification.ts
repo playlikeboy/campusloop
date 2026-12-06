@@ -1,4 +1,4 @@
-import { DOMAIN_TO_SLUG_MAP, getCandidateParentDomains } from "./student-email-domains";
+import { DOMAIN_TO_SLUG_MAP, getCandidateParentDomains, isAcademicDomain } from "./student-email-domains";
 
 export const BLOCKED_PERSONAL_DOMAINS = new Set([
   "gmail.com",
@@ -36,21 +36,11 @@ export function isCollegeEmail(email?: string | null): boolean {
   const parents = getCandidateParentDomains(domain);
   for (const parent of parents) {
     if (DOMAIN_TO_SLUG_MAP[parent]) return true;
-    if (parent.endsWith(".ac.in") || parent.endsWith(".edu.in") || parent.endsWith(".edu")) {
-      return true;
-    }
+    if (isAcademicDomain(parent)) return true;
   }
 
-  // 3. Accredited academic TLDs
-  if (
-    domain.endsWith(".ac.in") ||
-    domain.endsWith(".edu.in") ||
-    domain.endsWith(".edu") ||
-    domain.endsWith(".res.in") ||
-    domain.endsWith(".ernet.in")
-  ) {
-    return true;
-  }
+  // 3. Academic suffixes worldwide (.edu, .ac.in, .edu.in, .ac.uk, .edu.au, ...)
+  if (isAcademicDomain(domain)) return true;
 
   return false;
 }

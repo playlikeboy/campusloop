@@ -203,7 +203,7 @@ export function EventRegisterDialog({
               type="tel"
               inputMode="tel"
               autoComplete="tel"
-              placeholder="+91 98765 43210"
+              placeholder="+1 555 123 4567 (with country code)"
               value={contactPhone}
               onChange={(e) => setContactPhone(e.target.value)}
             />

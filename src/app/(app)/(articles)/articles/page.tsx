@@ -18,7 +18,7 @@ import { ArticlesHubClient } from "./articles-hub-client";
 export const metadata: Metadata = buildMetadata({
   title: "Student articles",
   description:
-    "Read and write placement stories, interview experiences, study guides and campus stories from Indian colleges.",
+    "Read and write placement stories, interview experiences, study guides and campus stories from colleges in India and beyond.",
   path: "/articles",
   image: { url: "/og-articles.png", width: 1200, height: 630, alt: "CampusLoop Articles" },
   keywords: [

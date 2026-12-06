@@ -29,6 +29,7 @@ import { VerifiedBadge } from "@/components/ui/verified-badge";
 import type { FeedPost } from "@/hooks/use-feed";
 import { useFollowingIds } from "@/hooks/use-following-ids";
 import { trackFollow } from "@/lib/analytics/ga4";
+import { CountryBadge } from "@/components/colleges/country-badge";
 import { isCollegeVerifiedUser } from "@/lib/user-verification";
 import { cn, formatTimeAgo, getCollegeShortName } from "@/lib/utils";
 
@@ -237,6 +238,7 @@ export function FeedCardHeader({
               <>
                 <span aria-hidden>·</span>
                 <span className="font-medium text-fg-muted truncate">{institutionDisplayName}</span>
+                <CountryBadge code={post.institution?.countryCode} compact className="px-1 py-0" />
               </>
             )}
             <span aria-hidden>·</span>
@@ -355,6 +357,7 @@ export function FeedCardHeader({
                 <span className="font-medium text-fg-muted truncate max-w-[130px] sm:max-w-[180px]">
                   {institutionDisplayName}
                 </span>
+                <CountryBadge code={post.institution?.countryCode} compact className="px-1 py-0" />
                 <span aria-hidden>·</span>
               </>
             )}

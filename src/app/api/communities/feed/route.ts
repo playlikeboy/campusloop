@@ -140,7 +140,7 @@ export async function GET(req: NextRequest) {
           offset,
           with: {
             author: { columns: { id: true, username: true, displayName: true, avatarUrl: true, points: true } },
-            institution: { columns: { id: true, name: true, slug: true } },
+            institution: { columns: { id: true, name: true, slug: true, country: true } },
           },
         });
 
@@ -189,7 +189,7 @@ export async function GET(req: NextRequest) {
           offset,
           with: {
             seller: { columns: { id: true, username: true, displayName: true, avatarUrl: true, points: true } },
-            institution: { columns: { id: true, name: true, slug: true } },
+            institution: { columns: { id: true, name: true, slug: true, country: true } },
           },
         });
 
@@ -257,7 +257,7 @@ export async function GET(req: NextRequest) {
           offset,
           with: {
             host: { columns: { id: true, username: true, displayName: true, avatarUrl: true, points: true } },
-            institution: { columns: { id: true, name: true, slug: true } },
+            institution: { columns: { id: true, name: true, slug: true, country: true } },
           },
         });
 
@@ -298,7 +298,7 @@ export async function GET(req: NextRequest) {
           offset,
           with: {
             creator: { columns: { id: true, username: true, displayName: true, avatarUrl: true, points: true } },
-            institution: { columns: { id: true, name: true, slug: true } },
+            institution: { columns: { id: true, name: true, slug: true, country: true } },
           },
         });
 
@@ -340,7 +340,7 @@ export async function GET(req: NextRequest) {
           offset,
           with: {
             author: { columns: { id: true, username: true, displayName: true, avatarUrl: true, points: true } },
-            institution: { columns: { id: true, name: true, slug: true } },
+            institution: { columns: { id: true, name: true, slug: true, country: true } },
           },
         });
 
@@ -383,7 +383,7 @@ export async function GET(req: NextRequest) {
           offset,
           with: {
             uploader: { columns: { id: true, username: true, displayName: true, avatarUrl: true, points: true } },
-            institution: { columns: { id: true, name: true, slug: true } },
+            institution: { columns: { id: true, name: true, slug: true, country: true } },
           },
         });
 
@@ -463,7 +463,7 @@ export async function GET(req: NextRequest) {
         limit,
         with: {
           author: { columns: { id: true, username: true, displayName: true, avatarUrl: true, points: true } },
-          institution: { columns: { id: true, name: true, slug: true } },
+          institution: { columns: { id: true, name: true, slug: true, country: true } },
         },
       });
       feedItems.push(...rows.map((item) => ({ itemType: "LOST_FOUND", createdAt: item.createdAt, id: "lf_" + item.id, data: item })));
@@ -478,7 +478,7 @@ export async function GET(req: NextRequest) {
         limit,
         with: {
           seller: { columns: { id: true, username: true, displayName: true, avatarUrl: true, points: true } },
-          institution: { columns: { id: true, name: true, slug: true } },
+          institution: { columns: { id: true, name: true, slug: true, country: true } },
         },
       });
       feedItems.push(...rows.map((item) => ({ itemType: "MARKETPLACE", createdAt: item.createdAt, id: "mp_" + item.id, data: item })));
@@ -493,7 +493,7 @@ export async function GET(req: NextRequest) {
         limit,
         with: {
           host: { columns: { id: true, username: true, displayName: true, avatarUrl: true, points: true } },
-          institution: { columns: { id: true, name: true, slug: true } },
+          institution: { columns: { id: true, name: true, slug: true, country: true } },
         },
       });
       feedItems.push(...rows.map((item) => ({ itemType: "GAMING", createdAt: item.createdAt, id: "gaming_" + item.id, data: item })));
@@ -508,7 +508,7 @@ export async function GET(req: NextRequest) {
         limit,
         with: {
           creator: { columns: { id: true, username: true, displayName: true, avatarUrl: true, points: true } },
-          institution: { columns: { id: true, name: true, slug: true } },
+          institution: { columns: { id: true, name: true, slug: true, country: true } },
         },
       });
       feedItems.push(...rows.map((item) => ({ itemType: "RIDESHARE", createdAt: item.createdAt, id: "ride_" + item.id, data: item })));
@@ -523,7 +523,7 @@ export async function GET(req: NextRequest) {
         limit,
         with: {
           author: { columns: { id: true, username: true, displayName: true, avatarUrl: true, points: true } },
-          institution: { columns: { id: true, name: true, slug: true } },
+          institution: { columns: { id: true, name: true, slug: true, country: true } },
         },
       });
       feedItems.push(...rows.map((item) => ({ itemType: "HOUSING", createdAt: item.createdAt, id: "housing_" + item.id, data: item })));
@@ -538,7 +538,7 @@ export async function GET(req: NextRequest) {
         limit,
         with: {
           uploader: { columns: { id: true, username: true, displayName: true, avatarUrl: true, points: true } },
-          institution: { columns: { id: true, name: true, slug: true } },
+          institution: { columns: { id: true, name: true, slug: true, country: true } },
         },
       });
       feedItems.push(...rows.map((item) => ({ itemType: "ACADEMICS", createdAt: item.createdAt, id: "acad_" + item.id, data: item })));

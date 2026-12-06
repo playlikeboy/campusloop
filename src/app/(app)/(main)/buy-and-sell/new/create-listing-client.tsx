@@ -18,6 +18,8 @@ import { ListingPhotos } from "./listing-photos";
 
 interface CreateListingClientProps {
   profileId: string;
+  /** Currency symbol of the student's college ("₹", "$"). Prices are stored as typed. */
+  currencySymbol?: string;
 }
 
 const CATEGORIES = [
@@ -39,7 +41,7 @@ const CONDITIONS = [
 
 const COMMON_SPOTS = ["Library", "Canteen", "Hostel gate", "Main gate"];
 
-export function CreateListingClient(_props: CreateListingClientProps) {
+export function CreateListingClient({ currencySymbol = "₹" }: CreateListingClientProps) {
   const router = useRouter();
   const negotiableId = useId();
 
@@ -146,7 +148,7 @@ export function CreateListingClient(_props: CreateListingClientProps) {
         </FormField>
 
         <div className="grid grid-cols-2 gap-3">
-          <FormField label="Price (₹)" required error={priceError}>
+          <FormField label={`Price (${currencySymbol})`} required error={priceError}>
             <Input
               type="number"
               inputMode="numeric"
@@ -158,7 +160,7 @@ export function CreateListingClient(_props: CreateListingClientProps) {
               className="tabular-nums"
             />
           </FormField>
-          <FormField label="Price when new (₹)" hint="Optional.">
+          <FormField label={`Price when new (${currencySymbol})`} hint="Optional.">
             <Input
               type="number"
               inputMode="numeric"

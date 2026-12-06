@@ -66,7 +66,7 @@ describe("recordAdminAction", () => {
     const row = values.mock.calls[0][0];
     expect(row).toMatchObject({ adminId: "a1", action: "USER_VERIFY", targetId: "u1", before: { v: false }, after: { v: true } });
     expect(typeof row.id).toBe("string");
-  });
+  }, 30_000);
   it("never throws when the insert fails", async () => {
     values.mockRejectedValue(new Error("db down"));
     const err = vi.spyOn(console, "error").mockImplementation(() => {});

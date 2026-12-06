@@ -5,6 +5,7 @@ import Link from "next/link";
 import useSWR from "swr";
 import { FeedSpotlightHeader } from "@/components/feed/feed-spotlight-header";
 import { fetcher } from "@/lib/api";
+import { useMoney } from "@/hooks/use-viewer-locale";
 import { cn } from "@/lib/utils";
 
 interface MarketplaceItem {
@@ -16,7 +17,7 @@ interface MarketplaceItem {
   condition: string;
   hostelLocation: string | null;
   imageUrl: string | null;
-  institution?: { name: string } | null;
+  institution?: { name: string; country?: string | null } | null;
 }
 
 function getCategoryIcon(category: string) {
@@ -34,6 +35,7 @@ export function FeedMarketplaceSpotlight({ className }: { className?: string }) 
     revalidateOnFocus: false,
     dedupingInterval: 60_000,
   });
+  const money = useMoney();
 
   const items = data?.items ?? [];
   if (items.length === 0) return null;
@@ -92,11 +94,11 @@ export function FeedMarketplaceSpotlight({ className }: { className?: string }) 
                 <div className="mt-2.5 flex items-baseline justify-between border-t border-border pt-2">
                   <div className="flex items-baseline gap-1.5">
                     <span className="text-sm font-bold text-fg tabular-nums">
-                      ₹{item.price.toLocaleString("en-IN")}
+                      {money(item.price, item.institution?.country)}
                     </span>
                     {item.originalPrice && item.originalPrice > item.price && (
                       <span className="text-xs text-muted-foreground line-through">
-                        ₹{item.originalPrice.toLocaleString("en-IN")}
+                        {money(item.originalPrice, item.institution?.country)}
                       </span>
                     )}
                   </div>

@@ -30,7 +30,7 @@ export async function generateMetadata({ searchParams }: ExplorePageProps): Prom
   return buildMetadata({
     title: "Explore",
     description:
-      "Search for students, communities, events, posts and study material from colleges across India.",
+      "Search for students, communities, events, posts and study material from colleges in India and around the world.",
     path: "/explore",
   });
 }

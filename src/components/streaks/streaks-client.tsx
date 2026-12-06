@@ -12,6 +12,8 @@ import { CountdownSticker, Sticker } from "@/components/ui/stickers";
 import { STREAK_QUALIFYING_EVENTS } from "@/constants/streaks";
 import { useStreaks } from "@/hooks/use-streaks";
 import { StreakHeatmap } from "./streak-heatmap";
+import { useViewerLocale } from "@/hooks/use-viewer-locale";
+import { formatTime, isIndiaTimeZone } from "@/lib/locale-format";
 import { StreakMilestones } from "./streak-milestones";
 import { StreakWeek } from "./streak-week";
 
@@ -28,6 +30,11 @@ export function StreaksClient({ profileId }: { profileId?: string }) {
   const isOwn = !profileId;
   const { streak, isLoading, isError, mutate, qualifyActivity } = useStreaks(profileId);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Streak days close at midnight India time. Outside India, say when that is locally.
+  const viewer = useViewerLocale();
+  const dayCloses = isIndiaTimeZone(viewer.timeZone)
+    ? "before midnight"
+    : `before ${formatTime(nextIstMidnight(), viewer)} your time, when the streak day resets`;
 
   if (isLoading) {
     return (
@@ -174,7 +181,7 @@ export function StreaksClient({ profileId }: { profileId?: string }) {
           What counts
         </h2>
         <p className="text-sm text-fg-muted">
-          Do any one of these before midnight (IST). You get points for the first one each day.
+          Do any one of these {dayCloses}. You get points for the first one each day.
         </p>
         <ul className="grid gap-x-6 gap-y-2 text-sm text-fg sm:grid-cols-2">
           {Object.values(STREAK_QUALIFYING_EVENTS).map((ev) => (

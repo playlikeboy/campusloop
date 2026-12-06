@@ -14,6 +14,9 @@ export interface College {
   logoUrl?: string | null;
   bannerUrl?: string | null;
   postCount?: number;
+  country?: string | null;
+  /** ISO alpha-2, "IN" for Indian colleges. */
+  countryCode?: string | null;
 }
 
 interface CollegesApiResponse {

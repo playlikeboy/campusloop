@@ -28,13 +28,14 @@ export async function GET(req: Request) {
   const rows = await exportUsers(auth.db, f, CAP);
 
   const csv = toCsv(
-    ["id", "username", "display_name", "email", "college", "verified", "verification_method", "onboarded", "status", "shadow_limited", "role", "points", "posts", "invited_by", "last_seen_at", "joined_at"],
+    ["id", "username", "display_name", "email", "college", "country", "verified", "verification_method", "onboarded", "status", "shadow_limited", "role", "points", "posts", "invited_by", "last_seen_at", "joined_at"],
     rows.map((r) => [
       r.id,
       r.username,
       r.displayName,
       r.email,
       r.college,
+      r.countryCode,
       r.verified,
       r.verificationMethod,
       r.onboarded,

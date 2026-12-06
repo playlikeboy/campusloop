@@ -22,6 +22,8 @@ import {
 interface FieldsProps {
   values: HubFormValues;
   set: SetHubValue;
+  /** Symbol of the student's college currency, e.g. "₹" or "$". */
+  symbol?: string;
 }
 
 function ComboField({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
@@ -85,10 +87,10 @@ function LostFoundFields({ values, set }: FieldsProps) {
   );
 }
 
-function MarketplaceFields({ values, set }: FieldsProps) {
+function MarketplaceFields({ values, set, symbol = "₹" }: FieldsProps) {
   return (
     <div className="grid gap-4 sm:grid-cols-3">
-      <FormField label="Price (₹)" required>
+      <FormField label={`Price (${symbol})`} required>
         <Input
           type="number"
           inputMode="numeric"
@@ -172,7 +174,7 @@ function GamingFields({ values, set }: FieldsProps) {
   );
 }
 
-function RideshareFields({ values, set }: FieldsProps) {
+function RideshareFields({ values, set, symbol = "₹" }: FieldsProps) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <FormField label="From" required>
@@ -199,7 +201,7 @@ function RideshareFields({ values, set }: FieldsProps) {
           placeholder="Tomorrow 6:30 AM"
         />
       </FormField>
-      <FormField label="Cost per person (₹)" required>
+      <FormField label={`Cost per person (${symbol})`} required>
         <Input
           type="number"
           inputMode="numeric"
@@ -214,10 +216,10 @@ function RideshareFields({ values, set }: FieldsProps) {
   );
 }
 
-function HousingFields({ values, set }: FieldsProps) {
+function HousingFields({ values, set, symbol = "₹" }: FieldsProps) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <FormField label="Rent per month (₹)" required>
+      <FormField label={`Rent per month (${symbol})`} required>
         <Input
           type="number"
           inputMode="numeric"

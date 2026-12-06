@@ -35,6 +35,38 @@ export const PUBLIC_SUFFIXES = new Set([
 ]);
 
 /**
+ * Second-level labels that countries use as shared registries ("ac.uk",
+ * "edu.au", "com.br", "ac.jp"). A "<label>.<ccTLD>" pair with one of these is a
+ * public suffix, never one institution's domain.
+ */
+const SHARED_SECOND_LEVEL = new Set([
+  "ac", "edu", "co", "com", "gov", "gob", "gouv", "org", "net", "sch", "school",
+  "univ", "uni", "mil", "nic", "res", "or", "ne", "go", "gv", "info", "biz", "int",
+]);
+
+/** True for "ac.in", "edu", "ac.uk", "edu.au", "com.br" and similar shared suffixes. */
+export function isPublicSuffix(domain: string): boolean {
+  const clean = (domain || "").trim().toLowerCase().replace(/^@/, "");
+  if (!clean) return true;
+  if (PUBLIC_SUFFIXES.has(clean)) return true;
+  const parts = clean.split(".");
+  if (parts.length === 1) return true;
+  return parts.length === 2 && SHARED_SECOND_LEVEL.has(parts[0]) && /^[a-z]{2}$/.test(parts[1]);
+}
+
+/**
+ * Whether a domain sits under an academic suffix used somewhere in the world:
+ * ".edu", ".ac.in", ".edu.in", ".ac.uk", ".edu.au", ".ac.jp", ".edu.cn", etc.
+ * Looking academic is not proof; the inbox still has to be confirmed.
+ */
+export function isAcademicDomain(domain: string): boolean {
+  const clean = (domain || "").trim().toLowerCase().replace(/^@/, "");
+  if (!clean.includes(".")) return false;
+  if (clean.endsWith(".edu") || clean.endsWith(".res.in") || clean.endsWith(".ernet.in")) return true;
+  return /\.(ac|edu)\.[a-z]{2}$/.test(clean) && clean.split(".").length >= 3;
+}
+
+/**
  * Extracts possible parent domains for a given subdomain.
  * E.g., "kgpian.iitkgp.ac.in" -> ["iitkgp.ac.in"]
  *       "rollno.cse.iitb.ac.in" -> ["cse.iitb.ac.in", "iitb.ac.in"]
@@ -50,7 +82,7 @@ export function getCandidateParentDomains(domain: string): string[] {
   // Generate parent subdomains: for "a.b.c.d", candidates are "b.c.d", "c.d"
   for (let i = 1; i < parts.length - 1; i++) {
     const candidate = parts.slice(i).join(".");
-    if (!PUBLIC_SUFFIXES.has(candidate) && candidate.includes(".")) {
+    if (!isPublicSuffix(candidate) && candidate.includes(".")) {
       candidates.push(candidate);
     }
   }

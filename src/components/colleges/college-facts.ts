@@ -1,9 +1,14 @@
 /** Plain facts and FAQ text for a college page. Shared by the page UI and its JSON-LD. */
 
+import { countryName, inPlace } from "@/lib/country";
+
 export interface CollegeFactsInput {
   name: string;
   district?: string | null;
   state?: string | null;
+  /** ISO alpha-2; colleges outside India show their country in the location. */
+  countryCode?: string | null;
+  country?: string | null;
   yearOfEstablishment?: number | null;
   nirfRank?: number | null;
   aisheCode?: string | null;
@@ -15,13 +20,25 @@ export interface CollegeFactsInput {
   noteCount: number;
 }
 
+/** "Pune, Maharashtra" for India; "Cambridge, Massachusetts, United States" elsewhere. */
+function placeOf(c: CollegeFactsInput): string {
+  const parts = [c.district, c.state];
+  if (c.countryCode && c.countryCode !== "IN") parts.push(countryName(c.countryCode, c.country));
+  return parts.filter(Boolean).join(", ");
+}
+
+/** Only real AISHE codes ("U-0306", "C-12345", "S-1234"), not import keys like "HIPO-…" or "WD-Q…". */
+function realAisheCode(code: string | null | undefined): string | null {
+  return code && /^[CSU]-\d/.test(code) ? code : null;
+}
+
 export function collegeShortName(name: string): string {
   return name.split(",")[0].trim();
 }
 
 export function collegeFacts(c: CollegeFactsInput): { label: string; value: string }[] {
-  const place = [c.district, c.state].filter(Boolean).join(", ");
-  const aishe = c.aisheCode && !c.aisheCode.startsWith("SYSTEM") ? c.aisheCode : null;
+  const place = placeOf(c);
+  const aishe = realAisheCode(c.aisheCode);
   return [
     place ? { label: "Location", value: place } : null,
     c.yearOfEstablishment ? { label: "Established", value: String(c.yearOfEstablishment) } : null,
@@ -66,8 +83,8 @@ export function collegeFaqs(c: CollegeFactsInput): { q: string; a: string }[] {
 
 /** One-paragraph summary used when a college has no written description. */
 export function collegeSummary(c: CollegeFactsInput): string {
-  const place = [c.district, c.state].filter(Boolean).join(", ");
-  const parts = [`${c.name} is a college${place ? ` in ${place}` : " in India"}`];
+  const place = placeOf(c);
+  const parts = [`${c.name} is a college${place ? ` in ${inPlace(place)}` : " in India"}`];
   if (c.yearOfEstablishment) parts.push(`established in ${c.yearOfEstablishment}`);
   let text = `${parts.join(", ")}.`;
   if (c.nirfRank) text += ` It is ranked #${c.nirfRank} in NIRF.`;
@@ -138,7 +155,7 @@ export function collegeMetaTitle(c: Pick<CollegeFactsInput, "name" | "district" 
 
 /** Search description built from real numbers; never claims content the page does not have. */
 export function collegeMetaDescription(c: CollegeFactsInput): string {
-  const place = [c.district, c.state].filter(Boolean).join(", ");
+  const place = placeOf(c);
   const lead = `${c.name}${place ? ` in ${place}` : ""}${c.yearOfEstablishment ? `, est. ${c.yearOfEstablishment}` : ""}.`;
   const has = [
     c.noteCount > 0 ? `${c.noteCount} free notes and PYQs` : null,

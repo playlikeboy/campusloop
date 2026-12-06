@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CountryBadge } from "@/components/colleges/country-badge";
 import { type College, useColleges } from "@/hooks/use-colleges";
+import { collegePlace } from "@/lib/country";
 import { cn } from "@/lib/utils";
 import { MAX_DREAM_CAMPUSES } from "./onboarding-options";
 
@@ -85,7 +87,7 @@ export function CampusPicker({ selectedIds, onChange }: CampusPickerProps) {
             // Enter searches as you type; it must not submit the onboarding form.
             if (e.key === "Enter") e.preventDefault();
           }}
-          placeholder="College name, city or state"
+          placeholder="College name, city or country"
           aria-label="Search colleges"
           autoComplete="off"
           className="pl-10"
@@ -123,8 +125,11 @@ export function CampusPicker({ selectedIds, onChange }: CampusPickerProps) {
                 <School className="size-4 shrink-0 text-fg-subtle" aria-hidden="true" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold text-fg">{c.name}</span>
-                  <span className="block truncate text-xs text-fg-muted">
-                    {[c.district, c.state].filter(Boolean).join(", ") || "India"}
+                  <span className="flex min-w-0 items-center gap-1.5 text-xs text-fg-muted">
+                    {collegePlace(c, { badged: true }) && (
+                      <span className="truncate">{collegePlace(c, { badged: true })}</span>
+                    )}
+                    <CountryBadge code={c.countryCode} name={c.country} />
                   </span>
                 </span>
                 {isSelected && <Check className="size-4 shrink-0 text-brand-text" aria-hidden="true" />}
@@ -141,7 +146,7 @@ export function CampusPicker({ selectedIds, onChange }: CampusPickerProps) {
       </div>
       {!pending && !error && debounced && hasMore && (
         <p className="text-xs text-fg-muted">
-          Showing {colleges.length} of {total.toLocaleString("en-IN")}. Add the city to narrow it down.
+          Showing {colleges.length} of {total.toLocaleString()}. Add the city or country to narrow it down.
         </p>
       )}
     </div>

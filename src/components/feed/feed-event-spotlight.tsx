@@ -18,7 +18,9 @@ import { toast } from "sonner";
 import useSWR from "swr";
 import { Button } from "@/components/ui/button";
 import { trackEventRegister } from "@/lib/analytics/ga4";
+import { useViewerLocale } from "@/hooks/use-viewer-locale";
 import { fetcher } from "@/lib/api";
+import { eventLocale, formatDate as formatLocalDate, type LocaleOptions } from "@/lib/locale-format";
 import { cn } from "@/lib/utils";
 
 interface EventItem {
@@ -99,13 +101,12 @@ function getCategoryConfig(eventType: string) {
   };
 }
 
-function formatDate(dateStr: string) {
-  const d = new Date(dateStr);
-  if (Number.isNaN(d.getTime())) return "TBA";
-  return d.toLocaleDateString("en-IN", { month: "short", day: "numeric" });
+function formatDate(dateStr: string, viewer: LocaleOptions) {
+  return formatLocalDate(dateStr, {}, eventLocale(dateStr, viewer)) ?? "TBA";
 }
 
 function FeedEventCard({ event }: { event: EventItem }) {
+  const viewer = useViewerLocale();
   const [registered, setRegistered] = useState(Boolean(event.isRegistered));
   const [attendeeCount, setAttendeeCount] = useState(event.attendeeCount || 0);
   const [loading, setLoading] = useState(false);
@@ -178,7 +179,7 @@ function FeedEventCard({ event }: { event: EventItem }) {
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1 font-medium">
               <CalendarDays className="size-3.5 text-muted-foreground/80" aria-hidden />
-              {formatDate(event.startDate)}
+              {formatDate(event.startDate, viewer)}
             </span>
             {event.prizesDescription ? (
               <span className="inline-flex max-w-[140px] items-center gap-1 truncate font-semibold text-fg">

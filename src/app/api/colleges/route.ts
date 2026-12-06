@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { and, count, desc, eq, ilike, ne, or, type SQL, sql } from "drizzle-orm";
+import { and, count, eq, ilike, ne, or, type SQL, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { institutions } from "@/db/schema";
+import { collegeSearch } from "@/lib/colleges/search";
+import { countryName, normalizeCountryCode } from "@/lib/country";
 import { hexclaveServerApp } from "@/hexclave/server";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +16,7 @@ export async function GET(request: Request) {
     const q = searchParams.get("q") || "";
     const state = searchParams.get("state");
     const category = searchParams.get("category");
+    const country = (searchParams.get("country") || "").trim().toUpperCase();
     const requestedPage = Number(searchParams.get("page"));
     const requestedLimit = Number(searchParams.get("limit"));
     const page = Number.isFinite(requestedPage) ? Math.max(1, Math.floor(requestedPage)) : 1;
@@ -24,15 +27,14 @@ export async function GET(request: Request) {
 
     const conditions: (SQL | undefined)[] = [ne(institutions.slug, "viewer-hub")];
 
-    if (q.trim()) {
-      const searchPattern = `%${q.trim()}%`;
-      const searchCond = or(
-        ilike(institutions.name, searchPattern),
-        ilike(institutions.state, searchPattern),
-        ilike(institutions.district, searchPattern),
-        ilike(institutions.slug, searchPattern)
-      );
-      if (searchCond) conditions.push(searchCond);
+    // Match quality first, then popularity (Wikidata sitelinks + NIRF boost).
+    const search = collegeSearch(q.slice(0, 120));
+    if (search.where) conditions.push(search.where);
+
+    if (/^[A-Z]{2}$/.test(country)) {
+      conditions.push(eq(institutions.countryCode, country));
+    } else if (country === "INTL") {
+      conditions.push(ne(institutions.countryCode, "IN"));
     }
 
     if (state && state !== "ALL") {
@@ -55,6 +57,10 @@ export async function GET(request: Request) {
         conditions.push(
           or(ilike(institutions.name, "%university%"), ilike(institutions.name, "%institute of technology%"))
         );
+      } else if (category === "INDIA") {
+        conditions.push(eq(institutions.countryCode, "IN"));
+      } else if (category === "INTL") {
+        conditions.push(ne(institutions.countryCode, "IN"));
       } else if (category === "TRENDING") {
         conditions.push(
           or(
@@ -76,7 +82,7 @@ export async function GET(request: Request) {
       db.select({ total: count() }).from(institutions).where(whereClause),
       db.query.institutions.findMany({
         where: whereClause,
-        orderBy: [desc(institutions.createdAt)],
+        orderBy: search.orderBy,
         limit,
         offset,
       }),
@@ -97,6 +103,9 @@ export async function GET(request: Request) {
       nirfRank: college.nirfRank,
       description: college.description,
       websiteDomain: college.websiteDomain,
+      country: college.country,
+      countryCode: college.countryCode,
+      popularity: college.popularity,
       postCount: 0,
     }));
 
@@ -131,8 +140,12 @@ export async function POST(request: Request) {
       state?: string;
       district?: string;
       website?: string;
+      /** ISO alpha-2; omitted means India. */
+      countryCode?: string;
     };
     const { name, state, district, website } = body;
+    const countryCode = normalizeCountryCode(body.countryCode) ?? "IN";
+    const country = countryName(countryCode, "India");
 
     if (!name?.trim()) {
       return NextResponse.json({ error: "College name is required" }, { status: 400 });
@@ -170,10 +183,11 @@ export async function POST(request: Request) {
           aisheCode,
           name: cleanName,
           slug,
-          state: state?.trim().slice(0, 80) || "India",
+          state: state?.trim().slice(0, 80) || (countryCode === "IN" ? "India" : null),
           district: district?.trim().slice(0, 80) || null,
           website: website?.trim().slice(0, 200) || null,
-          country: "India",
+          country,
+          countryCode,
           source: "user_added",
         })
         .returning();

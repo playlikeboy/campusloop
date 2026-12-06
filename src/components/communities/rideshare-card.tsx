@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import type { RidesharePool } from "@/db/schema";
 import { cn, getAvatarUrl } from "@/lib/utils";
+import { useMoney } from "@/hooks/use-viewer-locale";
 
 interface RideshareCardProps {
   item: RidesharePool & {
@@ -17,7 +18,7 @@ interface RideshareCardProps {
       avatarUrl?: string | null;
       points?: number | null;
     };
-    institution?: { id: string; name: string; slug: string } | null;
+    institution?: { id: string; name: string; slug: string; country?: string | null } | null;
   };
   currentUserId?: string;
   variant?: "card" | "list";
@@ -29,6 +30,7 @@ interface RideshareCardProps {
  * table), so the card never pretends to hold a seat.
  */
 export function RideshareCard({ item, currentUserId }: RideshareCardProps) {
+  const money = useMoney();
   const availableSeats = item.availableSeats;
   const avatar = getAvatarUrl(item.creator.avatarUrl, item.creator.username);
   const isFull = availableSeats <= 0;
@@ -53,7 +55,7 @@ export function RideshareCard({ item, currentUserId }: RideshareCardProps) {
       navigator
         .share({
           title: `Ride Share: ${item.origin} → ${item.destination}`,
-          text: `Split cab fare: ${item.origin} to ${item.destination} (₹${item.pricePerSeat}/seat) on CampusLoop`,
+          text: `Split cab fare: ${item.origin} to ${item.destination} (${money(item.pricePerSeat, item.institution?.country)}/seat) on CampusLoop`,
           url: shareUrl,
         })
         .catch(() => {});
@@ -118,7 +120,7 @@ export function RideshareCard({ item, currentUserId }: RideshareCardProps) {
       <div className="border-t border-border/30 pt-3 space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <span className="text-lg font-bold text-foreground">₹{item.pricePerSeat}</span>
+            <span className="text-lg font-bold text-foreground">{money(item.pricePerSeat, item.institution?.country)}</span>
             <span className="text-xs text-muted-foreground"> / seat</span>
           </div>
 

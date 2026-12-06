@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { academicResources, communities, institutions, userProfiles } from "@/db/schema";
 import { getTrendingHashtags } from "@/lib/trending-hashtags";
 import type { SearchSuggestionItem } from "@/lib/search/types";
+import { collegeSearch } from "@/lib/colleges/search";
 
 export const dynamic = "force-dynamic";
 
@@ -53,10 +54,9 @@ export async function GET(request: Request) {
       }),
 
       db.query.institutions.findMany({
-        where: or(
-          ilike(institutions.name, searchPattern),
-          ilike(institutions.slug, searchPattern)
-        ),
+        // Match quality, then popularity: "Oxford" suggests University of Oxford first.
+        where: collegeSearch(cleanQ).where,
+        orderBy: collegeSearch(cleanQ).orderBy,
         limit: 3,
         columns: {
           id: true,

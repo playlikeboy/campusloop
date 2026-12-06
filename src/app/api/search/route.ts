@@ -18,6 +18,7 @@ import {
 import { hexclaveServerApp } from "@/hexclave/server";
 import { sanitizeAnonRow } from "@/lib/anonymity";
 import { hidesAuthor, isConfession } from "@/lib/confession-privacy";
+import { collegeSearch } from "@/lib/colleges/search";
 import { formatApiFeedPosts } from "@/lib/feed";
 import { getShowSeededPosts } from "@/lib/platform-config";
 import { rememberSearch } from "@/lib/search-history";
@@ -187,12 +188,9 @@ export async function GET(request: Request) {
       // 4. Colleges / Institutions
       shouldFetchColleges
         ? db.query.institutions.findMany({
-            where: or(
-              ilike(institutions.name, searchPattern),
-              ilike(institutions.slug, searchPattern),
-              ilike(institutions.state, searchPattern),
-              ilike(institutions.district, searchPattern)
-            ),
+            // Match quality, then popularity: "Oxford" finds University of Oxford first.
+            where: collegeSearch(cleanQ).where,
+            orderBy: collegeSearch(cleanQ).orderBy,
             limit: entityLimit,
           })
         : Promise.resolve([]),

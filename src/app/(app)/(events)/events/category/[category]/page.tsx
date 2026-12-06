@@ -20,7 +20,7 @@ const CATEGORY_MAP: Record<string, CategoryConfig> = {
     title: "College hackathons",
     headline: "Hackathons",
     description:
-      "Hackathons and coding contests at colleges across India. See dates, team size, prizes and whether it is online or on campus, then register in a tap.",
+      "Hackathons and coding contests at colleges across India and beyond. See dates, team size, prizes and whether it is online or on campus, then register in a tap.",
   },
   workshops: {
     title: "College workshops",
@@ -32,7 +32,7 @@ const CATEGORY_MAP: Record<string, CategoryConfig> = {
     title: "College fests",
     headline: "Fests",
     description:
-      "Cultural, tech and sports fests at colleges across India. See what is coming up, the dates and venue, and get your pass on CampusLoop before it fills.",
+      "Cultural, tech and sports fests at colleges across India and beyond. See what is coming up, the dates and venue, and get your pass on CampusLoop before it fills.",
   },
   competitions: {
     title: "Student competitions",

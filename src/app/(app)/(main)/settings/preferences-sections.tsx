@@ -106,7 +106,7 @@ export function FeedSection({ initialVisibility }: { initialVisibility?: string 
           value={scope}
           onChange={setScope}
           options={[
-            { value: "GLOBAL", label: "All India" },
+            { value: "GLOBAL", label: "All colleges" },
             { value: "CAMPUS", label: "My college" },
           ]}
         />

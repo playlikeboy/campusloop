@@ -7,7 +7,8 @@ import { privateMetadata } from "@/lib/seo";
 import { cn, initialOf } from "@/lib/utils";
 import { AdminPageHeader } from "../_components/admin-page-header";
 import { resolveAdminSession } from "../_lib/guard";
-import { getCollegeOptions } from "../_lib/overview-queries";
+import { countryFlag, countryName } from "@/lib/country";
+import { type CountryMembers, getCollegeOptions, getMembersByCountry } from "../_lib/overview-queries";
 import { AutoSubmitForm } from "./auto-submit-form";
 import { type AdminUserRow, listUsers, userSummary } from "./query";
 
@@ -31,10 +32,11 @@ function seen(iso: string | null): string {
 export default async function AdminUsersPage({ searchParams }: { searchParams: Search }) {
   const { db } = await resolveAdminSession();
   const f = parseUserFilters(await searchParams);
-  const [{ rows, total }, summary, colleges] = await Promise.all([
+  const [{ rows, total }, summary, colleges, countries] = await Promise.all([
     listUsers(db, f),
     userSummary(db),
     getCollegeOptions(db).catch(() => []),
+    getMembersByCountry(db).catch(() => []),
   ]);
   const pages = Math.max(1, Math.ceil(total / f.pageSize));
   const nFilters = activeFilterCount(f);
@@ -74,7 +76,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
         ))}
       </ul>
 
-      <FilterBar f={f} colleges={colleges} nFilters={nFilters} />
+      <FilterBar f={f} colleges={colleges} countries={countries} nFilters={nFilters} />
 
       <section className="overflow-hidden rounded-lg border border-border bg-surface" aria-label="Members">
         <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2.5 text-sm text-fg-muted">
@@ -115,6 +117,13 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
                       <Link href={`/admin/users?college=${u.collegeId}`} className="hover:underline">
                         {u.college}
                       </Link>
+                      <Link
+                        href={`/admin/users?country=${u.countryCode}`}
+                        className="block text-xs text-fg-subtle hover:underline"
+                        title={`Members at colleges in ${countryName(u.countryCode)}`}
+                      >
+                        {countryFlag(u.countryCode)} {countryName(u.countryCode)}
+                      </Link>
                     </td>
                     <td className="px-3 py-2">
                       <StateBadges u={u} />
@@ -135,7 +144,9 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
                 <li key={u.id} className="px-4 py-3">
                   <MemberCell u={u} />
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 pl-11 text-xs text-fg-muted">
-                    <span className="max-w-[12rem] truncate">{u.college}</span>
+                    <span className="max-w-[12rem] truncate">
+                      {countryFlag(u.countryCode)} {u.college}
+                    </span>
                     <span>{u.points} pts</span>
                     <span>seen {seen(u.lastSeenAt)}</span>
                   </div>
@@ -237,7 +248,17 @@ function Pager({ f, pages }: { f: UserFilters; pages: number }) {
 const selectCls =
   "h-10 rounded-md border border-border bg-surface px-2 text-sm text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-function FilterBar({ f, colleges, nFilters }: { f: UserFilters; colleges: { id: string; name: string; members: number }[]; nFilters: number }) {
+function FilterBar({
+  f,
+  colleges,
+  countries,
+  nFilters,
+}: {
+  f: UserFilters;
+  colleges: { id: string; name: string; members: number }[];
+  countries: CountryMembers[];
+  nFilters: number;
+}) {
   const sel = (name: string, label: string, value: string, options: [string, string][]) => (
     <label className="flex flex-col gap-1 text-xs text-fg-muted">
       {label}
@@ -251,7 +272,7 @@ function FilterBar({ f, colleges, nFilters }: { f: UserFilters; colleges: { id: 
     </label>
   );
   return (
-    <AutoSubmitForm className="grid grid-cols-2 gap-2 rounded-lg border border-border bg-surface p-3 sm:grid-cols-3 lg:grid-cols-[minmax(14rem,2fr)_repeat(7,minmax(0,1fr))]">
+    <AutoSubmitForm className="grid grid-cols-2 gap-2 rounded-lg border border-border bg-surface p-3 sm:grid-cols-3 lg:grid-cols-[minmax(14rem,2fr)_repeat(8,minmax(0,1fr))]">
       <label className="col-span-2 flex flex-col gap-1 text-xs text-fg-muted sm:col-span-3 lg:col-span-1">
         Search
         <input
@@ -274,6 +295,14 @@ function FilterBar({ f, colleges, nFilters }: { f: UserFilters; colleges: { id: 
           ))}
         </select>
       </label>
+      {sel("country", "Country", f.country ?? "", [
+        ["", "Any"],
+        ["IN", `${countryFlag("IN")} India`],
+        ["INTL", "Outside India"],
+        ...countries
+          .filter((c) => c.code !== "IN")
+          .map((c): [string, string] => [c.code, `${countryFlag(c.code)} ${countryName(c.code)} (${c.members})`]),
+      ])}
       {sel("verified", "Verified", f.verified, [["all", "Any"], ["yes", "Verified"], ["no", "Unverified"]])}
       {sel("onboarding", "Onboarding", f.onboarding, [["all", "Any"], ["done", "Done"], ["pending", "Not done"]])}
       {sel("status", "Standing", f.status, [["all", "Any"], ["active", "Active"], ["suspended", "Suspended"], ["banned", "Banned"], ["shadow", "Shadow-limited"]])}

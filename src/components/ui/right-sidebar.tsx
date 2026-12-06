@@ -147,7 +147,7 @@ export function RightSidebar({ className }: { className?: string } = {}) {
               <span>Organising on Campus?</span>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              List your college fest, hackathon, workshop or club recruitment to students across India.
+              List your college fest, hackathon, workshop or club recruitment to students on CampusLoop.
             </p>
             <Link
               href="/events/new"

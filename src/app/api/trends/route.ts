@@ -129,7 +129,7 @@ export async function GET(req: Request) {
       }
     }
 
-    const categoryPrefix = requestedScope === "CAMPUS" ? `Trending in ${collegeName}` : "Trending in India";
+    const categoryPrefix = requestedScope === "CAMPUS" ? `Trending in ${collegeName}` : "Trending on CampusLoop";
 
     function formatDisplayTag(rawTag: string): string {
       const clean = rawTag.replace(/^#/, "");

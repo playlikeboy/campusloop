@@ -1,4 +1,7 @@
-import { istDate } from "@/lib/ist-date";
+"use client";
+
+import { useViewerLocale } from "@/hooks/use-viewer-locale";
+import { dateTileParts, eventLocale } from "@/lib/locale-format";
 import { cn } from "@/lib/utils";
 
 /** Calendar-page date tile: violet month strip over a big day number. */
@@ -13,8 +16,11 @@ export function EventDateTile({
 }) {
   const d = new Date(date);
   const valid = !Number.isNaN(d.getTime());
-  // India time, so the server (UTC) and the browser show the same day.
-  const [day, month] = valid ? (istDate(d) ?? "-- TBA").split(" ") : ["--", "TBA"];
+  const viewer = useViewerLocale();
+  // India time until hydrated (server and browser match), then the viewer's day.
+  const tile = valid ? dateTileParts(d, eventLocale(d, viewer)) : null;
+  const day = tile?.day ?? "--";
+  const month = tile?.month ?? "TBA";
 
   return (
     <div

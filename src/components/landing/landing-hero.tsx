@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LocalNumber } from "@/components/common/local-date";
 import { Button } from "@/components/ui/button";
 import type { PublicStats } from "@/lib/public-stats";
 import { LandingCollegeSearch } from "./landing-college-search";
@@ -52,7 +53,7 @@ export function LandingHero({ stats }: { stats: PublicStats }) {
           </div>
           {stats.students !== null && (
             <p className="mt-4 text-sm text-story-field-muted">
-              {stats.students.toLocaleString("en-IN")} verified students have joined.
+              <LocalNumber value={stats.students} /> verified students have joined.
             </p>
           )}
           <div className="mt-10 max-w-lg">

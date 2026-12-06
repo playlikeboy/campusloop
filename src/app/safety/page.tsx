@@ -16,7 +16,7 @@ import { Helplines } from "./helplines";
 export const metadata = buildMetadata({
   title: "Safety",
   description:
-    "CampusLoop's community rules, zero-tolerance ragging policy, how reporting works, and free emergency helplines for students in India.",
+    "CampusLoop's community rules, zero-tolerance ragging policy, how reporting works, and free emergency helplines for students in India and what to do elsewhere.",
   path: "/safety",
 });
 
@@ -59,7 +59,8 @@ export default function SafetyPage() {
         <DocSection id="helplines" title="Need help right now?">
           <p>
             If you or a classmate is in danger or distress, call a helpline first. These are free and
-            confidential.
+            confidential. The numbers below are for India; outside India, call your local emergency number
+            or your college&apos;s student support line.
           </p>
           <Helplines />
         </DocSection>

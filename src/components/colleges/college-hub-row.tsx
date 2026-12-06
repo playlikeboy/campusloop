@@ -4,6 +4,8 @@ import { BadgeCheck, MapPin, Trophy } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { CollegeCrest } from "./college-crest";
+import { CountryBadge } from "./country-badge";
+import { collegePlace } from "@/lib/country";
 
 export interface CollegeItem {
   id: string;
@@ -20,6 +22,9 @@ export interface CollegeItem {
   description?: string | null;
   websiteDomain?: string | null;
   postCount?: number;
+  country?: string | null;
+  /** ISO alpha-2; a country badge shows for colleges outside India. */
+  countryCode?: string | null;
   /** True only when the college has a verified student email domain. Rows show the mint sticker for it. */
   verified?: boolean;
 }
@@ -38,7 +43,7 @@ export function CollegeHubRow({
   /** Shown under the location on phones instead of `trailing`, so the name keeps the full width. */
   mobileMeta?: React.ReactNode;
 }) {
-  const location = [college.district, college.state].filter(Boolean).join(", ") || "India";
+  const location = collegePlace(college, { badged: true });
 
   return (
     <Link
@@ -71,7 +76,8 @@ export function CollegeHubRow({
 
         <p className="mt-0.5 flex items-center gap-1.5 truncate text-sm text-fg-muted">
           <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
-          <span className="truncate">{location}</span>
+          {location && <span className="truncate">{location}</span>}
+          <CountryBadge code={college.countryCode} name={college.country} />
           {college.nirfRank ? (
             <span className="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold">
               <Trophy className="size-3" aria-hidden="true" />

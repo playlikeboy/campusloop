@@ -4,6 +4,8 @@ import { Bike, BookOpen, Compass, Home, Laptop, Plus, ShoppingBag, Tag, Wind } f
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import useSWR from "swr";
+import { useMoney } from "@/hooks/use-viewer-locale";
+import { useProfile } from "@/hooks/use-profile";
 import { MarketplaceCard } from "@/components/communities/marketplace-card";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -37,12 +39,13 @@ const CATEGORIES = [
   { id: "Other", label: "Other", icon: Tag },
 ] as const;
 
-const PRICE_FILTERS = [
+/** Bands are plain numbers; the label uses the student's college currency. */
+const priceFilters = (money: (n: number) => string) => [
   { id: "all", label: "Any price" },
-  { id: "under_500", label: "Under ₹500" },
-  { id: "500_2000", label: "₹500 to ₹2,000" },
-  { id: "above_2000", label: "Over ₹2,000" },
-] as const;
+  { id: "under_500", label: `Under ${money(500)}` },
+  { id: "500_2000", label: `${money(500)} to ${money(2000)}` },
+  { id: "above_2000", label: `Over ${money(2000)}` },
+];
 
 const SORTS = [
   { id: "newest", label: "Newest" },
@@ -51,6 +54,8 @@ const SORTS = [
 ] as const;
 
 export function SellPanel({ profileId }: Props) {
+  const money = useMoney();
+  const { profile } = useProfile();
   const { searchParams, urlSearch, page, searchQuery, setSearchQuery, updateUrl, setParam, clearParams } =
     useHubQuery();
 
@@ -118,7 +123,7 @@ export function SellPanel({ profileId }: Props) {
         />
         <FilterSheet
           title="Filter listings"
-          groups={[{ key: "price", label: "Price", value: price, options: PRICE_FILTERS }]}
+          groups={[{ key: "price", label: "Price", value: price, options: priceFilters((n) => money(n, profile?.institution?.country)) }]}
           toggle={{ key: "available", label: "Hide sold items", checked: available }}
           onChange={(key, value) => setParam(key, value)}
           onToggle={(key, checked) =>

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { HousingListing } from "@/db/schema";
 import { cn, formatTimeAgo, getAvatarUrl } from "@/lib/utils";
+import { useMoney } from "@/hooks/use-viewer-locale";
 
 interface HousingCardProps {
   item: HousingListing & {
@@ -18,13 +19,14 @@ interface HousingCardProps {
       avatarUrl?: string | null;
       points?: number | null;
     };
-    institution?: { id: string; name: string; slug: string } | null;
+    institution?: { id: string; name: string; slug: string; country?: string | null } | null;
   };
   currentUserId?: string;
   variant?: "card" | "list";
 }
 
 export function HousingCard({ item, currentUserId, variant = "card" }: HousingCardProps) {
+  const money = useMoney();
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const avatar = getAvatarUrl(item.author.avatarUrl, item.author.username);
 
@@ -68,7 +70,7 @@ export function HousingCard({ item, currentUserId, variant = "card" }: HousingCa
       navigator
         .share({
           title: item.title,
-          text: `Check out this flat / room near campus: ${item.title} (₹${item.rentPerMonth.toLocaleString("en-IN")}/mo)`,
+          text: `Check out this flat / room near campus: ${item.title} (${money(item.rentPerMonth, item.institution?.country)}/mo)`,
           url: shareUrl,
         })
         .catch(() => {});
@@ -110,7 +112,7 @@ export function HousingCard({ item, currentUserId, variant = "card" }: HousingCa
           {/* Badges Overlaid */}
           <div className="absolute top-2.5 left-2.5 flex flex-wrap items-center gap-1.5 pointer-events-none">
             <span className="rounded-lg bg-overlay px-2 py-0.5 text-xs font-bold text-white shadow-xs">
-              ₹{item.rentPerMonth.toLocaleString("en-IN")}/mo
+              {money(item.rentPerMonth, item.institution?.country)}/mo
             </span>
             {item.genderPreference ? (
               <span className="rounded-lg bg-bg px-2 py-0.5 text-xs font-bold text-foreground border border-border/30">
@@ -260,7 +262,7 @@ export function HousingCard({ item, currentUserId, variant = "card" }: HousingCa
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-md bg-surface-muted p-4 text-sm sm:grid-cols-4">
             <div>
               <dt className="text-fg-muted">Rent</dt>
-              <dd className="font-semibold text-fg">₹{item.rentPerMonth.toLocaleString("en-IN")}/month</dd>
+              <dd className="font-semibold text-fg">{money(item.rentPerMonth, item.institution?.country)}/month</dd>
             </div>
             <div className="min-w-0">
               <dt className="text-fg-muted">Distance</dt>

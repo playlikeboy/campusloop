@@ -2,11 +2,13 @@ import type { PostType } from "@/app/(app)/(main)/post/new/post-composer";
 
 type DayPart = "morning" | "afternoon" | "evening" | "night";
 
-/** Part of the day in India time, so the prompt matches the student's clock. */
-export function dayPartIST(date = new Date()): DayPart {
-  const hour = Number(
-    new Intl.DateTimeFormat("en-IN", { hour: "numeric", hour12: false, timeZone: "Asia/Kolkata" }).format(date)
-  );
+/**
+ * Part of the day on the student's own clock (browser zone by default), so the
+ * prompt fits wherever they study. Call it after mount, not during SSR.
+ */
+export function dayPartIST(date = new Date(), timeZone?: string): DayPart {
+  const hour =
+    Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone }).format(date)) % 24;
   if (hour >= 5 && hour < 12) return "morning";
   if (hour >= 12 && hour < 17) return "afternoon";
   if (hour >= 17 && hour < 22) return "evening";

@@ -116,7 +116,7 @@ export function MarketingFooter() {
           <div className="max-w-xs">
             <BrandLogo href="/" size="md" />
             <p className="mt-3 text-sm text-fg-muted">
-              The app for students at Indian colleges. Join free, verify to get the badge.
+              The app for college students, wherever you study. Join free, verify to get the badge.
             </p>
             <CommunityLinks placement="footer" className="mt-4" />
           </div>

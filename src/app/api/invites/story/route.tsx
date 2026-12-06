@@ -58,7 +58,7 @@ export async function GET(request: Request) {
   const countLine =
     info.collegeMembers && info.collegeMembers >= SHARE_MIN_MEMBERS
       ? `${info.collegeMembers} students already here`
-      : "Made for college students in India";
+      : "Made for college students";
   const headlineSize = headline.length > 40 ? 84 : headline.length > 24 ? 100 : 120;
 
   const response = new ImageResponse(

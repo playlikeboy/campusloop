@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LocalDate } from "@/components/common/local-date";
 import { type CollegeFactsInput, collegeFacts, collegeFaqs, collegeShortName, collegeSummary } from "./college-facts";
 import { stripEmptyParens } from "@/lib/academics/display";
 
@@ -97,12 +98,7 @@ export function CollegeAboutSection({
                 <Link href={`/e/${ev.slug || ev.id}`} className={linkCard}>
                   <span className="block truncate font-semibold text-fg">{ev.title}</span>
                   <span className="block text-fg-muted tabular-nums">
-                    {new Date(ev.startDate).toLocaleDateString("en-IN", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                      timeZone: "Asia/Kolkata",
-                    })}
+                    <LocalDate value={ev.startDate} year event />
                   </span>
                 </Link>
               </li>

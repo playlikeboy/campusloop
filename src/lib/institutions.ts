@@ -9,6 +9,7 @@ import {
   INSTITUTION_EMAIL_FORMATS,
   type InstitutionEmailFormat,
   getInstitutionEmailFormat,
+  isAcademicDomain,
 } from "./student-email-domains";
 
 export {
@@ -381,17 +382,12 @@ export async function validateEmailDomainForInstitution(
     };
   }
 
-  // Allow general educational domains (.ac.in, .edu.in, .edu)
-  const isEduDomain =
-    normalizedDomain.endsWith(".ac.in") ||
-    normalizedDomain.endsWith(".edu.in") ||
-    normalizedDomain.endsWith(".edu");
-
-  if (!isEduDomain) {
+  // Allow general educational domains worldwide (.edu, .ac.in, .edu.in, .ac.uk, .edu.au, ...)
+  if (!isAcademicDomain(normalizedDomain)) {
     return {
       valid: false,
       normalizedDomain,
-      error: `Domain '@${normalizedDomain}' must be an accredited academic domain (.edu, .ac.in, .edu.in).`,
+      error: `Domain '@${normalizedDomain}' must be an academic domain (like .edu, .ac.in or .ac.uk) or belong to a listed college.`,
     };
   }
 

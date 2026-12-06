@@ -7,7 +7,9 @@ import { toast } from "sonner";
 import { ShareQrButton } from "@/components/common/share-qr-button";
 import { Button } from "@/components/ui/button";
 import { VerifiedSticker } from "@/components/ui/stickers";
+import { collegePlace } from "@/lib/country";
 import { CollegeCrest } from "./college-crest";
+import { CountryBadge } from "./country-badge";
 
 export interface AllowedDomainItem {
   domain: string;
@@ -22,6 +24,8 @@ interface CollegeHeroHeaderProps {
     name: string;
     state?: string | null;
     district?: string | null;
+    country?: string | null;
+    countryCode?: string | null;
     website?: string | null;
     websiteDomain?: string | null;
     yearOfEstablishment?: number | null;
@@ -58,7 +62,7 @@ export function CollegeHeroHeader({
 }: CollegeHeroHeaderProps) {
   const [bannerError, setBannerError] = useState(false);
   const pagePath = `/college/${college.slug || college.id}`;
-  const place = [college.district, college.state].filter(Boolean).join(", ") || "India";
+  const place = collegePlace(college, { badged: true });
   const website = college.website
     ? college.website.startsWith("http")
       ? college.website
@@ -125,10 +129,13 @@ export function CollegeHeroHeader({
                 {college.name}
               </h1>
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-muted">
-                <span className="inline-flex items-center gap-1">
-                  <MapPin className="size-3.5" aria-hidden="true" />
-                  {place}
-                </span>
+                {place && (
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin className="size-3.5" aria-hidden="true" />
+                    {place}
+                  </span>
+                )}
+                <CountryBadge code={college.countryCode} name={college.country} />
                 {college.nirfRank ? <span>· NIRF #{college.nirfRank}</span> : null}
                 {college.yearOfEstablishment ? <span>· Since {college.yearOfEstablishment}</span> : null}
               </p>

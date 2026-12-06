@@ -17,31 +17,38 @@ export interface ProductInquiryInfo {
  * - `is "Title" (₹2,800) still available?`
  * - `is "Title" (Rs. 2,800) still available?`
  * - `"Title" (₹2,800)`
+ * - `is "Title" ($45) still available?` (any currency symbol, kept as sent)
  */
+/** "Rs." and "INR" read as ₹; any other symbol is kept as the seller's currency. */
+function symbol(raw: string | undefined): string {
+  if (!raw || /^(rs\.?|inr)$/i.test(raw)) return "₹";
+  return raw;
+}
+
 export function parseMarketplaceInquiry(text: string): ProductInquiryInfo | null {
   if (!text) return null;
 
   // 1. Matches automated seller inquiry:
   // "Hi @user, is "Item Title" (₹2,800) still available?"
   const inquiryRegex =
-    /is\s+["“](.+?)["”]\s*(?:\((?:₹|Rs\.?|INR)?\s*([\d,]+)\))?\s*still\s*available(?:\s+on\s+campusloop)?\??/i;
+    /is\s+["“](.+?)["”]\s*(?:\((₹|Rs\.?|INR|[$£€¥]|[A-Z]{0,3}\$)?\s*([\d,.]+)\))?\s*still\s*available(?:\s+on\s+campusloop)?\??/i;
   const inquiryMatch = text.match(inquiryRegex);
   if (inquiryMatch) {
     return {
       title: inquiryMatch[1].trim(),
-      price: inquiryMatch[2] ? `₹${inquiryMatch[2].trim()}` : undefined,
+      price: inquiryMatch[3] ? `${symbol(inquiryMatch[2])}${inquiryMatch[3].trim()}` : undefined,
       isAvailableQuestion: true,
     };
   }
 
   // 2. Matches quoted item with price tag:
   // "Item Title" (₹2,800)
-  const quotedRegex = /["“](.+?)["”]\s*\((?:₹|Rs\.?|INR)\s*([\d,]+)\)/i;
+  const quotedRegex = /["“](.+?)["”]\s*\((₹|Rs\.?|INR|[$£€¥]|[A-Z]{0,3}\$)\s*([\d,.]+)\)/i;
   const quotedMatch = text.match(quotedRegex);
   if (quotedMatch) {
     return {
       title: quotedMatch[1].trim(),
-      price: `₹${quotedMatch[2].trim()}`,
+      price: `${symbol(quotedMatch[2])}${quotedMatch[3].trim()}`,
       isAvailableQuestion: false,
     };
   }

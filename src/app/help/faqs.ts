@@ -71,7 +71,7 @@ export const FAQS: FAQItem[] = [
     category: "Clubs and feed",
     question: "Can I see posts from other colleges?",
     answer:
-      "Yes. On your feed, switch from your campus to Global to see popular posts, fests and hackathons from colleges across India.",
+      "Yes. On your feed, switch from your campus to Global to see popular posts, fests and hackathons from colleges across CampusLoop.",
   },
   {
     id: "account-1",

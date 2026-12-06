@@ -25,7 +25,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     [
       "Track each lecture, take notes and ask questions as you watch",
       "No sign-up needed to start",
-      "Made for college students in India",
+      "Made for college students, in India and everywhere",
     ]
   );
   const hasFilters = Boolean(

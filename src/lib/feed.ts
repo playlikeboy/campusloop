@@ -512,6 +512,7 @@ function hydrateFeedPosts(ids: string[], viewerProfileId?: string | null) {
           name: true,
           slug: true,
           logoUrl: true,
+          countryCode: true,
         },
       },
       community: {
@@ -800,6 +801,7 @@ export async function formatApiFeedPosts(rawFeed: HydratedFeedPost[], viewerProf
                   name: true,
                   slug: true,
                   logoUrl: true,
+                  countryCode: true,
                 },
               },
             },

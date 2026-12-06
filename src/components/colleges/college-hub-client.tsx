@@ -42,6 +42,8 @@ interface CollegeHubClientProps {
     name: string;
     state?: string | null;
     district?: string | null;
+    country?: string | null;
+    countryCode?: string | null;
     website?: string | null;
     websiteDomain?: string | null;
     yearOfEstablishment?: number | null;

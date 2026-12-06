@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { currencyForCountry, currencySymbol } from "@/lib/locale-format";
 import { privateMetadata } from "@/lib/seo";
 import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
 import { HubCreateClient } from "./hub-create-client";
@@ -13,5 +14,5 @@ export default async function NewHubListingPage() {
   const profile = await getCachedUserProfile(user.id);
   if (!profile) redirect("/onboarding");
 
-  return <HubCreateClient profileId={profile.id} />;
+  return <HubCreateClient profileId={profile.id} currencySymbol={currencySymbol(currencyForCountry(profile.institution?.country))} />;
 }

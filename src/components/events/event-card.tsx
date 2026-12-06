@@ -12,7 +12,8 @@ import { trackEventRegister } from "@/lib/analytics/ga4";
 import { cn } from "@/lib/utils";
 import { EventCountdownTag, GoingSticker } from "./event-countdown-tag";
 import { EventDateTile } from "./event-date-tile";
-import { istDate, istYear } from "@/lib/ist-date";
+import { useViewerLocale } from "@/hooks/use-viewer-locale";
+import { eventLocale, formatDate, formatYear, type LocaleOptions } from "@/lib/locale-format";
 
 export interface EventItem {
   id: string;
@@ -91,11 +92,13 @@ function safePosterUrl(value: string | null | undefined): string | null {
   }
 }
 
-function eventDate(value: string) {
+function eventDate(value: string, viewer: LocaleOptions) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Date to be announced";
-  // India time, so the server and the browser render the same label.
-  return istDate(date, { weekday: "short", year: istYear(date) !== istYear(new Date()) }) ?? "Date to be announced";
+  // Stable India-time label until hydrated, then the viewer's own zone.
+  const opts = eventLocale(date, viewer);
+  const year = formatYear(date, opts) !== formatYear(new Date(), opts);
+  return formatDate(date, { weekday: "short", year }, opts) ?? "Date to be announced";
 }
 
 function Poster({ event, className }: { event: EventItem; className?: string }) {
@@ -176,14 +179,16 @@ export function eventTiming(event: EventItem, nowMs = Date.now()): EventTiming {
   return { kind: "open", until: until as string };
 }
 
-function shortDate(value: string) {
+function shortDate(value: string, viewer: LocaleOptions) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Date TBA";
-  return istDate(date, { year: istYear(date) !== istYear(new Date()) }) ?? "Date TBA";
+  const opts = eventLocale(date, viewer);
+  return formatDate(date, { year: formatYear(date, opts) !== formatYear(new Date(), opts) }, opts) ?? "Date TBA";
 }
 
 /** Compact date chip: "Sat, 28 Nov", "Live now" or "Open till 4 Dec". */
 function EventDateChip({ event, timing }: { event: EventItem; timing: EventTiming }) {
+  const viewer = useViewerLocale();
   if (timing.kind === "live") {
     return (
       <Badge variant="danger" className="h-7 shrink-0">
@@ -191,7 +196,7 @@ function EventDateChip({ event, timing }: { event: EventItem; timing: EventTimin
       </Badge>
     );
   }
-  const label = timing.kind === "open" ? `Open till ${shortDate(timing.until)}` : eventDate(event.startDate);
+  const label = timing.kind === "open" ? `Open till ${shortDate(timing.until, viewer)}` : eventDate(event.startDate, viewer);
   return (
     <span className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-brand-subtle px-2.5 text-xs font-semibold text-brand-text">
       <CalendarDays className="size-3.5" aria-hidden />

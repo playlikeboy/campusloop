@@ -4,12 +4,15 @@ import { PlayHeader, PlaySection } from "@/components/play/play-ui";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { SeasonChallenge, SeasonDefinition } from "@/constants/seasons";
+import { LocalDate } from "@/components/common/local-date";
 import { istDate } from "@/lib/ist-date";
 import { type ChallengeProgress, daysLeftLabel, istDayStart, seasonProgress, seasonStatus } from "@/lib/seasons";
 import { cn } from "@/lib/utils";
 import { SeasonCompleteEmblem } from "./emblems";
 
 const day = (date: string) => istDate(istDayStart(date)) ?? date;
+/** Season dates are India calendar days: shown in the viewer's locale, same day everywhere. */
+const LocalDay = ({ date }: { date: string }) => <LocalDate value={istDayStart(date)} event fallback={date} />;
 
 function Bar({ ratio, label, tone = "brand" }: { ratio: number; label: string; tone?: "brand" | "done" | "field" }) {
   const percent = Math.round(Math.min(1, Math.max(0, ratio)) * 100);
@@ -88,7 +91,7 @@ function NextSeason({ season }: { season: SeasonDefinition }) {
         <p className="shrink-0 text-right text-sm font-semibold text-fg-muted">
           Starts
           <br />
-          <span className="text-fg">{day(season.startsAt)}</span>
+          <span className="text-fg"><LocalDay date={season.startsAt} /></span>
         </p>
       </div>
     </PlaySection>
@@ -129,7 +132,13 @@ export function SeasonView({ season, next, progress, now, signInHref }: SeasonVi
   const byId = new Map(progress?.map((p) => [p.id, p]));
   const status = seasonStatus(season, now);
   const timing =
-    status === "upcoming" ? `Starts ${day(season.startsAt)}` : daysLeftLabel(season, now);
+    status === "upcoming" ? (
+      <>
+        Starts <LocalDay date={season.startsAt} />
+      </>
+    ) : (
+      daysLeftLabel(season, now)
+    );
 
   return (
     <div className="mx-auto w-full max-w-2xl space-y-8 pb-10">
@@ -142,7 +151,7 @@ export function SeasonView({ season, next, progress, now, signInHref }: SeasonVi
           </span>
           <div className="min-w-0 flex-1 space-y-1">
             <p className="text-sm font-semibold text-season-field-muted">
-              {day(season.startsAt)} to {day(season.endsAt)}
+              <LocalDay date={season.startsAt} /> to <LocalDay date={season.endsAt} />
             </p>
             <p className="sticker-caption text-3xl text-season-glow">{timing}</p>
           </div>

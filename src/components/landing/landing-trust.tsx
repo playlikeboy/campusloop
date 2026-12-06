@@ -1,5 +1,6 @@
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
+import { LocalNumber } from "@/components/common/local-date";
 import { Button } from "@/components/ui/button";
 import { VerifiedSticker } from "@/components/ui/stickers";
 import type { PublicStats } from "@/lib/public-stats";
@@ -98,7 +99,7 @@ export function LandingClose({ stats }: { stats: PublicStats }) {
           </Button>
           {stats.students !== null && (
             <p className="mt-4 text-sm text-story-field-muted">
-              {stats.students.toLocaleString("en-IN")} verified students have joined.
+              <LocalNumber value={stats.students} /> verified students have joined.
             </p>
           )}
         </div>

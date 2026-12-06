@@ -389,7 +389,7 @@ export function FeedCard({ post, currentUserId, disableNavigation, confession = 
               {post.scope === "INDIA" ? (
                 <>
                   <Globe className="size-3 text-primary" />
-                  <span>Pan-India Broadcast</span>
+                  <span>Nationwide broadcast</span>
                 </>
               ) : (
                 <>

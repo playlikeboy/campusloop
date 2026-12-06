@@ -9,7 +9,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { getAvatarUrl } from "@/lib/utils";
 import { eventModeLabel } from "./event-card";
-import { istDate, istTime } from "@/lib/ist-date";
+import { useViewerLocale } from "@/hooks/use-viewer-locale";
+import { eventLocale, formatDate, formatTime, isIndiaTimeZone } from "@/lib/locale-format";
 
 function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
@@ -46,12 +47,17 @@ function Fact({
 export function EventFacts({ event }: { event: any }) {
   const start = new Date(event.startDate);
   const end = new Date(event.endDate);
-  // India time, formatted the same on the server and in the browser.
+  // India time until hydrated, then the viewer's own zone and locale. A
+  // date-only event keeps its India calendar day. Outside India the zone
+  // name is shown, so "11:00 PM EST" is never mistaken for campus time.
+  const viewer = useViewerLocale();
+  const opts = eventLocale(start, viewer);
   const longDate = { weekday: "long", month: "long", year: true } as const;
-  const date = istDate(start, longDate) ?? "Date to be announced";
+  const date = formatDate(start, longDate, opts) ?? "Date to be announced";
   const multiDay = end.getTime() - start.getTime() > 24 * 60 * 60 * 1000;
-  const endDate = istDate(end, longDate) ?? "";
-  const time = `${istTime(start) ?? ""} – ${istTime(end) ?? ""}`;
+  const endDate = formatDate(end, longDate, eventLocale(end, viewer)) ?? "";
+  const withZone = !isIndiaTimeZone(opts.timeZone);
+  const time = `${formatTime(start, opts) ?? ""} – ${formatTime(end, opts, { withZone }) ?? ""}`;
   const restricted =
     Array.isArray(event.eligibleInstitutionIds) && !event.eligibleInstitutionIds.includes("ALL");
   const meetingUrl =
@@ -194,6 +200,7 @@ export function EventAttendees({ registrations }: { registrations?: any[] }) {
 }
 
 export function EventRelated({ related }: { related: any[] }) {
+  const viewer = useViewerLocale();
   if (!related.length) return null;
   return (
     <Section
@@ -218,7 +225,7 @@ export function EventRelated({ related }: { related: any[] }) {
                 </span>
               </span>
               <span className="shrink-0 rounded-full bg-brand-subtle px-2.5 py-1 text-xs font-semibold tabular-nums text-brand-text">
-                {istDate(rel.startDate)}
+                {formatDate(rel.startDate, {}, eventLocale(rel.startDate, viewer))}
               </span>
             </Link>
           </li>

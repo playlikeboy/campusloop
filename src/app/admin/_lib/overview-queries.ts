@@ -667,3 +667,21 @@ export async function getCollegeOptions(db: Db): Promise<{ id: string; name: str
   collegeOptionsCache.set("all", rows);
   return rows;
 }
+
+/** Real members per college country, most first. Cached like the college options. */
+export type CountryMembers = { code: string; members: number };
+const countryMembersCache = new IsolateCache<CountryMembers[]>(5 * 60_000, 1);
+export async function getMembersByCountry(db: Db): Promise<CountryMembers[]> {
+  const hit = countryMembersCache.get("all");
+  if (hit) return hit;
+  const rows = rowsOf(
+    await db.execute(sql`
+      select i.country_code as code, count(*)::int as members
+      from user_profiles p join institutions i on i.id = p.institution_id
+      where not p.is_seeded and not p.is_ai
+      group by i.country_code order by members desc, i.country_code
+    `)
+  ).map((r) => ({ code: str(r.code) || "IN", members: num(r.members) }));
+  countryMembersCache.set("all", rows);
+  return rows;
+}

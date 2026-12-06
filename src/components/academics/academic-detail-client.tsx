@@ -702,7 +702,7 @@ export function AcademicDetailClient({
                   </Link>
                 ) : (
                   <span className="font-semibold text-foreground truncate max-w-[180px]">
-                    {resource.institution?.name?.split(",")[0] || "All India"}
+                    {resource.institution?.name?.split(",")[0] || "All colleges"}
                   </span>
                 )}
               </div>

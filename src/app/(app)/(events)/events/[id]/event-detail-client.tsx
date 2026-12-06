@@ -39,7 +39,8 @@ import { hasAuthCookie } from "@/lib/auth-cookie";
 import { fetcher } from "@/lib/api";
 import { type CalendarEvent, downloadAppleCalendarIcs, openGoogleCalendar } from "@/lib/calendar";
 import { haptics } from "@/lib/haptics";
-import { istDate } from "@/lib/ist-date";
+import { useViewerLocale } from "@/hooks/use-viewer-locale";
+import { eventLocale, formatDate } from "@/lib/locale-format";
 
 interface EventDetailClientProps {
   eventId: string;
@@ -66,6 +67,7 @@ function DetailSkeleton() {
 export function EventDetailClient({ eventId, initialEvent, initialRelated }: EventDetailClientProps) {
   const router = useRouter();
   // Public page: only ask for the profile when a session cookie exists (no 401 for signed-out visitors).
+  const viewer = useViewerLocale();
   const [hasSession, setHasSession] = useState(false);
   useEffect(() => setHasSession(hasAuthCookie()), []);
   const { profile } = useProfile({ enabled: hasSession });
@@ -165,9 +167,9 @@ export function EventDetailClient({ eventId, initialEvent, initialRelated }: Eve
   const isOpenWindow = isLive && longRunning;
   const isHappening = isLive && !longRunning;
   const startLabel = Number.isFinite(startMs)
-    ? (istDate(startMs, { weekday: "short" }) ?? "Date to be announced")
+    ? (formatDate(startMs, { weekday: "short" }, eventLocale(startMs, viewer)) ?? "Date to be announced")
     : "Date to be announced";
-  const closesLabel = (ms: number) => istDate(ms) ?? "";
+  const closesLabel = (ms: number) => formatDate(ms, {}, viewer) ?? "";
   const regClosed = regClosesMs !== null && now !== null && now > regClosesMs;
   const openUntilMs = regClosesMs !== null && regClosesMs < endMs ? regClosesMs : endMs;
 

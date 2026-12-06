@@ -63,11 +63,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://campusloop.space"),
   title: {
-    default: "CampusLoop · Verified campus social network for Indian college students",
+    default: "CampusLoop · Verified campus social network for college students",
     template: "%s · CampusLoop",
   },
   description:
-    "Join your real campus. Speak freely. Stay safe. CampusLoop is the verified student-only social network gatekept by college email. Share confessions, drop polls, and connect with students across Indian colleges.",
+    "Join your real campus. Speak freely. Stay safe. CampusLoop is the verified student-only social network gatekept by college email. Share confessions, drop polls, and connect with students at colleges across India and around the world.",
   applicationName: "CampusLoop",
   authors: [{ name: "CampusLoop Team", url: "https://campusloop.space/about" }],
   generator: "Next.js",
@@ -80,6 +80,7 @@ export const metadata: Metadata = {
     "campus matches",
     "verified student",
     "Indian college students",
+    "college students worldwide",
     "campus events",
     "college notes",
   ],
@@ -210,10 +211,6 @@ export default function RootLayout({
         <meta name="theme-color" content="#0D0A17" media="(prefers-color-scheme: dark)" />
         {/* ds-allow: theme-color meta needs literal hex */}
         <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
-        <meta name="geo.region" content="IN" />
-        <meta name="geo.placename" content="India" />
-        <meta name="geo.position" content="20.5937;78.9629" />
-        <meta name="ICBM" content="20.5937, 78.9629" />
         <JsonLd
           data={[
             { ...organizationJsonLd(), founder: { "@type": "Person", name: "Shaswat Raj" } },

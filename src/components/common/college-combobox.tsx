@@ -3,6 +3,7 @@
 import { Building2, School } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { type ComboboxOption, SearchableCombobox } from "@/components/ui/searchable-combobox";
+import { collegePlace, countryFlag, countryName, isForeignCountry } from "@/lib/country";
 
 interface CollegeComboboxProps {
   value: string;
@@ -91,6 +92,8 @@ export function CollegeCombobox({
           state?: string | null;
           district?: string | null;
           nirfRank?: number | null;
+          country?: string | null;
+          countryCode?: string | null;
         }>;
       };
 
@@ -98,8 +101,12 @@ export function CollegeCombobox({
       return colleges.map((c) => ({
         value: c.id,
         label: c.name,
-        subtitle: [c.district, c.state].filter(Boolean).join(", "),
-        badge: c.nirfRank ? `NIRF #${c.nirfRank}` : c.state || undefined,
+        subtitle: collegePlace(c),
+        badge: c.nirfRank
+          ? `NIRF #${c.nirfRank}`
+          : isForeignCountry(c.countryCode)
+            ? `${countryFlag(c.countryCode)} ${countryName(c.countryCode, c.country)}`
+            : c.state || undefined,
         icon: <Building2 className="size-3.5 text-primary shrink-0" />,
       }));
     } catch (err) {

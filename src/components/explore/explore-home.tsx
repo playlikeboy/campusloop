@@ -24,6 +24,8 @@ import { fetcher } from "@/lib/api";
 import { plural, shortAgo } from "@/lib/explore/ranking";
 import type { ExploreEvent, ExploreHome as ExploreHomeData, ExplorePost } from "@/lib/explore/types";
 import type { RecommendedUser } from "@/lib/recommendations/recommended-users";
+import { useViewerLocale } from "@/hooks/use-viewer-locale";
+import { dateTileParts, eventLocale, formatDate, formatTime, isMidnightInIndia, type LocaleOptions } from "@/lib/locale-format";
 import { cn, getAvatarUrl } from "@/lib/utils";
 
 /* ─────────────────────────── shared pieces ─────────────────────────── */
@@ -82,22 +84,17 @@ function CountPill({ icon: Icon, n, label }: { icon: typeof ArrowUp; n: number; 
   );
 }
 
-const EVENT_DAY = new Intl.DateTimeFormat("en-IN", { day: "numeric", timeZone: "Asia/Kolkata" });
-const EVENT_MONTH = new Intl.DateTimeFormat("en-IN", { month: "short", timeZone: "Asia/Kolkata" });
-const EVENT_WHEN = new Intl.DateTimeFormat("en-IN", {
-  weekday: "short",
-  hour: "numeric",
-  minute: "2-digit",
-  timeZone: "Asia/Kolkata",
-});
-const EVENT_WEEKDAY = new Intl.DateTimeFormat("en-IN", { weekday: "short", timeZone: "Asia/Kolkata" });
-
-/** Date-only events are stored at midnight IST: show just the weekday, not "12:00 am". */
-function eventWhen(start: Date): string {
-  const [h, m] = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Kolkata" })
-    .format(start)
-    .split(":");
-  return h === "00" && m === "00" ? EVENT_WEEKDAY.format(start) : EVENT_WHEN.format(start);
+/**
+ * "Sat, 7:00 PM" in the viewer's zone and locale (India time until hydrated).
+ * Date-only events are stored at midnight IST: show just the weekday, not
+ * "12:00 am", and keep their India calendar day.
+ */
+function eventWhen(start: Date, viewer: LocaleOptions): string {
+  if (isMidnightInIndia(start)) {
+    return formatDate(start, { weekday: "short" }, eventLocale(start, viewer))?.split(",")[0] ?? "";
+  }
+  const weekday = formatDate(start, { weekday: "short" }, viewer)?.split(",")[0] ?? "";
+  return `${weekday}, ${formatTime(start, viewer) ?? ""}`;
 }
 
 /* ─────────────────────────── sections ─────────────────────────── */
@@ -190,6 +187,8 @@ function HotPosts({ data }: { data: ExploreHomeData }) {
 
 function EventCard({ event }: { event: ExploreEvent }) {
   const start = new Date(event.startDate);
+  const viewer = useViewerLocale();
+  const tile = dateTileParts(start, eventLocale(start, viewer));
   return (
     <Link
       href={`/events/${event.slug || event.id}`}
@@ -208,8 +207,8 @@ function EventCard({ event }: { event: ExploreEvent }) {
           </span>
         )}
         <span className="absolute top-2 left-2 flex min-w-12 flex-col items-center rounded-md bg-surface px-2 py-1 leading-none shadow-sm">
-          <span className="text-[0.6875rem] font-semibold text-fg-muted uppercase">{EVENT_MONTH.format(start)}</span>
-          <span className="font-display text-lg font-extrabold tabular-nums text-fg">{EVENT_DAY.format(start)}</span>
+          <span className="text-[0.6875rem] font-semibold text-fg-muted uppercase">{tile?.month}</span>
+          <span className="font-display text-lg font-extrabold tabular-nums text-fg">{tile?.day}</span>
         </span>
       </span>
       <span className="flex flex-1 flex-col gap-1 p-3">
@@ -222,7 +221,7 @@ function EventCard({ event }: { event: ExploreEvent }) {
             <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
           )}
           <span className="truncate">{event.mode === "ONLINE" ? "Online" : event.venue || "Venue soon"}</span>
-          <span className="ml-auto shrink-0 tabular-nums">{eventWhen(start)}</span>
+          <span className="ml-auto shrink-0 tabular-nums">{eventWhen(start, viewer)}</span>
         </span>
         {event.atYourCollege && (
           <span className="mt-1 inline-flex w-fit items-center rounded-full bg-surface-muted px-2 py-0.5 text-[0.6875rem] font-semibold text-fg-muted">

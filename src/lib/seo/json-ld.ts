@@ -34,7 +34,8 @@ export function organizationJsonLd(): Thing {
     url: SITE_URL,
     logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.png` },
     description: SITE_DESCRIPTION,
-    areaServed: { "@type": "Country", name: "India" },
+    // Started in India, open to students anywhere.
+    areaServed: "Worldwide",
     sameAs: SOCIAL_SAME_AS,
   };
 }
@@ -79,6 +80,8 @@ export function collegeJsonLd(input: {
   website?: string | null;
   city?: string | null;
   state?: string | null;
+  /** ISO alpha-2 country code; defaults to "IN". */
+  countryCode?: string | null;
   logo?: string | null;
   alternateName?: string | null;
   /** Other pages about the same college, e.g. its Wikipedia article. */
@@ -86,12 +89,12 @@ export function collegeJsonLd(input: {
   foundingYear?: number | null;
 }): Thing {
   const address =
-    input.city || input.state
+    input.city || input.state || (input.countryCode && input.countryCode !== "IN")
       ? compact({
           "@type": "PostalAddress",
           addressLocality: input.city ?? undefined,
           addressRegion: input.state ?? undefined,
-          addressCountry: "IN",
+          addressCountry: input.countryCode || "IN",
         })
       : undefined;
   return compact({

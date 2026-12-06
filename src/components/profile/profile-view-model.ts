@@ -25,7 +25,7 @@ export interface ProfileView {
   /** Friends who joined with this member's invite link. Drives the Connector badge. */
   referralCount?: number | null;
   isVerified: boolean;
-  institution?: { id: string; name: string; slug: string } | null;
+  institution?: { id: string; name: string; slug: string; countryCode?: string | null } | null;
 }
 
 type ProfileRow = Omit<ProfileView, "isVerified" | "institution" | "socialLinks"> & {
@@ -35,7 +35,7 @@ type ProfileRow = Omit<ProfileView, "isVerified" | "institution" | "socialLinks"
   isSeeded?: boolean | null;
   isAi?: boolean | null;
   socialLinks?: unknown;
-  institution?: { id: string; name: string; slug: string } | null;
+  institution?: { id: string; name: string; slug: string; countryCode?: string | null } | null;
 };
 
 export function toProfileView(row: ProfileRow): ProfileView {
@@ -60,7 +60,12 @@ export function toProfileView(row: ProfileRow): ProfileView {
     referralCount: row.isSeeded || row.isAi ? 0 : (row.referralCount ?? 0),
     isVerified: isCollegeVerifiedUser(row),
     institution: row.institution
-      ? { id: row.institution.id, name: row.institution.name, slug: row.institution.slug }
+      ? {
+          id: row.institution.id,
+          name: row.institution.name,
+          slug: row.institution.slug,
+          countryCode: row.institution.countryCode ?? null,
+        }
       : null,
   };
 }

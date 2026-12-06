@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import type { MarketplaceItem } from "@/db/schema";
 import { haptics } from "@/lib/haptics";
 import { sounds } from "@/lib/sounds";
+import { useMoney } from "@/hooks/use-viewer-locale";
 import { cn, formatTimeAgo, getAvatarUrl } from "@/lib/utils";
 
 interface MarketplaceCardProps {
@@ -22,7 +23,7 @@ interface MarketplaceCardProps {
       avatarUrl?: string | null;
       points?: number | null;
     };
-    institution?: { id: string; name: string; slug: string } | null;
+    institution?: { id: string; name: string; slug: string; country?: string | null } | null;
   };
   currentUserId?: string;
   onDeleted?: (itemId: string) => void;
@@ -38,6 +39,7 @@ const CONDITION_STYLES: Record<string, { label: string; badge: string }> = {
 
 export function MarketplaceCard({ item, currentUserId, onDeleted, variant = "card" }: MarketplaceCardProps) {
   const router = useRouter();
+  const money = useMoney();
   const [sold, setSold] = useState(item.isSold);
   const [isStartingChat, setIsStartingChat] = useState(false);
   const [isUpdatingSold, setIsUpdatingSold] = useState(false);
@@ -83,7 +85,7 @@ export function MarketplaceCard({ item, currentUserId, onDeleted, variant = "car
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           recipientId: item.seller.id,
-          content: `Hi @${item.seller.username}, is "${item.title}" (₹${item.price.toLocaleString("en-IN")}) still available on CampusLoop?`,
+          content: `Hi @${item.seller.username}, is "${item.title}" (${money(item.price, item.institution?.country)}) still available on CampusLoop?`,
         }),
       });
 
@@ -149,7 +151,7 @@ export function MarketplaceCard({ item, currentUserId, onDeleted, variant = "car
     if (navigator.share) {
       navigator
         .share({
-          title: `${item.title} — ₹${item.price.toLocaleString("en-IN")}`,
+          title: `${item.title} — ${money(item.price, item.institution?.country)}`,
           text: `Check out this student listing on CampusLoop: ${item.title}`,
           url,
         })
@@ -246,11 +248,11 @@ export function MarketplaceCard({ item, currentUserId, onDeleted, variant = "car
             <div className="flex items-baseline justify-between gap-2">
               <div className="flex items-baseline gap-2">
                 <span className="text-xl font-bold tracking-tight text-foreground">
-                  ₹{item.price.toLocaleString("en-IN")}
+                  {money(item.price, item.institution?.country)}
                 </span>
                 {item.originalPrice && item.originalPrice > item.price ? (
                   <span className="text-xs text-muted-foreground/60 line-through">
-                    ₹{item.originalPrice.toLocaleString("en-IN")}
+                    {money(item.originalPrice, item.institution?.country)}
                   </span>
                 ) : null}
               </div>

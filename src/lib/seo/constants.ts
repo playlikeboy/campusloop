@@ -4,7 +4,7 @@ export const SITE_URL = "https://campusloop.space";
 export const SITE_NAME = "CampusLoop";
 export const TITLE_TEMPLATE = `%s · ${SITE_NAME}`;
 export const SITE_DESCRIPTION =
-  "CampusLoop is a social app for Indian college students. Sign up with your college email to post, chat, join clubs, find events and share notes with people on your campus.";
+  "CampusLoop is a social app for college students, started in India and open worldwide. Sign up with your college email to post, chat, join clubs, find events and share notes with people on your campus.";
 export const TWITTER_HANDLE = "@mycampusloop";
 export const SITE_LOCALE = "en_IN";
 

@@ -29,6 +29,8 @@ const CATEGORY_FILTERS = [
   { id: "IIT_NIT", label: "IITs & NITs" },
   { id: "NIRF", label: "NIRF top 100" },
   { id: "CENTRAL", label: "Central universities" },
+  { id: "INDIA", label: "India" },
+  { id: "INTL", label: "Outside India" },
 ];
 
 const STATES = ["ALL", ...COLLEGE_DIRECTORY_STATES];
@@ -259,7 +261,7 @@ export default function CollegesClient({
             <Input
               type="search"
               aria-label="Search colleges"
-              placeholder="College name or city"
+              placeholder="College name, city or country"
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);

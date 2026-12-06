@@ -17,6 +17,8 @@ export const DORMANT = [0, 7, 30] as const;
 export type UserFilters = {
   q: string;
   college: string | null;
+  /** College country: ISO alpha-2 ("IN", "US"), "INTL" for outside India, or null for any. */
+  country: string | null;
   verified: (typeof VERIFIED)[number];
   onboarding: (typeof ONBOARDING)[number];
   status: (typeof USER_STATUS)[number];
@@ -34,6 +36,7 @@ export type UserFilters = {
 export const DEFAULT_FILTERS: UserFilters = {
   q: "",
   college: null,
+  country: null,
   verified: "all",
   onboarding: "all",
   status: "all",
@@ -72,6 +75,7 @@ export function parseUserFilters(params: Params, opts: { maxPageSize?: number } 
   return {
     q,
     college: college && ID_RE.test(college) ? college : null,
+    country: parseCountry(one(params.country)),
     verified: pick(one(params.verified), VERIFIED, "all"),
     onboarding: pick(one(params.onboarding), ONBOARDING, "all"),
     status: pick(one(params.status), USER_STATUS, "all"),
@@ -85,6 +89,12 @@ export function parseUserFilters(params: Params, opts: { maxPageSize?: number } 
   };
 }
 
+/** "us" -> "US", "intl" -> "INTL"; anything else -> null. */
+function parseCountry(value: string | undefined): string | null {
+  const v = (value ?? "").trim().toUpperCase();
+  return v === "INTL" || /^[A-Z]{2}$/.test(v) ? v : null;
+}
+
 function defaultDir(sort: UserSort): "asc" | "desc" {
   return sort === "oldest" || sort === "name" ? "asc" : "desc";
 }
@@ -95,6 +105,7 @@ export function filtersToSearch(f: Partial<UserFilters>): string {
   const d = DEFAULT_FILTERS;
   if (f.q) p.set("q", f.q);
   if (f.college) p.set("college", f.college);
+  if (f.country) p.set("country", f.country);
   if (f.verified && f.verified !== d.verified) p.set("verified", f.verified);
   if (f.onboarding && f.onboarding !== d.onboarding) p.set("onboarding", f.onboarding);
   if (f.status && f.status !== d.status) p.set("status", f.status);
@@ -114,6 +125,7 @@ export function activeFilterCount(f: UserFilters): number {
   let n = 0;
   if (f.q) n++;
   if (f.college) n++;
+  if (f.country) n++;
   if (f.verified !== "all") n++;
   if (f.onboarding !== "all") n++;
   if (f.status !== "all") n++;

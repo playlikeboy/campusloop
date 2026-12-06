@@ -92,7 +92,7 @@ export function BirthdaysClient() {
           onChange={setScope}
           options={[
             { value: "CAMPUS", label: "My college", icon: <School aria-hidden="true" className="size-4" /> },
-            { value: "GLOBAL", label: "All India", icon: <Globe aria-hidden="true" className="size-4" /> },
+            { value: "GLOBAL", label: "All colleges", icon: <Globe aria-hidden="true" className="size-4" /> },
           ]}
         />
       </header>
@@ -188,7 +188,7 @@ export function BirthdaysClient() {
                 size="compact"
                 icon={Cake}
                 title="No birthdays today"
-                description={scope === "CAMPUS" ? "Try All India to see more people." : undefined}
+                description={scope === "CAMPUS" ? "Try All colleges to see more people." : undefined}
               />
             )}
           </section>

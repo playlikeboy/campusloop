@@ -32,7 +32,7 @@ const PRIMARY_BRANCHES: SitemapNode[] = [
   {
     title: "Explore",
     href: "/explore",
-    description: "Trending campus activity across India",
+    description: "Trending campus activity across CampusLoop",
     icon: Compass,
     children: [
       { label: "Feed", href: "/feeds" },
