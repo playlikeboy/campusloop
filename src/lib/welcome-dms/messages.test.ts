@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildFounderWelcome,
   buildOfficialWelcome,
+  buildWelcomePost,
   firstName,
   shortCollege,
   type WelcomeFacts,
@@ -83,6 +84,19 @@ describe("welcome DM text", () => {
   });
 });
 
+describe("welcome post", () => {
+  it("tags the member, varies per member and never leaks placeholders", () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 40; i++) {
+      const text = buildWelcomePost({ ...facts(i), username: `user${i}` });
+      expect(text).toContain(`@user${i}`);
+      expect(text).not.toMatch(/undefined|null|NaN|\$\{/);
+      seen.add(text);
+    }
+    expect(seen.size).toBe(40);
+  });
+});
+
 describe("helpers", () => {
   it("firstName", () => {
     expect(firstName("riya sharma")).toBe("Riya");
@@ -94,6 +108,7 @@ describe("helpers", () => {
     expect(shortCollege("CampusLoop Viewer Hub")).toBeNull();
     expect(shortCollege(null)).toBeNull();
     expect(shortCollege("International Institute of Information Technology, Hyderabad")).toBe("IIIT");
+    expect(shortCollege("K.R. MANGALAM UNIVERSITY")).toBe("K.R. Mangalam University");
     expect(shortCollege("Thapar Institute of Engineering and Technology")).toBe("TIET");
   });
 });

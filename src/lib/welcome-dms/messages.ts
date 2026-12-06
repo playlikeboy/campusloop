@@ -66,6 +66,16 @@ export function shortCollege(name: string | null): string | null {
   if (!name) return null;
   const short = name.split(",")[0].trim();
   if (!short || /campusloop|viewer hub/i.test(short)) return null;
+  if (short === short.toUpperCase() && /[A-Z]{4}/.test(short)) {
+    // "K.R. MANGALAM UNIVERSITY" -> "K.R. Mangalam University"; short acronyms like "IIT" stay.
+    return shortCollege(
+      short
+        .split(" ")
+        .map((w) => (w.length <= 4 && !/^(OF|AND|THE|FOR)$/.test(w) ? w : w.charAt(0) + w.slice(1).toLowerCase()))
+        .map((w) => (/^(Of|And|The|For|OF|AND|THE|FOR)$/.test(w) ? w.toLowerCase() : w))
+        .join(" ")
+    );
+  }
   if (short.length <= 34) return short;
   // Long names read better as initials: "International Institute of Information Technology" -> "IIIT".
   const initials = short
@@ -317,4 +327,56 @@ export function buildFounderWelcome(facts: WelcomeFacts): string {
 
 export function buildWelcome(sender: WelcomeSender, facts: WelcomeFacts): string {
   return sender === "campusloop" ? buildOfficialWelcome(facts) : buildFounderWelcome(facts);
+}
+
+/**
+ * Public welcome post from @campusloop that tags the new member on their
+ * campus feed and invites classmates to say hi. Uses only what their public
+ * profile already shows: first name, @username, college, branch, interests.
+ */
+export function buildWelcomePost(facts: WelcomeFacts & { username: string }): string {
+  const rand = seededRandom(`${facts.memberId}:post`);
+  const name = firstName(facts.displayName);
+  const who = name === "there" ? `@${facts.username}` : `${name} (@${facts.username})`;
+  const college = shortCollege(facts.collegeName);
+  const interests = cleanInterests(facts.interests);
+  const yb = yearBranch(facts.year, cleanBranch(facts.branch));
+
+  const opener = pick(rand, [
+    `Say hi to ${who} 👋`,
+    `New face alert 🎉 Welcome ${who}!`,
+    `Give a warm welcome to ${who} 💜`,
+    `${who} just joined CampusLoop ✨`,
+    `Welcome to the loop, ${who}! 🙌`,
+    `Look who's here: ${who} 🎈`,
+  ]);
+
+  const where: string[] = [];
+  if (college && yb) where.push(`${yb} at ${college}.`, `Joining us from ${college} (${yb}).`);
+  else if (college) where.push(`Joining us from ${college}.`, `Another one from ${college}!`, `Repping ${college}.`);
+  else if (yb) where.push(`${yb}.`);
+  const whereLine = where.length ? pick(rand, where) : null;
+
+  let interestLine: string | null = null;
+  if (interests.length) {
+    const shown = shuffle(rand, interests).slice(0, 2).map((s) => s.toLowerCase());
+    const list = shown.join(" and ");
+    interestLine = pick(rand, [
+      `Into ${list}. If that's you too, you know what to do.`,
+      `Loves ${list}. Find your people!`,
+      `${list.charAt(0).toUpperCase()}${list.slice(1)} fans, say hello.`,
+    ]);
+  }
+
+  const ask = pick(rand, [
+    "Drop a welcome in the comments 👇",
+    "Leave a hi below and make their first day here a good one.",
+    "Comment a welcome, first impressions matter 💬",
+    "Say hi in the comments so it doesn't feel quiet in here.",
+    college ? `${college} folks, show some love in the comments 👇` : "Show some love in the comments 👇",
+  ]);
+
+  return [opener, [whereLine, interestLine].filter(Boolean).join(" "), ask, "#NewOnCampusLoop"]
+    .filter((line) => line && line.trim())
+    .join("\n\n");
 }

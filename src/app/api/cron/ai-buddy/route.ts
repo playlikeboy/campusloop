@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { runAiBuddyCron } from "@/lib/ai-buddy/run";
 import { timingSafeCompare } from "@/lib/security/timing";
+import { sweepWelcomePosts } from "@/lib/welcome-dms/posts";
 import { sweepWelcomeDms } from "@/lib/welcome-dms/send";
 
 export const dynamic = "force-dynamic";
@@ -27,9 +28,13 @@ export async function POST(req: NextRequest) {
     console.error("[cron/ai-buddy] welcome DMs failed:", error);
     return { error: true };
   });
+  const welcomePosts = await sweepWelcomePosts({ dryRun }).catch((error) => {
+    console.error("[cron/ai-buddy] welcome posts failed:", error);
+    return { error: true };
+  });
   try {
     const result = await runAiBuddyCron({ dryRun });
-    return NextResponse.json({ ...result, welcomeDms }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ ...result, welcomeDms, welcomePosts }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("[cron/ai-buddy] failed:", error);
     return NextResponse.json({ error: "AI buddy run failed" }, { status: 500 });

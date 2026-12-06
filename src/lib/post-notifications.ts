@@ -1,6 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { follows } from "@/db/schema";
+import { follows, userProfiles } from "@/db/schema";
 import { getFriendsOnlyRecipients } from "@/lib/notification-preferences";
 import { cleanNotificationSnippet, createNotificationsForMany } from "@/lib/notifications";
 
@@ -41,6 +41,14 @@ export async function notifyFollowersOfNewPost({
 
   try {
     const db = getDb();
+
+    // Seeded demo/test accounts and AI personas never ping followers: their
+    // posts are fixtures or labelled AI, not news from a friend.
+    const author = await db.query.userProfiles.findFirst({
+      where: eq(userProfiles.id, authorId),
+      columns: { isSeeded: true, isAi: true },
+    });
+    if (!author || author.isSeeded || author.isAi) return 0;
 
     // Newest edges first so a capped fan-out favours the most recent, most
     // active part of the graph. Both branches are served by

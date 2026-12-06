@@ -146,6 +146,24 @@ export function extractMentionUsernames(text: string): string[] {
  * placed on this specific actor, so a muted person's activity produces no row,
  * no push and no email — nothing for the student to dismiss later.
  */
+/**
+ * Removes every notification that points at a post, so nobody is left with a
+ * "posted something new" or "liked your post" row that opens a 404.
+ * Called when a post is deleted. Never throws.
+ */
+export async function deleteNotificationsForPost(postId: string): Promise<number> {
+  try {
+    const removed = await getDb()
+      .delete(notifications)
+      .where(eq(notifications.referenceId, postId))
+      .returning({ id: notifications.id });
+    return removed.length;
+  } catch (error) {
+    console.warn("deleteNotificationsForPost failed:", error);
+    return 0;
+  }
+}
+
 export async function createNotification(input: CreateNotificationParams): Promise<boolean> {
   const params: CreateNotificationParams = input.anonymous
     ? { ...input, type: anonymousNotificationType(input.type) as NotificationType }

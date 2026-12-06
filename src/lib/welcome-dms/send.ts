@@ -72,7 +72,7 @@ async function candidates(limit: number): Promise<Candidate[]> {
     where p.onboarding_completed = true and p.status = 'ACTIVE' and p.is_seeded = false and p.is_ai = false
       and p.username not in (${WELCOME_SENDERS.campusloop}, ${WELCOME_SENDERS.founder})
       and p.created_at > now() - make_interval(hours => ${WELCOME_WINDOW_HOURS})
-      and (select count(*) from welcome_dms w where w.user_id = p.id) < 2
+      and (select count(*) from welcome_dms w where w.user_id = p.id and w.sender in ('campusloop', 'founder')) < 2
     order by p.created_at
     limit ${limit}
   `)) as unknown as { rows?: Candidate[] } | Candidate[];

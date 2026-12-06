@@ -1,3 +1,4 @@
+import { deleteNotificationsForPost } from "@/lib/notifications";
 import { viewerCanReadPost } from "@/lib/post-visibility";
 import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
 import { and, asc, eq, ne, sql } from "drizzle-orm";
@@ -431,6 +432,7 @@ export async function DELETE(req: Request, { params }: RouteParams) {
       .returning({ id: posts.id });
 
     if (deleted) {
+      await deleteNotificationsForPost(id);
       const isStaff = isStaffRole(profile.role);
       const isOwner = targetPost.authorId === profile.id || (targetPost.isAnonymous && !targetPost.authorId);
       try {

@@ -1,0 +1,97 @@
+import "server-only";
+
+import { sql } from "drizzle-orm";
+import { getDb } from "@/db";
+import { posts } from "@/db/schema";
+import { notifyMentions } from "@/lib/notifications";
+import { buildWelcomePost } from "./messages";
+import { factsFor, WELCOME_SENDERS, WELCOME_WINDOW_HOURS } from "./send";
+
+/**
+ * A public welcome post from @campusloop for each new member, on their own
+ * campus feed, tagging them so they get a "mentioned you" notification and
+ * classmates are invited to comment. Posted 5+ minutes after joining (after
+ * the @campusloop DM), at most a few per cron run so feeds never fill up with
+ * welcomes. Claimed in welcome_dms with sender "welcome_post", so each member
+ * gets one post ever. WELCOME_POSTS_ENABLED=false stops it.
+ */
+
+export const WELCOME_POST_DELAY_MINUTES = 5;
+export const WELCOME_POSTS_PER_RUN = 3;
+const PLACEHOLDER_SLUG = "viewer-hub";
+
+type Row = Parameters<typeof factsFor>[0] & { username: string };
+
+function rowsOf<T>(res: unknown): T[] {
+  return Array.isArray(res) ? (res as T[]) : (((res as { rows?: T[] }).rows ?? []) as T[]);
+}
+
+export async function sweepWelcomePosts({ dryRun = false } = {}) {
+  if (process.env.WELCOME_POSTS_ENABLED === "false") return { paused: true, posted: 0, planned: [] as string[] };
+  const db = getDb();
+  const [official] = rowsOf<{ id: string; institution_id: string }>(
+    await db.execute(sql`select id, institution_id from user_profiles where username = ${WELCOME_SENDERS.campusloop} and status = 'ACTIVE'`)
+  );
+  if (!official) return { paused: false, posted: 0, planned: [] as string[] };
+
+  const rows = rowsOf<Row>(
+    await db.execute(sql`
+      select p.id, p.username, p.display_name, p.branch, p.year, p.interests, p.created_at, p.institution_id,
+        i.name as college_name, i.slug as college_slug,
+        (select count(*)::int from user_profiles m
+           where m.institution_id = p.institution_id and m.is_seeded = false and m.is_ai = false and m.status = 'ACTIVE') as college_members,
+        null::text[] as sent
+      from user_profiles p
+      left join institutions i on i.id = p.institution_id
+      where p.onboarding_completed = true and p.status = 'ACTIVE' and p.is_seeded = false and p.is_ai = false
+        and p.username not in (${WELCOME_SENDERS.campusloop}, ${WELCOME_SENDERS.founder})
+        and p.created_at > now() - make_interval(hours => ${WELCOME_WINDOW_HOURS})
+        and p.created_at < now() - make_interval(mins => ${WELCOME_POST_DELAY_MINUTES})
+        and not exists (select 1 from welcome_dms w where w.user_id = p.id and w.sender = 'welcome_post')
+        and not exists (select 1 from blocks b where (b.blocker_id = p.id and b.blocked_user_id = ${official.id})
+                                              or (b.blocker_id = ${official.id} and b.blocked_user_id = p.id))
+      order by p.created_at
+      limit ${WELCOME_POSTS_PER_RUN}
+    `)
+  );
+
+  const planned: string[] = [];
+  let posted = 0;
+  for (const row of rows) {
+    const body = buildWelcomePost({ ...factsFor(row), username: row.username });
+    planned.push(row.username);
+    if (dryRun) continue;
+
+    const claimed = rowsOf(
+      await db.execute(
+        sql`insert into welcome_dms (user_id, sender, body) values (${row.id}, 'welcome_post', ${body}) on conflict do nothing returning user_id`
+      )
+    );
+    if (!claimed.length) continue;
+
+    try {
+      // Members with a real college get the post on their campus feed; the
+      // placeholder campus is hidden, so those welcomes go India-wide instead.
+      const onCampus = Boolean(row.institution_id) && row.college_slug !== PLACEHOLDER_SLUG;
+      const [post] = await db
+        .insert(posts)
+        .values({
+          authorId: official.id,
+          institutionId: onCampus && row.institution_id ? row.institution_id : official.institution_id,
+          type: "NORMAL",
+          scope: onCampus ? "CAMPUS" : "INDIA",
+          body,
+          status: "PUBLISHED",
+          isSeeded: false,
+        })
+        .returning({ id: posts.id });
+      await db.execute(sql`update welcome_dms set message_id = ${post.id} where user_id = ${row.id} and sender = 'welcome_post'`);
+      await notifyMentions({ text: body, actorId: official.id, referenceId: post.id });
+      posted += 1;
+    } catch (error) {
+      await db.execute(sql`delete from welcome_dms where user_id = ${row.id} and sender = 'welcome_post'`);
+      console.error("[welcome-posts] failed:", error);
+    }
+  }
+  return { paused: false, posted, planned };
+}

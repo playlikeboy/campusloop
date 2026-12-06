@@ -1,5 +1,6 @@
 "use server";
 
+import { deleteNotificationsForPost } from "@/lib/notifications";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/db";
@@ -52,6 +53,7 @@ export async function deletePost(postId: string) {
 
   // Take back the post's points (author and community) once, only if this call
   // removed a post that had not already been soft-deleted.
+  if (removed.length > 0) await deleteNotificationsForPost(postId);
   if (removed.length > 0 && post.status !== "DELETED") {
     try {
       await reversePostPoints(
