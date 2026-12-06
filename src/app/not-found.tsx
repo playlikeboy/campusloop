@@ -12,8 +12,8 @@ export default async function NotFound() {
     <MarketingShell isAuthenticated={!!user} className="[&_main]:flex [&_main]:flex-col">
       <StatusScreen
         sticker="404"
-        title="This page doesn't exist"
-        description="The link may be old or have a typo."
+        title="This page ghosted you"
+        description="The link is old or has a typo. It happens."
         action={
           <Link
             href={user ? "/feeds" : "/"}

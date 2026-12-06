@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { isRateLimitedPath, matchRateRule } from "@/lib/rate-limits";
 import { appOAuthReturnRedirect } from "@/lib/native-app/oauth-handoff";
 import { getRedis } from "@/lib/redis";
+import { rememberInvite } from "@/lib/referrals/remember-invite";
 
 const LEGACY_APP_PREFIX = "/app";
 // Lightweight in-memory fallback rate limiter when Redis is unconfigured or degraded
@@ -95,7 +96,9 @@ export async function middleware(req: NextRequest) {
   const limited = await enforceRateLimit(req);
   if (limited) return limited;
 
-  return NextResponse.next();
+  const res = NextResponse.next();
+  rememberInvite(req, res);
+  return res;
 }
 
 export const config = {

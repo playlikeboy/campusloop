@@ -293,10 +293,10 @@ export function buildInviteMessage({
   const college = shortCollegeName(collegeName);
   const what = "confessions, events, free courses";
   if (college && members && members >= SHARE_MIN_MEMBERS) {
-    return `${members} people from ${college} are already on CampusLoop: ${what}. Join with my link: ${link}`;
+    return `${members} people from ${college} are already on CampusLoop: ${what}. Get in with my link: ${link}`;
   }
-  if (college) return `Our college ${college} is on CampusLoop: ${what}. Join with my link: ${link}`;
-  return `I'm on CampusLoop, the app for college students: ${what}. Join with my link: ${link}`;
+  if (college) return `${college} is on CampusLoop now: ${what}. Get in with my link: ${link}`;
+  return `I'm on CampusLoop, the app for college students: ${what}. Get in with my link: ${link}`;
 }
 
 export function whatsappShareUrl(text: string): string {

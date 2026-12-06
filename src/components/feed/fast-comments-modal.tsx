@@ -631,7 +631,7 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountDelta }
                   size="compact"
                   icon={MessageCircle}
                   title="No comments yet"
-                  description="Start the conversation."
+                  description="Be the first to say something."
                   className={expectEmpty ? "py-8" : "h-full"}
                 />
               ) : (

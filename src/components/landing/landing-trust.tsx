@@ -22,7 +22,7 @@ export function LandingSafety() {
             id="safety-title"
             className="mt-6 max-w-[12ch] text-balance text-[length:var(--text-display-s)] leading-none"
           >
-            Know who is a real student
+            Know who's actually a student
           </h2>
         </div>
         <div className="lg:col-span-7">
@@ -58,7 +58,7 @@ export function LandingFaq() {
         id="faq-title"
         className="text-balance text-[length:var(--text-display-s)] leading-none text-fg lg:col-span-4"
       >
-        Questions
+        Quick answers
       </h2>
       <div className="divide-y divide-border border-y border-border lg:col-span-8">
         {FAQS.map(([question, answer]) => (
@@ -92,14 +92,14 @@ export function LandingClose({ stats }: { stats: PublicStats }) {
             id="join-title"
             className="max-w-[9ch] text-balance text-[length:var(--text-display)] leading-[0.95] text-story-field-fg"
           >
-            Find your college
+            Find your people
           </h2>
           <Button asChild size="lg" variant="onField" className="mt-8">
             <Link href="/sign-up">{HERO.cta}</Link>
           </Button>
           {stats.students !== null && (
             <p className="mt-4 text-sm text-story-field-muted">
-              <LocalNumber value={stats.students} /> verified students have joined.
+              <LocalNumber value={stats.students} /> verified students are already here.
             </p>
           )}
         </div>

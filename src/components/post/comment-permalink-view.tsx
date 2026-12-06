@@ -562,7 +562,7 @@ export function CommentPermalinkView({
           <div className="rounded-xl border border-dashed border-border p-6 text-center text-muted-foreground space-y-1">
             <p className="text-xs font-semibold">No replies yet.</p>
             <p className="text-xs text-muted-foreground/70">
-              Be the first to join the conversation and reply above!
+              Be the first to reply. Use the box above.
             </p>
           </div>
         )}

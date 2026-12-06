@@ -66,7 +66,7 @@ export function InviteClassPanel({ className }: { className?: string }) {
       await navigator.clipboard.writeText(info.message);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-      toast.success("Message copied. Paste it in your class group.");
+      toast.success("Copied. Now drop it in your class group.");
       trackShare("copy_message", "invite_class", info.username);
       markShared();
     } catch {
@@ -161,7 +161,7 @@ export function inviteClassLine(info: InviteShareInfo | undefined): string {
   if (info?.college && info.collegeMembers && info.collegeMembers >= SHARE_MIN_MEMBERS) {
     return `${info.collegeMembers} people from ${info.college} are here. Bring the rest of your class.`;
   }
-  return "Send one message to your class group. It takes ten seconds.";
+  return "One message to your class group. Ten seconds, tops.";
 }
 
 export function InviteClassSheet({

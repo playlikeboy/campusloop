@@ -12,6 +12,7 @@ import { sanitizeReturnTo } from "@/lib/auth-redirect";
 import { getTasteQuizPosts } from "@/lib/growth/taste-quiz";
 import { getPlatformFlags } from "@/lib/platform-flags";
 import { findWhitelistedDomain } from "@/lib/institutions";
+import { INVITE_COOKIE, pickInviter, REF_COOKIE } from "@/lib/referrals/invite";
 import { readReturnToCookie, RETURN_TO_COOKIE } from "@/lib/return-to";
 import { getReturnToCourse } from "@/lib/return-to-course";
 import { privateMetadata } from "@/lib/seo";
@@ -28,9 +29,11 @@ export default async function OnboardingPage({
   // The query wins; the cl_return_to cookie set on the auth page covers OAuth
   // and the SDK's fixed afterSignUp URL, which drop the query. The onboarding
   // action clears the cookie once it is used.
+  const cookieStore = await cookies();
   const returnTo =
-    sanitizeReturnTo((await searchParams)?.returnTo) ??
-    readReturnToCookie((await cookies()).get(RETURN_TO_COOKIE)?.value);
+    sanitizeReturnTo((await searchParams)?.returnTo) ?? readReturnToCookie(cookieStore.get(RETURN_TO_COOKIE)?.value);
+  // Shown in "Who invited you?", so the new member sees (and can fix) who gets the invite.
+  const invitedBy = pickInviter(cookieStore.get(INVITE_COOKIE)?.value, cookieStore.get(REF_COOKIE)?.value);
   const user = await hexclaveServerApp.getUser();
 
   if (!user) {
@@ -150,6 +153,7 @@ export default async function OnboardingPage({
           quizPosts={quizPosts}
           returnTo={returnTo}
           course={course}
+          initialInvitedBy={invitedBy}
         />
       </div>
     </main>

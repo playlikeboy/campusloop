@@ -15,19 +15,19 @@ import { InboxRowsSkeleton } from "./chat-skeletons";
 
 const EMPTY_COPY: Record<InboxFilter, { title: string; description: string; icon: typeof MessageCircle }> = {
   ALL: {
-    title: "No chats yet",
-    description: "Search for a classmate to send your first message.",
+    title: "Your DMs are empty",
+    description: "Search for a classmate and send the first message.",
     icon: MessageCircle,
   },
-  UNREAD: { title: "You're all caught up", description: "No unread messages right now.", icon: MailOpen },
+  UNREAD: { title: "Inbox zero", description: "No unread messages. Peace.", icon: MailOpen },
   GROUPS: {
     title: "No groups yet",
-    description: "Start a group for your class, club or hostel.",
+    description: "Start one for your class, club or hostel.",
     icon: Users2,
   },
   CAMPUS: {
-    title: "No chats with your college yet",
-    description: "Search for someone from your college to say hi.",
+    title: "No campus chats yet",
+    description: "Find someone from your college and say hi.",
     icon: MessageCircle,
   },
   ARCHIVED: { title: "Nothing archived", description: "Archived chats show up here.", icon: Archive },

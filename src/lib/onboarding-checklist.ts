@@ -54,8 +54,8 @@ export interface ChecklistState {
 export const CHECKLIST_STEPS: { id: ChecklistStepId; label: string; href: string }[] = [
   { id: "lecture", label: "Start a lecture", href: "/courses" },
   { id: "follow", label: "Follow 3 people", href: "/explore" },
-  { id: "sayHi", label: "Say hi to a new member", href: "/hashtag/NewOnCampusLoop" },
-  { id: "post", label: "Post or ask something", href: "/post/new" },
+  { id: "sayHi", label: "Say hi to someone new", href: "/hashtag/NewOnCampusLoop" },
+  { id: "post", label: "Post anything (yes, anything)", href: "/post/new" },
   { id: "invite", label: "Invite your class", href: "/invites" },
   { id: "notifications", label: "Turn on notifications", href: "/settings" },
 ];

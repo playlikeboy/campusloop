@@ -1,7 +1,8 @@
 import { eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
-import { linkClicks, shortLinks } from "@/db/schema";
+import { linkClicks, shortLinks, userProfiles } from "@/db/schema";
+import { cleanInviteCode, REF_COOKIE } from "@/lib/referrals/invite";
 import { isUtmRefCode } from "@/lib/referrals/utm";
 
 export const dynamic = "force-dynamic";
@@ -104,13 +105,28 @@ export async function POST(req: Request) {
     // A campaign click is only logged. The invite cookie is for people and short links.
     if (isCampaign) return response;
 
-    // Set 30-day attribution cookie
-    response.cookies.set("campusloop_ref", ref, {
-      maxAge: 30 * 24 * 60 * 60,
-      path: "/",
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-    });
+    // Onboarding reads this cookie as a username and credits that member, so it
+    // must hold a member's username: the short link owner's, or the ref itself
+    // when it names a member. Anything else (a slug, "producthunt") sets nothing,
+    // so it never overwrites a member's earlier ?ref= with a dead value.
+    const ownerId = matchedLink?.createdBy ?? null;
+    const candidate = ownerId ? null : cleanInviteCode(ref);
+    const member =
+      ownerId || candidate
+        ? await db.query.userProfiles.findFirst({
+            where: ownerId ? eq(userProfiles.id, ownerId) : eq(userProfiles.username, candidate as string),
+            columns: { username: true },
+          })
+        : null;
+    const username = cleanInviteCode(member?.username);
+    if (username) {
+      response.cookies.set(REF_COOKIE, username, {
+        maxAge: 30 * 24 * 60 * 60,
+        path: "/",
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+      });
+    }
 
     return response;
   } catch (err) {

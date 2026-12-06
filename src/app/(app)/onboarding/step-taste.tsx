@@ -155,7 +155,7 @@ export function StepTaste({
         </div>
       ) : (
         <p className="text-base text-fg-muted">
-          Your campus is just getting started, so there's nothing to swipe yet. Pick a few topics instead.
+          Your campus is just getting started, so nothing to swipe yet. Pick a few topics instead.
         </p>
       )}
 

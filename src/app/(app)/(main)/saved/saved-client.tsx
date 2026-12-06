@@ -140,7 +140,7 @@ export function SavedClient() {
           <EmptyState
             icon={Bookmark}
             title="No saved posts yet"
-            description="Tap the bookmark on any post to keep it here."
+            description="Hit the bookmark on any post and it lives here."
             action={
               <Button asChild>
                 <Link href="/feeds">Go to your feed</Link>

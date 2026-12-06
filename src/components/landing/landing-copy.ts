@@ -9,7 +9,7 @@ export const HERO = {
   /** The headline is set in two lines; the second sits on a white sticker. */
   titleLead: "Your campus.",
   titleSticker: "Only your campus.",
-  lead: "Confessions, polls, events and notes from students at your college. Join free with any email. Verified students get a badge.",
+  lead: "Confessions, polls, fest plans and notes from people at your college, all in one app. Free with any email. Real students get a verified badge.",
   cta: "Join free",
 } as const;
 
@@ -28,8 +28,8 @@ export const TAPE_WORDS = [
 /** The safety promise, one fact per line. Wording matches what the product does today. */
 export const SAFETY_POINTS: ReadonlyArray<readonly [string, string]> = [
   [
-    "A badge for real students",
-    "Anyone can join. Students who verify with a college email or GitHub Student Pack get a verified badge, so you know who studies there.",
+    "Real students get the badge",
+    "Anyone can join. Verify with a college email or the GitHub Student Pack and you get a verified badge, so everyone knows you actually study there.",
   ],
   ["No name on anonymous posts", "Anonymous posts never show your name to anyone."],
   [
@@ -43,10 +43,10 @@ export const SAFETY_COMPLIANCE = COMPLIANCE_LINE;
 export const FAQS: ReadonlyArray<readonly [string, string]> = [
   [
     "Who can join?",
-    "Anyone. Sign up with any email, pick your college and you can post, comment, vote and chat. Verify with your college email or the GitHub Student Developer Pack to get the verified badge and unlock things like anonymous posts and Campus Match.",
+    "Anyone. Sign up with any email, pick your college and you're in: post, comment, vote and chat. Verify with your college email or the GitHub Student Developer Pack to get the verified badge and unlock things like anonymous posts and Campus Match.",
   ],
   ["Can anyone see who wrote an anonymous post?", ANONYMITY_STATEMENT],
-  ["Is it free?", "Yes, joining is free. Notes, past papers and courses are free to open too."],
+  ["Is it free?", "Yes. Joining is free, and notes, past papers and courses are free to open too. No cap."],
   [
     "Do courses give a certificate?",
     "Yes. Finish every lecture and you get a CampusLoop certificate with a link you can add to LinkedIn. CampusLoop issues it, not the university or the creator.",
@@ -57,6 +57,6 @@ export const FAQS: ReadonlyArray<readonly [string, string]> = [
   ],
   [
     "My college isn't listed. What now?",
-    "Search for it on this page. If it isn't there, send a request and we'll look at adding it.",
+    "Search for it on this page. Not there? Send a request and we'll look at adding it.",
   ],
 ];

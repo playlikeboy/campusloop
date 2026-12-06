@@ -1,15 +1,30 @@
 import { NextRequest } from "next/server";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const clicks = vi.hoisted(() => ({ logged: [] as string[] }));
+vi.mock("./clicks", () => ({
+  logInviteClick: vi.fn(async (username: string) => {
+    clicks.logged.push(username);
+  }),
+}));
+
 import { GET } from "@/app/join/route";
 import {
+  ATTRIBUTION_COOKIES,
   buildJoinTarget,
   checkInviteCredit,
   cleanInviteCode,
   inviteUrl,
   normalizeEmail,
+  inviteCookieOptions,
   pickInviter,
   REFERRAL_DAILY_CREDIT_CAP,
+  resolveInviterUsername,
 } from "./invite";
+
+beforeEach(() => {
+  clicks.logged = [];
+});
 
 describe("cleanInviteCode", () => {
   it("normalises a username", () => {
@@ -35,7 +50,8 @@ describe("buildJoinTarget", () => {
     const target = buildJoinTarget(
       new URLSearchParams("invite=riya&college=bit-mesra&utm_source=instagram&utm_campaign=reel12&x=1")
     );
-    expect(target).toBe("/sign-up?college=bit-mesra&utm_source=instagram&utm_campaign=reel12");
+    expect(target).toBe("/sign-up?invite=riya&college=bit-mesra&utm_source=instagram&utm_campaign=reel12");
+    expect(buildJoinTarget(new URLSearchParams("invite=@Riya_K"))).toBe("/sign-up?invite=riya_k");
   });
   it("honours sign-in mode and a local return path only", () => {
     const signIn = buildJoinTarget(new URLSearchParams("mode=signin&returnUrl=/events"));
@@ -93,8 +109,24 @@ describe("GET /join", () => {
   it("sets the invite cookie and redirects to sign-up", () => {
     const res = GET(new NextRequest("https://campusloop.space/join?invite=Riya&utm_source=instagram"));
     expect(res.status).toBe(307);
-    expect(res.headers.get("location")).toBe("https://campusloop.space/sign-up?utm_source=instagram");
+    // The invite rides along in the URL too, in case the cookie stays behind in an in-app browser.
+    expect(res.headers.get("location")).toBe("https://campusloop.space/sign-up?invite=riya&utm_source=instagram");
     expect(res.cookies.get("cl_referred_by")?.value).toBe("riya");
+  });
+  it("sets a host-only, path=/, SameSite=Lax cookie for 7 days that survives the OAuth round trip", () => {
+    const res = GET(new NextRequest("https://campusloop.space/join?invite=%40Riya"));
+    const header = res.headers.getSetCookie().find((c) => c.startsWith("cl_referred_by="));
+    expect(header).toMatch(/^cl_referred_by=riya;/);
+    expect(header).toMatch(/Path=\//);
+    expect(header).toMatch(/Max-Age=604800/);
+    expect(header).toMatch(/SameSite=lax/i);
+    expect(header).not.toMatch(/Domain=|HttpOnly/i);
+  });
+  it("logs each invite click for the admin table, but not link-preview bots", () => {
+    GET(new NextRequest("https://campusloop.space/join?invite=riya", { headers: { "user-agent": "Mozilla/5.0 (Linux; Android 14)" } }));
+    GET(new NextRequest("https://campusloop.space/join?invite=riya", { headers: { "user-agent": "WhatsApp/2.23.20.0 A" } }));
+    GET(new NextRequest("https://campusloop.space/join"));
+    expect(clicks.logged).toEqual(["riya"]);
   });
   it("accepts ?ref= and sets no cookie for a bad code", () => {
     const viaRef = GET(new NextRequest("https://campusloop.space/join?ref=arjun"));
@@ -102,5 +134,23 @@ describe("GET /join", () => {
     const bad = GET(new NextRequest("https://campusloop.space/join?invite=a%20b"));
     expect(bad.cookies.get("cl_referred_by")).toBeUndefined();
     expect(bad.headers.get("location")).toBe("https://campusloop.space/sign-up");
+  });
+});
+
+describe("resolveInviterUsername", () => {
+  it("prefers the typed answer, then the invite cookie, then the ref cookie", () => {
+    expect(resolveInviterUsername({ typed: "@Arjun", inviteCookie: "riya" })).toBe("arjun");
+    expect(resolveInviterUsername({ typed: "", inviteCookie: "riya", refCookie: "kabir" })).toBe("riya");
+    expect(resolveInviterUsername({ typed: "a b", refCookie: "kabir" })).toBe("kabir");
+    expect(resolveInviterUsername({})).toBeNull();
+  });
+});
+
+describe("attribution cookies", () => {
+  it("names both invite cookies, which sign-out must keep", () => {
+    expect(ATTRIBUTION_COOKIES).toEqual(["cl_referred_by", "campusloop_ref"]);
+  });
+  it("uses Lax, path / and 7 days", () => {
+    expect(inviteCookieOptions(true)).toEqual({ path: "/", maxAge: 604800, sameSite: "lax", secure: true });
   });
 });

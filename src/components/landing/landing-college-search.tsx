@@ -39,7 +39,7 @@ function CollegeResults({ query, onField }: { query: string; onField: boolean })
   if (colleges.length === 0) {
     return (
       <p className={note} role="status">
-        No college called "{query}" yet.{" "}
+        No "{query}" yet. Plot twist.{" "}
         <Link href="/college-request" className={link}>
           Request your college
         </Link>

@@ -39,8 +39,8 @@ export default async function AboutPage() {
       />
 
       <StoryHero
-        title="Your campus, in one app."
-        lede="CampusLoop puts your college's posts, notes, clubs, events and everyday services in one app. Anyone can join. Verified students get a badge, so you know who really studies there."
+        title="Your whole campus. One app."
+        lede="Posts, notes, clubs, events and all the everyday campus stuff, in one app. Anyone can join. Verified students get a badge, so you know who actually goes there."
         actions={
           <>
             <Link href="/sign-up" className={buttonVariants({ variant: "secondary", size: "lg" })}>
@@ -65,7 +65,7 @@ export default async function AboutPage() {
       <div className="mx-auto w-full max-w-[var(--container-marketing)] px-[var(--gutter)] py-16 sm:py-20">
         <section aria-labelledby="facts" className="grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
           <h2 id="facts" className="text-3xl text-fg md:text-4xl">
-            The basics
+            The tl;dr
           </h2>
           <dl className="space-y-6 text-base">
             <div>
@@ -94,7 +94,7 @@ export default async function AboutPage() {
               <dt className="font-semibold text-fg">Play</dt>
               <dd className="mt-1 text-fg-muted">
                 Quick games with your campus: DP Battle (only if you opt in), Meme War, trivia, This or That
-                and Branch Wars. Win badges and Loop Points.
+                and Branch Wars. Winning gets you badges and Loop Points.
               </dd>
             </div>
             <div>
@@ -110,8 +110,8 @@ export default async function AboutPage() {
             <div>
               <dt className="font-semibold text-fg">Why we built it</dt>
               <dd className="mt-1 text-fg-muted">
-                College life was spread across WhatsApp groups, random Telegram channels and old college
-                portals. We wanted one place per campus, where you can tell who is a real student.
+                College life was scattered across WhatsApp groups, random Telegram channels and ancient college
+                portals. We wanted one place per campus, where you can tell who's actually a student.
               </dd>
             </div>
             <div>

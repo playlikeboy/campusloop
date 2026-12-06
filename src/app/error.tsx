@@ -21,7 +21,7 @@ export default function GlobalAppError({
     <main className="flex min-h-dvh flex-col bg-bg text-fg">
       <StatusScreen
         sticker="Oops"
-        title="Something went wrong"
+        title="Well, that broke"
         description="This page didn't load. Try again. Nothing you posted was lost."
         action={
           <Button size="lg" onClick={reset} className="w-full sm:w-auto">

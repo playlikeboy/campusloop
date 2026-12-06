@@ -54,7 +54,7 @@ export function StepFollow({
   const headline =
     data.classmates > 0
       ? `${data.classmates} ${data.classmates === 1 ? "student" : "students"} from ${campus} ${data.classmates === 1 ? "is" : "are"} here`
-      : `You're one of the first from ${campus}`;
+      : `You're early. One of the first from ${campus}`;
 
   function toggle(id: string) {
     setPicked((prev) => {

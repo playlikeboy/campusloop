@@ -11,11 +11,11 @@ export function FeedEmptyState() {
     <EmptyState
       illustration={
         <Sticker tone="brand" pop className="sticker-caption px-4 py-2 text-lg">
-          Be the first
+          First!
         </Sticker>
       }
-      title="No posts here yet"
-      description="Ask a question or start a poll."
+      title="It's quiet here. Too quiet."
+      description="Start something: a question, a poll, a hot take."
       action={
         <Button asChild>
           <Link href="/post/new">Write a post</Link>
@@ -31,7 +31,7 @@ export function FeedCaughtUpCard() {
       size="compact"
       icon={CheckCircle2}
       title="You're all caught up"
-      description="New posts will show up here."
+      description="That's the whole feed. Go touch grass, or explore more."
       action={
         <Button asChild variant="ghost" size="sm">
           <Link href="/explore">Explore more</Link>

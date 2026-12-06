@@ -268,7 +268,7 @@ export function ArticleCommentsSection({
           icon={MessageSquare}
           size="compact"
           title="No comments yet"
-          description="Ask a question or share what you think."
+          description="Ask a question or drop your take."
         />
       ) : (
         <ul className="divide-y divide-border">

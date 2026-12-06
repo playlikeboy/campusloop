@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { ATTRIBUTION_COOKIES } from "@/lib/referrals/invite";
 
 /**
  * Client-side resilience component to purge any poisoned auth redirect loop states
@@ -91,7 +92,9 @@ export function AuthStateCleaner() {
           for (const c of cookies) {
             const eqPos = c.indexOf("=");
             const name = eqPos > -1 ? c.substring(0, eqPos).trim() : c.trim();
-            if (name) {
+            // The invite survives sign-out (see /logout): a friend handed a
+            // signed-in phone signs the owner out, then signs up as invited.
+            if (name && !ATTRIBUTION_COOKIES.includes(name)) {
               document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;`;
               document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=${window.location.hostname};`;
             }

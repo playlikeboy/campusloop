@@ -161,8 +161,8 @@ function CoursesSticker({ courses }: { courses: Course[] }) {
 
 function notesText(stats: PublicStats): string {
   return stats.resources !== null
-    ? `${stats.resources.toLocaleString("en-IN")} notes and past papers by branch, plus free courses.`
-    : "Notes and past papers by branch, plus free courses.";
+    ? `${stats.resources.toLocaleString("en-IN")} notes and past papers by branch, plus free courses. Exam week, handled.`
+    : "Notes and past papers by branch, plus free courses. Exam week, handled.";
 }
 
 /** What you can do here: an uneven wall of story panels, each on its own field and each its own link. */
@@ -180,7 +180,7 @@ export function LandingFeatures({ courses, stats }: { courses: Course[]; stats: 
         id="features-title"
         className="max-w-[14ch] text-balance text-[length:var(--text-display-s)] leading-none text-fg"
       >
-        What you can do here
+        What's on CampusLoop
       </h2>
       <ul className="mt-10 grid gap-4 sm:gap-5 lg:mt-14 lg:grid-cols-12">
         <Panel
@@ -207,7 +207,7 @@ export function LandingFeatures({ courses, stats }: { courses: Course[]; stats: 
           tilt="rotate-2"
           stickerClassName="max-w-sm self-end"
           title="Ask your whole campus"
-          text="Polls on anything, from mess food to fest dates."
+          text="Polls on anything: mess food, fest dates, which prof lowkey carries the semester."
           href="/feeds"
           sticker={
             <PollSticker
@@ -248,7 +248,7 @@ export function LandingFeatures({ courses, stats }: { courses: Course[]; stats: 
           className="lg:col-span-3"
           tilt="-rotate-3"
           title="Never miss a fest"
-          text="Fests, talks and club meetups, with a reminder."
+          text="Fests, talks and club meetups, with a reminder so you actually show up."
           href="/events"
           sticker={<CountdownSticker title="Robotics workshop" target={eventTarget} />}
         />
@@ -276,7 +276,7 @@ export function LandingFeatures({ courses, stats }: { courses: Course[]; stats: 
               field="reward"
               tilt="rotate-2"
               stickerClassName="w-auto self-start"
-              title="Bring your friends"
+              title="Bring your people"
               text={`Invite a friend, get ${LP_ACTION_REWARDS.REFERRAL_SIGNUP} Loop Points when they join.`}
               href="/sign-up"
               sticker={

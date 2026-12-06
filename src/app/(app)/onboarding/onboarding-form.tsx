@@ -16,6 +16,7 @@ import { clearReturnToCookie, isCourseReturnTo } from "@/lib/return-to";
 import type { ReturnToCourse } from "@/lib/return-to-course";
 import { validateDisplayName, validateUsername } from "@/lib/validation";
 import { completeOnboarding, followSuggested, saveTasteQuiz } from "./actions";
+import { InvitedByField } from "./invited-by-field";
 import { PROSPECTIVE_FIELDS, PROSPECTIVE_STAGES } from "./onboarding-options";
 import { onboardingDestination, onboardingScreens, type OnboardingScreen } from "./onboarding-flow";
 import { type OnboardingValues, StepYou } from "./onboarding-steps";
@@ -42,16 +43,18 @@ interface OnboardingFormProps {
   returnTo?: string | null;
   /** Set when returnTo is a course page: the short flow, ending on "Continue <course>". */
   course?: ReturnToCourse | null;
+  /** The inviter's username from the invite cookie, prefilled in "Who invited you?". */
+  initialInvitedBy?: string | null;
 }
 
 type Screen = OnboardingScreen;
 
 const TITLES: Record<Screen, string> = {
-  you: "This is you",
-  college: "Where are you studying?",
-  taste: "What do you want to see?",
-  follow: "Follow your campus",
-  post: "Your first post",
+  you: "First, you",
+  college: "Where do you study?",
+  taste: "What are you into?",
+  follow: "Find your people",
+  post: "Say hi to your campus",
   done: "You're in",
 };
 
@@ -69,6 +72,7 @@ export function OnboardingForm({
   variant = "student",
   returnTo = null,
   course = null,
+  initialInvitedBy = null,
 }: OnboardingFormProps) {
   const router = useRouter();
   const isMember = variant === "member";
@@ -77,6 +81,7 @@ export function OnboardingForm({
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [invitedBy, setInvitedBy] = useState(initialInvitedBy ?? "");
   const [values, setValues] = useState<OnboardingValues>({
     displayName: initialDisplayName,
     username: initialUsername,
@@ -131,7 +136,7 @@ export function OnboardingForm({
 
   function finish(posted: boolean) {
     trackOnboardingComplete();
-    toast.success(posted ? "Posted. Welcome to CampusLoop." : "You're in. Welcome to CampusLoop.");
+    toast.success(posted ? "Posted. You're officially in." : "You're in. Welcome to CampusLoop.");
     // One last optional screen with the community links; the button below leaves.
     setScreen("done");
   }
@@ -150,6 +155,7 @@ export function OnboardingForm({
     fd.set("displayName", values.displayName);
     fd.set("username", values.username);
     fd.set("avatarUrl", values.avatarUrl);
+    if (invitedBy.trim()) fd.set("invitedBy", invitedBy.trim());
     if (isLearner) {
       // "Just here to learn": Campus Preview, marked in the free-text course field.
       fd.set("course", "Learner");
@@ -246,6 +252,11 @@ export function OnboardingForm({
               uploading={uploading}
               onPickPhoto={() => fileInputRef.current?.click()}
             />
+            {screen === "you" && (
+              <div className="mt-6">
+                <InvitedByField value={invitedBy} onChange={setInvitedBy} />
+              </div>
+            )}
             {error && (
               <p role="alert" className="mt-6 rounded-md bg-danger-subtle p-3 text-sm font-medium text-danger">
                 {error}

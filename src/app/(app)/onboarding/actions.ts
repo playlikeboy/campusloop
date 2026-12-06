@@ -1,6 +1,6 @@
 "use server";
 
-import { and, count, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, count, eq, inArray, ne } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { getDb } from "@/db";
 import { institutionDomains, institutions, userProfiles } from "@/db/schema";
@@ -13,8 +13,8 @@ import { findWhitelistedDomain } from "@/lib/institutions";
 import { createNotification } from "@/lib/notifications";
 import { getRecommendedUsers } from "@/lib/recommendations/recommended-users";
 import { seedInterestVector } from "@/lib/recommendations/interest-vector";
-import { creditInviteSafely } from "@/lib/referrals/credit";
-import { INVITE_COOKIE, pickInviter, REF_COOKIE } from "@/lib/referrals/invite";
+import { attachInviter } from "@/lib/referrals/attach";
+import { INVITE_COOKIE, REF_COOKIE, resolveInviterUsername } from "@/lib/referrals/invite";
 import { RETURN_TO_COOKIE } from "@/lib/return-to";
 import { logAdminEvent } from "@/lib/telegram/admin-log";
 import { invalidateProfileCache } from "@/lib/server-cache";
@@ -145,27 +145,19 @@ export async function completeOnboarding(formData: FormData): Promise<Onboarding
   // Invite tracking. The inviter is remembered on the profile for everyone who
   // joined through a link and credited when onboarding finishes, with any email
   // (anti-abuse checks in src/lib/referrals). Verifying later, here or in the
-  // campus upgrade flow, pays the inviter a bonus.
+  // campus upgrade flow, pays the inviter a bonus. "Who invited you?" on the
+  // form (prefilled from the cookie) covers a cookie lost on the way here.
   const cookieStore = await cookies();
-  const inviterUsername = pickInviter(
-    cookieStore.get(INVITE_COOKIE)?.value,
-    cookieStore.get(REF_COOKIE)?.value
-  );
+  const inviterUsername = resolveInviterUsername({
+    typed: formData.get("invitedBy") as string | null,
+    inviteCookie: cookieStore.get(INVITE_COOKIE)?.value,
+    refCookie: cookieStore.get(REF_COOKIE)?.value,
+  });
   const existingProfile = await db.query.userProfiles.findFirst({
     where: eq(userProfiles.userId, user.id),
     columns: { id: true, onboardingCompleted: true, isCollegeVerified: true },
   });
   const wasAlreadyOnboarded = Boolean(existingProfile?.onboardingCompleted);
-
-  let referrerProfile: { id: string; userId: string } | null = null;
-  if (inviterUsername && !wasAlreadyOnboarded) {
-    const found = await db.query.userProfiles.findFirst({
-      where: eq(userProfiles.username, inviterUsername),
-      columns: { id: true, userId: true },
-    });
-    if (found && found.userId !== user.id) referrerProfile = found;
-  }
-  const referrerId = referrerProfile?.id ?? null;
 
   const rawUsername = email.split("@")[0] || "student";
   const officialName = rawUsername
@@ -250,24 +242,15 @@ export async function completeOnboarding(formData: FormData): Promise<Onboarding
       logAdminEvent({ type: "verified", profileId: savedProfileId, method: "college email" });
     }
 
-    // Claim the inviter with one guarded UPDATE ... RETURNING: only the request
-    // that sets referred_by_id goes on to credit, so a double submit (or two
-    // tabs) cannot credit the same invite twice. The ledger insert in
-    // creditInviteOnJoin is a second, independent at-most-once guard.
-    let claimedInvite = false;
-    if (savedProfileId && referrerId && !wasAlreadyOnboarded && referrerId !== savedProfileId) {
-      const claimed = await db
-        .update(userProfiles)
-        .set({ referredById: referrerId })
-        .where(and(eq(userProfiles.id, savedProfileId), isNull(userProfiles.referredById)))
-        .returning({ id: userProfiles.id });
-      claimedInvite = claimed.length > 0;
-    }
-    if (savedProfileId && (claimedInvite || isVerifiedCollegeEmail)) {
-      // Both sides get Loop Points on join; a verified college email also pays
-      // the inviter's verification bonus straight away. Both steps are no-ops
-      // when there is nothing (or nothing new) to credit.
-      await creditInviteSafely(savedProfileId, { join: claimedInvite, verified: isVerifiedCollegeEmail });
+    if (savedProfileId) {
+      // An invite that fails to record must never fail the sign-up itself.
+      await attachInviter({
+        profileId: savedProfileId,
+        userId: user.id,
+        inviterUsername,
+        isNewJoin: !wasAlreadyOnboarded,
+        verified: isVerifiedCollegeEmail,
+      }).catch((err) => console.error("[invite] attach failed:", err));
     }
     try {
       cookieStore.delete(INVITE_COOKIE);

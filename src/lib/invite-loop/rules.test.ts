@@ -166,7 +166,7 @@ describe("share text", () => {
   const link = "https://campusloop.space/join?invite=riya";
   it("quotes the real college count", () => {
     expect(buildInviteMessage({ collegeName: "BIT Mesra", members: 38, link })).toBe(
-      "38 people from BIT Mesra are already on CampusLoop: confessions, events, free courses. Join with my link: https://campusloop.space/join?invite=riya"
+      "38 people from BIT Mesra are already on CampusLoop: confessions, events, free courses. Get in with my link: https://campusloop.space/join?invite=riya"
     );
   });
   it("leaves out tiny or missing counts", () => {

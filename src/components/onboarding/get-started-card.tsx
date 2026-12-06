@@ -34,7 +34,7 @@ export function GetStartedCard({ enabled = true, className }: { enabled?: boolea
   useEffect(() => {
     if (data?.justCompleted && !celebrated.current) {
       celebrated.current = true;
-      toast.success(`You're all set. +${CHECKLIST_POINTS} Loop Points`);
+      toast.success(`Checklist done. +${CHECKLIST_POINTS} Loop Points`);
     }
   }, [data?.justCompleted]);
 

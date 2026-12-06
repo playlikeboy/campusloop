@@ -10,6 +10,17 @@ export const INVITE_COOKIE = "cl_referred_by";
 /** Set by `/s/[slug]` and the `?ref=` tracker. Used when no invite cookie exists. */
 export const REF_COOKIE = "campusloop_ref";
 export const INVITE_COOKIE_MAX_AGE = 7 * 24 * 60 * 60;
+/** Attribution cookies. Not auth state: sign-out and auth-state cleanup must keep them. */
+export const ATTRIBUTION_COOKIES: readonly string[] = [INVITE_COOKIE, REF_COOKIE];
+
+/**
+ * Attributes for the invite cookie. Host-only (no Domain), path "/", and
+ * SameSite=Lax so it rides along on the top-level GET that brings someone back
+ * from Google, GitHub or Microsoft sign-in. Not HttpOnly: nothing secret.
+ */
+export function inviteCookieOptions(secure: boolean) {
+  return { path: "/", maxAge: INVITE_COOKIE_MAX_AGE, sameSite: "lax" as const, secure };
+}
 
 const USERNAME_PATTERN = /^[a-z0-9_]{3,30}$/;
 const PASS_THROUGH_PARAMS = ["college", "domain", "utm_source", "utm_medium", "utm_campaign", "utm_content"];
@@ -26,10 +37,31 @@ export function pickInviter(inviteCookie?: string | null, refCookie?: string | n
   return cleanInviteCode(inviteCookie) ?? cleanInviteCode(refCookie);
 }
 
-/** Where `/join` sends the visitor, keeping the college hint, return path and UTM tags. */
+/**
+ * The inviter for a new member. A username they typed in "Who invited you?"
+ * wins (it is their own answer, and the field is prefilled from the cookie);
+ * otherwise the invite cookie, then the generic `?ref=` cookie.
+ */
+export function resolveInviterUsername(input: {
+  typed?: string | null;
+  inviteCookie?: string | null;
+  refCookie?: string | null;
+}): string | null {
+  return cleanInviteCode(input.typed) ?? pickInviter(input.inviteCookie, input.refCookie);
+}
+
+/**
+ * Where `/join` sends the visitor, keeping the college hint, return path and UTM tags.
+ * The invite rides along as `?invite=` too, so it survives when the cookie does
+ * not: an in-app browser (Instagram, LinkedIn) where Google refuses sign-in and
+ * the visitor copies the sign-up link into Chrome. Middleware turns it back
+ * into the cookie on any page.
+ */
 export function buildJoinTarget(params: URLSearchParams): string {
   const base = params.get("mode") === "signin" ? "/sign-in" : "/sign-up";
   const out = new URLSearchParams();
+  const invite = cleanInviteCode(params.get("invite") ?? params.get("ref"));
+  if (invite) out.set("invite", invite);
   const returnTo = params.get("returnTo") || params.get("returnUrl");
   if (returnTo?.startsWith("/") && !returnTo.startsWith("//")) out.set("returnTo", returnTo);
   for (const key of PASS_THROUGH_PARAMS) {

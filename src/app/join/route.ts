@@ -1,16 +1,14 @@
 import { type NextRequest, NextResponse } from "next/server";
-import {
-  buildJoinTarget,
-  cleanInviteCode,
-  INVITE_COOKIE,
-  INVITE_COOKIE_MAX_AGE,
-} from "@/lib/referrals/invite";
+import { runInBackground } from "@/lib/background";
+import { logInviteClick } from "@/lib/referrals/clicks";
+import { buildJoinTarget, cleanInviteCode, INVITE_COOKIE, inviteCookieOptions } from "@/lib/referrals/invite";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Invite link entry point: `/join?invite=<username>`.
  * A route handler, because a cookie cannot be set while rendering a page.
+ * Every invite click is logged, so /admin/links can show clicks per member.
  */
 export function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
@@ -18,12 +16,11 @@ export function GET(request: NextRequest) {
 
   const response = NextResponse.redirect(new URL(buildJoinTarget(params), request.url), 307);
   if (inviter) {
-    response.cookies.set(INVITE_COOKIE, inviter, {
-      path: "/",
-      maxAge: INVITE_COOKIE_MAX_AGE,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-    });
+    response.cookies.set(INVITE_COOKIE, inviter, inviteCookieOptions(process.env.NODE_ENV === "production"));
+    // Link previews (WhatsApp, Slack) fetch the URL too; HEAD and bots are not clicks.
+    if (!/bot|crawler|spider|preview|headless|facebookexternalhit|whatsapp|slack|telegram/i.test(request.headers.get("user-agent") ?? "")) {
+      runInBackground(logInviteClick(inviter, request.headers), "invite click");
+    }
   }
   response.headers.set("X-Robots-Tag", "noindex");
   return response;

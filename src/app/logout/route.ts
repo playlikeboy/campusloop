@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { type NextRequest, NextResponse } from "next/server";
 import { sanitizeReturnTo } from "@/lib/auth-redirect";
-import { INVITE_COOKIE, REF_COOKIE } from "@/lib/referrals/invite";
+import { ATTRIBUTION_COOKIES } from "@/lib/referrals/invite";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +40,7 @@ const KNOWN_COOKIE_NAMES = [
  * who opens an invite link while someone else is signed in on the device loses
  * it on the way to sign-up.
  */
-const KEEP_COOKIE_NAMES = new Set([INVITE_COOKIE, REF_COOKIE]);
+const KEEP_COOKIE_NAMES = new Set(ATTRIBUTION_COOKIES);
 
 function isAuthCookie(name: string): boolean {
   const lower = name.toLowerCase();

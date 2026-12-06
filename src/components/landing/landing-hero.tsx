@@ -44,7 +44,7 @@ export function LandingHero({ stats }: { stats: PublicStats }) {
               href="/sign-in"
               className="rounded-sm text-base font-semibold text-story-field-fg underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-story-field-fg"
             >
-              I already have an account
+              Already in? Log in
             </Link>
             <Link
               href="/download"
@@ -55,11 +55,11 @@ export function LandingHero({ stats }: { stats: PublicStats }) {
           </div>
           {stats.students !== null && (
             <p className="mt-4 text-sm text-story-field-muted">
-              <LocalNumber value={stats.students} /> verified students have joined.
+              <LocalNumber value={stats.students} /> verified students are already here.
             </p>
           )}
           <div className="mt-10 max-w-lg">
-            <LandingCollegeSearch label="Find your college" hint={collegeCountHint(stats)} tone="field" />
+            <LandingCollegeSearch label="Is your college here?" hint={collegeCountHint(stats)} tone="field" />
           </div>
         </div>
         <div className="min-w-0 lg:col-span-6 xl:col-span-5">

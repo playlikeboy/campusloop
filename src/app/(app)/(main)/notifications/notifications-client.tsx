@@ -26,8 +26,8 @@ interface NotificationsClientProps {
 const TABS: { id: NotificationTab; label: string; empty: string }[] = [
   { id: "all", label: "All", empty: "You're all caught up" },
   { id: "messages", label: "Messages", empty: "No new messages" },
-  { id: "posts", label: "Following", empty: "No new posts from people you follow" },
-  { id: "mentions", label: "Mentions", empty: "No mentions yet" },
+  { id: "posts", label: "Following", empty: "The people you follow are quiet" },
+  { id: "mentions", label: "Mentions", empty: "Nobody's @'d you yet" },
   { id: "replies", label: "Replies", empty: "No replies yet" },
   { id: "reactions", label: "Likes", empty: "No likes yet" },
   { id: "crushes", label: "Match", empty: "No matches or crushes yet" },
@@ -209,7 +209,7 @@ export function NotificationsClient({ initialNotifications, initialUnreadCount }
         <EmptyState
           icon={Bell}
           title={tab.empty}
-          description="Likes, replies and follows show up here."
+          description="Nothing new. Likes, replies and follows land here."
           action={
             <Button asChild variant="outline">
               <Link href="/feeds">Go to your feed</Link>
