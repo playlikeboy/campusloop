@@ -15,6 +15,8 @@ export type PublicStats = {
   activeColleges: number | null;
   /** Colleges in the directory (always shown). */
   directoryColleges: number;
+  /** Countries those colleges are in. */
+  directoryCountries: number;
 };
 
 const SEED_ID_PREFIX = "seed_202609_%";
@@ -37,16 +39,16 @@ const realStudent = and(
   sql`${userProfiles.institutionId} is distinct from ${viewerHubId}`
 );
 
-async function countDirectoryColleges(): Promise<number> {
+async function countDirectoryColleges(): Promise<{ colleges: number; countries: number }> {
   try {
     const db = getDb();
     const [row] = await db
-      .select({ value: count() })
+      .select({ value: count(), countries: countDistinct(institutions.countryCode) })
       .from(institutions)
       .where(ne(institutions.slug, VIEWER_INSTITUTION_SLUG));
-    return Number(row?.value ?? 0);
+    return { colleges: Number(row?.value ?? 0), countries: Number(row?.countries ?? 0) };
   } catch {
-    return 0;
+    return { colleges: 0, countries: 0 };
   }
 }
 
@@ -56,7 +58,7 @@ async function computePublicStats(): Promise<PublicStats> {
   try {
     const db = getDb();
 
-    const [directoryColleges, [studentRow], [resourceRow]] = await Promise.all([
+    const [directory, [studentRow], [resourceRow]] = await Promise.all([
       directoryCollegesPromise,
       db
         .select({ students: count(), colleges: countDistinct(userProfiles.institutionId) })
@@ -80,7 +82,8 @@ async function computePublicStats(): Promise<PublicStats> {
       students: aboveThreshold(Number(studentRow?.students ?? 0), THRESHOLDS.students),
       resources: aboveThreshold(Number(resourceRow?.value ?? 0), THRESHOLDS.resources),
       activeColleges: aboveThreshold(Number(studentRow?.colleges ?? 0), THRESHOLDS.activeColleges),
-      directoryColleges,
+      directoryColleges: directory.colleges,
+      directoryCountries: directory.countries,
     };
   } catch (error) {
     console.error("getPublicStats failed:", error);
@@ -88,12 +91,13 @@ async function computePublicStats(): Promise<PublicStats> {
       students: null,
       resources: null,
       activeColleges: null,
-      directoryColleges: await directoryCollegesPromise,
+      directoryColleges: (await directoryCollegesPromise).colleges,
+      directoryCountries: (await directoryCollegesPromise).countries,
     };
   }
 }
 
-const cachedPublicStats = unstable_cache(computePublicStats, ["public-stats-v1"], {
+const cachedPublicStats = unstable_cache(computePublicStats, ["public-stats-v2"], {
   revalidate: REVALIDATE_SECONDS,
   tags: ["public-stats"],
 });
@@ -106,6 +110,6 @@ export async function getPublicStats(): Promise<PublicStats> {
   try {
     return await cachedPublicStats();
   } catch {
-    return { students: null, resources: null, activeColleges: null, directoryColleges: 0 };
+    return { students: null, resources: null, activeColleges: null, directoryColleges: 0, directoryCountries: 0 };
   }
 }

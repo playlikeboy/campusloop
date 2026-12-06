@@ -21,7 +21,7 @@ export default async function AboutPage() {
   const stats = await getPublicStats();
   const directory =
     stats.directoryColleges > 0
-      ? `${stats.directoryColleges.toLocaleString("en-IN")} colleges are in our directory`
+      ? `${stats.directoryColleges.toLocaleString("en-IN")} colleges in ${stats.directoryCountries} countries are in our directory`
       : "Colleges in India and beyond are in our directory";
 
   return (
@@ -79,7 +79,7 @@ export default async function AboutPage() {
             <div>
               <dt className="font-semibold text-fg">Where it's live</dt>
               <dd className="mt-1 text-fg-muted">
-                Live at BIT Mesra. {directory}, and new college pages open on request.
+                Started at BIT Mesra, now open to students everywhere. {directory}, and new college pages open on request.
               </dd>
             </div>
             <div>
