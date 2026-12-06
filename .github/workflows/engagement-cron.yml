@@ -1,9 +1,9 @@
 name: Engagement reminders and nudges
 
 on:
-  schedule:
-    # Every 30 minutes. The endpoint decides what is due in IST and keeps quiet hours (23:00-08:00 IST).
-    - cron: "*/30 * * * *"
+  # Scheduled runs come from the Cloudflare cron trigger (custom-worker.ts,
+  # src/lib/cron/schedule.ts); GitHub throttled these schedules to a few runs
+  # a day. This workflow is kept for manual runs.
   workflow_dispatch:
     inputs:
       dry_run:

@@ -9,7 +9,9 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "campusloop",
-	"main": ".open-next/worker.js",
+	"main": "custom-worker.ts",
+	// Cron trigger: custom-worker.ts calls the due /api/cron/* routes.
+	"triggers": { "crons": ["*/5 * * * *"] },
 	"compatibility_date": "2026-06-03",
 	"compatibility_flags": [
 		"nodejs_compat",

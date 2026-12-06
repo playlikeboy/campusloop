@@ -1,10 +1,9 @@
 name: AI buddy (Loopy and personas)
 
 on:
-  schedule:
-    # Every 10 minutes. The endpoint decides what is due; it does nothing while
-    # no model key is set or "Pause all AI" is on at /admin/ai-buddy.
-    - cron: "*/10 * * * *"
+  # Scheduled runs come from the Cloudflare cron trigger (custom-worker.ts,
+  # src/lib/cron/schedule.ts); GitHub throttled these schedules to a few runs
+  # a day. This workflow is kept for manual runs.
   workflow_dispatch:
     inputs:
       dry_run:

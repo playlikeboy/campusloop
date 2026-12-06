@@ -1,11 +1,9 @@
 name: Telegram jobs
 
 on:
-  schedule:
-    # Every 15 minutes: scheduled polls (plan, post between 11:00 and 21:30 IST, close after 24h).
-    - cron: "*/15 * * * *"
-    # 03:30 UTC = 09:00 IST: daily digest to Campusloop Logs (+ weekly leaderboard on Sundays).
-    - cron: "30 3 * * *"
+  # Scheduled runs come from the Cloudflare cron trigger (custom-worker.ts,
+  # src/lib/cron/schedule.ts); GitHub throttled these schedules to a few runs
+  # a day. This workflow is kept for manual runs.
   workflow_dispatch:
     inputs:
       task:
@@ -38,7 +36,7 @@ jobs:
       - name: Call POST /api/cron/telegram
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
-          TASK: ${{ github.event_name == 'workflow_dispatch' && inputs.task || (github.event.schedule == '30 3 * * *' && 'digest' || 'tick') }}
+          TASK: ${{ github.event_name == 'workflow_dispatch' && inputs.task || ('tick') }}
         run: |
           curl --fail-with-body --silent --show-error --max-time 120 \
             -X POST "https://campusloop.space/api/cron/telegram?task=$TASK" \
