@@ -135,10 +135,8 @@ export function cleanNotificationSnippet(text: string, maxLength = 120): string 
  */
 export function extractMentionUsernames(text: string): string[] {
   if (!text) return [];
-  const matches = text.match(/(?:^|\s)@([a-zA-Z0-9_]+)/g);
-  if (!matches) return [];
-
-  const handles = matches.map((m) => m.trim().replace(/^@/, "").toLowerCase()).filter(Boolean);
+  // "@name", "(@name)" and "hi,@name" all mention; "a@b.com" does not.
+  const handles = Array.from(text.matchAll(/(?:^|[^a-zA-Z0-9_.@])@([a-zA-Z0-9_]+)/g), (m) => m[1].toLowerCase());
 
   return Array.from(new Set(handles));
 }
