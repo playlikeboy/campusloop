@@ -598,7 +598,7 @@ export function FeedCard({ post, currentUserId, disableNavigation, confession = 
         )}
 
         {showSuggestions && suggestions && !repliedWith && (
-          <div className="flex flex-wrap gap-2 pt-1 pb-1.5" data-no-nav>
+          <div className="-mx-4 flex gap-2 no-scrollbar overflow-x-auto px-4 pt-1 pb-1.5 sm:mx-0 sm:px-0" data-no-nav>
             {suggestions.replies.map((text) => (
               <button
                 key={text}
@@ -606,7 +606,7 @@ export function FeedCard({ post, currentUserId, disableNavigation, confession = 
                 onClick={(e) => void handleQuickReply(e, text)}
                 disabled={sendingReply !== null}
                 aria-label={`Comment "${text}"`}
-                className="inline-flex min-h-9 items-center rounded-full border border-border bg-bg px-3 text-sm font-medium text-fg transition-colors hover:bg-muted active:scale-[0.98] disabled:opacity-60"
+                className="inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-border bg-bg px-3 text-sm font-medium text-fg transition-colors hover:bg-muted active:scale-[0.98] disabled:opacity-60"
               >
                 {sendingReply === text ? "Posting…" : text}
               </button>

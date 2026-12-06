@@ -2,7 +2,7 @@
 
 import { AiBadge } from "@/components/ui/ai-badge";
 import { MAX_COMMENT_CHARS } from "@/constants/feed";
-import { Copy, Link2, MoreHorizontal, Pin, Trash2, User, VenetianMask } from "lucide-react";
+import { Copy, Link2, MoreHorizontal, Pin, Trash2, VenetianMask } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -13,6 +13,8 @@ import {
   useIconHandle,
 } from "@/components/ui/animated-icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { CommentAudienceToggle } from "@/components/post/comment-composer-parts";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -59,6 +61,10 @@ export type CommentWithAuthor = Omit<Comment, "createdAt" | "updatedAt"> & {
     isCollegeVerified?: boolean | null;
   } | null;
 };
+
+/** Compact action in a comment row: 32px to the eye, 44px to the thumb. */
+const ROW_ACTION =
+  "relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-2 text-xs font-medium text-fg-muted transition-ui hover:bg-surface-muted hover:text-fg after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 interface CommentItemProps {
   comment: CommentWithAuthor;
@@ -123,7 +129,7 @@ export function CommentItem({
   const displayName = isAnon ? "Anonymous Student" : comment.author?.displayName || "Student";
   const handle = isAnon ? comment.pseudonym || "anonymous" : comment.author?.username || "student";
   const fallback: React.ReactNode = isAnon ? (
-    <VenetianMask className="size-4 text-brand-text" />
+    <VenetianMask className="size-4" aria-hidden />
   ) : (
     initialOf(comment.author?.displayName, "S")
   );
@@ -257,28 +263,28 @@ export function CommentItem({
     <div className="relative group select-text" onClick={handleDoubleTap}>
       {/* Pinned indicator banner */}
       {isPinned && depth === 0 && (
-        <div className="flex items-center gap-1.5 px-3 py-1 mb-1 text-xs font-semibold text-warning bg-warning/10 rounded-lg w-fit border border-warning/20">
-          <Pin className="size-3 fill-warning/30 rotate-45 shrink-0" />
+        <div className="mb-0.5 flex w-fit items-center gap-1 pl-12 text-xs font-medium text-fg-muted">
+          <Pin className="size-3 rotate-45 shrink-0" aria-hidden />
           <span>Pinned</span>
         </div>
       )}
 
       {/* Threads Vertical Thread Connector Line */}
       {hasReplies && depth === 0 && (
-        <div className="absolute left-4.5 top-11 bottom-0 w-0.5 bg-border/50 -z-0" />
+        <div className="absolute left-4.5 top-12 bottom-0 w-px bg-border -z-0" aria-hidden />
       )}
 
       <div
         className={cn(
-          "flex gap-3 py-3 text-foreground transition-colors relative",
+          "relative flex gap-3 py-3 text-fg",
           depth > 0 &&
-            "pl-8 sm:pl-10 before:absolute before:left-3.5 before:top-0 before:bottom-6 before:w-0.5 before:bg-border/40"
+            "pl-8 sm:pl-10 before:absolute before:left-4.5 before:top-0 before:bottom-6 before:w-px before:bg-border"
         )}
       >
         {/* Double-tap heart burst effect */}
         {showHeartBurst && (
           <div className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none animate-in fade-in zoom-in-50 duration-200">
-            <div className="p-3 bg-black/40 rounded-full shadow-lg">
+            <div className="rounded-full bg-overlay p-3">
               <AnimatedIcon
                 icon={AnimateHeart}
                 animation="beat"
@@ -293,31 +299,31 @@ export function CommentItem({
         <div className="shrink-0 relative z-10">
           {!isAnon ? (
             <Link href={`/@${handle}`}>
-              <Avatar className="size-9 rounded-full border border-border hover:opacity-90 transition-opacity">
+              <Avatar className="size-9 rounded-full transition-opacity hover:opacity-90">
                 <AvatarImage src={avatarUrl || ""} />
-                <AvatarFallback className="text-xs font-bold bg-muted text-foreground">
+                <AvatarFallback className="bg-surface-muted text-xs font-semibold text-fg-muted">
                   {fallback}
                 </AvatarFallback>
               </Avatar>
             </Link>
           ) : (
-            <Avatar className="size-9 rounded-full border border-border bg-muted">
-              <AvatarFallback className="text-xs font-bold">{fallback}</AvatarFallback>
+            <Avatar className="size-9 rounded-full">
+              <AvatarFallback className="bg-surface-muted text-fg-muted">{fallback}</AvatarFallback>
             </Avatar>
           )}
         </div>
 
         {/* Comment Body & Header */}
-        <div className="flex-1 min-w-0 space-y-1.5">
+        <div className="min-w-0 flex-1 space-y-1">
           {/* Header Row */}
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 flex-wrap text-[13px] leading-none">
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-fg-subtle">
               {!isAnon ? (
-                <Link href={`/@${handle}`} className="font-bold text-foreground hover:underline truncate">
+                <Link href={`/@${handle}`} className="truncate text-sm font-semibold text-fg hover:underline">
                   {displayName}
                 </Link>
               ) : (
-                <span className="font-bold text-foreground truncate">{displayName}</span>
+                <span className="truncate text-sm font-semibold text-fg">{displayName}</span>
               )}
 
               {!isAnon && <AiBadge user={comment.author} size="xs" />}
@@ -325,16 +331,16 @@ export function CommentItem({
 
               {/* OP / Author Badge */}
               {isPostAuthor && (
-                <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-xs font-bold text-primary border border-primary/20">
+                <span className="rounded-full bg-brand-subtle px-1.5 py-px text-xs font-medium text-brand-text">
                   OP
                 </span>
               )}
 
-              <span className="text-xs text-muted-foreground truncate">@{handle}</span>
+              <span className="truncate">@{handle}</span>
 
-              <span className="text-muted-foreground/60">·</span>
+              <span aria-hidden>·</span>
 
-              <span className="text-xs text-muted-foreground/70 shrink-0">
+              <span className="shrink-0 tabular-nums">
                 {formatTimeAgo(comment.createdAt)}
               </span>
             </div>
@@ -343,10 +349,10 @@ export function CommentItem({
             <DropdownMenu open={showMenu} onOpenChange={setShowMenu}>
               <DropdownMenuTrigger
                 onClick={(e) => e.stopPropagation()}
-                className="-my-2 size-10 rounded-full hover:bg-surface-muted text-fg-subtle hover:text-fg flex items-center justify-center transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="cl-interactive -my-2.5 -mr-2 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-fg-muted transition-ui hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label="Comment options"
               >
-                <MoreHorizontal className="size-4" aria-hidden />
+                <MoreHorizontal className="size-5" aria-hidden />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
                 {canPin && depth === 0 && (
@@ -386,24 +392,24 @@ export function CommentItem({
 
           {/* Replying to indicator */}
           {comment.replyToUser && (
-            <div className="text-xs text-muted-foreground font-medium flex items-center gap-1">
+            <div className="flex items-center gap-1 text-xs text-fg-subtle">
               <span>Replying to</span>
-              <span className="text-primary font-semibold">@{comment.replyToUser.username}</span>
+              <span className="font-medium text-brand-text">@{comment.replyToUser.username}</span>
             </div>
           )}
 
           {/* Comment Content */}
-          <div className="text-[14px] leading-relaxed text-foreground break-words font-normal">
+          <div className="text-sm leading-relaxed text-fg break-words">
             <RichText content={comment.body} />
           </div>
 
           {/* Attached Image Preview */}
           {comment.imageUrl && (
-            <div className="mt-2 max-w-sm rounded-xl overflow-hidden border border-border bg-black/5">
+            <div className="mt-2 max-w-60 overflow-hidden rounded-md border border-border bg-surface-muted">
               <img
                 src={comment.imageUrl}
                 alt="Comment attachment"
-                className="max-h-72 w-full object-cover rounded-xl hover:opacity-95 transition-opacity cursor-pointer"
+                className="max-h-60 w-full cursor-pointer object-cover transition-opacity hover:opacity-95"
                 loading="lazy"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -414,7 +420,7 @@ export function CommentItem({
           )}
 
           {/* Action Row */}
-          <div className="flex items-center gap-6 pt-1 text-xs text-muted-foreground select-none">
+          <div className="-ml-2 flex items-center gap-1 text-xs text-fg-muted select-none">
             {/* Reply Button */}
             <button
               type="button"
@@ -430,9 +436,9 @@ export function CommentItem({
                 }
               }}
               {...reply.handlers}
-              className="flex items-center gap-1.5 hover:text-brand transition-colors cursor-pointer group/reply"
+              className={ROW_ACTION}
             >
-              <div className="size-7 rounded-full group-hover/reply:bg-brand/10 flex items-center justify-center transition-colors">
+              <div className="flex items-center justify-center">
                 <AnimatedIcon
                   ref={reply.ref}
                   icon={AnimateMessageCircle}
@@ -441,7 +447,7 @@ export function CommentItem({
                   animateOnHover={false}
                 />
               </div>
-              <span className="text-xs font-semibold">Reply</span>
+              <span>Reply</span>
             </button>
 
             {/* Like / Heart Button */}
@@ -452,12 +458,11 @@ export function CommentItem({
                 handleToggleLike();
               }}
               {...like.handlers}
-              className={cn(
-                "flex items-center gap-1.5 transition-colors cursor-pointer group/like",
-                liked ? "text-danger" : "hover:text-danger"
-              )}
+              aria-label={liked ? "Unlike comment" : "Like comment"}
+              aria-pressed={liked}
+              className={cn(ROW_ACTION, "group/like", liked && "text-danger hover:text-danger")}
             >
-              <div className="size-7 rounded-full group-hover/like:bg-danger/10 flex items-center justify-center transition-colors">
+              <div className="flex items-center justify-center">
                 <AnimatedIcon
                   ref={like.ref}
                   icon={AnimateHeart}
@@ -467,11 +472,11 @@ export function CommentItem({
                   playKey={liked}
                   iconClassName={cn(
                     "transition-colors",
-                    liked ? "fill-danger text-danger" : "text-muted-foreground group-hover/like:text-danger"
+                    liked ? "fill-danger text-danger" : "text-fg-muted group-hover/like:text-danger"
                   )}
                 />
               </div>
-              {likesCount > 0 && <span className="text-xs font-semibold">{likesCount}</span>}
+              {likesCount > 0 && <span className="tabular-nums">{likesCount}</span>}
             </button>
 
             {/* Copy link to comment / Share Button */}
@@ -481,14 +486,12 @@ export function CommentItem({
                 e.stopPropagation();
                 handleCopyCommentLink();
               }}
-              className="flex items-center gap-1.5 text-muted-foreground hover:text-brand transition-colors cursor-pointer group/share"
+              className={ROW_ACTION}
               title="Copy link to comment"
               aria-label="Copy link to comment"
             >
-              <div className="size-7 rounded-full group-hover/share:bg-brand/10 flex items-center justify-center transition-colors">
-                <Link2 className="size-3.5 text-muted-foreground group-hover/share:text-brand transition-colors" />
-              </div>
-              <span className="text-xs font-semibold">Share</span>
+              <Link2 className="size-4" aria-hidden />
+              <span>Share</span>
             </button>
           </div>
 
@@ -502,9 +505,9 @@ export function CommentItem({
                 className="bottom-full mb-2 left-0"
               />
 
-              <div className="rounded-2xl border border-border bg-muted/30 p-3 space-y-2.5">
-                <p className="text-xs text-muted-foreground font-medium">
-                  Replying to <span className="text-primary font-bold">@{handle}</span>
+              <div className="space-y-2 rounded-lg bg-surface-muted p-3 transition-ui focus-within:bg-surface focus-within:ring-1 focus-within:ring-border-strong">
+                <p className="text-xs text-fg-muted">
+                  Replying to <span className="font-semibold text-fg">@{handle}</span>
                 </p>
 
                 <textarea
@@ -513,55 +516,31 @@ export function CommentItem({
                   value={replyBody}
                   onChange={handleReplyInputChange}
                   placeholder="Write a reply…"
+                  aria-label={`Reply to @${handle}`}
                   rows={2}
-                  className="w-full bg-transparent text-base sm:text-xs text-foreground placeholder:text-muted-foreground/60 outline-none resize-none leading-relaxed"
+                  className="w-full resize-none bg-transparent text-base leading-relaxed text-fg placeholder:text-fg-subtle outline-none sm:text-sm"
                   autoFocus
                 />
 
-                <div className="flex items-center justify-between pt-1 border-t border-border">
-                  <button
-                    type="button"
-                    onClick={() => setReplyIsAnon(!replyIsAnon)}
-                    className={cn(
-                      "text-xs font-bold px-2 py-0.5 rounded-full transition-colors cursor-pointer inline-flex items-center gap-1",
-                      replyIsAnon
-                        ? "bg-brand/15 text-brand-text border border-brand-subtle-border/30"
-                        : "bg-muted/60 text-muted-foreground"
-                    )}
-                  >
-                    {replyIsAnon ? (
-                      <>
-                        <VenetianMask className="size-3 text-brand-text" />
-                        <span>Anonymous</span>
-                      </>
-                    ) : (
-                      <>
-                        <User className="size-3" />
-                        <span>Public</span>
-                      </>
-                    )}
-                  </button>
+                <div className="flex items-center justify-between gap-2">
+                  <CommentAudienceToggle anonymous={replyIsAnon} onToggle={() => setReplyIsAnon(!replyIsAnon)} />
 
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setReplyingToId(null)}
-                      className="px-3 py-1 rounded-full text-xs font-bold text-muted-foreground hover:text-foreground cursor-pointer"
-                    >
+                  <div className="flex items-center gap-1.5">
+                    <Button type="button" variant="ghost" size="sm" onClick={() => setReplyingToId(null)}>
                       Cancel
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      size="sm"
                       disabled={isSubmitting || !replyBody.trim()}
                       onClick={() => {
                         sounds.send();
                         haptics.medium();
                         submitReply(comment.id);
                       }}
-                      className="px-3.5 py-1 rounded-full bg-foreground text-background text-xs font-bold disabled:opacity-40 hover:opacity-90 transition-transform cursor-pointer shadow-2xs active:scale-95"
                     >
                       Reply
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </div>

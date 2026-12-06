@@ -12,7 +12,6 @@ import {
   MessageSquare,
   MoreHorizontal,
   Send,
-  User,
   VenetianMask,
 } from "lucide-react";
 import Link from "next/link";
@@ -26,6 +25,8 @@ import {
   useIconHandle,
 } from "@/components/ui/animated-icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { CommentAudienceToggle } from "@/components/post/comment-composer-parts";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -385,16 +386,17 @@ export function CommentPermalinkView({
         </div>
 
         {/* Actions: Vote & Reply */}
-        <div className="flex items-center gap-4 pt-2 border-t border-border select-none">
+        <div className="flex items-center gap-2 pt-3 border-t border-border select-none">
           <button
             type="button"
             onClick={handleToggleLike}
             {...likeHandle.handlers}
+            aria-pressed={liked}
             className={cn(
-              "flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition-colors cursor-pointer",
+              "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-ui pointer-coarse:h-11",
               liked
-                ? "border-danger/30 bg-danger/10 text-danger"
-                : "border-border hover:bg-muted text-muted-foreground hover:text-foreground"
+                ? "bg-danger-subtle text-danger"
+                : "bg-surface-muted text-fg-muted hover:bg-surface-sunken hover:text-fg"
             )}
           >
             <AnimatedIcon
@@ -415,7 +417,7 @@ export function CommentPermalinkView({
               replyTextareaRef.current?.focus();
             }}
             {...replyHandle.handlers}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border hover:bg-muted text-muted-foreground hover:text-foreground text-xs font-semibold transition-colors cursor-pointer"
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-surface-muted px-3 text-sm font-medium text-fg-muted transition-ui hover:bg-surface-sunken hover:text-fg pointer-coarse:h-11"
           >
             <AnimatedIcon
               ref={replyHandle.ref}
@@ -439,49 +441,25 @@ export function CommentPermalinkView({
                 className="bottom-full mb-2 left-0"
               />
 
-              <div className="rounded-2xl border border-border bg-muted/30 p-3 space-y-2.5 focus-within:border-primary/50 transition-colors">
+              <div className="space-y-2 rounded-lg bg-surface-muted p-3 transition-ui focus-within:bg-surface focus-within:ring-1 focus-within:ring-border-strong">
                 <textarea
                   ref={replyTextareaRef}
                   maxLength={MAX_COMMENT_CHARS}
                   value={replyBody}
                   onChange={handleReplyTextChange}
                   placeholder={`Reply to @${handle}…`}
+                  aria-label={`Reply to @${handle}`}
                   rows={2}
-                  className="w-full bg-transparent text-base sm:text-sm text-foreground placeholder:text-muted-foreground/60 outline-none resize-none leading-relaxed"
+                  className="w-full resize-none bg-transparent text-base leading-relaxed text-fg placeholder:text-fg-subtle outline-none sm:text-sm"
                 />
 
-                <div className="flex items-center justify-between pt-1 border-t border-border">
-                  <button
-                    type="button"
-                    onClick={() => setReplyIsAnon(!replyIsAnon)}
-                    className={cn(
-                      "text-xs font-bold px-2.5 py-1 rounded-full transition-colors cursor-pointer inline-flex items-center gap-1.5",
-                      replyIsAnon
-                        ? "bg-brand/15 text-brand-text border border-brand-subtle-border/30"
-                        : "bg-muted text-muted-foreground border border-border"
-                    )}
-                  >
-                    {replyIsAnon ? (
-                      <>
-                        <VenetianMask className="size-3 text-brand-text" />
-                        <span>Anonymous</span>
-                      </>
-                    ) : (
-                      <>
-                        <User className="size-3" />
-                        <span>Public</span>
-                      </>
-                    )}
-                  </button>
+                <div className="flex items-center justify-between gap-2">
+                  <CommentAudienceToggle anonymous={replyIsAnon} onToggle={() => setReplyIsAnon(!replyIsAnon)} />
 
-                  <button
-                    type="submit"
-                    disabled={isSubmitting || !replyBody.trim()}
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-foreground text-background text-xs font-bold disabled:opacity-40 hover:opacity-90 transition-transform cursor-pointer shadow-2xs active:scale-95"
-                  >
-                    <Send className="size-3.5" />
+                  <Button type="submit" size="sm" disabled={isSubmitting || !replyBody.trim()}>
+                    <Send aria-hidden />
                     <span>{isSubmitting ? "Posting..." : "Reply"}</span>
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>
