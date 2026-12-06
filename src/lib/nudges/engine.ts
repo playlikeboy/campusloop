@@ -26,6 +26,7 @@
 import {
   fillVariables,
   isNumericVar,
+  NEW_MEMBER_TEMPLATE_KEYS,
   NUDGE_TEMPLATES,
   type NudgeTemplate,
   type NudgeVariant,
@@ -242,7 +243,12 @@ export interface UserNudgeStats {
   history: SendRecord[];
   /** Activity count per IST hour (24 entries), when known. */
   activeHours?: number[];
+  /** Per-student destination for a template (e.g. the exact next lecture); else the template URL. */
+  urls?: Partial<Record<string, string>>;
 }
+
+/** A member seen this recently is on the app now; new-member nudges leave them alone. */
+export const NEW_MEMBER_QUIET_HOURS = 6;
 
 /** Whole days since the last visit (or since sign-up when never seen). */
 export function daysAway(stats: Pick<UserNudgeStats, "lastSeenAt" | "createdAt">, now: Date): number {
@@ -262,6 +268,8 @@ export function isStopped(stats: Pick<UserNudgeStats, "history" | "lastSeenAt">)
 export function conditionMet(template: NudgeTemplate, stats: UserNudgeStats, now: Date): boolean {
   const away = daysAway(stats, now);
   const seenOnce = Boolean(stats.lastSeenAt);
+  const ageHours = (now.getTime() - stats.createdAt.getTime()) / HOUR_MS;
+  const offAppNow = !stats.lastSeenAt || now.getTime() - stats.lastSeenAt.getTime() >= NEW_MEMBER_QUIET_HOURS * HOUR_MS;
   switch (template.condition) {
     case "away_3_7":
       return seenOnce && away >= 3 && away < 7;
@@ -301,6 +309,12 @@ export function conditionMet(template: NudgeTemplate, stats: UserNudgeStats, now
       const age = (now.getTime() - stats.createdAt.getTime()) / DAY_MS;
       return stats.onboardingCompleted && !stats.hasPosted && age >= 2 && age < 7;
     }
+    case "day1":
+      return ageHours >= 18 && ageHours < 48 && offAppNow;
+    case "day2":
+      return ageHours >= 36 && ageHours < 72 && offAppNow && stats.onboardingCompleted && !stats.collegeNotPicked;
+    case "new_member_week":
+      return ageHours >= 6 && ageHours < 7 * 24 && offAppNow;
     case "none":
       return stats.onboardingCompleted;
   }
@@ -578,6 +592,8 @@ export type NudgePlan =
       variant: VariantId;
       channel: NudgeChannel;
       rendered: RenderedNudge;
+      /** In-app destination for this student: stats.urls for the template, else the template URL. */
+      url: string;
     }
   | { ok: false; reason: string };
 
@@ -659,9 +675,40 @@ export function planNudge(stats: UserNudgeStats, ctx: PlanContext): NudgePlan {
       ctx.rng
     );
     const variant = eligible.find((v) => v.id === variantId) ?? eligible[0];
-    return { ok: true, template, variant: variant.id, channel, rendered: renderNudge(template, variant, stats.vars) };
+    const own = stats.urls?.[template.key];
+    const url = own?.startsWith("/") && !own.startsWith("//") ? own : template.url;
+    return { ok: true, template, variant: variant.id, channel, rendered: renderNudge(template, variant, stats.vars, url), url };
   }
   return { ok: false, reason: firstReason ?? "nothing_to_say" };
+}
+
+// ─── Autopilot mode ─────────────────────────────────────────────────────
+
+export type AutopilotMode = "all" | "new_members";
+
+/** Members up to this old are "new" for the new-member autopilot. */
+export const NEW_MEMBER_MAX_DAYS = 7;
+
+/**
+ * Which autopilot runs. The main switch wins; else the new-member switch; a
+ * dry run with both off previews the main autopilot (as before) unless asked
+ * for the new-member pass.
+ */
+export function autopilotMode(
+  settings: { autopilot: boolean; newMemberAutopilot: boolean },
+  dryRun: boolean,
+  requested?: AutopilotMode
+): AutopilotMode | null {
+  if (settings.autopilot) return requested ?? "all";
+  if (settings.newMemberAutopilot && requested !== "all") return "new_members";
+  if (dryRun) return requested ?? "all";
+  return null;
+}
+
+/** The templates a mode may send. */
+export function templatesForMode(mode: AutopilotMode) {
+  const keys = new Set<string>(NEW_MEMBER_TEMPLATE_KEYS);
+  return mode === "new_members" ? NUDGE_TEMPLATES.filter((t) => keys.has(t.key)) : NUDGE_TEMPLATES;
 }
 
 // ─── Trigger pruning ─────────────────────────────────────────────────────

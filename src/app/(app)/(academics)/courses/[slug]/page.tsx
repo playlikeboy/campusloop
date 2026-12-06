@@ -8,19 +8,24 @@ import { CourseListingStatus } from "@/components/courses/course-listing-status"
 import { CourseReviews } from "@/components/courses/course-reviews";
 import { CourseViewBeacon } from "@/components/courses/course-view-beacon";
 import { EnrollPanel } from "@/components/courses/enroll-panel";
+import { LearningWithYou } from "@/components/courses/learning-with-you";
 import { RatingStars } from "@/components/courses/rating-stars";
 import { categorySlug } from "@/lib/courses/catalog-params";
 import { attributionNote, formatDuration, LEVEL_LABEL } from "@/lib/courses/format";
+import { shareCardTitle } from "@/lib/courses/share-card";
 import { canEditCourse, currentProfile, getCourseDetail, getViewerState } from "@/lib/courses/server";
-import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, buildMetadata, ogImageUrl } from "@/lib/seo";
 import { fitDescription, fitTitle, TITLE_MAX } from "@/lib/seo/describe";
 import { serializeJsonLd } from "@/lib/seo/json-ld";
 
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = {
+  params: Promise<{ slug: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+};
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params;
   const d = await getCourseDetail(slug);
   if (!d) return {};
@@ -32,6 +37,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
   const provider = c.source === "CS50" ? "Harvard CS50" : c.provider;
+  // A progress share (?by=<username>&l=<n|all>) gets its own card; checked against real progress.
+  const shared = await shareCardTitle(c, (await searchParams) ?? {}).catch(() => null);
+  const thumbnail = c.thumbnailUrl?.startsWith("https://") ? c.thumbnailUrl : undefined;
   return buildMetadata({
     title: `${c.title}: free course`.length <= TITLE_MAX ? `${c.title}: free course` : fitTitle(c.title),
     description: fitDescription(c.subtitle || c.description, [
@@ -40,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       "Track lectures and take notes on CampusLoop",
     ]),
     path: `/courses/${c.slug}`,
-    image: c.thumbnailUrl?.startsWith("https://") ? c.thumbnailUrl : undefined,
+    image: shared ? ogImageUrl(shared, "Learning on CampusLoop") : thumbnail,
     keywords: [...c.tags, c.category, "free course", "certificate"],
     // Unlisted community courses are shareable by link but stay out of search until promoted.
     robots: c.listed ? { index: true, follow: true } : { index: false, follow: true },
@@ -167,6 +175,7 @@ export default async function CourseLandingPage({ params }: Props) {
               )}
             </p>
             {canEditCourse(c, profile) && <CourseListingStatus course={c} />}
+            {c.status === "PUBLISHED" && <LearningWithYou slug={c.slug} className="mt-4" />}
 
             {c.thumbnailUrl && (
               <img

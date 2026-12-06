@@ -2,7 +2,9 @@ import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { courseEnrollments, courseLectureProgress, courseLectures } from "@/db/schema";
+import { runInBackground } from "@/lib/background";
 import { ensureEnrollment, findPublishedCourse, getViewerState, refreshCourseStats, requireProfile } from "@/lib/courses/server";
+import { recordStreakActivity } from "@/lib/streaks/streak-service";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +35,17 @@ export async function POST(req: Request, { params }: Ctx) {
   if (!lecture) return NextResponse.json({ error: "Lecture not found" }, { status: 404 });
 
   await ensureEnrollment(course.id, auth.profile.id);
+  // Only a fresh completion counts for streaks, not a re-tick of a finished lecture.
+  const wasDone = body?.completed === true
+    ? Boolean(
+        (
+          await db.query.courseLectureProgress.findFirst({
+            where: and(eq(courseLectureProgress.profileId, auth.profile.id), eq(courseLectureProgress.lectureId, lecture.id)),
+            columns: { completed: true },
+          })
+        )?.completed
+      )
+    : true;
   const positionSec = Number.isFinite(body?.positionSec) ? Math.max(0, Math.round(Number(body?.positionSec))) : undefined;
   const set: Record<string, unknown> = { updatedAt: new Date() };
   if (positionSec !== undefined) set.positionSec = positionSec;
@@ -56,6 +69,16 @@ export async function POST(req: Request, { params }: Ctx) {
     .update(courseEnrollments)
     .set({ lastLectureId: lecture.id, updatedAt: new Date() })
     .where(and(eq(courseEnrollments.courseId, course.id), eq(courseEnrollments.profileId, auth.profile.id)));
+
+  if (!wasDone) {
+    // Never fails the save: runInBackground catches, and the sync throw is caught here.
+    try {
+      runInBackground(
+        recordStreakActivity({ userId: auth.profile.id, eventType: "LECTURE_COMPLETE", resourceId: lecture.id }),
+        "lecture streak activity"
+      );
+    } catch {}
+  }
 
   const state = await getViewerState(course.id, auth.profile.id);
   const complete = course.lecturesCount > 0 && state.completedIds.length >= course.lecturesCount;

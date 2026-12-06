@@ -78,6 +78,7 @@ export const SEASON_METRICS = [
   "this_or_that_votes",
   "dp_votes",
   "memes_posted",
+  "lectures",
 ] as const;
 export type SeasonMetric = (typeof SEASON_METRICS)[number];
 
@@ -180,12 +181,12 @@ export const SEASONS: SeasonDefinition[] = [
     },
     copy: {
       bannerTitle: "Winter Lights is here",
-      bannerText: "Seven small challenges before the year ends.",
+      bannerText: "Eight small challenges before the year ends.",
       challengesIntro: "Do them in any order. Progress updates as you use CampusLoop.",
       emptyState: "Nothing counted yet. Your first post or comment starts it.",
-      completeTitle: "All seven done",
+      completeTitle: "All eight done",
       completeText: "You finished Winter Lights. Enjoy the break.",
-      teaser: "Snow, warm lights and seven small challenges.",
+      teaser: "Snow, warm lights and eight small challenges.",
     },
     challenges: [
       {
@@ -243,6 +244,14 @@ export const SEASONS: SeasonDefinition[] = [
         metric: "this_or_that_votes",
         target: 15,
         href: "/play/this-or-that",
+      },
+      {
+        id: "study-by-lamplight",
+        title: "Study by lamplight",
+        description: "Finish 5 lectures in any course.",
+        metric: "lectures",
+        target: 5,
+        href: "/courses",
       },
     ],
   },

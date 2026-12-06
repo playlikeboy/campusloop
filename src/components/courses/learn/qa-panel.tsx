@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { StudyGroupButton } from "@/components/courses/learning-with-you";
 import { MentionTag, QuestionSticker } from "@/components/ui/stickers";
 import { courseAction } from "@/hooks/use-courses";
 import { fetcher } from "@/lib/api";
@@ -82,6 +83,11 @@ export function QaPanel({ slug, lectureId }: { slug: string; lectureId: string }
         maxLength={200}
         loading={busy}
       />
+
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface-muted px-3 py-2">
+        <p className="text-sm text-fg-muted">Talk it through with other learners.</p>
+        <StudyGroupButton slug={slug} variant="outline" />
+      </div>
 
       {error ? (
         <EmptyState

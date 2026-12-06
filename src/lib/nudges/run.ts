@@ -8,7 +8,9 @@ import type { CampaignContent } from "@/lib/email-campaigns/render";
 import { safeUrl } from "@/lib/email-campaigns/render";
 import {
   type ArmStats,
+  type AutopilotMode,
   armKey,
+  autopilotMode,
   capBlocker,
   isQuietMinute,
   istInfo,
@@ -18,6 +20,8 @@ import {
   planNudge,
   shouldPauseTrigger,
   type TriggerHealth,
+  NEW_MEMBER_MAX_DAYS,
+  templatesForMode,
   type UserNudgeStats,
   windowOpen,
 } from "./engine";
@@ -70,6 +74,8 @@ export interface AutopilotResult {
   ok: boolean;
   dryRun: boolean;
   ran: boolean;
+  /** "all": the main autopilot. "new_members": only new-member templates to members up to 7 days old. */
+  mode: AutopilotMode | null;
   reason?: string;
   istTime: string;
   openTemplates: string[];
@@ -267,7 +273,7 @@ async function deliverToRow(db: Db, sendId: string, job: Job, now: Date): Promis
         templateKey: plan.template.key,
         title: plan.rendered.title,
         body: plan.rendered.body,
-        url: plan.template.url,
+        url: plan.url,
       });
     } else {
       const content = emailContentOf(plan);
@@ -322,14 +328,17 @@ export async function runAutopilot({
   dryRun = false,
   force = false,
   seed,
-}: { now?: Date; dryRun?: boolean; force?: boolean; seed?: number } = {}): Promise<AutopilotResult> {
+  mode: requestedMode,
+}: { now?: Date; dryRun?: boolean; force?: boolean; seed?: number; mode?: AutopilotMode } = {}): Promise<AutopilotResult> {
   const db = getDb();
   const ist = istInfo(now);
   const settings = await getNudgeSettings(db);
+  const mode = autopilotMode(settings, dryRun, requestedMode);
   const result: AutopilotResult = {
     ok: true,
     dryRun,
     ran: false,
+    mode,
     istTime: `${ist.date} ${String(ist.hour).padStart(2, "0")}:${String(ist.minute % 60).padStart(2, "0")} IST`,
     openTemplates: [],
     considered: 0,
@@ -353,9 +362,9 @@ export async function runAutopilot({
     await backfillOutcomes(db, now).catch((e) => console.error("[nudges] backfill failed:", e));
   }
 
-  if (!settings.autopilot && !dryRun) return { ...result, reason: "autopilot_off" };
+  if (!mode) return { ...result, reason: "autopilot_off" };
 
-  if (settings.autopilot) {
+  if (settings.autopilot || mode === "new_members") {
     const newlyPaused = await pruneTriggers(db, settings, now, dryRun).catch((e) => {
       console.error("[nudges] pruning failed:", e);
       return [] as string[];
@@ -369,7 +378,7 @@ export async function runAutopilot({
   if (!dryRun && !force && !(await claimAutopilotRun(db, now))) return { ...result, reason: "ran_recently" };
   result.ran = true;
 
-  const open = NUDGE_TEMPLATES.filter(
+  const open = templatesForMode(mode).filter(
     (t) => !settings.disabledTemplates.includes(t.key) && !settings.paused[t.key] && windowOpen(t, now, settings)
   );
   result.openTemplates = open.map((t) => t.key);
@@ -389,10 +398,12 @@ export async function runAutopilot({
     .where(
       and(
         ...realUserConditions(),
-        or(
-          gte(userProfiles.lastSeenAt, new Date(now.getTime() - 46 * DAY_MS)),
-          gte(userProfiles.createdAt, new Date(now.getTime() - 31 * DAY_MS))
-        )
+        mode === "new_members"
+          ? gte(userProfiles.createdAt, new Date(now.getTime() - NEW_MEMBER_MAX_DAYS * DAY_MS))
+          : or(
+              gte(userProfiles.lastSeenAt, new Date(now.getTime() - 46 * DAY_MS)),
+              gte(userProfiles.createdAt, new Date(now.getTime() - 31 * DAY_MS))
+            )
       )
     )
     // A different, fair slice every day when there are more students than one run can look at.
@@ -456,7 +467,7 @@ export async function runAutopilot({
         localDate: ist.date,
         title: job.plan.rendered.title,
         body: job.plan.rendered.body,
-        url: job.plan.template.url,
+        url: job.plan.url,
         content: job.plan.channel === "email" ? (emailContentOf(job.plan) as unknown as Record<string, unknown>) : null,
       })
       .onConflictDoNothing()
@@ -580,6 +591,7 @@ export async function drainNudgeQueue({
               template: { ...NUDGE_TEMPLATES[0], key: "custom", url, email: undefined },
               variant: "a",
               channel,
+              url,
               rendered: {
                 ...text,
                 email: content.email
@@ -605,7 +617,7 @@ export async function drainNudgeQueue({
         if (!plan.ok) return skip(r.id, plan.reason);
         await db
           .update(nudgeSends)
-          .set({ variant: plan.variant, title: plan.rendered.title, body: plan.rendered.body, url: plan.template.url })
+          .set({ variant: plan.variant, title: plan.rendered.title, body: plan.rendered.body, url: plan.url })
           .where(eq(nudgeSends.id, r.id));
         if (await deliverToRow(db, r.id, { row, stats: s, plan }, now)) result.sent++;
         else result.failed++;

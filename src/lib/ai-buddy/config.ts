@@ -33,9 +33,13 @@ export const LIMITS = {
   commentsPerDay: 20,
   /** Only a member's first N posts can get a comment. */
   firstPostsCount: 3,
-  /** A post waits this long (picked per post) with no comment before Loopy comments. */
-  commentDelayMinMinutes: 20,
-  commentDelayMaxMinutes: 40,
+  /**
+   * A post waits this long (picked per post) with no comment before Loopy
+   * comments. At least 45 min, so classmates pinged by the newcomer-help
+   * sweep (20+ min) get the first reply.
+   */
+  commentDelayMinMinutes: 45,
+  commentDelayMaxMinutes: 60,
   /** Posts older than this are never commented on (cron missed it, too late to be natural). */
   commentMaxAgeHours: 6,
   /** Welcome DMs go to members who finished onboarding in this window. */

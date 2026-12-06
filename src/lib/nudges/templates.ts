@@ -33,10 +33,14 @@ export const NUMERIC_VARS = [
   "new_members",
   "birthdays_today",
   "posts_week",
+  "lecture_num",
+  "replies",
+  "classmates_new",
+  "qa_answers",
 ] as const;
 export type NumericVar = (typeof NUMERIC_VARS)[number];
 
-export const TEXT_VARS = ["first_name", "college", "season"] as const;
+export const TEXT_VARS = ["first_name", "college", "season", "course", "qa_course"] as const;
 export type TextVar = (typeof TEXT_VARS)[number];
 
 export type NudgeVars = Partial<Record<NumericVar, number>> & Partial<Record<TextVar, string | null>>;
@@ -52,7 +56,8 @@ export type NudgeTrigger =
   | "birthday"
   | "ask"
   | "crush"
-  | "events";
+  | "events"
+  | "new_member";
 
 export type VariantId = "a" | "b" | "c";
 
@@ -92,6 +97,9 @@ export type NudgeCondition =
   | "not_verified"
   | "birthday_today"
   | "first_week"
+  | "day1"
+  | "day2"
+  | "new_member_week"
   | "none";
 
 export interface NudgeTemplate {
@@ -348,6 +356,105 @@ export const NUDGE_TEMPLATES: NudgeTemplate[] = [
     ],
   },
 
+  // ─── New members, days 1 and 2 ─────────────────────────────────────────
+  // Members 0 to 7 days old get these even while the main autopilot is off
+  // (see NEW_MEMBER_TEMPLATE_KEYS and settings.ts). Each needs a real count
+  // above 0; a member who is on the app right now (seen in the last 6 hours)
+  // is left alone.
+  {
+    key: "day1_replies",
+    name: "Day 1: someone replied",
+    trigger: "new_member",
+    description:
+      "Joined 6 hours to 7 days ago. Real people replied, mentioned them, or commented on their welcome post since their last visit.",
+    priority: 78,
+    url: "/notifications",
+    condition: "new_member_week",
+    missedYou: false,
+    window: [H(10), H(22)],
+    requires: ["replies"],
+    variants: [
+      { id: "a", title: "{{replies}} {{replies#reply#replies}} waiting for you 💬", body: "People answered you. Go say something back." },
+      { id: "b", title: "Someone said hi, {{first_name|friend}} 👋", body: "{{replies}} new {{replies#reply#replies}} since you left. Your move." },
+    ],
+    email: {
+      subject: "{{first_name|Hey}}, people replied to you",
+      preheader: "A few words are waiting on CampusLoop.",
+      heading: "You got replies",
+      body: "Hey {{first_name|there}},\n\n**{{replies}} {{replies#reply#replies}}** came in since your last visit: replies, mentions or hellos on your welcome post.\n\nA quick reply is how friendships start here.",
+      buttonLabel: "See replies",
+    },
+  },
+  {
+    key: "qa_answered",
+    name: "Course question answered",
+    trigger: "new_member",
+    description: "Joined in the last 7 days. Someone answered their course question since their last visit.",
+    priority: 76,
+    url: "/courses/my",
+    condition: "new_member_week",
+    missedYou: false,
+    window: [H(10), H(22)],
+    requires: ["qa_answers"],
+    variants: [
+      { id: "a", title: "Your question got {{qa_answers}} {{qa_answers#answer#answers}} ✍️", body: "Someone in {{qa_course}} answered you." },
+      { id: "b", title: "Doubt cleared? 🤓", body: "{{qa_answers}} new {{qa_answers#answer#answers}} on your {{qa_course}} question." },
+    ],
+    email: {
+      subject: "Your {{qa_course}} question has an answer",
+      preheader: "Someone took the time to reply.",
+      heading: "Your question was answered",
+      body: "Hey {{first_name|there}},\n\nYou asked a question in **{{qa_course}}**. It now has **{{qa_answers}} {{qa_answers#answer#answers}}**.",
+      buttonLabel: "Read the answer",
+    },
+  },
+  {
+    key: "day1_course_resume",
+    name: "Day 1: resume course",
+    trigger: "new_member",
+    description: "Joined 18 to 48 hours ago and has an unfinished course. Names the next lecture and opens it.",
+    priority: 56,
+    url: "/courses/my",
+    condition: "day1",
+    missedYou: false,
+    window: [H(10), H(22)],
+    requires: ["lecture_num"],
+    variants: [
+      { id: "a", title: "Lecture {{lecture_num}} of {{course}} is waiting", body: "Your spot is saved. One lecture, then chai ☕" },
+      { id: "b", title: "Next up: lecture {{lecture_num}} 🎓", body: "{{course}}, right where you left it." },
+    ],
+    email: {
+      subject: "Lecture {{lecture_num}} of {{course}} is waiting",
+      preheader: "Your place is saved.",
+      heading: "Ready for lecture {{lecture_num}}?",
+      body: "Hey {{first_name|there}},\n\nYou started **{{course}}**. Lecture {{lecture_num}} is next, and your place is saved.",
+      buttonLabel: "Resume the course",
+    },
+  },
+  {
+    key: "day2_classmates",
+    name: "Day 2: classmates joined",
+    trigger: "new_member",
+    description: "Joined 36 to 72 hours ago with a real college. Real members from the same college joined after them.",
+    priority: 46,
+    url: "/explore",
+    condition: "day2",
+    missedYou: false,
+    window: [H(12), H(21)],
+    requires: ["classmates_new"],
+    variants: [
+      { id: "a", title: "{{classmates_new}} more from {{college}} joined 👋", body: "All after you. Say hi first?" },
+      { id: "b", title: "Your batch is showing up", body: "{{classmates_new}} {{classmates_new#person#people}} from {{college}} joined since you did." },
+    ],
+    email: {
+      subject: "{{classmates_new}} more from {{college}} joined",
+      preheader: "They joined after you did.",
+      heading: "Your campus is filling up",
+      body: "Hey {{first_name|there}},\n\n**{{classmates_new}} {{classmates_new#person#people}}** from {{college}} joined CampusLoop since you did.\n\nSay hi before everyone else does.",
+      buttonLabel: "See who joined",
+    },
+  },
+
   // ─── Season ──────────────────────────────────────────────────────────
   {
     key: "season_almost_done",
@@ -555,6 +662,9 @@ export const NUDGE_TEMPLATES: NudgeTemplate[] = [
   },
 ];
 
+/** Templates the new-member autopilot may send (members 0 to 7 days old) while the main autopilot is off. */
+export const NEW_MEMBER_TEMPLATE_KEYS = ["day1_replies", "qa_answered", "day1_course_resume", "day2_classmates"] as const;
+
 export const TEMPLATE_BY_KEY: Record<string, NudgeTemplate> = Object.fromEntries(NUDGE_TEMPLATES.map((t) => [t.key, t]));
 
 const VAR_RE = /\{\{\s*([a-z_]+)\s*(?:\|\s*([^}]*?))?\s*\}\}/gi;
@@ -576,7 +686,13 @@ export function isNumericVar(name: string): name is NumericVar {
   return (NUMERIC_VARS as readonly string[]).includes(name);
 }
 
-const TEXT_FALLBACKS: Record<TextVar, string> = { first_name: "there", college: "your college", season: "this season" };
+const TEXT_FALLBACKS: Record<TextVar, string> = {
+  first_name: "there",
+  college: "your college",
+  season: "this season",
+  course: "your course",
+  qa_course: "your course",
+};
 
 function cleanText(value: string | null | undefined, max = 60): string {
   return (value ?? "")
@@ -637,4 +753,10 @@ export const SAMPLE_VARS: NudgeVars = {
   new_members: 11,
   birthdays_today: 3,
   posts_week: 64,
+  course: "CS50x",
+  qa_course: "CS50x",
+  lecture_num: 3,
+  replies: 2,
+  classmates_new: 4,
+  qa_answers: 1,
 };

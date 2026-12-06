@@ -87,9 +87,9 @@ describe("Streak Milestones & Progression Invariants", () => {
 });
 
 describe("Qualifying Actions Integrity", () => {
-  it("validates all 9 qualifying events have points bonuses and descriptions", () => {
+  it("validates all 10 qualifying events have points bonuses and descriptions", () => {
     const events = Object.values(STREAK_QUALIFYING_EVENTS);
-    expect(events.length).toBe(9);
+    expect(events.length).toBe(10);
 
     for (const ev of events) {
       expect(ev.pointsBonus).toBeGreaterThan(0);

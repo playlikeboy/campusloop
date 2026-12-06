@@ -39,8 +39,12 @@ export type NotificationType =
   | "GAMING_LOBBY_FULL"
   | "GAMING_MATCH_READY"
   | "TOURNAMENT_UPDATE"
+  /** Someone answered the recipient's course Q&A question. referenceId is the in-app path. */
+  | "COURSE_ANSWER"
   /** Streak and campus reminders from the engagement cron (src/lib/engagement/run.ts). */
   | "REMINDER"
+  /** "Help out a newcomer": a classmate's first post needs a reply (src/lib/newcomer-help). Actor is the newcomer. */
+  | "NEWCOMER_HELP"
   /** Stored twins of COMMENT, REPLY and MENTION for anonymous actions; see src/lib/notification-anonymity.ts. */
   | "ANON_COMMENT"
   | "ANON_REPLY"
@@ -217,7 +221,7 @@ export async function createNotification(input: CreateNotificationParams): Promi
     // Dispatch transactional email via Cloudflare Email Sending
     runInBackground(dispatchNotificationEmail(params), "notification email");
 
-    // Telegram DM alert for linked members (chat messages and crush matches only).
+    // Telegram DM alert for linked members (chats, crush matches, replies and mentions).
     const dmKind = params.silent ? null : dmKindForNotification(params.type);
     if (dmKind) sendTelegramDmAlert(params.userId, dmKind);
 

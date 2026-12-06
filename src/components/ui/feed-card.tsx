@@ -15,14 +15,16 @@ import { PostLikesModal } from "@/components/post/post-likes-modal";
 import { RedditGallery } from "@/components/reddit/reddit-gallery";
 import { RedditVideo } from "@/components/reddit/reddit-video";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import { RichText } from "@/components/ui/rich-text";
 import { startRouteProgress } from "@/components/ui/route-progress";
 import type { FeedPost } from "@/hooks/use-feed";
 import { trackShare, trackVote } from "@/lib/analytics/ga4";
-import { repostPost, voteOnPost } from "@/lib/api";
+import { apiRequest, repostPost, voteOnPost } from "@/lib/api";
 import { hasAttachedVideoContent } from "@/lib/embeds";
 import { haptics } from "@/lib/haptics";
 import { cleanPostHtml, removeDuplicateTitleFromBody } from "@/lib/html-sanitize";
+import { isWelcomePost, WELCOME_REPLY_TEXT } from "@/lib/newcomer-help/rules";
 import { sounds } from "@/lib/sounds";
 import { cn, getAvatarUrl, getCollegeShortName, initialOf } from "@/lib/utils";
 import { PollCard } from "./poll-card";
@@ -61,6 +63,30 @@ export function FeedCard({ post, currentUserId, disableNavigation, confession = 
   const [showDoubleTapHeart, setShowDoubleTapHeart] = useState(false);
   const [showLikesModal, setShowLikesModal] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
+  // One-tap "Say hi" on @campusloop's #NewOnCampusLoop welcome posts.
+  const showSayHi = !confession && isWelcomePost(post);
+  const [saidHi, setSaidHi] = useState(false);
+  const [sayingHi, setSayingHi] = useState(false);
+
+  async function handleSayHi(e: React.MouseEvent) {
+    e.stopPropagation();
+    if (!currentUserId) {
+      router.push("/sign-in");
+      return;
+    }
+    setSayingHi(true);
+    try {
+      await apiRequest(`/api/posts/${post.id}/comments`, "POST", { body: WELCOME_REPLY_TEXT });
+      setSaidHi(true);
+      setCommentsCount((count) => (count ?? 0) + 1);
+      haptics.success();
+      setShowCommentsModal(true);
+    } catch (error) {
+      toast.error(error instanceof Error && error.message ? error.message : "Couldn't post. Try again.");
+    } finally {
+      setSayingHi(false);
+    }
+  }
 
   const isBotPost = Boolean(
     post.pseudonym && (post.pseudonym.startsWith("🤖") || post.pseudonym.toLowerCase().includes("bot"))
@@ -472,6 +498,11 @@ export function FeedCard({ post, currentUserId, disableNavigation, confession = 
 
         {/* Body sits under the name column on wider screens (avatar 40px + 12px gap). */}
         <div className={cn("w-full min-w-0", !confession && "sm:pl-13")}>
+          {post.isSeeded && (
+            <span className="mb-1 inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-fg-muted">
+              Starter post
+            </span>
+          )}
         {/* 2. CONTENT BODY */}
         <div className="w-full min-w-0 space-y-1.5 pt-1.5 pb-0.5">
           {post.title && (
@@ -557,6 +588,14 @@ export function FeedCard({ post, currentUserId, disableNavigation, confession = 
                 +{extractedHashtags.length - 4}
               </span>
             )}
+          </div>
+        )}
+
+        {showSayHi && !saidHi && (
+          <div className="pt-1 pb-1.5" data-no-nav>
+            <Button size="sm" variant="outline" onClick={(e) => void handleSayHi(e)} loading={sayingHi}>
+              Say hi 👋
+            </Button>
           </div>
         )}
 

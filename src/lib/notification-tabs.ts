@@ -9,7 +9,7 @@
  */
 const TAB_TYPES: Record<string, string[]> = {
   mentions: ["MENTION", "ANON_MENTION"],
-  replies: ["COMMENT", "ANON_COMMENT", "ARTICLE_COMMENT", "REPLY", "ANON_REPLY", "STORY_REPLY"],
+  replies: ["COMMENT", "ANON_COMMENT", "ARTICLE_COMMENT", "REPLY", "ANON_REPLY", "STORY_REPLY", "COURSE_ANSWER"],
   reactions: ["LIKE", "REPOST", "ANON_REPOST", "STORY_LIKE"],
   crushes: ["CRUSH_ALERT", "MATCH"],
   messages: ["MESSAGE"],

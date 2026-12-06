@@ -76,6 +76,7 @@ export default async function AdminNudgesPage() {
       <NudgesClient
         settings={{
           autopilot: settings.autopilot,
+          newMemberAutopilot: settings.newMemberAutopilot,
           pushDailyCap: settings.pushDailyCap,
           emailDailyCap: settings.emailDailyCap,
           quietStart: formatClock(settings.quietStart),

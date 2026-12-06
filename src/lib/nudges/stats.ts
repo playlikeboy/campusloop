@@ -4,6 +4,7 @@ import { and, eq, gte, inArray, isNull, lt, or, type SQL, sql } from "drizzle-or
 import type { getDb } from "@/db";
 import {
   askMessages,
+  comments,
   devicePushTokens,
   emailUnsubscribes,
   engagementPrefs,
@@ -80,6 +81,7 @@ export function realUserConditions(): SQL[] {
   return [
     eq(userProfiles.status, "ACTIVE"),
     eq(userProfiles.isSeeded, false),
+    eq(userProfiles.isAi, false),
     sql`coalesce(lower(${userProfiles.email}), '') <> ${DEMO_CREDENTIALS.email.toLowerCase()}`,
     sql`${userProfiles.username} <> ${DEMO_CREDENTIALS.username}`,
   ];
@@ -137,6 +139,11 @@ export interface Needs {
   streak: boolean;
   season: boolean;
   posted: boolean;
+  /** New-member templates (members up to 7 days old). */
+  courseResume: boolean;
+  replies: boolean;
+  classmates: boolean;
+  qaAnswers: boolean;
 }
 
 export function needsFor(templates: NudgeTemplate[]): Needs {
@@ -152,7 +159,26 @@ export function needsFor(templates: NudgeTemplate[]): Needs {
     streak: any("streak_at_risk", "streak_big"),
     season: any("season_almost_done", "season_last_days"),
     posted: any("first_week"),
+    courseResume: any("day1_course_resume"),
+    replies: any("day1_replies"),
+    classmates: any("day2_classmates"),
+    qaAnswers: any("qa_answered"),
   };
+}
+
+/** The official account's posts and mentions (welcome posts) are not people replying. */
+const OFFICIAL_USERNAME = "campusloop";
+
+/** Course titles go into push and email copy: drop markdown and control characters, keep it short. */
+export function cleanCourseTitle(title: string | null | undefined): string | null {
+  const value = (title ?? "")
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: stripping control characters is the point
+    .replace(/[\u0000-\u001f\u007f]+/g, " ")
+    .replace(/[[\]()*_`#<>|~]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!value) return null;
+  return value.length > 48 ? `${value.slice(0, 47).trimEnd()}…` : value;
 }
 
 /** A display name that looks like a handle ("Tr31842") is not used as a first name; the copy falls back instead. */
@@ -194,6 +220,10 @@ export async function loadNudgeStats(db: Db, rows: CandidateRow[], opts: LoadOpt
   const counts = new Map<string, Record<string, number>>();
   const hours = new Map<string, number[]>();
   const streakLen = new Map<string, number>();
+  const texts = new Map<string, Record<string, string>>();
+  const urls = new Map<string, Record<string, string>>();
+  const setText = (id: string, key: string, value: string) => texts.set(id, { ...(texts.get(id) ?? {}), [key]: value });
+  const setUrl = (id: string, key: string, value: string) => urls.set(id, { ...(urls.get(id) ?? {}), [key]: value });
   const posted = new Set<string>();
   const bump = (id: string, key: string, n: number) => {
     const c = counts.get(id) ?? {};
@@ -438,6 +468,127 @@ export async function loadNudgeStats(db: Db, rows: CandidateRow[], opts: LoadOpt
       }
     }
 
+    // ── New members (up to 7 days old) ──
+    const ageOf = (r: CandidateRow) => (now.getTime() - r.createdAt.getTime()) / 3_600_000;
+    const partRows = rows.filter((r) => part.includes(r.id));
+
+    // The next unfinished lecture of their most recently touched unfinished course.
+    const resumeIds = needs.courseResume ? partRows.filter((r) => ageOf(r) >= 18 && ageOf(r) < 48).map((r) => r.id) : [];
+    if (resumeIds.length > 0) {
+      const res = await safe("course resume", [] as Record<string, unknown>[], async () =>
+        rowsOf(
+          await db.execute(sql`
+            select distinct on (e.profile_id) e.profile_id, c.title, c.slug, nx.id as lecture_id, nx.num
+            from course_enrollments e
+            join courses c on c.id = e.course_id and c.status = 'PUBLISHED'
+            cross join lateral (
+              select x.id, x.num from (
+                select l.id, row_number() over (order by s.position, l.position, l.id)::int as num,
+                  exists (select 1 from course_lecture_progress lp
+                          where lp.lecture_id = l.id and lp.profile_id = e.profile_id and lp.completed) as done
+                from course_lectures l join course_sections s on s.id = l.section_id
+                where l.course_id = e.course_id
+              ) x where not x.done order by x.num limit 1
+            ) nx
+            where e.profile_id in ${idList(resumeIds)} and e.completed_at is null
+            order by e.profile_id, e.updated_at desc
+          `)
+        )
+      );
+      for (const r of res) {
+        const id = String(r.profile_id);
+        const title = cleanCourseTitle(r.title as string | null);
+        const num = Number(r.num) || 0;
+        if (!title || num < 1 || !r.slug || !r.lecture_id) continue;
+        bump(id, "lecture_num", num);
+        setText(id, "course", title);
+        setUrl(id, "day1_course_resume", `/learn/${encodeURIComponent(String(r.slug))}/${encodeURIComponent(String(r.lecture_id))}`);
+      }
+    }
+
+    const weekIds = partRows.filter((r) => ageOf(r) >= 6 && ageOf(r) < 7 * 24).map((r) => r.id);
+
+    // Replies, comments and mentions from real people since their last visit, plus
+    // comments on their @campusloop welcome post (those notify the post's author,
+    // not them). A welcome-post comment that mentions them is counted once.
+    if (needs.replies && weekIds.length > 0) {
+      const res = await safe("new member replies", [] as Record<string, unknown>[], async () =>
+        rowsOf(
+          await db.execute(sql`
+            select u.id,
+              (select count(*)::int from ${notifications} n
+                 join ${userProfiles} a on a.id = n.actor_id
+                 where n.user_id = u.id and n.type in ('REPLY', 'COMMENT', 'MENTION')
+                   and n.created_at > coalesce(u.last_seen_at, u.created_at)
+                   and n.actor_id <> u.id and not a.is_seeded and not a.is_ai and a.username <> ${OFFICIAL_USERNAME})
+              +
+              (select count(*)::int from welcome_dms w
+                 join ${comments} cm on cm.post_id = w.message_id and cm.status = 'PUBLISHED'
+                 join ${userProfiles} a on a.id = cm.author_id
+                 where w.user_id = u.id and w.sender = 'welcome_post'
+                   and cm.created_at > coalesce(u.last_seen_at, u.created_at)
+                   and cm.author_id <> u.id and not a.is_seeded and not a.is_ai and a.username <> ${OFFICIAL_USERNAME}
+                   and position(lower('@' || u.username) in lower(cm.body)) = 0) as n
+            from ${userProfiles} u
+            where u.id in ${idList(weekIds)}
+          `)
+        )
+      );
+      for (const r of res) bump(String(r.id), "replies", Number(r.n) || 0);
+    }
+
+    // Answers from real people to their course questions since their last visit.
+    if (needs.qaAnswers && weekIds.length > 0) {
+      const res = await safe("qa answers", [] as Record<string, unknown>[], async () =>
+        rowsOf(
+          await db.execute(sql`
+            select q.profile_id, count(a.id)::int as n,
+              (array_agg(c.title order by a.created_at desc))[1] as title,
+              (array_agg(c.slug order by a.created_at desc))[1] as slug
+            from course_answers a
+            join course_questions q on q.id = a.question_id
+            join courses c on c.id = q.course_id
+            join ${userProfiles} u on u.id = q.profile_id
+            join ${userProfiles} ans on ans.id = a.profile_id
+            where q.profile_id in ${idList(weekIds)}
+              and a.profile_id <> q.profile_id and not ans.is_seeded and not ans.is_ai
+              and a.created_at > coalesce(u.last_seen_at, u.created_at)
+            group by q.profile_id
+          `)
+        )
+      );
+      for (const r of res) {
+        const id = String(r.profile_id);
+        bump(id, "qa_answers", Number(r.n) || 0);
+        const title = cleanCourseTitle(r.title as string | null);
+        if (title) setText(id, "qa_course", title);
+        if (r.slug) setUrl(id, "qa_answered", `/learn/${encodeURIComponent(String(r.slug))}`);
+      }
+    }
+
+    // Real members at the same (real) college who joined after them.
+    const day2Ids = needs.classmates
+      ? partRows
+          .filter((r) => ageOf(r) >= 36 && ageOf(r) < 72)
+          .filter((r) => !needsCollegePrompt({ institutionId: r.institutionId, institution: { slug: r.institutionSlug } }))
+          .map((r) => r.id)
+      : [];
+    if (day2Ids.length > 0) {
+      const res = await safe("classmates joined", [] as Record<string, unknown>[], async () =>
+        rowsOf(
+          await db.execute(sql`
+            select u.id, count(m.id)::int as n
+            from ${userProfiles} u
+            join ${userProfiles} m on m.institution_id = u.institution_id and m.id <> u.id and m.created_at > u.created_at
+              and m.status = 'ACTIVE' and not m.is_seeded and not m.is_ai
+            where u.id in ${idList(day2Ids)}
+            group by u.id
+          `)
+        )
+      );
+      for (const r of res) bump(String(r.id), "classmates_new", Number(r.n) || 0);
+    }
+
     if (needs.posted) {
       const res = await safe("has posted", [] as { id: string | null }[], () =>
         db.selectDistinct({ id: posts.authorId }).from(posts).where(inArray(posts.authorId, part))
@@ -583,7 +734,14 @@ export async function loadNudgeStats(db: Db, rows: CandidateRow[], opts: LoadOpt
         birthdays_today: notPicked
           ? 0
           : Math.max(0, (inst.birthdays_today ?? 0) - (birthdayToday && !r.isDobPrivate ? 1 : 0)),
+        lecture_num: c.lecture_num ?? 0,
+        replies: c.replies ?? 0,
+        qa_answers: c.qa_answers ?? 0,
+        classmates_new: notPicked ? 0 : (c.classmates_new ?? 0),
+        course: texts.get(r.id)?.course ?? null,
+        qa_course: texts.get(r.id)?.qa_course ?? null,
       },
+      urls: urls.get(r.id),
       lastSeenAt: r.lastSeenAt,
       createdAt: r.createdAt,
       onboardingCompleted: r.onboardingCompleted,

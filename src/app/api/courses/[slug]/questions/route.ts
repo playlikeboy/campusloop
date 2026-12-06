@@ -2,7 +2,10 @@ import { desc, eq, inArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { courseAnswers, courseQuestions, userProfiles } from "@/db/schema";
+import { runInBackground } from "@/lib/background";
+import { courseAnswerNotification } from "@/lib/courses/learn-social";
 import { findPublishedCourse, requireProfile } from "@/lib/courses/server";
+import { createNotification } from "@/lib/notifications";
 import { requireCapability } from "@/lib/trust-server";
 
 export const dynamic = "force-dynamic";
@@ -50,6 +53,9 @@ export async function POST(req: Request, { params }: Ctx) {
     if (!q || q.courseId !== course.id) return NextResponse.json({ error: "Question not found" }, { status: 404 });
     if (!text) return NextResponse.json({ error: "Write an answer first" }, { status: 400 });
     await db.insert(courseAnswers).values({ questionId: q.id, profileId: auth.profile.id, body: text });
+    // Tell the asker. createNotification skips blocks, mutes and switched-off channels.
+    const notice = courseAnswerNotification({ question: q, answererId: auth.profile.id, courseSlug: course.slug, answerText: text });
+    if (notice) runInBackground(createNotification(notice), "course answer notification");
     return NextResponse.json({ ok: true }, { status: 201 });
   }
   const title = (b?.title ?? "").trim().slice(0, 200);

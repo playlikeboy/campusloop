@@ -1,11 +1,12 @@
 import { communityPostVisibleSql } from "@/lib/post-visibility";
 import { notAiAuthor } from "@/lib/ai-buddy/sql";
-import { eq, inArray, isNull, lt, ne, or, type SQL, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, lt, ne, or, type SQL, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { posts, userProfiles } from "@/db/schema";
 import { formatApiFeedPosts, normalizeApiFeedSort, resolveFeedPage } from "@/lib/feed";
-import { getShowSeededPosts } from "@/lib/platform-config";
+import { getSeededMixConfig, getShowSeededPosts } from "@/lib/platform-config";
+import { interleaveSeeded, seededPageSplit } from "@/lib/seeded-mix";
 import { getRankingVariant } from "@/lib/recommendations/experiments";
 import { EMPTY_AFFINITY, getViewerAffinity } from "@/lib/recommendations/viewer-affinity";
 import { IsolateCache } from "@/lib/isolate-cache";
@@ -37,6 +38,34 @@ const ANON_EDGE_TTL_SECONDS = 30;
 // colos and the Cache API is per-colo, so it almost never hit.
 const anonMemo = new IsolateCache<string>(ANON_EDGE_TTL_SECONDS * 1000, 200);
 
+/** Real posts per campus in the last 7 days, for the seeded switch-off. */
+const campusRealPosts = new IsolateCache<number>(10 * 60_000, 500);
+
+/**
+ * Real posts at one campus in the last 7 days: published, not seeded, not by an
+ * AI persona and not the @campusloop welcome posts.
+ */
+async function realPostsThisWeek(institutionId: string): Promise<number> {
+  const hit = campusRealPosts.get(institutionId);
+  if (hit !== undefined) return hit;
+  const [row] = await getDb()
+    .select({ n: sql<number>`count(*)::int` })
+    .from(posts)
+    .where(
+      and(
+        eq(posts.institutionId, institutionId),
+        eq(posts.status, "PUBLISHED"),
+        eq(posts.isSeeded, false),
+        gte(posts.createdAt, new Date(Date.now() - 7 * 86_400_000)),
+        notAiAuthor(posts.authorId),
+        sql`not exists (select 1 from user_profiles o where o.id = ${posts.authorId} and o.username = 'campusloop')`
+      )
+    );
+  const n = Number(row?.n ?? 0);
+  campusRealPosts.set(institutionId, n);
+  return n;
+}
+
 export async function GET(req: Request) {
   const started = performance.now();
   const marks: string[] = [];
@@ -45,6 +74,7 @@ export async function GET(req: Request) {
   try {
     // Independent of the viewer: start it alongside auth.
     const showSeededPromise = getShowSeededPosts();
+    const seededMixPromise = getSeededMixConfig();
 
     let user = null;
     const tAuth = performance.now();
@@ -136,11 +166,21 @@ export async function GET(req: Request) {
     }
 
     const tCtx = performance.now();
-    const [isViewer, showSeeded, affinity] = await Promise.all([
+    const [isViewer, showSeededGlobal, affinity, seededMix] = await Promise.all([
       institutionId ? isViewerProfile({ institutionId }) : Promise.resolve(false),
       showSeededPromise,
       getViewerAffinity(profileId),
+      seededMixPromise,
     ]);
+    // A campus with enough real posts this week sees no seeded posts at all.
+    let showSeeded = showSeededGlobal && seededMix.ratio > 0;
+    if (showSeeded && institutionId && !isViewer && seededMix.offThreshold > 0) {
+      const realCount = await realPostsThisWeek(institutionId).catch(() => 0);
+      if (realCount >= seededMix.offThreshold) {
+        showSeeded = false;
+        marks.push("seeded;desc=campus-off");
+      }
+    }
     mark("context", tCtx);
     // Private and unlisted community posts only reach members (anonymous viewers get public ones only).
     const conditions: SQL[] = [eq(posts.status, "PUBLISHED"), communityPostVisibleSql(profileId)];
@@ -153,9 +193,6 @@ export async function GET(req: Request) {
           sql`, `
         )}))`
       );
-    }
-    if (!showSeeded) {
-      conditions.push(eq(posts.isSeeded, false));
     }
 
     // CampusLoop AI personas' posts: hidden when the member turned them off in
@@ -271,6 +308,7 @@ export async function GET(req: Request) {
 
     const authorId = searchParams.get("authorId");
     const authorUsername = searchParams.get("authorUsername");
+    const authorFeed = Boolean(authorId || authorUsername);
 
     // A person's posts never include confessions, named or not: listing them
     // under a profile would tie the confession to that person.
@@ -287,6 +325,15 @@ export async function GET(req: Request) {
         conditions.push(eq(posts.isAnonymous, false));
         conditions.push(ne(posts.type, "CONFESSION"));
       }
+    }
+
+    // Seeded posts: a person's own posts list is left alone. Everywhere else
+    // they never appear in Latest, and in ranked sorts they are capped to the
+    // configured share of each page (see src/lib/seeded-mix.ts).
+    const seededAllowed = showSeeded || (authorFeed && showSeededGlobal);
+    const mixSeeded = showSeeded && !authorFeed && sort !== "latest";
+    if (!seededAllowed || (!authorFeed && sort === "latest")) {
+      conditions.push(eq(posts.isSeeded, false));
     }
 
     const variant = getRankingVariant(profileId);
@@ -310,21 +357,59 @@ export async function GET(req: Request) {
     // chronological feed rather than an empty timeline.
     const tRank = performance.now();
     // A ranked sort gets a time budget; past it, the chronological query answers instead.
-    const ranked =
-      sort === "latest"
-        ? resolveFeedPage({ ...pageOptions, sort })
-        : Promise.race([
-            resolveFeedPage({ ...pageOptions, sort }),
-            new Promise<never>((_, reject) =>
-              setTimeout(() => reject(new Error(`ranked feed exceeded ${RANKED_BUDGET_MS}ms`)), RANKED_BUDGET_MS)
-            ),
-          ]);
-    const rawFeed = await ranked.catch((error) => {
-      if (sort === "latest") throw error;
-      console.error(`Ranked feed (${sort}) failed, falling back to latest:`, error);
-      marks.push("fallback;desc=latest");
-      return resolveFeedPage({ ...pageOptions, sort: "latest" });
-    });
+    const rankPage = (options: typeof pageOptions) => {
+      const ranked =
+        sort === "latest"
+          ? resolveFeedPage({ ...options, sort })
+          : Promise.race([
+              resolveFeedPage({ ...options, sort }),
+              new Promise<never>((_, reject) =>
+                setTimeout(() => reject(new Error(`ranked feed exceeded ${RANKED_BUDGET_MS}ms`)), RANKED_BUDGET_MS)
+              ),
+            ]);
+      return ranked.catch((error) => {
+        if (sort === "latest") throw error;
+        console.error(`Ranked feed (${sort}) failed, falling back to latest:`, error);
+        marks.push("fallback;desc=latest");
+        return resolveFeedPage({ ...options, sort: "latest" });
+      });
+    };
+    let rawFeed: Awaited<ReturnType<typeof resolveFeedPage>>;
+    const split = seededPageSplit(limit, seededMix.ratio);
+    if (mixSeeded && split.seeded > 0) {
+      // Real posts fill the page; seeded posts get their own capped slice.
+      // When a seeded slot goes unused the page takes one more real post, so a
+      // page is only short when real posts run out (the client dedupes by id).
+      const [realPage, seededPage] = await Promise.all([
+        rankPage({ ...pageOptions, conditions: [...conditions, eq(posts.isSeeded, false)], limit, offset: (page - 1) * split.real }),
+        rankPage({
+          ...pageOptions,
+          conditions: [...conditions, eq(posts.isSeeded, true)],
+          limit: split.seeded,
+          offset: (page - 1) * split.seeded,
+        }),
+      ]);
+      if (realPage.length === 0) {
+        // Real posts have run out: keep the feed going with starter posts
+        // (labelled in the card) instead of ending it.
+        rawFeed = await rankPage({
+          ...pageOptions,
+          conditions: [...conditions, eq(posts.isSeeded, true)],
+          limit,
+          offset: (page - 1) * limit,
+        });
+      } else {
+        rawFeed = interleaveSeeded(realPage, seededPage, { ratio: seededMix.ratio, limit });
+        if (realPage.length < split.real) {
+          // Last page of real posts: the unused seeded slice tops it up.
+          const used = new Set(rawFeed.map((p) => p.id));
+          rawFeed = [...rawFeed, ...seededPage.filter((p) => !used.has(p.id))].slice(0, limit);
+        }
+      }
+      marks.push(`seeded;desc=${rawFeed.filter((p) => p.isSeeded).length}`);
+    } else {
+      rawFeed = await rankPage(mixSeeded ? { ...pageOptions, conditions: [...conditions, eq(posts.isSeeded, false)] } : pageOptions);
+    }
     mark("rank", tRank);
     const tFormat = performance.now();
     const feed = await formatApiFeedPosts(rawFeed, profileId);

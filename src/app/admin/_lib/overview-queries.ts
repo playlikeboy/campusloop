@@ -1,6 +1,12 @@
 import "server-only";
 
 import { type SQL, sql } from "drizzle-orm";
+import {
+  ACTIVATION_WINDOW_DAYS,
+  type ActivationFunnel,
+  activationFunnelSql,
+  buildActivationFunnel,
+} from "@/lib/admin/activation";
 import { IsolateCache } from "@/lib/isolate-cache";
 import {
   averageRetention,
@@ -345,6 +351,14 @@ async function getFunnelData(db: Db, scope: OverviewScope): Promise<FunnelData> 
   };
 }
 
+/* ───────────────────────── New-member activation ───────────────────────── */
+
+/** Fixed 30-day cohort split by course arrival and placeholder college (see src/lib/admin/activation.ts). */
+async function getActivation(db: Db, scope: OverviewScope): Promise<ActivationFunnel> {
+  const rows = rowsOf(await db.execute(activationFunnelSql({ windowDays: ACTIVATION_WINDOW_DAYS, college: scope.college })));
+  return buildActivationFunnel(rows, ACTIVATION_WINDOW_DAYS);
+}
+
 /* ───────────────────────── Retention ───────────────────────── */
 
 export const RETENTION_WEEKS = 6;
@@ -529,6 +543,7 @@ export type Overview = {
   kpis: Kpi[];
   series: SeriesRow[];
   funnel: FunnelData;
+  activation: ActivationFunnel;
   retention: RetentionData;
   colleges: { byMembers: CollegeRank[]; byActivity: CollegeRank[] };
   acquisition: Acquisition;
@@ -607,11 +622,12 @@ export async function getOverview(db: Db, scope: OverviewScope, { fresh = false 
   }
   const failed: string[] = [];
   const timings: Record<string, number> = {};
-  const [members, series, active, funnel, retention, colleges, acquisition, attention] = await Promise.all([
+  const [members, series, active, funnel, activation, retention, colleges, acquisition, attention] = await Promise.all([
     timed("members", failed, timings, EMPTY_MEMBERS, () => getMemberStats(db, scope)),
     timed("series", failed, timings, { rows: [], prev: { signups: 0, active: 0, posts: 0, confessions: 0, comments: 0, messages: 0 } }, () => getSeries(db, scope)),
     timed("active", failed, timings, { cur: 0, prev: 0 }, () => getActiveTotals(db, scope)),
     timed("funnel", failed, timings, { windowDays: 30, steps: [] }, () => getFunnelData(db, scope)),
+    timed("activation", failed, timings, buildActivationFunnel([]), () => getActivation(db, scope)),
     timed("retention", failed, timings, { rows: [], average: [] }, () => getRetention(db, scope)),
     timed("colleges", failed, timings, { byMembers: [], byActivity: [] }, () => getCollegeRanks(db, scope)),
     timed("acquisition", failed, timings, { sources: [], clicks: 0, invitedSignups: 0, directSignups: 0 }, () => getAcquisition(db, scope)),
@@ -622,6 +638,7 @@ export async function getOverview(db: Db, scope: OverviewScope, { fresh = false 
     kpis: buildKpis(members, series.rows, series.prev, active, scope.period),
     series: series.rows,
     funnel,
+    activation,
     retention,
     colleges,
     acquisition,

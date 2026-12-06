@@ -284,12 +284,14 @@ export function nudgeMessage(): OutgoingMessage {
 }
 
 /** Private DM alert. Never includes message text. */
-export function dmAlertMessage(kind: "message" | "match" | "ask" | "invite"): OutgoingMessage {
+export function dmAlertMessage(kind: "message" | "match" | "ask" | "invite" | "reply" | "mention"): OutgoingMessage {
   const map = {
     message: { text: "💬 New message on CampusLoop", path: "/chat", button: "Open chats" },
     match: { text: "💘 You have a Secret Crush match on CampusLoop", path: "/crush", button: "See your match" },
     ask: { text: "📩 New anonymous message on your Ask link", path: "/ask", button: "Read it" },
     invite: { text: "🤝 A friend joined CampusLoop with your invite. Loop Points added.", path: "/invites", button: "See invites" },
+    reply: { text: "↩️ Someone replied to you on CampusLoop", path: "/notifications", button: "See the reply" },
+    mention: { text: "📣 Someone mentioned you on CampusLoop", path: "/notifications", button: "See it" },
   }[kind];
   return {
     text: map.text,

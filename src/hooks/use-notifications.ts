@@ -54,7 +54,9 @@ export interface NotificationItem {
     | "GAMING_LOBBY_FULL"
     | "GAMING_MATCH_READY"
     | "TOURNAMENT_UPDATE"
-    | "REMINDER";
+    | "COURSE_ANSWER"
+    | "REMINDER"
+    | "NEWCOMER_HELP";
   actorId: string;
   referenceId: string | null;
   previewText: string | null;

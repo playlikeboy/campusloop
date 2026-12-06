@@ -21,6 +21,7 @@ import { recordStreakActivity } from "@/lib/streaks/streak-service";
 import { getCachedAuthUser } from "@/lib/server-cache";
 import { bumpPostStat } from "@/lib/recommendations/engagement-stats";
 import { MAX_COMMENT_CHARS } from "@/constants/feed";
+import { rewardFirstNewcomerReply } from "@/lib/newcomer-help/sweep";
 import { viewerCanReadPost } from "@/lib/post-visibility";
 import { requireCapability } from "@/lib/trust-server";
 import { isBlockedEitherWay } from "@/lib/blocks";
@@ -431,6 +432,18 @@ export async function POST(req: Request, { params }: RouteParams) {
     } catch (err) {
       console.warn("Points update warning:", err);
     }
+
+    // First human reply on a newcomer's first post earns Loop Points (3 a day). Never throws.
+    runInBackground(
+      rewardFirstNewcomerReply({
+        postId: id,
+        commentId: newComment.id,
+        commenter: profile,
+        commentIsAnonymous: anonymous,
+        commentStatus: String(newComment.status),
+      }),
+      "newcomer reply reward"
+    );
 
     // Keep student streak alive for participating in discussions
     runInBackground(

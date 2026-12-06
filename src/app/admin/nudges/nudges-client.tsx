@@ -27,11 +27,13 @@ import {
   sendManualNudge,
   sendNudgeTestToMe,
   setNudgeAutopilot,
+  setNudgeNewMemberAutopilot,
   setNudgeTemplateEnabled,
 } from "./actions";
 
 export interface NudgeSettingsView {
   autopilot: boolean;
+  newMemberAutopilot: boolean;
   pushDailyCap: number;
   emailDailyCap: number;
   quietStart: string;
@@ -67,6 +69,7 @@ const TRIGGER_LABEL: Record<NudgeTrigger, string> = {
   ask: "Ask",
   crush: "Crush",
   events: "Events",
+  new_member: "New member",
 };
 
 const pct = (n: number | null | undefined) => (n === null || n === undefined ? "–" : `${(n * 100).toFixed(1)}%`);
@@ -128,6 +131,7 @@ type PreviewResult = Extract<Awaited<ReturnType<typeof previewAutopilotRun>>, { 
 function AutopilotCard({ settings, lastRun, disabled }: { settings: NudgeSettingsView; lastRun: string | null; disabled: boolean }) {
   const router = useRouter();
   const [on, setOn] = useState(settings.autopilot);
+  const [newOn, setNewOn] = useState(settings.newMemberAutopilot);
   const [toggling, setToggling] = useState(false);
   const [form, setForm] = useState({
     pushDailyCap: String(settings.pushDailyCap),
@@ -150,6 +154,19 @@ function AutopilotCard({ settings, lastRun, disabled }: { settings: NudgeSetting
     }
     setOn(next);
     toast.success(next ? "Autopilot is on. It runs every hour." : "Autopilot is off. Nothing will be sent automatically.");
+    router.refresh();
+  }
+
+  async function toggleNewMembers(next: boolean) {
+    setToggling(true);
+    const res = await setNudgeNewMemberAutopilot(next);
+    setToggling(false);
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    setNewOn(next);
+    toast.success(next ? "New-member nudges are on." : "New-member nudges are off.");
     router.refresh();
   }
 
@@ -197,6 +214,25 @@ function AutopilotCard({ settings, lastRun, disabled }: { settings: NudgeSetting
           checked={on}
           disabled={toggling || disabled}
           onCheckedChange={(v: boolean) => toggle(v)}
+        />
+      </div>
+
+      <div className="flex items-center justify-between gap-4 rounded-md bg-surface-muted p-3">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-fg">New members (first 7 days)</p>
+          <p className="text-xs text-fg-muted">
+            {on
+              ? "The autopilot above already covers them."
+              : newOn
+                ? "On: day 1 and day 2 nudges go out even with the autopilot off."
+                : "Off: new members get no automatic nudges."}
+          </p>
+        </div>
+        <Switch
+          aria-label="New-member nudges"
+          checked={newOn}
+          disabled={toggling || disabled}
+          onCheckedChange={(v: boolean) => toggleNewMembers(v)}
         />
       </div>
 

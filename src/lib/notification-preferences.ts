@@ -46,6 +46,7 @@ export function isMuteChannel(value: unknown): value is MuteChannel {
 export function channelForType(type: string): NotificationChannel | null {
   switch (baseNotificationType(type)) {
     case "NEW_POST":
+    case "NEWCOMER_HELP":
       return "POST";
     case "MESSAGE":
       return "MESSAGE";
@@ -54,6 +55,7 @@ export function channelForType(type: string): NotificationChannel | null {
     case "COMMENT":
     case "ARTICLE_COMMENT":
     case "REPLY":
+    case "COURSE_ANSWER":
       return "COMMENT";
     case "MENTION":
       return "MENTION";

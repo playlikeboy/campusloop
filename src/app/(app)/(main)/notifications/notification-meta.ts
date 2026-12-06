@@ -4,10 +4,12 @@ import {
   Bell,
   CalendarClock,
   Gamepad2,
+  HandHeart,
   Heart,
   type LucideIcon,
   Megaphone,
   MessageCircle,
+  MessageCircleQuestion,
   Repeat2,
   Send,
   Sparkles,
@@ -100,6 +102,13 @@ export function getNotificationMeta(n: NotificationItem): NotificationMeta {
         text: "posted something new",
         href: ref(n, "/post/", "/feeds"),
       };
+    case "NEWCOMER_HELP":
+      return {
+        Icon: HandHeart,
+        tone: "brand",
+        text: "Help out a newcomer",
+        href: ref(n, "/post/", "/feeds"),
+      };
     case "EVENT_REGISTRATION":
       return {
         Icon: Ticket,
@@ -134,6 +143,13 @@ export function getNotificationMeta(n: NotificationItem): NotificationMeta {
         tone: "brand",
         text: "Your request to join a community was approved",
         href: ref(n, "/communities/", "/communities"),
+      };
+    case "COURSE_ANSWER":
+      return {
+        Icon: MessageCircleQuestion,
+        tone: "brand",
+        text: "answered your question",
+        href: n.referenceId?.startsWith("/") ? n.referenceId : "/courses",
       };
     case "GAMING_LOBBY_JOIN":
       return {
@@ -172,6 +188,7 @@ export function getNotificationMeta(n: NotificationItem): NotificationMeta {
 export const SYSTEM_TYPES = new Set([
   "CRUSH_ALERT",
   "REMINDER",
+  "NEWCOMER_HELP",
   "MILESTONE",
   "EVENT_REGISTRATION",
   "EVENT_REMINDER",

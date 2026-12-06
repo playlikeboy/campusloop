@@ -29,6 +29,8 @@ export function buildTitle(rawType: string, rawActorName: string): string {
       return "You're registered";
     case "REMINDER":
       return "CampusLoop";
+    case "NEWCOMER_HELP":
+      return "Help out a newcomer";
     default:
       return `${actorName} on CampusLoop`;
   }
@@ -65,6 +67,8 @@ export function defaultBody(rawType: string, rawActorName: string): string {
       return "Sent you a message";
     case "NEW_POST":
       return `${actorName} shared something new on your campus`;
+    case "NEWCOMER_HELP":
+      return `${actorName} is new here. Say hi on their post`;
     case "EVENT_REGISTRATION":
       return "Your spot is confirmed — see you there";
     case "EVENT_REMINDER":
@@ -75,6 +79,8 @@ export function defaultBody(rawType: string, rawActorName: string): string {
       return "Tap to approve or decline";
     case "COMMUNITY_JOIN_APPROVED":
       return "Your request to join was approved";
+    case "COURSE_ANSWER":
+      return `${actorName} answered your question`;
     case "TEST":
       return "Notifications are working on this device.";
     default:
@@ -90,6 +96,8 @@ export function buildUrl(rawType: string, referenceId: string | null): string {
   if (type === "CRUSH_ALERT") return "/crush";
   // Reminders store their in-app path as the reference.
   if (type === "REMINDER") return referenceId?.startsWith("/") ? referenceId : "/feeds";
+  // Course answers store the lecture (or course) path as the reference.
+  if (type === "COURSE_ANSWER") return referenceId?.startsWith("/") ? referenceId : "/courses";
   if (!referenceId) return "/notifications";
   switch (type) {
     case "LIKE":
@@ -98,6 +106,7 @@ export function buildUrl(rawType: string, referenceId: string | null): string {
     case "MENTION":
     case "REPOST":
     case "NEW_POST":
+    case "NEWCOMER_HELP":
       return `/post/${referenceId}`;
     case "STORY_LIKE":
     case "STORY_REPLY":

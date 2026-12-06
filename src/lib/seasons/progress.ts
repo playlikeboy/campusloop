@@ -5,6 +5,7 @@ import type { SeasonDefinition, SeasonMetric } from "@/constants/seasons";
 import { getDb } from "@/db";
 import {
   comments,
+  courseLectureProgress,
   playDpVotes,
   playMemes,
   playTotVotes,
@@ -31,6 +32,7 @@ import { seasonWindow } from "./index";
  *   this_or_that_votes  play_tot_votes(voter_id, created_at)
  *   dp_votes            play_dp_votes(voter_id, week_key)
  *   memes_posted        play_memes(profile_id, week_key)        not deleted or hidden
+ *   lectures            course_lecture_progress(profile_id, course_id) finished lectures
  *
  * Anonymous posts and comments carry no author id, so they are not counted.
  */
@@ -127,6 +129,20 @@ const COUNTERS: Record<SeasonMetric, (db: Db, profileId: string, w: Window) => P
             gte(playMemes.createdAt, w.from),
             lt(playMemes.createdAt, w.to),
             eq(playMemes.status, "ACTIVE")
+          )
+        )
+    ),
+  lectures: (db, id, w) =>
+    one(
+      db
+        .select({ n: count() })
+        .from(courseLectureProgress)
+        .where(
+          and(
+            eq(courseLectureProgress.profileId, id),
+            eq(courseLectureProgress.completed, true),
+            gte(courseLectureProgress.completedAt, w.from),
+            lt(courseLectureProgress.completedAt, w.to)
           )
         )
     ),

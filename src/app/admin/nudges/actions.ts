@@ -11,7 +11,7 @@ import { describeSegment, isDeliverableEmail, normalizeSegment, resolveSegment }
 import { istInfo, parseClock, renderNudge } from "@/lib/nudges/engine";
 import { type AutopilotResult, type CustomNudgeContent, drainNudgeQueue, isMissingNudgeTable, runAutopilot } from "@/lib/nudges/run";
 import { deliverEmail, deliverPush } from "@/lib/nudges/send";
-import { getNudgeSettings, saveNudgeConfig, setAutopilot } from "@/lib/nudges/settings";
+import { getNudgeSettings, saveNudgeConfig, setAutopilot, setNewMemberAutopilot } from "@/lib/nudges/settings";
 import { ALL_NEEDS, loadCandidatesByIds, loadNudgeStats } from "@/lib/nudges/stats";
 import { fillVariables, SAMPLE_VARS, TEMPLATE_BY_KEY } from "@/lib/nudges/templates";
 import { requireAdminProfile } from "../_lib/guard";
@@ -53,6 +53,26 @@ export async function setNudgeAutopilot(on: boolean): Promise<Result> {
     return { ok: true };
   } catch (error) {
     return fail(error, "Could not change the autopilot");
+  }
+}
+
+/** New-member autopilot: new-member templates to members 0 to 7 days old while the main autopilot is off. */
+export async function setNudgeNewMemberAutopilot(on: boolean): Promise<Result> {
+  const { db, profile } = await requireAdminProfile();
+  if (!(await allowEmailAction(`nudge-settings:${profile.id}`, 30, 60))) return { ok: false, error: "Slow down a little." };
+  try {
+    await setNewMemberAutopilot(db, on === true);
+    await audit(
+      db,
+      profile.id,
+      on ? "NUDGES_NEW_MEMBER_AUTOPILOT_ON" : "NUDGES_NEW_MEMBER_AUTOPILOT_OFF",
+      profile.id,
+      `New-member autopilot turned ${on ? "on" : "off"}`
+    );
+    revalidatePath("/admin/nudges");
+    return { ok: true };
+  } catch (error) {
+    return fail(error, "Could not change the new-member autopilot");
   }
 }
 

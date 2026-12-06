@@ -61,6 +61,7 @@ describe("deep links", () => {
       "COMMUNITY_JOIN_APPROVED",
       "FOLLOW",
       "CRUSH_ALERT",
+      "NEWCOMER_HELP",
     ];
     for (const type of types) {
       const n = { ...item("x", now, type), referenceId: type === "CRUSH_ALERT" ? null : "ref" };

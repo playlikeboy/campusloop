@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defaultChain, normalizeChain, stepsFor } from "./chain";
-import { isAiProfile } from "./config";
+import { isAiProfile, LIMITS } from "./config";
 import { checkChatLimits, decideFirstPostComment, isRealMember, shouldAnswerTelegram } from "./eligibility";
 import { type AskDeps, askBuddy } from "./model";
 import { commentDelayMinutes, MAX_DELAY_MS, MIN_DELAY_MS, replyDelayMs } from "./pacing";
@@ -216,6 +216,13 @@ describe("pacing", () => {
       expect(commentDelayMinutes(id)).toBe(m);
     }
   });
+
+  it("makes Loopy wait at least 45 minutes so humans reply first", () => {
+    expect(LIMITS.commentDelayMinMinutes).toBeGreaterThanOrEqual(45);
+    for (const id of ["a", "b", "post-123", "zzz"]) {
+      expect(commentDelayMinutes(id, LIMITS.commentDelayMinMinutes, LIMITS.commentDelayMaxMinutes)).toBeGreaterThanOrEqual(45);
+    }
+  });
 });
 
 describe("budget and settings", () => {
@@ -278,7 +285,7 @@ describe("eligibility", () => {
     isSeeded: false,
     status: "PUBLISHED",
     repostOfId: null,
-    createdAt: new Date(now.getTime() - 45 * 60_000),
+    createdAt: new Date(now.getTime() - 70 * 60_000),
     ...over,
   });
   const base = { author, priorPostCount: 0, commentCount: 0, alreadyActed: false, aiCommentsToday: 0, now };
@@ -287,7 +294,7 @@ describe("eligibility", () => {
     expect(decideFirstPostComment({ ...base, post: post() })).toEqual({ action: "comment" });
   });
 
-  it("waits until the per-post 20-40 minute delay has passed", () => {
+  it("waits until the per-post 45-60 minute delay has passed", () => {
     const d = decideFirstPostComment({ ...base, post: post({ createdAt: new Date(now.getTime() - 5 * 60_000) }) });
     expect(d.action).toBe("wait");
   });

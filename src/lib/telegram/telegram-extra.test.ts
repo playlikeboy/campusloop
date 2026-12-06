@@ -148,6 +148,15 @@ describe("admin log formatting", () => {
     expect(d).toContain("Fest &lt;tonight&gt;");
     expect(d).toContain("DAU: <b>120</b>");
     expect(d).toContain("#digest");
+    expect(d).not.toContain("🚀");
+  });
+
+  it("adds the weekly activation line when present", () => {
+    const d = formatDigest(
+      { signups: 0, onboarded: 0, verified: 0, posts: 0, confessions: 0, comments: 0, asks: 0, dau: 0, wau: 0, totalMembers: 0, activation: "New members, 30d: 154 signed up · D1 13% <x>" },
+      "2026-12-06"
+    );
+    expect(d).toContain("🚀 New members, 30d: 154 signed up · D1 13% &lt;x&gt;");
   });
 
   it("only runs for real people in production (or with TELEGRAM_LOG_DEV=1)", () => {

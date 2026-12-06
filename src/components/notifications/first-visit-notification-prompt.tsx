@@ -20,7 +20,16 @@ const SHOW_DELAY_MS = 2500;
  * their second session or right after a post/comment/join, never on a session's first
  * page load, and at most once per 14 days (see src/lib/notification-prompt.ts).
  */
-export function FirstVisitNotificationPrompt() {
+export function FirstVisitNotificationPrompt({
+  afterActionOnly = false,
+  title = "Turn on notifications?",
+  description = "Get a ping for new messages and replies.",
+}: {
+  /** Ask only right after a meaningful action (the learn player: a finished lecture), never on page views. */
+  afterActionOnly?: boolean;
+  title?: string;
+  description?: string;
+} = {}) {
   const { permission, isSupported, isSubscribed, isBusy, subscribe } = usePushNotifications();
   const [showPrompt, setShowPrompt] = useState(false);
   const pathname = usePathname();
@@ -28,10 +37,10 @@ export function FirstVisitNotificationPrompt() {
   useEffect(() => {
     if (!hasAuthCookie()) return;
     const pageViews = notePageView();
-    if (!canAskForNotifications({ pageViews })) return;
+    if (afterActionOnly || !canAskForNotifications({ pageViews })) return;
     const timer = setTimeout(() => setShowPrompt(true), SHOW_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [pathname]);
+  }, [pathname, afterActionOnly]);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -78,10 +87,10 @@ export function FirstVisitNotificationPrompt() {
         </span>
         <div className="min-w-0 flex-1">
           <h2 id="notif-prompt-title" className="text-sm font-semibold text-fg sm:text-base">
-            Turn on notifications?
+            {title}
           </h2>
           <p id="notif-prompt-desc" className="text-xs text-fg-muted sm:text-sm">
-            Get a ping for new messages and replies.
+            {description}
           </p>
         </div>
         <button

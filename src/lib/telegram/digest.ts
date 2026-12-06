@@ -2,6 +2,7 @@
 
 import { sql } from "drizzle-orm";
 import { getDb } from "@/db";
+import { activationDigestLine, activationFunnelSql, buildActivationFunnel } from "@/lib/admin/activation";
 import type { DigestStats } from "./admin-log-format";
 
 type Row = Record<string, unknown>;
@@ -13,7 +14,23 @@ async function one(query: ReturnType<typeof sql>): Promise<Row> {
 
 const n = (v: unknown) => Number(v ?? 0) || 0;
 
-export async function loadDigestStats(): Promise<DigestStats> {
+/** Sunday in IST: the digest that day also carries the 30-day new-member activation line. */
+export function isWeeklyDigestDay(now: Date): boolean {
+  return new Date(now.getTime() + 330 * 60_000).getUTCDay() === 0;
+}
+
+async function loadActivationLine(): Promise<string | null> {
+  try {
+    const res = await getDb().execute(activationFunnelSql());
+    return activationDigestLine(buildActivationFunnel(((res as unknown as { rows?: Row[] }).rows ?? []) as Row[]));
+  } catch (error) {
+    console.error("[digest] activation failed:", error);
+    return null;
+  }
+}
+
+export async function loadDigestStats({ now = new Date() }: { now?: Date } = {}): Promise<DigestStats> {
+  const activationPromise = isWeeklyDigestDay(now) ? loadActivationLine() : Promise.resolve(null);
   const [people, content, comments, asks, topCollege, topPost] = await Promise.all([
     one(sql`
       select
@@ -58,5 +75,6 @@ export async function loadDigestStats(): Promise<DigestStats> {
     asks: n(asks.c),
     topCollege: topCollege.name ? { name: String(topCollege.name), signups: n(topCollege.signups) } : null,
     topPost: topPost.id ? { id: String(topPost.id), preview: String(topPost.preview ?? ""), score: n(topPost.score) } : null,
+    activation: await activationPromise,
   };
 }

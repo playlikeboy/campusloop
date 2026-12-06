@@ -14,7 +14,7 @@ import { getRedis } from "@/lib/redis";
 import { createTelegramApi } from "./api";
 import { dmAlertMessage } from "./messages";
 
-export type DmAlertKind = "message" | "match" | "ask" | "invite";
+export type DmAlertKind = "message" | "match" | "ask" | "invite" | "reply" | "mention";
 
 const THROTTLE_SEC = 10 * 60;
 const MAX_RECIPIENTS = 25;
@@ -23,6 +23,8 @@ const MAX_RECIPIENTS = 25;
 export function dmKindForNotification(type: string): DmAlertKind | null {
   if (type === "MESSAGE") return "message";
   if (type === "MATCH") return "match";
+  if (type === "REPLY") return "reply";
+  if (type === "MENTION") return "mention";
   return null;
 }
 

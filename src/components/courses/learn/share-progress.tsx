@@ -1,0 +1,75 @@
+"use client";
+
+import { PartyPopper, Share2, X } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { useProfile } from "@/hooks/use-profile";
+import { trackShare } from "@/lib/analytics/ga4";
+import { courseShareText, courseShareUrl } from "@/lib/courses/learn-social";
+
+/**
+ * Shown after a lecture or the whole course is finished. Opens the phone's share
+ * sheet (or copies) with a course link whose card names the member's progress.
+ */
+export function ShareProgress({
+  slug,
+  courseTitle,
+  lectureNumber,
+  courseComplete,
+  onClose,
+}: {
+  slug: string;
+  courseTitle: string;
+  lectureNumber: number;
+  courseComplete: boolean;
+  onClose: () => void;
+}) {
+  const { profile } = useProfile();
+  const text = courseShareText({ name: profile?.displayName ?? "I", courseTitle, lectureNumber, courseComplete });
+  const url = courseShareUrl(window.location.origin, slug, {
+    username: profile?.username,
+    lectureNumber,
+    courseComplete,
+  });
+
+  async function share() {
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: courseTitle, text, url });
+        trackShare("native", "course_progress", slug);
+      } catch {
+        // The member closed the share sheet.
+      }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(`${text} ${url}`);
+      trackShare("copy_link", "course_progress", slug);
+      toast.success("Link copied");
+    } catch {
+      toast.error("Couldn't copy the link.");
+    }
+  }
+
+  return (
+    <div className="mx-auto mt-3 max-w-4xl px-4">
+      <div role="status" className="flex items-center gap-3 rounded-lg bg-brand-subtle py-2 pr-2 pl-4">
+        <PartyPopper aria-hidden className="size-5 shrink-0 text-brand-text" />
+        <p className="min-w-0 flex-1 text-sm font-semibold text-fg">
+          {courseComplete ? "You finished the course." : `Lecture ${lectureNumber} done.`}
+        </p>
+        <Button size="sm" onClick={share}>
+          <Share2 aria-hidden /> Share
+        </Button>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-fg-muted transition-ui hover:bg-surface-muted hover:text-fg"
+        >
+          <X aria-hidden className="size-4" />
+        </button>
+      </div>
+    </div>
+  );
+}

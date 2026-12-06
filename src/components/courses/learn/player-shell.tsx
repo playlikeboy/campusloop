@@ -4,9 +4,11 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { CourseReviews } from "@/components/courses/course-reviews";
+import { LearningWithYou } from "@/components/courses/learning-with-you";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { type CourseDetailResponse, courseAction } from "@/hooks/use-courses";
 import { trackLectureComplete } from "@/lib/analytics/ga4";
+import { markMeaningfulAction } from "@/lib/notification-prompt";
 import { cn } from "@/lib/utils";
 import { CurriculumSidebar } from "./curriculum-sidebar";
 import { LectureOverview, ResourcesList } from "./lecture-info";
@@ -15,6 +17,7 @@ import { LectureNavBar, LectureToolbar } from "./lecture-toolbar";
 import { NotesPanel } from "./notes-panel";
 import { PlayerHeader } from "./player-header";
 import { QaPanel } from "./qa-panel";
+import { ShareProgress } from "./share-progress";
 import { ShortcutsHelp } from "./shortcuts-help";
 import { usePlayerKeys } from "./use-player-keys";
 import type { VideoPlayerHandle } from "@/components/video-player/video-player";
@@ -43,6 +46,10 @@ export function PlayerShell({
   const [tab, setTab] = useState<Tab>("overview");
   const [certBusy, setCertBusy] = useState(false);
   const [showKeys, setShowKeys] = useState(false);
+  /** The lecture just finished in this visit, for the share prompt. */
+  const [justFinished, setJustFinished] = useState<{ id: string; number: number; courseComplete: boolean } | null>(
+    null
+  );
   const playerRef = useRef<VideoPlayerHandle | null>(null);
   const lastSaved = useRef(0);
   const isMobile = useRef(false);
@@ -92,7 +99,16 @@ export function PlayerShell({
       try {
         const r = await post({ lectureId: id, completed: done });
         setCompleted(new Set(r.completedIds));
-        if (done) trackLectureComplete(slug, id);
+        if (done) {
+          trackLectureComplete(slug, id);
+          setJustFinished({
+            id,
+            number: lectures.findIndex((l) => l.id === id) + 1,
+            courseComplete: r.courseComplete,
+          });
+          // Lets the learn layout ask about streak reminders after a first finished lecture.
+          markMeaningfulAction();
+        }
         if (r.courseComplete && done) toast.success("You finished the course. Your certificate is ready.");
       } catch (e) {
         toast.error(
@@ -100,7 +116,7 @@ export function PlayerShell({
         );
       }
     },
-    [completed, post, slug]
+    [completed, post, slug, lectures]
   );
 
   const go = useCallback(
@@ -194,6 +210,15 @@ export function PlayerShell({
             onNext={() => go(next?.id)}
             onDone={(d) => setDone(lecture.id, d)}
           />
+          {justFinished && (justFinished.id === lecture.id || justFinished.courseComplete) && (
+            <ShareProgress
+              slug={slug}
+              courseTitle={course.title}
+              lectureNumber={justFinished.number}
+              courseComplete={justFinished.courseComplete}
+              onClose={() => setJustFinished(null)}
+            />
+          )}
 
           <Tabs
             value={tab}
@@ -218,6 +243,8 @@ export function PlayerShell({
                 ))}
               </TabsList>
             </div>
+            {/* Q&A has its own study group link. */}
+            {tab !== "qa" && <LearningWithYou slug={slug} compact className="mt-3 lg:mt-5" />}
             <div className="pt-3 lg:pt-5">
               <TabsContent value="content" className="-mx-4 lg:hidden">
                 <CurriculumSidebar

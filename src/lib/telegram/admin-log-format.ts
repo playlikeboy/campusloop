@@ -175,6 +175,8 @@ export interface DigestStats {
   topPost?: { id: string; preview: string; score: number } | null;
   telegramPoints?: number;
   droppedLogs?: number;
+  /** Weekly: new-member activation over 30 days (activationDigestLine), plain text. */
+  activation?: string | null;
 }
 
 export function formatDigest(s: DigestStats, date: string): string {
@@ -192,6 +194,7 @@ export function formatDigest(s: DigestStats, date: string): string {
       : null,
     s.telegramPoints !== undefined ? `✈️ Telegram points awarded: ${fmt(s.telegramPoints)}` : null,
     s.droppedLogs ? `⏳ Logs skipped by the rate limit: ${fmt(s.droppedLogs)}` : null,
+    s.activation ? `🚀 ${escapeHtml(s.activation)}` : null,
     "",
     "#digest",
   ];

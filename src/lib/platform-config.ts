@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { platformSettings } from "@/db/schema";
 import { getRedis } from "@/lib/redis";
@@ -92,4 +92,73 @@ export async function setShowSeededPosts(enabled: boolean): Promise<boolean> {
   }
 
   return enabled;
+}
+
+// ─── Seeded post mix ─────────────────────────────────────────────────────
+// Stored in platform_settings next to show_seeded_posts. Read through the same
+// short isolate cache; Postgres only (these change rarely, from Admin).
+
+/** Largest share of a feed page that seeded posts may take (0.2 = 1 in 5). */
+export const SEEDED_RATIO_KEY = "seeded_ratio";
+/** Real posts at a campus in 7 days at which that campus sees no seeded posts at all. */
+export const SEEDED_OFF_THRESHOLD_KEY = "seeded_off_threshold";
+
+export const SEEDED_MIX_DEFAULTS = { ratio: 0.2, offThreshold: 20 } as const;
+
+export type SeededMixConfig = { ratio: number; offThreshold: number };
+
+let mixCache: { value: SeededMixConfig; expires: number } | null = null;
+
+/** Clamps stored strings to sane values; anything unreadable falls back to the default. */
+export function parseSeededMix(raw: { ratio?: string | null; offThreshold?: string | null }): SeededMixConfig {
+  const ratio = Number(raw.ratio);
+  const threshold = Number(raw.offThreshold);
+  return {
+    ratio:
+      raw.ratio != null && raw.ratio !== "" && Number.isFinite(ratio)
+        ? Math.min(1, Math.max(0, ratio))
+        : SEEDED_MIX_DEFAULTS.ratio,
+    offThreshold:
+      raw.offThreshold != null && raw.offThreshold !== "" && Number.isFinite(threshold)
+        ? Math.max(0, Math.floor(threshold))
+        : SEEDED_MIX_DEFAULTS.offThreshold,
+  };
+}
+
+export async function getSeededMixConfig(): Promise<SeededMixConfig> {
+  const now = Date.now();
+  if (mixCache && now < mixCache.expires) return mixCache.value;
+  let value: SeededMixConfig = { ...SEEDED_MIX_DEFAULTS };
+  try {
+    const rows = await getDb()
+      .select({ key: platformSettings.key, value: platformSettings.value })
+      .from(platformSettings)
+      .where(inArray(platformSettings.key, [SEEDED_RATIO_KEY, SEEDED_OFF_THRESHOLD_KEY]));
+    const map = new Map(rows.map((r) => [r.key, r.value]));
+    value = parseSeededMix({ ratio: map.get(SEEDED_RATIO_KEY), offThreshold: map.get(SEEDED_OFF_THRESHOLD_KEY) });
+  } catch {
+    // Table or DB unavailable: defaults.
+  }
+  mixCache = { value, expires: now + 60_000 };
+  return value;
+}
+
+export async function setSeededMixConfig(next: Partial<SeededMixConfig>): Promise<SeededMixConfig> {
+  const current = await getSeededMixConfig();
+  const value = parseSeededMix({
+    ratio: String(next.ratio ?? current.ratio),
+    offThreshold: String(next.offThreshold ?? current.offThreshold),
+  });
+  const db = getDb();
+  for (const [key, v] of [
+    [SEEDED_RATIO_KEY, String(value.ratio)],
+    [SEEDED_OFF_THRESHOLD_KEY, String(value.offThreshold)],
+  ] as const) {
+    await db
+      .insert(platformSettings)
+      .values({ key, value: v, updatedAt: new Date() })
+      .onConflictDoUpdate({ target: platformSettings.key, set: { value: v, updatedAt: new Date() } });
+  }
+  mixCache = { value, expires: Date.now() + 60_000 };
+  return value;
 }

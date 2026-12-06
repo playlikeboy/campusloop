@@ -54,6 +54,12 @@ export const STREAK_QUALIFYING_EVENTS = {
     description: "Listed a book, cycle, room, lost item or ride",
     pointsBonus: 15,
   },
+  LECTURE_COMPLETE: {
+    key: "LECTURE_COMPLETE",
+    label: "Finished a lecture",
+    description: "Finished a lecture in a course",
+    pointsBonus: 5,
+  },
   DAILY_MISSION_COMPLETE: {
     key: "DAILY_MISSION_COMPLETE",
     label: "Finished today's task",

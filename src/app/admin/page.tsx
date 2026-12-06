@@ -4,6 +4,7 @@ import Link from "next/link";
 import { parsePeriod } from "@/lib/admin/metrics";
 import { privateMetadata } from "@/lib/seo";
 import { AttentionPanel, BlockError, Card, EmptyNote, FunnelBars, RankedBars, RetentionHeatmap } from "./_components/overview/blocks";
+import { ActivationTable } from "./_components/overview/activation-table";
 import { KpiTile } from "./_components/overview/kpi-tile";
 import { ScopeFilter } from "./_components/overview/scope-filter";
 import { ColumnSeries, ContentMixChart, LineSeriesChart } from "./_components/overview/time-charts";
@@ -119,6 +120,14 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
           {failed.has("retention") ? <BlockError what="retention" /> : <RetentionHeatmap data={o.retention} weeks={RETENTION_WEEKS} />}
         </Card>
       </div>
+
+      <Card
+        title="New member activation"
+        subtitle={`Members who joined in the last ${o.activation.windowDays} days. Course arrival: opened a course within an hour of signing up. D1 and D7 count only members old enough.`}
+        id="ov-activation"
+      >
+        {failed.has("activation") ? <BlockError what="activation" /> : <ActivationTable data={o.activation} />}
+      </Card>
 
       <Card title="Content mix" subtitle={`Posts, comments, confessions and chat messages, ${period}`} id="ov-content">
         {failed.has("series") ? (
