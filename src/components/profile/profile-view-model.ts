@@ -26,9 +26,16 @@ export interface ProfileView {
   referralCount?: number | null;
   isVerified: boolean;
   institution?: { id: string; name: string; slug: string; countryCode?: string | null } | null;
+  /** Plus / Pro pass (flair and theme show only while it is active). */
+  plan?: string | null;
+  planExpiresAt?: Date | string | null;
+  profileTheme?: string | null;
 }
 
-type ProfileRow = Omit<ProfileView, "isVerified" | "institution" | "socialLinks"> & {
+type ProfileRow = Omit<ProfileView, "isVerified" | "institution" | "socialLinks" | "plan" | "planExpiresAt" | "profileTheme"> & {
+  plan?: string | null;
+  planExpiresAt?: Date | string | null;
+  profileTheme?: string | null;
   email?: string | null;
   isCollegeVerified?: boolean | null;
   institutionId?: string | null;
@@ -59,6 +66,9 @@ export function toProfileView(row: ProfileRow): ProfileView {
     // Seeded and AI accounts never earn a Connector badge.
     referralCount: row.isSeeded || row.isAi ? 0 : (row.referralCount ?? 0),
     isVerified: isCollegeVerifiedUser(row),
+    plan: row.plan ?? "FREE",
+    planExpiresAt: row.planExpiresAt ?? null,
+    profileTheme: row.profileTheme ?? null,
     institution: row.institution
       ? {
           id: row.institution.id,

@@ -101,6 +101,8 @@ export async function GET(req: Request, { params }: RouteParams) {
             institutionId: true,
             role: true,
             isCollegeVerified: true,
+            plan: true,
+            planExpiresAt: true,
           },
         },
         replyToUser: {

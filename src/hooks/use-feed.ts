@@ -86,6 +86,8 @@ export type FeedPost = Post & {
   isSaved?: boolean;
   externalPost?: ExternalPostInfo | null;
   socialContext?: FeedSocialContext | null;
+  /** A Pro member's weekly boost is live on this post. */
+  boosted?: boolean;
 };
 
 // Without a deadline a stalled request kept SWR in `isLoading` forever, so the

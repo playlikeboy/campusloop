@@ -1,5 +1,7 @@
 "use client";
 
+import { StudyTools } from "@/components/plans/study-tools";
+import { MIN_STUDY_TEXT } from "@/lib/plans/study";
 import {
   AlertTriangle,
   ArrowDown,
@@ -362,6 +364,10 @@ export function AcademicDetailClient({
               <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-4xl">
                 {resource.description}
               </p>
+            )}
+            {/* Pro AI study tools read the description, so only offer them when there is enough of it. */}
+            {(resource.description?.trim().length ?? 0) >= MIN_STUDY_TEXT && (
+              <StudyTools source="note" id={resource.id} className="pt-1" />
             )}
           </div>
 

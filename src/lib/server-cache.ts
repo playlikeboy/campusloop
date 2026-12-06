@@ -212,7 +212,9 @@ export function invalidateProfileCache(userId: string | null | undefined): void 
 export type ShellProfile = Pick<
   UserProfile,
   "id" | "username" | "displayName" | "avatarUrl" | "points" | "onboardingCompleted" | "feedVisibility" | "role"
->;
+> &
+  /** Plus / Pro pass, for the account menu's "Your plan" / "Get Plus" item. */
+  Partial<Pick<UserProfile, "plan" | "planExpiresAt">>;
 
 export function toShellProfile(profile: ShellProfile): ShellProfile;
 export function toShellProfile(profile: ShellProfile | null | undefined): ShellProfile | undefined;
@@ -227,6 +229,8 @@ export function toShellProfile(profile: ShellProfile | null | undefined): ShellP
     onboardingCompleted: profile.onboardingCompleted,
     feedVisibility: profile.feedVisibility,
     role: profile.role,
+    plan: profile.plan,
+    planExpiresAt: profile.planExpiresAt,
   };
 }
 

@@ -8,6 +8,7 @@ import { getDb } from "@/db";
 import { eventRegistrations, events, userProfiles } from "@/db/schema";
 import { runInBackground } from "@/lib/background";
 import { createNotification } from "@/lib/notifications";
+import { doubledForPlan } from "@/lib/plans/perks";
 import { recordStreakActivity } from "@/lib/streaks/streak-service";
 import { getCachedAuthUser } from "@/lib/server-cache";
 import { requireCapability } from "@/lib/trust-server";
@@ -277,7 +278,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     // Award Loop Points for registering
     try {
-      const reward = event.loopPointsReward || 25;
+      // Plus / Pro: 2x Loop Points from events.
+      const reward = doubledForPlan(profile, "EVENT_REGISTER", event.loopPointsReward || 25);
       await db
         .update(userProfiles)
         .set({ points: sql`${userProfiles.points} + ${reward}` })

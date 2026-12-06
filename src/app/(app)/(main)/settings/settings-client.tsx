@@ -54,6 +54,13 @@ export function SettingsClient({ profile }: SettingsClientProps) {
             }
           />
         </SettingsSection>
+        <SettingsSection id="settings-plan" title="Plan">
+          <SettingsLink
+            href="/settings/plan"
+            label="Your plan"
+            description="Plus or Pro pass, when it ends, receipts and profile themes."
+          />
+        </SettingsSection>
         <FeedSection initialVisibility={profile.feedVisibility} />
         <MessagesSection />
         <NotificationsSection />

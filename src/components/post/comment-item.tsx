@@ -27,6 +27,7 @@ import {
   type TriggerContext,
 } from "@/components/ui/mention-autocomplete";
 import { RichText } from "@/components/ui/rich-text";
+import { PlanFlair } from "@/components/plans/plan-flair";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
 import type { Comment } from "@/db/schema";
 import { trackVote } from "@/lib/analytics/ga4";
@@ -59,6 +60,8 @@ export type CommentWithAuthor = Omit<Comment, "createdAt" | "updatedAt"> & {
     institutionId?: string | null;
     role?: string | null;
     isCollegeVerified?: boolean | null;
+    plan?: string | null;
+    planExpiresAt?: Date | string | null;
   } | null;
 };
 
@@ -328,6 +331,7 @@ export function CommentItem({
 
               {!isAnon && <AiBadge user={comment.author} size="xs" />}
               {isVerified && <VerifiedBadge size="xs" />}
+              {!isAnon && <PlanFlair holder={comment.author} className="h-4 px-1 text-[10px]" />}
 
               {/* OP / Author Badge */}
               {isPostAuthor && (

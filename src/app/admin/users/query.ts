@@ -76,6 +76,8 @@ export type AdminUserRow = {
   invitedBy: string | null;
   lastSeenAt: string | null;
   createdAt: string;
+  /** Plus / Pro pass in force right now ("FREE" otherwise). Pro gets priority support. */
+  plan: "FREE" | "PLUS" | "PRO";
 };
 
 const SELECT = sql`
@@ -83,6 +85,7 @@ const SELECT = sql`
   p.is_college_verified, p.verification_method, p.onboarding_completed, p.status, p.role, p.points,
   coalesce(s.shadow_limited, false) as shadow_limited, s.suspended_until,
   ref.username as invited_by, p.last_seen_at, p.created_at,
+  case when p.plan_expires_at > now() then p.plan else 'FREE' end as active_plan,
   (select count(*)::int from posts po where po.author_id = p.id and not po.is_anonymous) as posts
 `;
 const FROM = sql`
@@ -116,6 +119,7 @@ function mapRow(r: Record<string, unknown>): AdminUserRow {
     invitedBy: r.invited_by ? String(r.invited_by) : null,
     lastSeenAt: iso(r.last_seen_at),
     createdAt: iso(r.created_at) ?? new Date(0).toISOString(),
+    plan: r.active_plan === "PRO" || r.active_plan === "PLUS" ? r.active_plan : "FREE",
   };
 }
 

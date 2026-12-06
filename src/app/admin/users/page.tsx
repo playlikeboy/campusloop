@@ -193,6 +193,13 @@ function StateBadges({ u }: { u: AdminUserRow }) {
       {u.status === "SUSPENDED" ? <Badge variant="warning">Suspended</Badge> : null}
       {u.shadowLimited ? <Badge variant="warning">Shadow</Badge> : null}
       {u.role !== "STUDENT" ? <Badge variant="brand">{u.role.toLowerCase()}</Badge> : null}
+      {u.plan === "PRO" ? (
+        <Badge variant="brand" title="Pro member: answer their support emails first">
+          Pro · priority support
+        </Badge>
+      ) : u.plan === "PLUS" ? (
+        <Badge variant="neutral">Plus</Badge>
+      ) : null}
       {u.verified ? <Badge variant="verified">Verified</Badge> : <Badge variant="neutral">Unverified</Badge>}
       {!u.onboarded ? <Badge variant="outline">Onboarding</Badge> : null}
     </span>

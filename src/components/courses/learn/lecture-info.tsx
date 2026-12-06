@@ -1,5 +1,6 @@
 import { Download, ExternalLink, Scale } from "lucide-react";
 import { MarkdownContent } from "@/components/common/markdown-content";
+import { StudyTools } from "@/components/plans/study-tools";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { Course, CourseLecture } from "@/db/schema";
 import type { CourseDetailResponse } from "@/hooks/use-courses";
@@ -35,6 +36,7 @@ export function LectureOverview({
             <MarkdownContent content={lecture.body} autoEmbed />
           </div>
         )}
+        <StudyTools source="lecture" id={lecture.id} className="mt-4" />
       </div>
 
       <section aria-labelledby="about-course" className="space-y-3">

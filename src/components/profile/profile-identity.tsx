@@ -9,6 +9,9 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { MentionTag, VerifiedSticker } from "@/components/ui/stickers";
 import type { CustomLink } from "@/lib/social-links";
+import { PlanFlair } from "@/components/plans/plan-flair";
+import { hasPerk, type PlanHolder } from "@/lib/plans/catalog";
+import { getProfileTheme } from "@/lib/plans/themes";
 import { cn, initialOf } from "@/lib/utils";
 
 export interface ProfileStat {
@@ -44,6 +47,8 @@ export interface ProfileIdentityProps {
   avatarSlot?: React.ReactNode;
   /** Extra line under the bio, e.g. Loop Points for the owner. */
   extra?: React.ReactNode;
+  /** Plus / Pro pass: flair next to the name and, while active, the chosen accent theme. */
+  plan?: (PlanHolder & { profileTheme?: string | null }) | null;
 }
 
 export function ProfileAvatar({
@@ -95,11 +100,16 @@ export function ProfileIdentity({
   coverActions,
   avatarSlot,
   extra,
+  plan,
 }: ProfileIdentityProps) {
   const study = courseLine(course, branch, year);
+  const theme = hasPerk(plan, "profile_themes") ? getProfileTheme(plan?.profileTheme) : null;
+  const themeStyle = theme
+    ? ({ "--profile-accent": theme.accent, "--profile-accent-subtle": theme.subtle } as React.CSSProperties)
+    : undefined;
 
   return (
-    <section aria-label={`${displayName}'s profile`}>
+    <section aria-label={`${displayName}'s profile`} style={themeStyle} data-profile-theme={theme?.key}>
       <div
         className={cn(
           "relative h-36 w-full overflow-hidden sm:h-52 sm:rounded-b-xl lg:h-60",
@@ -116,7 +126,9 @@ export function ProfileIdentity({
 
       <div className="sm:px-6">
         <div className="relative z-10 -mt-12 mb-3 flex flex-wrap items-end justify-between gap-3 sm:-mt-16">
-          {avatarSlot ?? <ProfileAvatar displayName={displayName} avatarUrl={avatarUrl} />}
+          <div className={cn(theme && "profile-theme-ring rounded-full")}>
+            {avatarSlot ?? <ProfileAvatar displayName={displayName} avatarUrl={avatarUrl} />}
+          </div>
           {actions && <div className="flex shrink-0 items-center gap-2 pb-1">{actions}</div>}
         </div>
 
@@ -126,6 +138,7 @@ export function ProfileIdentity({
               {displayName}
               <AiBadge user={{ username }} size="md" />
               <ConnectorBadge invites={invites} />
+              <PlanFlair holder={plan} className="h-6 px-2 text-xs" />
             </h1>
             <p className="text-sm text-fg-muted">@{username}</p>
           </div>

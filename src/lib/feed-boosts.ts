@@ -25,7 +25,7 @@ import { getRedis } from "@/lib/redis";
  * with zero boosts costs exactly what it did before this feature existed.
  */
 
-const CACHE_KEY = "feed:boosts:active:v1";
+const CACHE_KEY = "feed:boosts:active:v2";
 /** Short enough that an admin sees their change land; long enough to absorb traffic. */
 const CACHE_TTL_SECONDS = 60;
 /** A curated set larger than this is not curation. Also bounds the generated SQL. */
@@ -45,6 +45,16 @@ export interface ActiveBoost {
   priority: number;
   scope: BoostScope;
   institutionId: string | null;
+  /** A Pro member's weekly post boost (reason PLAN_BOOST); the card shows "Boosted". */
+  paid?: boolean;
+}
+
+/** feed_boosts.reason for a Pro member's own weekly boost. */
+export const PLAN_BOOST_REASON = "PLAN_BOOST";
+
+/** Ids of posts carrying a paid boost, for the "Boosted" label. */
+export function paidBoostPostIds(boosts: ActiveBoost[]): Set<string> {
+  return new Set(boosts.filter((b) => b.paid && b.targetType === "POST").map((b) => b.targetId));
 }
 
 /**
@@ -96,6 +106,7 @@ async function loadActiveBoostsUncached(): Promise<ActiveBoost[]> {
         priority: feedBoosts.priority,
         scope: feedBoosts.scope,
         institutionId: feedBoosts.institutionId,
+        reason: feedBoosts.reason,
       })
       .from(feedBoosts)
       .where(
@@ -118,6 +129,7 @@ async function loadActiveBoostsUncached(): Promise<ActiveBoost[]> {
         priority: Number(row.priority) || 0,
         scope: row.scope as BoostScope,
         institutionId: row.institutionId,
+        paid: row.reason === PLAN_BOOST_REASON,
       }));
   } catch (error) {
     console.error("loadActiveBoosts failed:", error);

@@ -1,4 +1,4 @@
-import { Bell, Bookmark, ChevronRight, ClipboardList, Flame, Lock, Settings, Smartphone } from "lucide-react";
+import { BarChart3, Bell, Bookmark, ChevronRight, ClipboardList, Flame, Lock, Settings, Smartphone } from "lucide-react";
 import Link from "next/link";
 
 const YOU_LINKS = [
@@ -7,6 +7,7 @@ const YOU_LINKS = [
   { href: "/saved", label: "Saved", icon: Bookmark },
   { href: "/crush", label: "Secret Crush", icon: Lock },
   { href: "/board", label: "Campus board", icon: ClipboardList },
+  { href: "/insights", label: "Insights", icon: BarChart3 },
   { href: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
@@ -26,7 +27,7 @@ export function YouLinks() {
             </Link>
           </li>
         ))}
-        <li className="col-span-2 min-w-0 sm:col-span-3 lg:col-span-2">
+        <li className="col-span-2 min-w-0 sm:col-span-3 lg:col-span-1">
           <Link href="/download" className={tileClass}>
             <Smartphone className="size-4.5 shrink-0 text-brand-text" aria-hidden="true" />
             <span className="min-w-0 flex-1 truncate">Get the Android app (beta)</span>

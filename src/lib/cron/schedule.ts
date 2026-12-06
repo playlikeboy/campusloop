@@ -10,6 +10,8 @@ export function dueCronPaths(at: Date): string[] {
   if (minute % 10 === 0) paths.push("/api/cron/ai-buddy");
   if (minute % 15 === 0) paths.push("/api/cron/telegram?task=tick");
   if (minute % 30 === 0) paths.push("/api/cron/engagement", "/api/cron/nudges");
+  // Plus / Pro expiry reminders and monthly streak freezes, hourly.
+  if (minute === 20) paths.push("/api/cron/plans");
   if (hour === 3 && minute === 30) paths.push("/api/cron/telegram?task=digest");
   return paths;
 }

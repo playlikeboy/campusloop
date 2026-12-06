@@ -16,6 +16,7 @@ import {
 import { getDb } from "@/db";
 import { userProfiles } from "@/db/schema";
 import { createNotification } from "@/lib/notifications";
+import { doubledForPlan } from "@/lib/plans/perks";
 
 // In-memory rate limiting and daily cap tracking across warm runtime instances
 const userDailyPoints = new Map<string, { total: number; date: string; actions: Map<string, number> }>();
@@ -77,10 +78,13 @@ export async function awardPoints(
   // Fetch current user profile to verify prior clout tier
   const currentProfile = await db.query.userProfiles.findFirst({
     where: eq(userProfiles.id, profileId),
-    columns: { id: true, userId: true, points: true, displayName: true },
+    columns: { id: true, userId: true, points: true, displayName: true, plan: true, planExpiresAt: true },
   });
 
   if (!currentProfile) return { credited: 0, reason: "profile_not_found" };
+
+  // Plus / Pro: double Loop Points from events and Play quests.
+  amount = doubledForPlan(currentProfile, reason, amount);
 
   const prevPoints = currentProfile.points || 0;
   const prevTier = getCloutTier(prevPoints);

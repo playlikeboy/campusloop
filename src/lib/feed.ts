@@ -19,6 +19,7 @@ import {
   buildBoostMultiplierSql,
   buildBoostTierSql,
   loadActiveBoosts,
+  paidBoostPostIds,
 } from "@/lib/feed-boosts";
 import { loadFollowedPostActivity } from "@/lib/feed-social-context";
 import { applyAuthorDiversityReranking } from "@/lib/recommendations/diversity-reranker";
@@ -504,6 +505,9 @@ function hydrateFeedPosts(ids: string[], viewerProfileId?: string | null) {
           points: true,
           role: true,
           isCollegeVerified: true,
+          // Plus / Pro flair (activePlan() decides whether it is still in force).
+          plan: true,
+          planExpiresAt: true,
         },
       },
       institution: {
@@ -569,7 +573,8 @@ type FeedCountRow = { id: string; commentCount: number; voteScore: number };
 function assembleFeedPage(
   ids: string[],
   countRows: FeedCountRow[],
-  hydrated: Awaited<ReturnType<typeof hydrateFeedPosts>>
+  hydrated: Awaited<ReturnType<typeof hydrateFeedPosts>>,
+  boostedIds: Set<string> = new Set()
 ) {
   const countsMap = new Map(countRows.map((r) => [r.id, { commentCount: r.commentCount, voteScore: r.voteScore }]));
   const byId = new Map(
@@ -580,6 +585,8 @@ function assembleFeedPage(
         post.id,
         {
           ...post,
+          /** A Pro member's weekly boost is live on this post: the card says "Boosted". */
+          boosted: boostedIds.has(post.id),
           _counts: {
             commentCount: dbCounts?.commentCount ?? (post.comments?.length || 0),
             voteScore:
@@ -642,7 +649,7 @@ export async function resolveFeedPage(options: {
       hydrateFeedPosts(v3Ids, options.viewerProfileId),
     ]);
     // Already diversified (author, type, community, hashtag) across the whole pool.
-    return assembleFeedPage(v3Ids, countRows, hydrated);
+    return assembleFeedPage(v3Ids, countRows, hydrated, paidBoostPostIds(boosts));
   }
 
   const where = await narrowToCandidatePool(options, boosts);
@@ -674,7 +681,7 @@ export async function resolveFeedPage(options: {
   if (ids.length === 0) return [];
 
   const hydrated = await hydrateFeedPosts(ids, options.viewerProfileId);
-  const rawPosts = assembleFeedPage(ids, idRows, hydrated);
+  const rawPosts = assembleFeedPage(ids, idRows, hydrated, paidBoostPostIds(boosts));
 
   // 🎨 Apply VMRanker / DPP Author Diversity Reranking on for_you and trending feeds
   if (options.sort === "for_you" || options.sort === "trending") {

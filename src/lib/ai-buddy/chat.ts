@@ -6,6 +6,7 @@ import { conversationParticipants, conversations, messages, userProfiles } from 
 import { runInBackground } from "@/lib/background";
 import { alertSafetyFlag } from "./alerts";
 import { describeAttempts, askLoopy } from "./ask";
+import { aiChatDailyCap } from "@/lib/plans/perks";
 import { LIMITS } from "./config";
 import { buildMemberContext } from "./context";
 import { sendBuddyMessage } from "./deliver";
@@ -72,7 +73,7 @@ export async function handleBuddyChatMessage({
     countActions({ kind: "CHAT_REPLY", since: new Date(now.getTime() - 86_400_000), targetUserId: sender.id }),
     countActions({ kind: "CHAT_REPLY", since: new Date(now.getTime() - LIMITS.chatFloodWindowMs), targetUserId: sender.id }),
   ]);
-  const limits = checkChatLimits({ repliesToday, repliesInWindow });
+  const limits = checkChatLimits({ repliesToday, repliesInWindow, dailyCap: aiChatDailyCap(sender) });
   if (!limits.allowed) {
     if (limits.reason === "daily") {
       // Say so once a day, then stay quiet.

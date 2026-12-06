@@ -230,6 +230,7 @@ export function ProfileClientView({
           isOfficial={isOfficialProfile(profile)}
           isOwnProfile={isOwnProfile}
           invites={profile.referralCount}
+          plan={{ plan: profile.plan, planExpiresAt: profile.planExpiresAt, profileTheme: profile.profileTheme }}
           actions={actions}
           coverActions={
             <ProfileCoverActions

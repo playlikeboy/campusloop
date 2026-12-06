@@ -4,6 +4,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CertificateActions } from "@/components/courses/certificate-actions";
+import { LockedPerk } from "@/components/plans/locked-perk";
+import { hasPerk } from "@/lib/plans/catalog";
+import { getCachedAuthUser, getCachedBareProfile } from "@/lib/server-cache";
 import { getDb } from "@/db";
 import { courseCertificates, courses } from "@/db/schema";
 import { courseProvider, formatDuration } from "@/lib/courses/format";
@@ -48,6 +51,11 @@ export default async function CertificatePage({ params }: Props) {
   const url = `${SITE_URL}/certificates/${cert.id}`;
   const date = formatIssued(cert.issuedAt);
   const provider = courseProvider(course);
+  // The owner gets the Pro HD download (or a gentle prompt); visitors only verify.
+  const user = await getCachedAuthUser().catch(() => null);
+  const viewer = user ? await getCachedBareProfile(user.id) : null;
+  const isOwner = Boolean(viewer && viewer.id === cert.profileId);
+  const canDownload = isOwner && hasPerk(viewer, "certificate_download");
 
   return (
     <main className="min-h-dvh bg-surface-muted px-[var(--gutter)] py-10 print:bg-bg print:p-0">
@@ -102,6 +110,19 @@ export default async function CertificatePage({ params }: Props) {
           </div>
         </article>
         <CertificateActions url={url} courseTitle={cert.courseTitle} issued={cert.issuedAt} id={cert.id} />
+        {canDownload ? (
+          <p className="text-center print:hidden">
+            <a
+              href={`/certificates/${cert.id}/image`}
+              download
+              className="inline-flex min-h-11 items-center rounded-full bg-brand px-4 text-sm font-semibold text-brand-fg hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Download HD certificate (PNG)
+            </a>
+          </p>
+        ) : isOwner ? (
+          <LockedPerk perk="certificate_download" className="mx-auto max-w-md print:hidden" />
+        ) : null}
         <p className="text-center text-sm print:hidden">
           <Link
             href={`/courses/${course.slug}`}

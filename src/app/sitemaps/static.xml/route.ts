@@ -35,6 +35,8 @@ const PAGES: SitemapEntry[] = [
   { path: "/sitemap", priority: 0.4, changefreq: "weekly" },
   { path: "/privacy", priority: 0.3, changefreq: "yearly" },
   { path: "/terms", priority: 0.3, changefreq: "yearly" },
+  { path: "/pricing", priority: 0.6, changefreq: "monthly" },
+  { path: "/refunds", priority: 0.3, changefreq: "yearly" },
 ];
 
 export function GET() {

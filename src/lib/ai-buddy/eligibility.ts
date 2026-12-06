@@ -92,8 +92,17 @@ export function decideFirstPostComment(input: {
 export type ChatLimitDecision = { allowed: true } | { allowed: false; reason: "daily" | "flood" };
 
 /** Per-member chat limits: 40 replies a rolling day, 6 in any 5 minutes. */
-export function checkChatLimits({ repliesToday, repliesInWindow }: { repliesToday: number; repliesInWindow: number }): ChatLimitDecision {
-  if (repliesToday >= LIMITS.chatPerUserPerDay) return { allowed: false, reason: "daily" };
+export function checkChatLimits({
+  repliesToday,
+  repliesInWindow,
+  dailyCap = LIMITS.chatPerUserPerDay,
+}: {
+  repliesToday: number;
+  repliesInWindow: number;
+  /** Plus / Pro raise this (src/lib/plans/perks.ts aiChatDailyCap). */
+  dailyCap?: number;
+}): ChatLimitDecision {
+  if (repliesToday >= dailyCap) return { allowed: false, reason: "daily" };
   if (repliesInWindow >= LIMITS.chatFloodMax) return { allowed: false, reason: "flood" };
   return { allowed: true };
 }

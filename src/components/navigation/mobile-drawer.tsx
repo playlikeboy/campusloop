@@ -1,6 +1,6 @@
 "use client";
 
-import { Coins, Plus, Search, ShieldCheck } from "lucide-react";
+import { Coins, Gem, Plus, Search, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { DrawerLink, DrawerPanel, DrawerSection } from "@/components/navigation/drawer-panel";
 import { formatCount, isPathActive, profileHref } from "@/components/shells/nav-utils";
@@ -11,6 +11,7 @@ import { SignOutButton } from "@/components/ui/sign-out-button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
 import { DRAWER_SECTIONS, ROUTES } from "@/constants/navigation";
+import { activePlan } from "@/lib/plans/catalog";
 import type { ShellProfile } from "@/lib/server-cache";
 import { cn, getAvatarUrl, getCollegeShortName, initialOf } from "@/lib/utils";
 
@@ -88,6 +89,14 @@ export function MobileDrawer({
 
   const footer = (
     <div className="space-y-0.5">
+      {profile && (
+        <DrawerLink
+          href={activePlan(profile) === "FREE" ? "/pricing" : "/settings/plan"}
+          label={activePlan(profile) === "FREE" ? "Get Plus" : "Your plan"}
+          icon={Gem}
+          onNavigate={onClose}
+        />
+      )}
       {isAdmin && <DrawerLink href="/admin" label="Admin" icon={ShieldCheck} onNavigate={onClose} />}
       <div className="flex min-h-11 items-center justify-between px-3">
         <span className="text-sm font-medium text-fg">Dark mode</span>

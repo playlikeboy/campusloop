@@ -358,3 +358,67 @@ export function buildCampaignEmailHtml({
 </body>
 </html>`;
 }
+
+/**
+ * Receipt for a Plus / Pro pass. Passes are one-time and never auto-renew,
+ * so the email says when it ends and how to renew.
+ */
+export function buildPlanReceiptEmail({
+  displayName,
+  planLabel,
+  amountLabel,
+  periodLabel,
+  expiresLabel,
+  receiptId,
+  paymentId,
+  paidOn,
+}: {
+  displayName: string;
+  planLabel: string;
+  amountLabel: string;
+  periodLabel: string;
+  expiresLabel: string;
+  receiptId: string;
+  paymentId: string | null;
+  paidOn: string;
+}): { subject: string; html: string; text: string } {
+  const subject = `Your CampusLoop ${planLabel} receipt`;
+  const rows: Array<[string, string]> = [
+    ["Plan", `CampusLoop ${planLabel} (${periodLabel})`],
+    ["Amount paid", amountLabel],
+    ["Paid on", paidOn],
+    ["Pass ends", expiresLabel],
+    ["Receipt", receiptId],
+    ...(paymentId ? ([["Payment id", paymentId]] as Array<[string, string]>) : []),
+  ];
+  const contentHtml = `
+    <h2 style="font-size: 18px; font-weight: 800; color: #ffffff; margin-top: 0; margin-bottom: 16px;">
+      Hey ${displayName || "there"}, you're on ${planLabel} now.
+    </h2>
+    <p style="margin-bottom: 20px; font-size: 15px;">
+      Thanks for backing CampusLoop. This is a one-time pass: it does not renew on its own and we will never charge you again without you buying another.
+    </p>
+    <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+      ${rows
+        .map(
+          ([k, v]) =>
+            `<tr><td style="padding: 8px 0; color: #94a3b8; border-bottom: 1px solid #1e293b;">${k}</td><td style="padding: 8px 0; text-align: right; color: #f1f5f9; border-bottom: 1px solid #1e293b;">${v}</td></tr>`
+        )
+        .join("")}
+    </table>
+    <p style="font-size: 13px; color: #94a3b8; margin-top: 24px;">
+      Refunds and cancellations: https://campusloop.space/refunds
+    </p>
+  `;
+  const html = baseEmailTemplate({
+    title: subject,
+    previewText: `${planLabel} pass, ${amountLabel}. Ends ${expiresLabel}.`,
+    contentHtml,
+    actionText: "See your plan",
+    actionUrl: "https://campusloop.space/settings/plan",
+  });
+  const text = `Hey ${displayName || "there"}, you're on ${planLabel} now.\n\n${rows
+    .map(([k, v]) => `${k}: ${v}`)
+    .join("\n")}\n\nThis is a one-time pass and does not renew on its own.\nYour plan: https://campusloop.space/settings/plan\nRefund policy: https://campusloop.space/refunds`;
+  return { subject, html, text };
+}

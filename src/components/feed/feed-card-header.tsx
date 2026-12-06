@@ -25,6 +25,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { PlanFlair } from "@/components/plans/plan-flair";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
 import type { FeedPost } from "@/hooks/use-feed";
 import { useFollowingIds } from "@/hooks/use-following-ids";
@@ -295,6 +296,8 @@ export function FeedCardHeader({
 
             {isVerified && <VerifiedBadge size="sm" tone="plain" title="Verified student" className="-ml-0.5" />}
 
+            {!isBotPost && !anonymous && <PlanFlair holder={post.author} />}
+
             {!isBotPost &&
               !anonymous &&
               post.authorId &&
@@ -375,6 +378,11 @@ export function FeedCardHeader({
             {post.type === "CONFESSION" && (
               <span className="text-xs font-medium px-2 rounded-full bg-surface-muted text-fg-muted shrink-0">
                 Confession
+              </span>
+            )}
+            {post.boosted && (
+              <span className="text-xs font-medium px-2 rounded-full bg-reward-subtle text-reward-text shrink-0">
+                Boosted
               </span>
             )}
             {post.type === "MEME" && (

@@ -50,6 +50,7 @@ export function PublicProfileView({
           isVerified={profile.isVerified}
           isOfficial={isOfficialProfile(profile)}
           invites={profile.referralCount}
+          plan={{ plan: profile.plan, planExpiresAt: profile.planExpiresAt, profileTheme: profile.profileTheme }}
           actions={
             <>
               <PublicShareButton

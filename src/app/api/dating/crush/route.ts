@@ -8,14 +8,22 @@ import {
   secretCrushes,
   userProfiles,
 } from "@/db/schema";
+import { crushLimitsFor } from "@/lib/plans/perks";
 import { requireProfile } from "@/lib/require-profile";
 import { createNotification } from "@/lib/notifications";
 import { logAdminEvent } from "@/lib/telegram/admin-log";
 import { requireCapability } from "@/lib/trust-server";
 
-const MAX_ACTIVE_SLOTS = 5;
-const MAX_ATTEMPTS_7_DAYS = 5;
 const COOLDOWN_DAYS = 7;
+
+/** Slots and weekly picks for this member's plan. Pro has no weekly cap (999 keeps the JSON a number). */
+function crushCaps(profile: Parameters<typeof crushLimitsFor>[0]) {
+  const limits = crushLimitsFor(profile);
+  return {
+    MAX_ACTIVE_SLOTS: limits.slots,
+    MAX_ATTEMPTS_7_DAYS: Number.isFinite(limits.weeklyAttempts) ? limits.weeklyAttempts : 999,
+  };
+}
 
 // GET /api/dating/crush — Fetch user's active secret crushes and count of received crushes
 export async function GET() {
@@ -23,6 +31,7 @@ export async function GET() {
     const auth = await requireProfile();
     if (!auth.ok) return auth.response;
     const { profile } = auth;
+    const { MAX_ACTIVE_SLOTS, MAX_ATTEMPTS_7_DAYS } = crushCaps(profile);
 
     const db = getDb();
 
@@ -93,6 +102,7 @@ export async function POST(req: NextRequest) {
     const auth = await requireProfile();
     if (!auth.ok) return auth.response;
     const { profile } = auth;
+    const { MAX_ACTIVE_SLOTS, MAX_ATTEMPTS_7_DAYS } = crushCaps(profile);
     const capabilityBlocked = await requireCapability(profile, "secret_crush");
     if (capabilityBlocked) return capabilityBlocked;
 
@@ -147,7 +157,7 @@ export async function POST(req: NextRequest) {
     if (attemptsInLast7Days >= MAX_ATTEMPTS_7_DAYS) {
       return NextResponse.json(
         {
-          error: `You have used all ${MAX_ATTEMPTS_7_DAYS} Secret Crush attempts for this rolling 7-day period. Removing a crush does not restore attempts.`,
+          error: `You have used all ${MAX_ATTEMPTS_7_DAYS} Secret Crush attempts for this rolling 7-day period. Removing a crush does not restore attempts. Pro lifts the weekly cap.`,
         },
         { status: 400 }
       );

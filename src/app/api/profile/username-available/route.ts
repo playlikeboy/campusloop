@@ -13,6 +13,10 @@ export const dynamic = "force-dynamic";
  * about not letting anyone register `admin` or `support`.
  */
 const RESERVED_USERNAMES = new Set([
+  "pricing",
+  "refunds",
+  "plans",
+  "plan",
   "admin",
   "administrator",
   "api",

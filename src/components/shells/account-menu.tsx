@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Bookmark, Flame, Settings, ShieldCheck, User, UserPlus } from "lucide-react";
+import { Bell, Bookmark, Flame, Gem, Settings, ShieldCheck, User, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { SignOutButton } from "@/components/ui/sign-out-button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { ROUTES } from "@/constants/navigation";
+import { activePlan, PLAN_LABEL } from "@/lib/plans/catalog";
 import type { ShellProfile } from "@/lib/server-cache";
 import { cn, getAvatarUrl, initialOf } from "@/lib/utils";
 import { isPathActive, navPress, profileHref } from "./nav-utils";
@@ -33,6 +34,7 @@ export function AccountMenu({
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const avatar = getAvatarUrl(profile.avatarUrl, profile.username);
+  const plan = activePlan(profile);
   // Rings the avatar on the pages the old You tab owned, so you still see where you are.
   const onYourPages = [
     profileHref(profile.username),
@@ -125,6 +127,18 @@ export function AccountMenu({
             <UserPlus className="size-4 text-fg-muted" aria-hidden="true" />
             Invite friends
           </Link>
+          {plan === "FREE" ? (
+            <Link href="/pricing" role="menuitem" className={itemClass}>
+              <Gem className="size-4 text-brand-text" aria-hidden="true" />
+              Get Plus
+            </Link>
+          ) : (
+            <Link href="/settings/plan" role="menuitem" className={itemClass}>
+              <Gem className="size-4 text-brand-text" aria-hidden="true" />
+              Your plan
+              <span className="ml-auto text-xs font-semibold text-brand-text">{PLAN_LABEL[plan]}</span>
+            </Link>
+          )}
           <Link href={ROUTES.settings} role="menuitem" className={itemClass}>
             <Settings className="size-4 text-fg-muted" aria-hidden="true" />
             Settings

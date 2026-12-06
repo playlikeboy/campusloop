@@ -407,6 +407,30 @@
     }
   }
 
+  /* Plus / Pro profile theme: a slow rotating accent ring around the avatar.
+     --profile-accent is set inline from src/lib/plans/themes.ts (token vars only). */
+  .profile-theme-ring {
+    position: relative;
+    padding: 3px;
+    background: conic-gradient(
+      from var(--ring-angle, 0deg),
+      var(--profile-accent, var(--brand)),
+      var(--profile-accent-subtle, var(--brand-subtle)),
+      var(--profile-accent, var(--brand))
+    );
+    animation: profile-ring-spin 6s linear infinite;
+  }
+  @keyframes profile-ring-spin {
+    to {
+      --ring-angle: 360deg;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .profile-theme-ring {
+      animation: none;
+    }
+  }
+
   /* Poll bar fill. Set --fill (0–100) on the element; clip-path keeps rounded ends crisp. */
   .poll-fill {
     clip-path: inset(0 calc(100% - var(--fill, 0) * 1%) 0 0 round var(--radius-sm));
@@ -896,3 +920,10 @@ html[data-season-fx="off"] .season-fx {
   --season-fx: var(--brand);
 }
 /* ───────────────────────── Seasons (end) ───────────────────────── */
+
+/* Animatable angle for .profile-theme-ring (Plus / Pro profile themes). */
+@property --ring-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}

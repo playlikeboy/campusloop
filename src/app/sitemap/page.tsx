@@ -86,6 +86,8 @@ const RESOURCE_ROUTES = [
   { label: "Help", href: "/help", description: "Answers to everyday questions", icon: HelpCircle },
   { label: "Privacy policy", href: "/privacy", description: "What we collect and your rights", icon: FileText },
   { label: "Terms of service", href: "/terms", description: "Who can join and what you may post", icon: FileText },
+  { label: "Pricing", href: "/pricing", description: "Plus and Pro one-time passes", icon: FileText },
+  { label: "Refunds and cancellations", href: "/refunds", description: "How refunds work for passes", icon: FileText },
 ];
 
 function RouteList({ title, routes }: { title: string; routes: typeof COMPANY_ROUTES }) {

@@ -95,6 +95,15 @@ export const userProfiles = pgTable(
     /** GitHub Student Developer Pack verification. The access token is never stored. */
     githubUserId: text("github_user_id"),
     githubLogin: text("github_login"),
+    /**
+     * CampusLoop Plus / Pro one-time pass (src/lib/plans). FREE, PLUS or PRO.
+     * The pass is in force only while plan_expires_at is in the future; always
+     * read it through activePlan() in src/lib/plans/catalog.ts.
+     */
+    plan: text("plan").default("FREE").notNull(),
+    planExpiresAt: timestamp("plan_expires_at", { withTimezone: true }),
+    /** Profile accent theme key (src/lib/plans/themes.ts). Applies while a pass is active. */
+    profileTheme: text("profile_theme"),
     createdAt,
     updatedAt,
   },

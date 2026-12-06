@@ -32,6 +32,7 @@ const SECTIONS: DocSectionRef[] = [
   { id: "play", label: "Play and DP Battle" },
   { id: "emails", label: "Emails we send" },
   { id: "apps", label: "Connected apps" },
+  { id: "pricing", label: "Plans and payments" },
   { id: "termination", label: "Suspension" },
   { id: "grievance", label: "Grievance Officer" },
 ];
@@ -205,6 +206,45 @@ export default function TermsPage() {
           <p>
             Apps are run by their own developers, not by us. Developers must follow these terms and must not
             misuse student data. We can turn off any app that breaks them.
+          </p>
+        </DocSection>
+
+        <DocSection id="pricing" title="Plans and payments">
+          <p>
+            CampusLoop is free to use. CampusLoop Plus and CampusLoop Pro are optional one-time passes that add
+            extra features for a fixed time. A pass is not a subscription: it never renews on its own and we never
+            charge you again unless you buy another pass.
+          </p>
+          <DocTable
+            rows={[
+              { label: "Plus", value: "₹49 for 30 days or ₹399 for 365 days ($2.99 or $24 outside India)" },
+              { label: "Pro", value: "₹149 for 30 days or ₹1,199 for 365 days ($6.99 or $59 outside India)" },
+              {
+                label: "Currency",
+                value: "INR when your college is in India, or when we can't tell and you are in India. USD otherwise.",
+              },
+              { label: "Payments", value: "Processed by Razorpay. We never see or store card or UPI details." },
+            ]}
+          />
+          <DocList
+            items={[
+              "The price shown at checkout is the full amount charged. Prices can change, but never for a pass you already bought.",
+              "Buying while a pass is active adds the new days after your current end date.",
+              "Upgrading from Plus to Pro starts Pro at once. Your unused Plus time is converted to extra Pro days in proportion to the two prices.",
+              "Perks are described on the pricing page. We may improve or replace a perk during a pass.",
+              "A pass belongs to your account and can't be transferred. If we suspend your account for breaking these terms, the pass ends without a refund, except where the law says otherwise.",
+            ]}
+          />
+          <p>
+            Refunds and cancellations are covered in our{" "}
+            <Link href="/refunds" className="font-medium text-brand-text underline underline-offset-4 hover:no-underline">
+              refund policy
+            </Link>
+            . See current prices on the{" "}
+            <Link href="/pricing" className="font-medium text-brand-text underline underline-offset-4 hover:no-underline">
+              pricing page
+            </Link>
+            .
           </p>
         </DocSection>
 

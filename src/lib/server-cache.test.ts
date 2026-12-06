@@ -114,12 +114,25 @@ describe("toShellProfile", () => {
       onboardingCompleted: true,
       feedVisibility: "ALL",
       role: "STUDENT",
+      plan: "PLUS",
+      planExpiresAt: null,
       bio: "secret-ish",
       institution: { description: "long" },
     } as unknown as Parameters<typeof toShellProfile>[0];
     const slim = toShellProfile(full);
     expect(Object.keys(slim).sort()).toEqual(
-      ["avatarUrl", "displayName", "feedVisibility", "id", "onboardingCompleted", "points", "role", "username"].sort()
+      [
+        "avatarUrl",
+        "displayName",
+        "feedVisibility",
+        "id",
+        "onboardingCompleted",
+        "plan",
+        "planExpiresAt",
+        "points",
+        "role",
+        "username",
+      ].sort()
     );
     expect(toShellProfile(null)).toBeUndefined();
   });

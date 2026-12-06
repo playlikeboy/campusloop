@@ -6,6 +6,7 @@ import { getStoryTray } from "@/lib/stories-tray";
 import { requireCapability } from "@/lib/trust-server";
 import { runSafetyCheck } from "@/lib/moderation/rules";
 import { isAllowedUploadUrl } from "@/lib/post-rules";
+import { storyLifetimeHours } from "@/lib/plans/perks";
 
 export const dynamic = "force-dynamic";
 
@@ -70,8 +71,8 @@ export async function POST(req: Request) {
       }
     }
 
-    const expiresAt = new Date();
-    expiresAt.setHours(expiresAt.getHours() + 24);
+    // Plus keeps stories up 48h, Pro 72h (src/lib/plans/perks.ts).
+    const expiresAt = new Date(Date.now() + storyLifetimeHours(profile) * 3_600_000);
 
     const [newStory] = await db
       .insert(stories)

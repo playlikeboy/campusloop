@@ -21,6 +21,7 @@ const FOOTER_LINKS = [
   { href: "/safety", label: "Safety" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
+  { href: "/refunds", label: "Refunds" },
 ];
 
 const FOOTER_MORE_LINKS = [
@@ -30,6 +31,7 @@ const FOOTER_MORE_LINKS = [
   { href: "/matching", label: "Campus Match" },
   { href: "/aspirants", label: "For aspirants" },
   { href: "/products", label: "Apps" },
+  { href: "/pricing", label: "Pricing" },
   { href: "/join", label: "Work with us" },
   { href: "/sitemap", label: "Sitemap" },
 ];
