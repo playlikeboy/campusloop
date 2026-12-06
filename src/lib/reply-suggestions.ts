@@ -7,7 +7,7 @@
  * the chips stay a nudge rather than noise.
  */
 
-export type ReplyKind = "welcome" | "celebrate" | "birthday" | "help" | "question";
+export type ReplyKind = "welcome" | "applause" | "celebrate" | "birthday" | "help" | "question";
 
 export type ReplySuggestions = { kind: ReplyKind; replies: string[] };
 
@@ -20,6 +20,8 @@ type PostLike = {
 };
 
 const WELCOME_TAG = /#NewOnCampusLoop\b/i;
+/** On @campusloop's invite applause and weekly connector posts (src/lib/invite-loop). */
+const CONNECTOR_TAG = /#CampusLoopConnector\b/i;
 const CELEBRATE =
   /\b(got (placed|selected|an? (offer|internship))|placed at|selected (for|at|in)|cleared|cracked|won|winner|first prize|rank \d+|air \d+|accepted (to|at|into)|admit|offer letter|finally (did|got)|promoted|published)\b/i;
 const BIRTHDAY = /\b(birthday|bday)\b/i;
@@ -34,6 +36,7 @@ export function detectReplyKind(post: PostLike): ReplyKind | null {
   const text = `${post.title ?? ""}\n${post.body ?? ""}`;
   if (!text.trim()) return null;
   if (post.author?.username === "campusloop" && WELCOME_TAG.test(text)) return "welcome";
+  if (post.author?.username === "campusloop" && CONNECTOR_TAG.test(text)) return "applause";
   // Confessions get no suggestions: a canned reply there reads as mockery.
   if (post.type === "CONFESSION") return null;
   if (BIRTHDAY.test(text)) return "birthday";
@@ -56,6 +59,8 @@ export function suggestReplies(post: PostLike): ReplySuggestions | null {
         replies: [`Welcome${at}! 👋`, `Welcome to the loop${at} 🎉`, `Hey${at}, glad you're here 💜`],
       };
     }
+    case "applause":
+      return { kind, replies: ["Legend 👏", "Thanks for bringing them 🙌", "Welcome to both of you 💜"] };
     case "birthday":
       return { kind, replies: ["Happy birthday! 🎂", "Have the best day 🎉", "Many happy returns! 🥳"] };
     case "celebrate":

@@ -49,6 +49,7 @@ export function PublicProfileView({
           interests={profile.interests}
           isVerified={profile.isVerified}
           isOfficial={isOfficialProfile(profile)}
+          invites={profile.referralCount}
           actions={
             <>
               <PublicShareButton

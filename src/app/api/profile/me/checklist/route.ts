@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { dismissChecklist, getChecklist } from "@/lib/onboarding-checklist-server";
+import { dismissChecklist, getChecklist, markInviteShared } from "@/lib/onboarding-checklist-server";
 import { requireProfile } from "@/lib/require-profile";
 
 export const dynamic = "force-dynamic";
@@ -19,16 +19,20 @@ export async function GET() {
   }
 }
 
-/** `{ "dismissed": true }` hides the card for good. */
+/**
+ * `{ "dismissed": true }` hides the card for good.
+ * `{ "invited": true }` records that the member sent their invite link.
+ */
 export async function PATCH(req: Request) {
   const auth = await requireProfile();
   if (!auth.ok) return auth.response;
-  const body = (await req.json().catch(() => ({}))) as { dismissed?: unknown };
-  if (body.dismissed !== true) {
-    return NextResponse.json({ error: "Only { dismissed: true } is supported" }, { status: 400 });
+  const body = (await req.json().catch(() => ({}))) as { dismissed?: unknown; invited?: unknown };
+  if (body.dismissed !== true && body.invited !== true) {
+    return NextResponse.json({ error: "Send { dismissed: true } or { invited: true }" }, { status: 400 });
   }
   try {
-    await dismissChecklist(auth.profile.id);
+    if (body.invited === true) await markInviteShared(auth.profile.id);
+    else await dismissChecklist(auth.profile.id);
     return NextResponse.json({ ok: true }, { headers: NO_STORE });
   } catch (error) {
     console.error("PATCH /api/profile/me/checklist failed:", error);

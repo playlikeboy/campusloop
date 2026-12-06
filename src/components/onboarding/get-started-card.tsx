@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
+import { InviteClassSheet } from "@/components/invite/invite-class";
 import { Button } from "@/components/ui/button";
 import { usePushNotifications } from "@/hooks/use-push-notifications";
 import { apiRequest, fetcher } from "@/lib/api";
@@ -14,7 +15,8 @@ import { cn } from "@/lib/utils";
 const KEY = "/api/profile/me/checklist";
 
 /**
- * First-session "Get started" card: five steps a new member does once.
+ * First-session "Get started" card: six steps a new member does once.
+ * "Invite your class" opens the invite sheet in place.
  * Done states come from the server; the card hides itself for members who
  * joined 14+ days ago, finished every step, or dismissed it.
  * Mounted at the top of /feeds; safe to mount on other pages too.
@@ -25,6 +27,7 @@ export function GetStartedCard({ enabled = true, className }: { enabled?: boolea
     dedupingInterval: 10_000,
   });
   const [hidden, setHidden] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
   const push = usePushNotifications();
   const celebrated = useRef(false);
 
@@ -120,6 +123,22 @@ export function GetStartedCard({ enabled = true, className }: { enabled?: boolea
             );
           }
 
+          if (step.id === "invite") {
+            return (
+              <li key={step.id}>
+                <button
+                  type="button"
+                  onClick={() => setInviteOpen(true)}
+                  className="-mx-2 flex min-h-11 w-[calc(100%+1rem)] cursor-pointer items-center gap-3 rounded-md px-2 text-left transition-ui hover:bg-surface-muted focus-visible:bg-surface-muted focus-visible:outline-none"
+                >
+                  {marker}
+                  {label}
+                  <ChevronRight className="size-4 shrink-0 text-fg-subtle" aria-hidden />
+                </button>
+              </li>
+            );
+          }
+
           return (
             <li key={step.id}>
               <Link
@@ -134,6 +153,8 @@ export function GetStartedCard({ enabled = true, className }: { enabled?: boolea
           );
         })}
       </ol>
+
+      <InviteClassSheet open={inviteOpen} onOpenChange={setInviteOpen} />
 
       <Button
         variant="ghost"

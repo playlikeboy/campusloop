@@ -2,6 +2,7 @@ import { GraduationCap } from "lucide-react";
 import { AiBadge } from "@/components/ui/ai-badge";
 import Link from "next/link";
 import type * as React from "react";
+import { ConnectorBadge } from "@/components/invite/connector-badge";
 import { ProfileSocialLinks } from "@/components/profile/profile-social-links";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -31,6 +32,8 @@ export interface ProfileIdentityProps {
   isVerified?: boolean;
   isOfficial?: boolean;
   isOwnProfile?: boolean;
+  /** Friends who joined with their invite link: shows the Connector badge next to the name. */
+  invites?: number | null;
   stats: ProfileStat[];
   /** Buttons next to the avatar (follow, message, edit). */
   actions?: React.ReactNode;
@@ -85,6 +88,7 @@ export function ProfileIdentity({
   isVerified,
   isOfficial,
   isOwnProfile,
+  invites,
   stats,
   actions,
   coverActions,
@@ -120,6 +124,7 @@ export function ProfileIdentity({
             <h1 className="flex flex-wrap items-center gap-2 text-2xl break-words text-fg sm:text-3xl">
               {displayName}
               <AiBadge user={{ username }} size="md" />
+              <ConnectorBadge invites={invites} />
             </h1>
             <p className="text-sm text-fg-muted">@{username}</p>
           </div>

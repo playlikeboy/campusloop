@@ -229,6 +229,7 @@ export function ProfileClientView({
           isVerified={profile.isVerified}
           isOfficial={isOfficialProfile(profile)}
           isOwnProfile={isOwnProfile}
+          invites={profile.referralCount}
           actions={actions}
           coverActions={
             <ProfileCoverActions

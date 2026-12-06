@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { runAiBuddyCron } from "@/lib/ai-buddy/run";
+import { sweepInviteLoop } from "@/lib/invite-loop/sweep";
 import { sweepNewcomerPosts } from "@/lib/newcomer-help/sweep";
 import { timingSafeCompare } from "@/lib/security/timing";
 import { sweepWelcomePosts } from "@/lib/welcome-dms/posts";
@@ -9,7 +10,8 @@ export const dynamic = "force-dynamic";
 
 /**
  * Welcome DMs from @campusloop and @sh20raj (src/lib/welcome-dms), newcomer
- * help pings (src/lib/newcomer-help), then the
+ * help pings (src/lib/newcomer-help), invite applause, connector badges,
+ * college milestones and the weekly shoutout (src/lib/invite-loop), then the
  * AI personas' timed work (welcome DMs, first-post comments, persona posts,
  * thread replies), called every 10 minutes by .github/workflows/ai-buddy-cron.yml
  * with `Authorization: Bearer $CRON_SECRET`.
@@ -34,6 +36,11 @@ export async function POST(req: NextRequest) {
     console.error("[cron/ai-buddy] welcome posts failed:", error);
     return { error: true };
   });
+  // Applause when an invite works, connector badges, milestones, weekly shoutout.
+  const inviteLoop = await sweepInviteLoop({ dryRun }).catch((error) => {
+    console.error("[cron/ai-buddy] invite loop failed:", error);
+    return { error: true };
+  });
   // Newcomers' first posts with no reply yet: ping a few active classmates.
   const newcomerHelp = await sweepNewcomerPosts({ dryRun }).catch((error) => {
     console.error("[cron/ai-buddy] newcomer help failed:", error);
@@ -41,7 +48,7 @@ export async function POST(req: NextRequest) {
   });
   try {
     const result = await runAiBuddyCron({ dryRun });
-    return NextResponse.json({ ...result, welcomeDms, welcomePosts, newcomerHelp }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ ...result, welcomeDms, welcomePosts, inviteLoop, newcomerHelp }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("[cron/ai-buddy] failed:", error);
     return NextResponse.json({ error: "AI buddy run failed" }, { status: 500 });

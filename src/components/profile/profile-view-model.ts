@@ -22,6 +22,8 @@ export interface ProfileView {
   interests?: string[] | null;
   socialLinks?: { platforms?: Record<string, string>; custom?: CustomLink[] } | null;
   createdAt?: Date | string | null;
+  /** Friends who joined with this member's invite link. Drives the Connector badge. */
+  referralCount?: number | null;
   isVerified: boolean;
   institution?: { id: string; name: string; slug: string } | null;
 }
@@ -30,6 +32,8 @@ type ProfileRow = Omit<ProfileView, "isVerified" | "institution" | "socialLinks"
   email?: string | null;
   isCollegeVerified?: boolean | null;
   institutionId?: string | null;
+  isSeeded?: boolean | null;
+  isAi?: boolean | null;
   socialLinks?: unknown;
   institution?: { id: string; name: string; slug: string } | null;
 };
@@ -52,6 +56,8 @@ export function toProfileView(row: ProfileRow): ProfileView {
     interests: row.interests,
     socialLinks: (row.socialLinks as ProfileView["socialLinks"]) ?? null,
     createdAt: row.createdAt,
+    // Seeded and AI accounts never earn a Connector badge.
+    referralCount: row.isSeeded || row.isAi ? 0 : (row.referralCount ?? 0),
     isVerified: isCollegeVerifiedUser(row),
     institution: row.institution
       ? { id: row.institution.id, name: row.institution.name, slug: row.institution.slug }

@@ -23,7 +23,11 @@ interface LeaderboardResponse {
   me: { username: string; invites: number };
 }
 
-export function InviteLeaderboard() {
+/**
+ * Top inviters with the campus / all-India switch. `embedded` (on /invites,
+ * under the "Invite your class" card) drops the page title and the invite card.
+ */
+export function InviteLeaderboard({ embedded = false }: { embedded?: boolean } = {}) {
   const [scope, setScope] = useState<Scope>("campus");
   const invite = useInviteLink();
   const { data, isLoading, error } = useSWR<LeaderboardResponse>(
@@ -35,18 +39,30 @@ export function InviteLeaderboard() {
   return (
     <div className="w-full">
       {/* Flat page header, same pattern as Confessions: title, one muted line, then the scope switch. */}
-      <header className="px-4 pt-3 pb-2">
-        <h1 className="flex items-center gap-2 text-xl text-fg">
-          <Trophy className="size-5 text-fg-muted" aria-hidden />
-          Top inviters
-        </h1>
-        <p className="mt-0.5 text-xs text-fg-muted">
-          An invite counts when a friend signs up with your link and finishes their profile.
-        </p>
-      </header>
+      {embedded ? (
+        <header className="px-4 pb-2">
+          <h2 className="flex items-center gap-2 text-lg text-fg">
+            <Trophy className="size-5 text-fg-muted" aria-hidden />
+            Top connectors
+          </h2>
+          <p className="mt-0.5 text-xs text-fg-muted">
+            An invite counts when a friend signs up with your link and finishes their profile.
+          </p>
+        </header>
+      ) : (
+        <header className="px-4 pt-3 pb-2">
+          <h1 className="flex items-center gap-2 text-xl text-fg">
+            <Trophy className="size-5 text-fg-muted" aria-hidden />
+            Top inviters
+          </h1>
+          <p className="mt-0.5 text-xs text-fg-muted">
+            An invite counts when a friend signs up with your link and finishes their profile.
+          </p>
+        </header>
+      )}
 
       <div className="space-y-4 px-4 pb-2">
-        <InviteCard flat invites={data?.me.invites} className="border-b border-border pb-4" />
+        {!embedded && <InviteCard flat invites={data?.me.invites} className="border-b border-border pb-4" />}
 
         <CollegeScopeControl
           value={scope}
@@ -76,7 +92,8 @@ export function InviteLeaderboard() {
             title="Nobody is on the board yet"
             description="Send your link to one friend and you take first place."
             action={
-              invite.link ? (
+              // On /invites the share buttons sit right above, so the empty board does not repeat them.
+              invite.link && !embedded ? (
                 <div className="flex flex-col items-center gap-2 min-[400px]:flex-row">
                   <Button onClick={invite.share}>
                     <Share2 aria-hidden /> Share invite link

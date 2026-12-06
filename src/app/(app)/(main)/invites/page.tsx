@@ -1,17 +1,17 @@
 import { ArrowRight, MessageCircleQuestion } from "lucide-react";
 import Link from "next/link";
 import { CommunityLinks } from "@/components/growth/community-links";
-import { InviteLeaderboard } from "@/components/invite/invite-leaderboard";
+import { InviteHub } from "@/components/invite/invite-hub";
 import { privateMetadata } from "@/lib/seo";
 
-export const metadata = privateMetadata("Invite friends");
+export const metadata = privateMetadata("Invite your class");
 
 export default function InvitesPage() {
   return (
     // Cards below carry their own padding: no mx-auto + max-w on them, or the phone
     // edge-to-edge rule in globals.css strips it and content touches the border.
     <div className="mx-auto w-full max-w-2xl space-y-4 pb-4">
-      <InviteLeaderboard />
+      <InviteHub />
       {/* Icon and arrow sit in matching 20px boxes, so the left inset mirrors the right one. */}
       <Link
         href="/ask"

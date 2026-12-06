@@ -16,6 +16,14 @@ describe("reply suggestions", () => {
     expect(detectReplyKind({ body: "Can someone suggest a good DSA course?" })).toBe("help");
     expect(detectReplyKind({ body: "Which mess is better?" })).toBe("question");
   });
+  it("applause posts from @campusloop get connector chips", () => {
+    const s = suggestReplies({
+      author: { username: "campusloop" },
+      body: "👏 @riya brought @aman to CampusLoop. That's 3 friends so far!\n\n#CampusLoopConnector",
+    });
+    expect(s).toEqual({ kind: "applause", replies: ["Legend 👏", "Thanks for bringing them 🙌", "Welcome to both of you 💜"] });
+    expect(detectReplyKind({ author: { username: "riya" }, body: "#CampusLoopConnector" })).toBeNull();
+  });
   it("stays quiet on ordinary posts and confessions", () => {
     expect(suggestReplies({ body: "Long day at the lab today." })).toBeNull();
     expect(suggestReplies({ type: "CONFESSION", body: "I got placed but feel empty?" })).toBeNull();

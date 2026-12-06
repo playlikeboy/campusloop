@@ -56,7 +56,8 @@ export interface NotificationItem {
     | "TOURNAMENT_UPDATE"
     | "COURSE_ANSWER"
     | "REMINDER"
-    | "NEWCOMER_HELP";
+    | "NEWCOMER_HELP"
+    | "INVITE_JOINED";
   actorId: string;
   referenceId: string | null;
   previewText: string | null;

@@ -2,6 +2,7 @@
 
 import { PartyPopper, Share2, X } from "lucide-react";
 import { toast } from "sonner";
+import { showInviteNudge } from "@/components/invite/invite-nudge";
 import { Button } from "@/components/ui/button";
 import { useProfile } from "@/hooks/use-profile";
 import { trackShare } from "@/lib/analytics/ga4";
@@ -32,11 +33,17 @@ export function ShareProgress({
     courseComplete,
   });
 
+  /** After sharing progress: a gentle "learn with your class" invite, at most once a day. */
+  function nudgeAfterShare() {
+    window.setTimeout(() => showInviteNudge("Learning is better with your class", "Invite them to CampusLoop. You both get +50 LP."), 1500);
+  }
+
   async function share() {
     if (typeof navigator.share === "function") {
       try {
         await navigator.share({ title: courseTitle, text, url });
         trackShare("native", "course_progress", slug);
+        nudgeAfterShare();
       } catch {
         // The member closed the share sheet.
       }
@@ -46,6 +53,7 @@ export function ShareProgress({
       await navigator.clipboard.writeText(`${text} ${url}`);
       trackShare("copy_link", "course_progress", slug);
       toast.success("Link copied");
+      nudgeAfterShare();
     } catch {
       toast.error("Couldn't copy the link.");
     }

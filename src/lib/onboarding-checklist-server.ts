@@ -31,6 +31,7 @@ export async function getChecklist(profileId: string): Promise<ChecklistState & 
     welcome_comments: number;
     posts: number;
     push_devices: number;
+    invites: number;
   }>(
     await db.execute(sql`
       select u.created_at, u.onboarding_checklist,
@@ -44,7 +45,8 @@ export async function getChecklist(profileId: string): Promise<ChecklistState & 
              and a.username = ${OFFICIAL_USERNAME} and p.body ilike ${`%${WELCOME_POST_TAG}%`}) as welcome_comments,
         (select count(*)::int from posts p where p.author_id = u.id and p.status <> 'DELETED') as posts,
         ((select count(*)::int from push_subscriptions s where s.user_id = u.id)
-          + (select count(*)::int from device_push_tokens d where d.profile_id = u.id)) as push_devices
+          + (select count(*)::int from device_push_tokens d where d.profile_id = u.id)) as push_devices,
+        (select count(*)::int from referral_credits rc where rc.inviter_id = u.id and rc.kind = 'JOIN') as invites
       from user_profiles u
       where u.id = ${profileId}
     `)
@@ -61,6 +63,7 @@ export async function getChecklist(profileId: string): Promise<ChecklistState & 
       welcomeComments: row.welcome_comments,
       posts: row.posts,
       pushDevices: row.push_devices,
+      invites: row.invites,
     },
     stored: parseStoredChecklist(row.onboarding_checklist),
     joinedAt: row.created_at,
@@ -91,5 +94,14 @@ export async function dismissChecklist(profileId: string): Promise<void> {
     update user_profiles
     set onboarding_checklist = coalesce(onboarding_checklist, '{}'::jsonb) || '{"dismissed": true}'::jsonb
     where id = ${profileId}
+  `);
+}
+
+/** The member sent their invite link from the "Invite your class" sheet: ticks the checklist step. First time only. */
+export async function markInviteShared(profileId: string): Promise<void> {
+  await getDb().execute(sql`
+    update user_profiles
+    set onboarding_checklist = coalesce(onboarding_checklist, '{}'::jsonb) || jsonb_build_object('invitedAt', now()::text)
+    where id = ${profileId} and coalesce(onboarding_checklist->>'invitedAt', '') = ''
   `);
 }

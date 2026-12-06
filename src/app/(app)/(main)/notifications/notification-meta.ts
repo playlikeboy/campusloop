@@ -10,6 +10,7 @@ import {
   Megaphone,
   MessageCircle,
   MessageCircleQuestion,
+  PartyPopper,
   Repeat2,
   Send,
   Sparkles,
@@ -101,6 +102,13 @@ export function getNotificationMeta(n: NotificationItem): NotificationMeta {
         tone: "brand",
         text: "posted something new",
         href: ref(n, "/post/", "/feeds"),
+      };
+    case "INVITE_JOINED":
+      return {
+        Icon: PartyPopper,
+        tone: "reward",
+        text: "joined from your invite link",
+        href: n.referenceId?.startsWith("/") ? n.referenceId : "/invites",
       };
     case "NEWCOMER_HELP":
       return {

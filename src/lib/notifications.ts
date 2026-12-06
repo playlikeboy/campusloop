@@ -45,6 +45,8 @@ export type NotificationType =
   | "REMINDER"
   /** "Help out a newcomer": a classmate's first post needs a reply (src/lib/newcomer-help). Actor is the newcomer. */
   | "NEWCOMER_HELP"
+  /** Someone joined from the recipient's invite link (src/lib/invite-loop). Actor is the new member; referenceId is their profile path. */
+  | "INVITE_JOINED"
   /** Stored twins of COMMENT, REPLY and MENTION for anonymous actions; see src/lib/notification-anonymity.ts. */
   | "ANON_COMMENT"
   | "ANON_REPLY"

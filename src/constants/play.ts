@@ -16,7 +16,8 @@ export const PLAY_ROUTES = {
   raj: "https://raj.campusloop.space",
 } as const;
 
-export type PlayGameId = "dp" | "memes" | "trivia" | "tot" | "branches";
+/** "invites" badges come from the invite loop (src/lib/invite-loop), not a game. */
+export type PlayGameId = "dp" | "memes" | "trivia" | "tot" | "branches" | "invites";
 
 /** Weekly campus ranking thresholds so a badge always means something. */
 export const PLAY_THRESHOLDS = {
@@ -72,6 +73,10 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { key: "tot_25", title: "Picked a side", description: "Answered 25 This or That polls", icon: "split", lp: 10, game: "tot" },
   { key: "tot_100", title: "Opinion machine", description: "Answered 100 This or That polls", icon: "split", lp: 25, game: "tot" },
   { key: "branch_champs", title: "Branch champions", description: "Your branch won Branch Wars and you scored for it", icon: "users", lp: 30, weekly: true, game: "branches" },
+  // Awarded by the invite loop sweep (src/lib/invite-loop/sweep.ts); tiers in src/lib/invite-loop/rules.ts.
+  { key: "connector_1", title: "Connector", description: "A friend joined from your invite link", icon: "users", lp: 25, game: "invites" },
+  { key: "connector_3", title: "Campus Ambassador", description: "3 friends joined from your invite link", icon: "medal", lp: 75, game: "invites" },
+  { key: "connector_10", title: "Founding Legend", description: "10 friends joined from your invite link", icon: "crown", lp: 250, game: "invites" },
 ];
 
 export const ACHIEVEMENTS_BY_KEY: Record<string, AchievementDef> = Object.fromEntries(

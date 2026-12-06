@@ -31,6 +31,8 @@ export function buildTitle(rawType: string, rawActorName: string): string {
       return "CampusLoop";
     case "NEWCOMER_HELP":
       return "Help out a newcomer";
+    case "INVITE_JOINED":
+      return "Your invite worked 🎉";
     default:
       return `${actorName} on CampusLoop`;
   }
@@ -69,6 +71,8 @@ export function defaultBody(rawType: string, rawActorName: string): string {
       return `${actorName} shared something new on your campus`;
     case "NEWCOMER_HELP":
       return `${actorName} is new here. Say hi on their post`;
+    case "INVITE_JOINED":
+      return `${actorName} joined from your link`;
     case "EVENT_REGISTRATION":
       return "Your spot is confirmed — see you there";
     case "EVENT_REMINDER":
@@ -98,6 +102,8 @@ export function buildUrl(rawType: string, referenceId: string | null): string {
   if (type === "REMINDER") return referenceId?.startsWith("/") ? referenceId : "/feeds";
   // Course answers store the lecture (or course) path as the reference.
   if (type === "COURSE_ANSWER") return referenceId?.startsWith("/") ? referenceId : "/courses";
+  // Invite joins store the new member's profile path as the reference.
+  if (type === "INVITE_JOINED") return referenceId?.startsWith("/") ? referenceId : "/invites";
   if (!referenceId) return "/notifications";
   switch (type) {
     case "LIKE":

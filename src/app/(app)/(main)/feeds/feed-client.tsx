@@ -14,6 +14,7 @@ import { FeedCaughtUpCard, FeedEmptyState, FeedErrorState } from "@/components/f
 import { LocationOptInCard } from "@/components/geo/location-opt-in-card";
 import { CommunityFeedCard } from "@/components/growth/community-feed-card";
 import { SignupWallCard } from "@/components/growth/signup-wall-card";
+import { InviteMomentWatcher } from "@/components/invite/invite-nudge";
 import { GetStartedCard } from "@/components/onboarding/get-started-card";
 import { SocialProofChips } from "@/components/growth/social-proof-chips";
 import { SeasonBanner } from "@/components/seasons/season-banner";
@@ -249,7 +250,8 @@ export function FeedClient({ forcedType }: { forcedType?: string }) {
 
           {!forcedType && profile && <CollegePromptCard profile={profile} onJoined={handleCollegeJoined} />}
 
-          {!forcedType && <GetStartedCard enabled={Boolean(profile?.id)} className="mx-3 my-3" />}
+          {!forcedType && <GetStartedCard enabled={Boolean(profile?.id)} className="mx-3 my-3 min-w-0 overflow-hidden" />}
+          {!forcedType && <InviteMomentWatcher enabled={Boolean(profile?.id)} />}
 
           {!forcedType && <SeasonBanner className="border-b border-border" />}
 
