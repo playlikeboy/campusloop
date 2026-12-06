@@ -65,3 +65,43 @@ export function collegeDisplayName(name: string): string {
   if (trimmed.length <= 48) return trimmed;
   return trimmed.split(",")[0]?.trim() || trimmed;
 }
+
+/**
+ * Founding members: a college with only 1 or 2 real members (the student
+ * included) gets the "founding member" card with progress to this many.
+ */
+export const FOUNDING_CAMPUS_GOAL = 5;
+export const FOUNDING_PROMPT_DISMISS_KEY = "campusloop_founding_prompt_dismissed_at";
+
+export function isFoundingCampus(realMembers: number): boolean {
+  return Number.isInteger(realMembers) && realMembers >= 1 && realMembers <= 2;
+}
+
+/** "38 students from BIT Mesra are here". Null for zero or a bad count, so a fake or empty number never shows. */
+export function studentsHereLabel(count: number | null | undefined, collegeName: string): string | null {
+  if (typeof count !== "number" || !Number.isInteger(count) || count < 1) return null;
+  const name = collegeDisplayName(collegeName);
+  return count === 1 ? `1 student from ${name} is here` : `${count} students from ${name} are here`;
+}
+
+/** "2 of 5 classmates here, invite more to get your campus going". */
+export function foundingProgressLabel(count: number): string {
+  return `${Math.min(Math.max(0, count), FOUNDING_CAMPUS_GOAL)} of ${FOUNDING_CAMPUS_GOAL} classmates here, invite more to get your campus going`;
+}
+
+/** Same 14-day rule as the college prompt, under its own key. */
+export function readFoundingPromptDismissed(now: number = Date.now()): boolean {
+  try {
+    return isCollegePromptDismissed(localStorage.getItem(FOUNDING_PROMPT_DISMISS_KEY), now);
+  } catch {
+    return false;
+  }
+}
+
+export function rememberFoundingPromptDismissed(now: number = Date.now()): void {
+  try {
+    localStorage.setItem(FOUNDING_PROMPT_DISMISS_KEY, String(now));
+  } catch {
+    // Blocked storage: the card stays hidden for this visit only.
+  }
+}

@@ -61,7 +61,7 @@ export function EnrollPanel({ slug, stickyBar = false }: { slug: string; stickyB
       router.push(lectures[0] ? `/learn/${slug}/${lectures[0].id}` : `/courses/${slug}`);
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Couldn't join the course. Try again.";
-      if (msg.startsWith("Sign in")) router.push(`/sign-in?returnTo=/courses/${slug}`);
+      if (msg.startsWith("Sign in")) router.push(`/sign-up?returnTo=${encodeURIComponent(`/courses/${slug}`)}`);
       else toast.error(msg);
       setBusy(false);
     }

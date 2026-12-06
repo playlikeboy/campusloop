@@ -1,19 +1,23 @@
 "use client";
 
 import { HexclaveTheme, SignIn, SignUp } from "@hexclave/next";
-import { Building2 } from "lucide-react";
+import { BookOpen, Building2 } from "lucide-react";
 import Link from "next/link";
 import { type ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { Skeleton } from "@/components/ui/skeleton";
 import { VerifiedSticker } from "@/components/ui/stickers";
 import { SOCIAL_LINKS } from "@/constants/social";
+import { returnToCookie } from "@/lib/return-to";
+import type { ReturnToCourse } from "@/lib/return-to-course";
 import { AUTH_THEME } from "./auth-theme";
 
 interface AuthSplitLayoutProps {
   mode: "sign-in" | "sign-up";
   returnTo?: string;
   collegeHint?: string;
+  /** Set when returnTo is a course or lecture page. */
+  course?: ReturnToCourse | null;
 }
 
 const COPY = {
@@ -30,6 +34,14 @@ const COPY = {
     switchLabel: "Sign in",
   },
 } as const;
+
+/** Copy for someone who came from a course page. */
+function courseCopy(mode: "sign-in" | "sign-up", title: string | null) {
+  const what = title ?? "learning";
+  return mode === "sign-up"
+    ? { title: "Create your free account", lead: `Create a free account to start ${what}. Your progress is saved.` }
+    : { title: "Welcome back", lead: `Sign in to continue ${what}. Your progress is saved.` };
+}
 
 const TEXT_LINK =
   "font-semibold text-brand-text underline underline-offset-4 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -91,8 +103,17 @@ function SdkFormWithSkeleton({ children }: { children: ReactNode }) {
 }
 
 /** Sign-in and sign-up: a violet story panel on wide screens, a calm form everywhere. */
-export function AuthSplitLayout({ mode, returnTo, collegeHint }: AuthSplitLayoutProps) {
-  const copy = COPY[mode];
+export function AuthSplitLayout({ mode, returnTo, collegeHint, course }: AuthSplitLayoutProps) {
+  const copy = course ? { ...COPY[mode], ...courseCopy(mode, course.title) } : COPY[mode];
+
+  // The returnTo query parameter is lost on OAuth round trips and on the hop to
+  // /onboarding, so keep it in a short-lived cookie that onboarding and
+  // /auth/continue read and clear.
+  useEffect(() => {
+    if (!returnTo) return;
+    document.cookie = returnToCookie(returnTo, window.location.protocol === "https:");
+  }, [returnTo]);
+
   const oppositeMode = mode === "sign-in" ? "sign-up" : "sign-in";
   const oppositeHref = returnTo
     ? `/${oppositeMode}?returnTo=${encodeURIComponent(returnTo)}`
@@ -117,6 +138,15 @@ export function AuthSplitLayout({ mode, returnTo, collegeHint }: AuthSplitLayout
             {copy.title}
           </h1>
           <p className="mt-2 text-base text-fg-muted">{copy.lead}</p>
+
+          {course?.title && (
+            <p className="mt-4 inline-flex max-w-full items-center gap-2 rounded-full bg-brand-subtle px-3 py-1.5 text-sm font-medium text-brand-text">
+              <BookOpen className="size-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                Course: <strong className="font-semibold">{course.title}</strong>
+              </span>
+            </p>
+          )}
 
           {collegeHint && (
             <p className="mt-4 inline-flex max-w-full items-center gap-2 rounded-full bg-brand-subtle px-3 py-1.5 text-sm font-medium text-brand-text">

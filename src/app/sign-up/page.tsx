@@ -4,6 +4,8 @@ import { AuthSplitLayout } from "@/components/auth/auth-split-layout";
 import { AuthStateCleaner } from "@/components/auth/auth-state-cleaner";
 import { hexclaveServerApp } from "@/hexclave/server";
 import { sanitizeReturnTo } from "@/lib/auth-redirect";
+import { safeReturnTo } from "@/lib/return-to";
+import { getReturnToCourse } from "@/lib/return-to-course";
 import { getInstitutionAllowedDomains } from "@/lib/institutions";
 import { buildMetadata } from "@/lib/seo";
 
@@ -27,12 +29,16 @@ export default async function SignUpPage({
 }) {
   const params = await searchParams;
   const rawTarget = params?.returnTo || params?.redirect || params?.after_auth_return_to;
-  const cleanReturnTo = sanitizeReturnTo(rawTarget);
+  // Paths only: absolute URLs are dropped here so the cl_return_to cookie never holds one.
+  const cleanReturnTo = safeReturnTo(sanitizeReturnTo(rawTarget));
 
   // If user is already authenticated, send them straight to destination or feeds
   const user = await hexclaveServerApp.getUser();
+  // Through /onboarding, which forwards finished profiles to the return path:
+  // a signed-in account without a profile would otherwise bounce between a
+  // course gate and this page.
   if (user) {
-    redirect(cleanReturnTo || "/feeds");
+    redirect(cleanReturnTo ? `/onboarding?returnTo=${encodeURIComponent(cleanReturnTo)}` : "/feeds");
   }
 
   const collegeParam = params?.college;
@@ -43,10 +49,17 @@ export default async function SignUpPage({
     collegeHint = institution ? institution.name : collegeParam;
   }
 
+  const course = await getReturnToCourse(cleanReturnTo);
+
   return (
     <>
       <AuthStateCleaner />
-      <AuthSplitLayout mode="sign-up" returnTo={cleanReturnTo || undefined} collegeHint={collegeHint} />
+      <AuthSplitLayout
+        mode="sign-up"
+        returnTo={cleanReturnTo || undefined}
+        collegeHint={collegeHint}
+        course={course}
+      />
     </>
   );
 }

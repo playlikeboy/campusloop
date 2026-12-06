@@ -36,7 +36,7 @@ export default async function LecturePage({ params, searchParams }: Props) {
 
   // Free previews are open to everyone; everything else needs an account.
   if (!profile && !lecture.isPreview)
-    redirect(`/sign-in?returnTo=${encodeURIComponent(`/learn/${slug}/${lectureId}`)}`);
+    redirect(`/sign-up?returnTo=${encodeURIComponent(`/learn/${slug}/${lectureId}`)}`);
   // Courses are free, so opening a lecture enrols you.
   if (profile && d.course.status === "PUBLISHED") await ensureEnrollment(d.course.id, profile.id);
 

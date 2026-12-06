@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { SignOutButton } from "@/components/ui/sign-out-button";
@@ -11,6 +12,8 @@ import { sanitizeReturnTo } from "@/lib/auth-redirect";
 import { getTasteQuizPosts } from "@/lib/growth/taste-quiz";
 import { getPlatformFlags } from "@/lib/platform-flags";
 import { findWhitelistedDomain } from "@/lib/institutions";
+import { readReturnToCookie, RETURN_TO_COOKIE } from "@/lib/return-to";
+import { getReturnToCourse } from "@/lib/return-to-course";
 import { privateMetadata } from "@/lib/seo";
 import { classifyEmailDomain } from "@/lib/trust";
 import { OnboardingForm } from "./onboarding-form";
@@ -22,7 +25,12 @@ export default async function OnboardingPage({
 }: {
   searchParams?: Promise<{ returnTo?: string }>;
 }) {
-  const returnTo = sanitizeReturnTo((await searchParams)?.returnTo);
+  // The query wins; the cl_return_to cookie set on the auth page covers OAuth
+  // and the SDK's fixed afterSignUp URL, which drop the query. The onboarding
+  // action clears the cookie once it is used.
+  const returnTo =
+    sanitizeReturnTo((await searchParams)?.returnTo) ??
+    readReturnToCookie((await cookies()).get(RETURN_TO_COOKIE)?.value);
   const user = await hexclaveServerApp.getUser();
 
   if (!user) {
@@ -100,7 +108,9 @@ export default async function OnboardingPage({
         columns: { name: true },
       })
     : null;
-  const quizPosts = await getTasteQuizPosts(campusId).catch(() => []);
+  const course = await getReturnToCourse(returnTo);
+  // Course arrivals skip the taste swipe, so don't load it for them.
+  const quizPosts = course ? [] : await getTasteQuizPosts(campusId).catch(() => []);
 
   return (
     <main className="min-h-svh bg-bg text-fg">
@@ -139,6 +149,7 @@ export default async function OnboardingPage({
           collegeName={campus?.name ?? null}
           quizPosts={quizPosts}
           returnTo={returnTo}
+          course={course}
         />
       </div>
     </main>

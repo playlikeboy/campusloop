@@ -12,7 +12,8 @@ export const hexclaveClientApp = new HexclaveClientApp({
     handler: "/handler",
     signIn: "/sign-in",
     signUp: "/sign-up",
-    afterSignIn: "/feeds",
+    // Reads the cl_return_to cookie set on the auth page, then clears it.
+    afterSignIn: "/auth/continue",
     afterSignUp: "/onboarding",
     afterSignOut: "/sign-in",
     oauthCallback: "/handler/oauth-callback",

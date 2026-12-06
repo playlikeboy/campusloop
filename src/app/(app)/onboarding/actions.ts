@@ -15,6 +15,7 @@ import { getRecommendedUsers } from "@/lib/recommendations/recommended-users";
 import { seedInterestVector } from "@/lib/recommendations/interest-vector";
 import { creditInviteSafely } from "@/lib/referrals/credit";
 import { INVITE_COOKIE, pickInviter, REF_COOKIE } from "@/lib/referrals/invite";
+import { RETURN_TO_COOKIE } from "@/lib/return-to";
 import { logAdminEvent } from "@/lib/telegram/admin-log";
 import { invalidateProfileCache } from "@/lib/server-cache";
 import { defaultCharacterAvatarUrl, isPlaceholderAvatarUrl } from "@/lib/avatars/characters";
@@ -271,6 +272,8 @@ export async function completeOnboarding(formData: FormData): Promise<Onboarding
     try {
       cookieStore.delete(INVITE_COOKIE);
       cookieStore.delete(REF_COOKIE);
+      // The form already holds the return path; clear it so it is used once.
+      cookieStore.delete(RETURN_TO_COOKIE);
     } catch {
       // Cookies are best-effort here; the onboarded check above prevents a second credit.
     }
