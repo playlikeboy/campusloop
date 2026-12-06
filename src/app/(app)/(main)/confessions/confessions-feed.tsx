@@ -145,9 +145,9 @@ export function ConfessionsFeed() {
   const visibleFeed = signedOut ? uniqueFeed.slice(0, PREVIEW_POST_COUNT) : uniqueFeed;
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-0 sm:px-4 lg:px-6 sm:pb-3">
+    <div className="-mx-[var(--gutter)] sm:mx-auto sm:w-full sm:max-w-7xl sm:px-4 sm:pb-3 lg:px-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <main className="lg:col-span-8 flex flex-col min-h-dvh pb-4 sm:pb-12 sm:rounded-lg sm:border sm:border-border bg-bg overflow-hidden">
+        <main className="lg:col-span-8 flex flex-col min-h-dvh sm:pb-12 sm:rounded-lg sm:border sm:border-border bg-bg overflow-hidden">
           <div className="sm:sticky sm:top-12 lg:top-0 z-30 bg-bg border-b border-border">
             <HomeTabs active="confessions" className="pb-0" />
             <div className="px-4 pt-3 pb-2">
