@@ -58,7 +58,7 @@ jobs:
         run: bun run check:design
 
       # Same as `bun run deploy`, plus `populateCache remote` between build and deploy:
-      # it seeds the R2 incremental cache and creates the D1 `revalidations` tag-cache
+      # it seeds the KV incremental cache (R2 while enabled) and creates the D1 `revalidations` tag-cache
       # table (CREATE TABLE IF NOT EXISTS), as `opennextjs-cloudflare deploy` would.
       - name: Build & Deploy to Cloudflare Workers
         run: |

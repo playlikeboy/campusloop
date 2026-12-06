@@ -372,6 +372,12 @@ export async function POST(req: NextRequest) {
     });
   } catch (error) {
     console.error("Upload API route error:", error);
+    if (error instanceof Error && error.message.startsWith("FILE_TOO_LARGE_FOR_FALLBACK")) {
+      return NextResponse.json(
+        { error: "Files are limited to 25 MB for now. Try a shorter or smaller file." },
+        { status: 413 }
+      );
+    }
     const isStorageUnavailable =
       error instanceof Error &&
       (error.message.includes("MEDIA_BUCKET") || error.message.includes("R2"));

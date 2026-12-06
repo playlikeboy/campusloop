@@ -51,6 +51,46 @@ export function getR2Bucket(): any | null {
   return null;
 }
 
+/**
+ * Fallback media store while R2 is off for the account: Cloudflare KV
+ * (MEDIA_KV). Values are capped at 25 MiB, so bigger uploads are refused with
+ * a clear error. Objects keep the same key and /api/files/r2/<key> URL, so
+ * a later copy into R2 changes nothing for clients.
+ */
+export const KV_MAX_BYTES = 25 * 1024 * 1024;
+
+export function getMediaKv(): any | null {
+  try {
+    const env = getCloudflareContext()?.env as { MEDIA_KV?: any } | undefined;
+    if (env?.MEDIA_KV) return env.MEDIA_KV;
+  } catch {
+    // Outside a Cloudflare request (unit tests).
+  }
+  return (globalThis as any).__env__?.MEDIA_KV ?? null;
+}
+
+type KvMeta = { contentType: string; size: number; meta?: Record<string, string> };
+
+function kvMetaFor(contentType: string, size: number, customMetadata: Record<string, string>): KvMeta {
+  const withMeta: KvMeta = { contentType, size, meta: customMetadata };
+  // KV metadata is limited to 1024 bytes once serialised.
+  return JSON.stringify(withMeta).length <= 1000 ? withMeta : { contentType, size };
+}
+
+export function sliceForRange(
+  data: Uint8Array,
+  rangeHeader?: string | null
+): { body: Uint8Array; range?: { offset: number; length: number } } {
+  const match = rangeHeader?.match(/bytes=(\d+)-(\d*)/);
+  if (!match) return { body: data };
+  const start = Number.parseInt(match[1], 10);
+  if (!Number.isFinite(start) || start < 0 || start >= data.byteLength) return { body: data };
+  const requestedEnd = match[2] ? Number.parseInt(match[2], 10) : data.byteLength - 1;
+  const end = Math.min(Math.max(requestedEnd, start), data.byteLength - 1);
+  const body = data.subarray(start, end + 1);
+  return { body, range: { offset: start, length: body.byteLength } };
+}
+
 async function toUint8Array(data: R2Body): Promise<Uint8Array> {
   if (data instanceof Uint8Array) return data;
   if (data instanceof ArrayBuffer) return new Uint8Array(data);
@@ -96,6 +136,16 @@ export async function putR2Object(
     } catch (r2Error) {
       console.warn("[R2 Storage] bucket.put failed, persisting to durable database fallback:", r2Error);
     }
+  }
+
+  const kv = getMediaKv();
+  if (kv && typeof kv.put === "function") {
+    const buffer = await toUint8Array(data);
+    if (buffer.byteLength > KV_MAX_BYTES) {
+      throw new Error("FILE_TOO_LARGE_FOR_FALLBACK: uploads are limited to 25 MB right now");
+    }
+    await kv.put(key, buffer, { metadata: kvMetaFor(contentType, buffer.byteLength, customMetadata) });
+    return { key, url: `/api/files/r2/${key}`, contentType, size: buffer.byteLength };
   }
 
   // Never persist production media binaries into Postgres. Large videos/documents
@@ -203,7 +253,28 @@ export async function getR2Object(
     };
   }
 
-  // Production media is served only from Cloudflare R2.
+  const kv = getMediaKv();
+  if (kv && typeof kv.getWithMetadata === "function") {
+    try {
+      const { value, metadata } = await kv.getWithMetadata(key, { type: "arrayBuffer" });
+      if (value) {
+        const data = new Uint8Array(value as ArrayBuffer);
+        const meta = (metadata ?? {}) as Partial<KvMeta>;
+        const { body, range } = sliceForRange(data, rangeHeader);
+        return {
+          body,
+          contentType: meta.contentType || "application/octet-stream",
+          size: data.byteLength,
+          range,
+          customMetadata: meta.meta ?? {},
+        };
+      }
+    } catch (kvError) {
+      console.warn("[R2 Storage] KV fallback get failed:", kvError);
+    }
+  }
+
+  // Production media is served only from Cloudflare R2 or the KV fallback.
   if (isProductionRuntime()) {
     return null;
   }
@@ -267,7 +338,14 @@ export async function getR2Object(
 export async function deleteR2Object(key: string): Promise<boolean> {
   const bucket = getR2Bucket();
 
-  if (isProductionRuntime() && !bucket) {
+  const kv = getMediaKv();
+  if (kv && typeof kv.delete === "function") {
+    try {
+      await kv.delete(key);
+    } catch {}
+  }
+
+  if (isProductionRuntime() && !bucket && !kv) {
     throw new Error(
       "Cloudflare R2 MEDIA_BUCKET is not configured. Refusing to mutate transient production storage."
     );

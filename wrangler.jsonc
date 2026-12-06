@@ -39,18 +39,15 @@
 			"name": "EMAIL"
 		}
 	],
-	"r2_buckets": [
-		{
-			"binding": "MEDIA_BUCKET",
-			"bucket_name": "campusloop-media"
-		},
-		{
-			// OpenNext incremental cache (ISR / unstable_cache / fetch cache)
-			// see https://opennext.js.org/cloudflare/caching
-			"binding": "NEXT_INC_CACHE_R2_BUCKET",
-			"bucket_name": "campusloop-next-cache"
-		}
+	"kv_namespaces": [
+		{ "binding": "NEXT_INC_CACHE_KV", "id": "66425bc6f4d442f1b6538dbade5c0d5f" },
+		{ "binding": "MEDIA_KV", "id": "4a5131f3f442492db57287c7de6fbbcf" }
 	],
+	// R2 is disabled on the Cloudflare account for now (API code 10042) and a
+	// deploy with R2 bindings fails. Until it is back, media goes to MEDIA_KV and
+	// the Next cache to NEXT_INC_CACHE_KV. To restore, add back r2_buckets:
+	//   MEDIA_BUCKET -> campusloop-media, NEXT_INC_CACHE_R2_BUCKET -> campusloop-next-cache
+
 	"d1_databases": [
 		{
 			// OpenNext tag cache for revalidateTag / revalidatePath
