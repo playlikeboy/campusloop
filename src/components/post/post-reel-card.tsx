@@ -942,14 +942,14 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
             )}
 
             {/* Campus Line */}
-            {post.institution && (
+            {getCollegeShortName(post.institution) && (
               <div className="flex items-center gap-1.5 text-xs text-white/70 font-medium min-w-0">
                 <Link
                   href={`/college/${post.institution.slug || post.institution.id || post.institutionId}`}
                   onClick={(e) => e.stopPropagation()}
                   className="hover:underline hover:text-white transition-colors truncate max-w-[200px]"
                 >
-                  {post.institution.name.split(",")[0]}
+                  {getCollegeShortName(post.institution).split(",")[0]}
                 </Link>
                 <span className="text-white/40">·</span>
                 <span className="whitespace-nowrap">{formatTimeAgo(new Date(post.createdAt))}</span>
@@ -1043,7 +1043,7 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
           {confession ? (
             <p className="flex min-w-0 flex-1 items-center gap-1.5 text-xs text-muted-foreground">
               <span className="font-bold text-sm sm:text-base text-foreground shrink-0">{authorName}</span>
-              {post.institution?.name && (
+              {getCollegeShortName(post.institution) && (
                 <>
                   <span aria-hidden className="text-muted-foreground/40 shrink-0">·</span>
                   <span className="truncate min-w-0 font-medium">{getCollegeShortName(post.institution)}</span>
@@ -1105,7 +1105,7 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
               )}
             </div>
 
-            {post.institution?.name && (
+            {getCollegeShortName(post.institution) && (
               <div className="flex items-center gap-1.5 text-xs text-muted-foreground/80 mt-0.5 min-w-0">
                 <span className="size-1.5 rounded-full bg-success ring-2 ring-success/20 shrink-0" />
                 <Link

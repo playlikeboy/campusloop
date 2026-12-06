@@ -334,10 +334,13 @@ export function buildWelcome(sender: WelcomeSender, facts: WelcomeFacts): string
  * campus feed and invites classmates to say hi. Uses only what their public
  * profile already shows: first name, @username, college, branch, interests.
  */
-export function buildWelcomePost(facts: WelcomeFacts & { username: string }): string {
+/** A member already here, tagged in the welcome post as someone to talk to. */
+export type WelcomeBuddy = { username: string; displayName: string | null; sameCollege: boolean };
+
+export function buildWelcomePost(facts: WelcomeFacts & { username: string; buddy?: WelcomeBuddy | null }): string {
   const rand = seededRandom(`${facts.memberId}:post`);
   const name = firstName(facts.displayName);
-  const who = name === "there" ? `@${facts.username}` : `${name} (@${facts.username})`;
+  const who = name === "there" ? `@${facts.username}` : `${name} @${facts.username}`;
   const college = shortCollege(facts.collegeName);
   const interests = cleanInterests(facts.interests);
   const yb = yearBranch(facts.year, cleanBranch(facts.branch));
@@ -376,7 +379,30 @@ export function buildWelcomePost(facts: WelcomeFacts & { username: string }): st
     college ? `${college} folks, show some love in the comments 👇` : "Show some love in the comments 👇",
   ]);
 
-  return [opener, [whereLine, interestLine].filter(Boolean).join(" "), ask, "#NewOnCampusLoop"]
+  let buddyLine: string | null = null;
+  if (facts.buddy && facts.buddy.username !== facts.username) {
+    const b = `@${facts.buddy.username}`;
+    const short = name === "there" ? `@${facts.username}` : name;
+    buddyLine = facts.buddy.sameCollege
+      ? pick(rand, [
+          `${b}, you're from the same college. Say hi to ${short}? 👋`,
+          `${b} is from the same campus too. You two should talk!`,
+          `${b}, a new face from your college. Go say hello 💬`,
+        ])
+      : pick(rand, [
+          `${b}, want to be ${short}'s first friend here? 👋`,
+          `${b}, show ${short} the ropes? 👋`,
+          `Tagging ${b} so ${short} has someone to talk to. Say hi! 💬`,
+        ]);
+  }
+
+  const tour = pick(rand, [
+    `New here? Try a quick game in [Play](/play/games) or read what people are confessing in [Confessions](/confessions).`,
+    `First stops: [games](/play/games) for a quick break and [confessions](/confessions) for campus tea ☕`,
+    `Bored already? [Play a game](/play/games) or scroll some [anonymous confessions](/confessions) 👀`,
+  ]);
+
+  return [opener, [whereLine, interestLine].filter(Boolean).join(" "), buddyLine, ask, tour, "#NewOnCampusLoop"]
     .filter((line) => line && line.trim())
     .join("\n\n");
 }

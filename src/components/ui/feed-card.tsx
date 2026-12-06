@@ -24,7 +24,7 @@ import { apiRequest, repostPost, voteOnPost } from "@/lib/api";
 import { hasAttachedVideoContent } from "@/lib/embeds";
 import { haptics } from "@/lib/haptics";
 import { cleanPostHtml, removeDuplicateTitleFromBody } from "@/lib/html-sanitize";
-import { isWelcomePost, WELCOME_REPLY_TEXT } from "@/lib/newcomer-help/rules";
+import { suggestReplies } from "@/lib/reply-suggestions";
 import { sounds } from "@/lib/sounds";
 import { cn, getAvatarUrl, getCollegeShortName, initialOf } from "@/lib/utils";
 import { PollCard } from "./poll-card";
@@ -63,28 +63,34 @@ export function FeedCard({ post, currentUserId, disableNavigation, confession = 
   const [showDoubleTapHeart, setShowDoubleTapHeart] = useState(false);
   const [showLikesModal, setShowLikesModal] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
-  // One-tap "Say hi" on @campusloop's #NewOnCampusLoop welcome posts.
-  const showSayHi = !confession && isWelcomePost(post);
-  const [saidHi, setSaidHi] = useState(false);
-  const [sayingHi, setSayingHi] = useState(false);
+  // One-tap reply chips (welcome posts, wins, birthdays, questions), see
+  // src/lib/reply-suggestions.ts. Never on your own post or a confession.
+  const suggestions = useMemo(
+    () => (confession || post.authorId === currentUserId ? null : suggestReplies(post)),
+    [confession, post, currentUserId]
+  );
+  const showSuggestions =
+    Boolean(suggestions) && (suggestions?.kind === "welcome" || (commentsCount ?? 0) < 5);
+  const [repliedWith, setRepliedWith] = useState<string | null>(null);
+  const [sendingReply, setSendingReply] = useState<string | null>(null);
 
-  async function handleSayHi(e: React.MouseEvent) {
+  async function handleQuickReply(e: React.MouseEvent, text: string) {
     e.stopPropagation();
     if (!currentUserId) {
       router.push("/sign-in");
       return;
     }
-    setSayingHi(true);
+    setSendingReply(text);
     try {
-      await apiRequest(`/api/posts/${post.id}/comments`, "POST", { body: WELCOME_REPLY_TEXT });
-      setSaidHi(true);
+      await apiRequest(`/api/posts/${post.id}/comments`, "POST", { body: text });
+      setRepliedWith(text);
       setCommentsCount((count) => (count ?? 0) + 1);
       haptics.success();
       setShowCommentsModal(true);
     } catch (error) {
       toast.error(error instanceof Error && error.message ? error.message : "Couldn't post. Try again.");
     } finally {
-      setSayingHi(false);
+      setSendingReply(null);
     }
   }
 
@@ -591,11 +597,20 @@ export function FeedCard({ post, currentUserId, disableNavigation, confession = 
           </div>
         )}
 
-        {showSayHi && !saidHi && (
-          <div className="pt-1 pb-1.5" data-no-nav>
-            <Button size="sm" variant="outline" onClick={(e) => void handleSayHi(e)} loading={sayingHi}>
-              Say hi 👋
-            </Button>
+        {showSuggestions && suggestions && !repliedWith && (
+          <div className="flex flex-wrap gap-2 pt-1 pb-1.5" data-no-nav>
+            {suggestions.replies.map((text) => (
+              <button
+                key={text}
+                type="button"
+                onClick={(e) => void handleQuickReply(e, text)}
+                disabled={sendingReply !== null}
+                aria-label={`Comment "${text}"`}
+                className="inline-flex min-h-9 items-center rounded-full border border-border bg-bg px-3 text-sm font-medium text-fg transition-colors hover:bg-muted active:scale-[0.98] disabled:opacity-60"
+              >
+                {sendingReply === text ? "Posting…" : text}
+              </button>
+            ))}
           </div>
         )}
 

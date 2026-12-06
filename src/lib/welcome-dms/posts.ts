@@ -4,7 +4,7 @@ import { sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { posts } from "@/db/schema";
 import { notifyMentions } from "@/lib/notifications";
-import { buildWelcomePost } from "./messages";
+import { buildWelcomePost, type WelcomeBuddy } from "./messages";
 import { factsFor, WELCOME_SENDERS, WELCOME_WINDOW_HOURS } from "./send";
 
 /**
@@ -58,7 +58,9 @@ export async function sweepWelcomePosts({ dryRun = false } = {}) {
   const planned: string[] = [];
   let posted = 0;
   for (const row of rows) {
-    const body = buildWelcomePost({ ...factsFor(row), username: row.username });
+    const onRealCampus = Boolean(row.institution_id) && row.college_slug !== PLACEHOLDER_SLUG;
+    const buddy = await pickBuddy(row.id, onRealCampus ? row.institution_id : null, official.id);
+    const body = buildWelcomePost({ ...factsFor(row), username: row.username, buddy });
     planned.push(row.username);
     if (dryRun) continue;
 
@@ -72,7 +74,7 @@ export async function sweepWelcomePosts({ dryRun = false } = {}) {
     try {
       // Members with a real college get the post on their campus feed; the
       // placeholder campus is hidden, so those welcomes go India-wide instead.
-      const onCampus = Boolean(row.institution_id) && row.college_slug !== PLACEHOLDER_SLUG;
+      const onCampus = onRealCampus;
       const [post] = await db
         .insert(posts)
         .values({
@@ -94,4 +96,35 @@ export async function sweepWelcomePosts({ dryRun = false } = {}) {
     }
   }
   return { paused: false, posted, planned };
+}
+
+/**
+ * Someone already here to tag in the welcome post: a real member seen in the
+ * last 3 days, from the newcomer's college when possible, who has posted or
+ * commented before. Nobody is tagged in more than one welcome post per 48 hours.
+ */
+async function pickBuddy(memberId: string, institutionId: string | null, officialId: string): Promise<WelcomeBuddy | null> {
+  const [buddy] = rowsOf<{ username: string; display_name: string | null; same_college: boolean }>(
+    await getDb().execute(sql`
+      select u.username, u.display_name,
+        (${institutionId}::text is not null and u.institution_id = ${institutionId}) as same_college
+      from user_profiles u
+      where u.status = 'ACTIVE' and u.is_seeded = false and u.is_ai = false and u.onboarding_completed = true
+        and u.id <> ${memberId} and u.id <> ${officialId}
+        and u.username <> ${WELCOME_SENDERS.founder}
+        and u.last_seen_at > now() - interval '3 days'
+        and u.created_at < now() - interval '1 day'
+        and not exists (select 1 from blocks b where (b.blocker_id = u.id and b.blocked_user_id = ${memberId})
+                                              or (b.blocker_id = ${memberId} and b.blocked_user_id = u.id))
+        and not exists (select 1 from welcome_dms w where w.sender = 'welcome_post'
+                          and w.created_at > now() - interval '48 hours'
+                          and w.body ilike '%@' || u.username || '%')
+      order by same_college desc,
+        (exists (select 1 from comments c where c.author_id = u.id)
+          or exists (select 1 from posts p where p.author_id = u.id)) desc,
+        random()
+      limit 1
+    `)
+  );
+  return buddy ? { username: buddy.username, displayName: buddy.display_name, sameCollege: Boolean(buddy.same_college) } : null;
 }

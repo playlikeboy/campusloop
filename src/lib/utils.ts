@@ -113,6 +113,8 @@ export function getCollegeShortName(inst?: { name?: string | null } | null): str
  */
 export function formatCollegeName(rawName?: string | null): string {
   if (!rawName) return "";
+  // The placeholder campus for members without a college is never shown.
+  if (/viewer hub/i.test(rawName)) return "";
   let name = rawName.trim();
   name = name.replace(/Birla Institute of Technology and Science/gi, "BITS");
   name = name.replace(/Birla Institute of Technology/gi, "BIT");

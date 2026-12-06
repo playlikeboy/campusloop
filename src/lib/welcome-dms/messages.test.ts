@@ -97,6 +97,23 @@ describe("welcome post", () => {
   });
 });
 
+describe("welcome post buddy and links", () => {
+  it("tags the buddy and links games and confessions", () => {
+    const text = buildWelcomePost({
+      ...facts(3),
+      username: "newbie",
+      buddy: { username: "oldtimer", displayName: "Old Timer", sameCollege: true },
+    });
+    expect(text).toContain("@oldtimer");
+    expect(text).toContain("](/play/games)");
+    expect(text).toContain("](/confessions)");
+  });
+  it("never tags the newcomer as their own buddy", () => {
+    const text = buildWelcomePost({ ...facts(3), username: "same", buddy: { username: "same", displayName: null, sameCollege: false } });
+    expect(text.match(/@same\b/g)?.length).toBe(1);
+  });
+});
+
 describe("helpers", () => {
   it("firstName", () => {
     expect(firstName("riya sharma")).toBe("Riya");
