@@ -65,7 +65,7 @@ export function PlanSettingsClient({
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) throw new Error(data.error || "Couldn't save that theme.");
       setCurrent(key);
-      toast.success(key ? "theme saved" : "theme cleared");
+      toast.success(key ? "Theme saved" : "Theme cleared");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Couldn't save that theme.");
     } finally {
@@ -85,13 +85,13 @@ export function PlanSettingsClient({
             {plan === "FREE" ? (
               <p className="text-sm text-fg-muted">
                 {lapsedLabel
-                  ? `your last pass ended on ${lapsedLabel}. grab another any time, no subscription.`
-                  : "you're on Free. everything core stays free, forever."}
+                  ? `Your last pass ended on ${lapsedLabel}. Buy another any time, no subscription.`
+                  : "You're on Free. Everything core stays free, forever."}
               </p>
             ) : (
               <p className="text-sm text-fg-muted">
-                ends <span className="font-semibold text-fg">{expiresLabel}</span> ({daysLeft}{" "}
-                {daysLeft === 1 ? "day" : "days"} left). one-time pass, it won't renew or charge you again.
+                Ends <span className="font-semibold text-fg">{expiresLabel}</span> ({daysLeft}{" "}
+                {daysLeft === 1 ? "day" : "days"} left). It's a one-time pass, so it won't renew or charge you again.
               </p>
             )}
             <div className="flex flex-wrap gap-2 pt-1">
@@ -105,7 +105,7 @@ export function PlanSettingsClient({
               </Button>
             </div>
             {plan !== "FREE" && (
-              <p className="text-xs text-fg-subtle">buying again adds days on top of what you have left.</p>
+              <p className="text-xs text-fg-subtle">Buying again adds days on top of what you have left.</p>
             )}
           </div>
         </SettingsSection>
@@ -113,7 +113,7 @@ export function PlanSettingsClient({
         <SettingsSection id="plan-theme" title="Profile theme">
           {canTheme ? (
             <div className="space-y-3 p-4">
-              <p className="text-sm text-fg-muted">pick an accent for your profile and avatar ring.</p>
+              <p className="text-sm text-fg-muted">Pick an accent for your profile and avatar ring.</p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {PROFILE_THEMES.map((t) => {
                   const selected = current === t.key;
@@ -151,7 +151,7 @@ export function PlanSettingsClient({
 
         <SettingsSection id="plan-receipts" title="Receipts">
           {receipts.length === 0 ? (
-            <p className="p-4 text-sm text-fg-muted">no purchases yet.</p>
+            <p className="p-4 text-sm text-fg-muted">No purchases yet.</p>
           ) : (
             <ul className="divide-y divide-border">
               {receipts.map((r) => (

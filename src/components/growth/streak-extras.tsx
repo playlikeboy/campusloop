@@ -192,7 +192,7 @@ export function StreakExtras() {
 
       <section className="flex items-center justify-between gap-4 board-sheet p-4">
         <div className="space-y-1">
-          <h2 className="text-base font-semibold text-fg">Streak and campus reminders</h2>
+          <h2 className="text-lg text-fg">Streak and campus reminders</h2>
           <p className="text-sm text-fg-muted">
             At most 3 a day, never between 11 pm and 8 am. Turn off to stop them all.
           </p>

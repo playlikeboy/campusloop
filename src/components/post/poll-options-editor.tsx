@@ -62,7 +62,7 @@ export function PollOptionsEditor({ options, onChange, onAdd, onRemove }: PollOp
                     type="button"
                     onClick={() => onRemove(index)}
                     aria-label={`Remove option ${index + 1}`}
-                    className="rounded-xl p-2 text-fg-muted transition-colors hover:bg-destructive/10 hover:text-destructive cursor-pointer active:scale-95"
+                    className="rounded-xl p-2 text-fg-muted transition-colors hover:bg-danger/10 hover:text-danger cursor-pointer active:scale-95"
                   >
                     <Trash2 className="size-4" />
                   </button>

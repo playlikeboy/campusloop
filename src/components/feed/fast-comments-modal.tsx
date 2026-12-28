@@ -577,7 +577,7 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountDelta }
               <div className="flex items-center gap-2 pl-4 pr-2 pt-1.5 pb-2.5 sm:pt-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline gap-1.5">
-                    <h2 id="fast-comments-title" className="font-display text-base font-bold text-fg">
+                    <h2 id="fast-comments-title" className="text-lg text-fg">
                       Comments
                     </h2>
                     <span className="text-sm font-medium text-fg-subtle tabular-nums">{displayCount}</span>

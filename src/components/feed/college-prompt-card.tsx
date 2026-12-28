@@ -173,7 +173,7 @@ export function CollegePromptCard({ profile, onJoined, className }: CollegePromp
           <School className="size-5" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 id="college-prompt-title" className="text-base font-semibold text-fg">
+          <h2 id="college-prompt-title" className="text-lg text-fg">
             Which college are you at?
           </h2>
           <p className="text-sm text-fg-muted">Pick it to see what your campus is posting.</p>
@@ -236,7 +236,7 @@ function FoundingCard({
           <Sprout className="size-5" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 id="founding-title" className="text-base font-semibold text-fg">
+          <h2 id="founding-title" className="text-lg text-fg">
             You're a founding member of {name}
           </h2>
           <p className="text-sm text-fg-muted">

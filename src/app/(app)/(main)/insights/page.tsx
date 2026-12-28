@@ -13,9 +13,10 @@ export const dynamic = "force-dynamic";
 
 function Stat({ label, value, hint }: { label: string; value: number; hint: string }) {
   return (
-    <div className="board-sheet p-4">
-      <p className="text-xs font-medium text-fg-muted">{label}</p>
-      <p className="mt-1 font-display text-2xl font-bold tabular-nums text-fg">{value.toLocaleString("en-IN")}</p>
+    // Dividers sit 1px outside each cell, so the ones on the sheet edge are clipped away.
+    <div className="-mr-px -mb-px border-r border-b border-border p-4">
+      <p className="text-sm text-fg-muted">{label}</p>
+      <p className="sticker-caption mt-1 text-3xl tabular-nums text-fg">{value.toLocaleString("en-IN")}</p>
       <p className="mt-1 text-xs text-fg-subtle">{hint}</p>
     </div>
   );
@@ -37,7 +38,7 @@ function Bars({ series, label }: { series: DailyCount[]; label: string }) {
       </div>
       <div className="mt-1 flex justify-between text-[11px] text-fg-subtle">
         <span>{series[0]?.day.slice(5)}</span>
-        <span>today</span>
+        <span>Today</span>
       </div>
     </div>
   );
@@ -56,7 +57,7 @@ export default async function InsightsPage() {
   return (
     <BoardPage
       title="Insights"
-      description="last 30 days. totals only, we never show who looked."
+      description="Last 30 days. Totals only, never who looked."
       back={{ href: "/profile", label: "Back to your profile" }}
       className="max-w-3xl"
     >
@@ -64,21 +65,21 @@ export default async function InsightsPage() {
         <LockedPerk perk="profile_insights" />
       ) : (
         <div className="board-stack">
-          <section className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3" aria-label="Totals">
-            <Stat label="Reach" value={data.reach} hint="people who saw your posts" />
-            <Stat label="Impressions" value={data.impressions} hint="times your posts showed up" />
-            <Stat label="Post opens" value={data.postViews} hint="times someone opened a post" />
-            <Stat label="Profile views" value={data.profileViews} hint="visits to your profile" />
+          <section className="board-sheet grid grid-cols-2 overflow-hidden sm:grid-cols-4" aria-label="Totals">
+            <Stat label="Reach" value={data.reach} hint="People who saw your posts" />
+            <Stat label="Impressions" value={data.impressions} hint="Times your posts showed up" />
+            <Stat label="Post opens" value={data.postViews} hint="Times someone opened a post" />
+            <Stat label="Profile views" value={data.profileViews} hint="Visits to your profile" />
           </section>
 
           <section className="board-sheet p-4">
-            <h2 className="mb-3 text-sm font-semibold text-fg">Daily reach</h2>
+            <h2 className="mb-3 text-lg text-fg">Daily reach</h2>
             <Bars series={data.reachDaily} label="Daily reach over the last 30 days" />
           </section>
 
           <section className="board-sheet p-4">
             <div className="mb-3 flex items-baseline justify-between gap-2">
-              <h2 className="text-sm font-semibold text-fg">Followers</h2>
+              <h2 className="text-lg text-fg">Followers</h2>
               <p className="text-xs text-fg-muted">
                 <span className="font-semibold tabular-nums text-fg">{data.followers.total.toLocaleString("en-IN")}</span> total ·{" "}
                 <span className="font-semibold tabular-nums text-success">+{data.followers.gained}</span> in 30 days
@@ -88,9 +89,9 @@ export default async function InsightsPage() {
           </section>
 
           <section className="board-sheet p-4">
-            <h2 className="mb-2 text-sm font-semibold text-fg">Top posts</h2>
+            <h2 className="mb-2 text-lg text-fg">Top posts</h2>
             {data.topPosts.length === 0 ? (
-              <p className="text-sm text-fg-muted">no reach yet this month. post something and check back.</p>
+              <p className="text-sm text-fg-muted">No reach yet this month. Post something and check back.</p>
             ) : (
               <ol className="divide-y divide-border">
                 {data.topPosts.map((p, i) => (

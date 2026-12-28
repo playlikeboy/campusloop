@@ -77,7 +77,7 @@ export function FeedSocialContextBar({ socialContext, className }: FeedSocialCon
             title={actor.displayName || `@${actor.username}`}
             className="relative inline-block transition-transform hover:z-10 focus-visible:outline-none"
           >
-            <Avatar className="size-4 sm:size-4.5 ring-1.5 ring-background shadow-2xs">
+            <Avatar className="size-4 sm:size-4.5 ring-1.5 ring-bg shadow-2xs">
               {actor.avatarUrl && (
                 <AvatarImage src={actor.avatarUrl} alt={actor.displayName || actor.username} />
               )}

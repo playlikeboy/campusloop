@@ -55,7 +55,7 @@ export function CollegeForm() {
             value={name}
             onChange={(e) => handleNameChange(e.target.value)}
             placeholder="e.g. Indian Institute of Technology Bombay"
-            className="h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm text-fg outline-none transition-colors placeholder:text-fg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="h-11 w-full rounded-md border border-border-strong bg-surface px-3 text-sm text-fg outline-none transition-colors placeholder:text-fg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           />
         </div>
 
@@ -71,7 +71,7 @@ export function CollegeForm() {
             value={slug}
             onChange={(e) => setSlug(e.target.value)}
             placeholder="iit-bombay"
-            className="h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm text-fg outline-none transition-colors placeholder:text-fg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="h-11 w-full rounded-md border border-border-strong bg-surface px-3 text-sm text-fg outline-none transition-colors placeholder:text-fg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           />
           <p className="mt-1 text-xs text-fg-muted">Used in the page link. Filled in from the name.</p>
         </div>
@@ -85,7 +85,7 @@ export function CollegeForm() {
             name="websiteDomain"
             type="text"
             placeholder="iitb.ac.in"
-            className="h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm text-fg outline-none transition-colors placeholder:text-fg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="h-11 w-full rounded-md border border-border-strong bg-surface px-3 text-sm text-fg outline-none transition-colors placeholder:text-fg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           />
           <p className="mt-1 text-xs text-fg-muted">The main website, e.g. iitb.ac.in</p>
         </div>
@@ -99,7 +99,7 @@ export function CollegeForm() {
             name="state"
             type="text"
             placeholder="Maharashtra"
-            className="h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm text-fg outline-none transition-colors placeholder:text-fg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="h-11 w-full rounded-md border border-border-strong bg-surface px-3 text-sm text-fg outline-none transition-colors placeholder:text-fg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           />
         </div>
 
@@ -112,7 +112,7 @@ export function CollegeForm() {
             name="district"
             type="text"
             placeholder="Mumbai"
-            className="h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm text-fg outline-none transition-colors placeholder:text-fg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="h-11 w-full rounded-md border border-border-strong bg-surface px-3 text-sm text-fg outline-none transition-colors placeholder:text-fg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           />
         </div>
 
@@ -125,7 +125,7 @@ export function CollegeForm() {
             name="website"
             type="url"
             placeholder="https://www.iitb.ac.in"
-            className="h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm text-fg outline-none transition-colors placeholder:text-fg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="h-11 w-full rounded-md border border-border-strong bg-surface px-3 text-sm text-fg outline-none transition-colors placeholder:text-fg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           />
         </div>
       </div>
@@ -139,7 +139,7 @@ export function CollegeForm() {
           name="domains"
           type="text"
           placeholder="iitb.ac.in, cse.iitb.ac.in, mech.iitb.ac.in"
-          className="h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm text-fg outline-none transition-colors placeholder:text-fg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="h-11 w-full rounded-md border border-border-strong bg-surface px-3 text-sm text-fg outline-none transition-colors placeholder:text-fg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
         />
         <p className="mt-1 text-xs text-fg-muted">
           Students with these email domains can join this college. Separate them with commas or spaces.
@@ -156,7 +156,7 @@ export function CollegeForm() {
         </button>
         <Link
           href="/admin/colleges"
-          className="inline-flex h-9 items-center justify-center rounded-lg border border-input bg-bg px-5 text-sm font-medium text-fg transition-colors hover:bg-surface-muted"
+          className="inline-flex h-11 items-center justify-center rounded-full border border-border bg-surface px-5 text-sm font-medium text-fg transition-colors hover:bg-surface-muted"
         >
           Cancel
         </Link>

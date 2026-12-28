@@ -173,7 +173,7 @@ export function PostLikesModal({ postId, isOpen, onClose, currentUserId }: PostL
         <div className="flex items-center justify-between px-5 py-4 border-b border-border bg-surface">
           <div className="flex items-center gap-2">
             <Heart className="size-4 text-fg-muted" aria-hidden="true" />
-            <h2 id="post-likes-title" className="font-display text-base font-bold text-fg">
+            <h2 id="post-likes-title" className="text-lg text-fg">
               Liked by
             </h2>
             {totalCount > 0 && (

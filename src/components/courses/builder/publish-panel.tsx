@@ -46,7 +46,7 @@ export function PublishPanel(p: Props) {
         </div>
       </div>
       <div className="board-sheet p-4">
-        <h2 className="font-sans text-sm font-bold text-fg">Before you publish</h2>
+        <h2 className="text-lg text-fg">Before you publish</h2>
         <ul className="mt-2 space-y-1.5">
           {p.checklist.map((c) => (
             <li

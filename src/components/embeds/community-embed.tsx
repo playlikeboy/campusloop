@@ -181,7 +181,7 @@ export function CommunityEmbed({ slugOrId }: CommunityEmbedProps) {
                   key={i}
                   src={src}
                   alt="Member avatar"
-                  className="size-6 sm:size-6.5 rounded-full border-2 border-card object-cover ring-1 ring-border/20"
+                  className="size-6 sm:size-6.5 rounded-full border-2 border-surface object-cover ring-1 ring-border/20"
                   loading="lazy"
                 />
               ))}

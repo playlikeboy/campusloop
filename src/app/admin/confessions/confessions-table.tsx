@@ -96,7 +96,7 @@ export function ConfessionsTable({ initialConfessions }: { initialConfessions: C
     <div className="space-y-4">
       {/* Search and Status Filters */}
       <div className="board-sheet flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3">
-        <div className="flex items-center gap-2 flex-1 max-w-sm bg-surface-muted rounded-full h-11 px-4">
+        <div className="flex h-11 w-full shrink-0 items-center gap-2 rounded-full bg-surface-muted px-4 sm:max-w-sm sm:shrink">
           <Search className="size-3.5 text-fg-muted shrink-0" />
           <input
             aria-label="Search confessions"

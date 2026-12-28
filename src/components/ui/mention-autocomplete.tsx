@@ -154,7 +154,7 @@ export function MentionSuggestions({ trigger, onSelect, onClose, className }: Me
                 onMouseEnter={() => setSelectedIndex(idx)}
                 className={cn(
                   "w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left transition-colors cursor-pointer",
-                  isSelected ? "bg-accent text-accent-foreground" : "hover:bg-surface-muted"
+                  isSelected ? "bg-brand-subtle text-brand-text" : "hover:bg-surface-muted"
                 )}
               >
                 <Avatar className="size-8 border border-border shrink-0">
@@ -192,7 +192,7 @@ export function MentionSuggestions({ trigger, onSelect, onClose, className }: Me
                 onMouseEnter={() => setSelectedIndex(idx)}
                 className={cn(
                   "w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left transition-colors cursor-pointer",
-                  isSelected ? "bg-accent text-accent-foreground" : "hover:bg-surface-muted"
+                  isSelected ? "bg-brand-subtle text-brand-text" : "hover:bg-surface-muted"
                 )}
               >
                 <div className="min-w-0 flex-1 space-y-0.5">

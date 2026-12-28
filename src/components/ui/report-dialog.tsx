@@ -82,11 +82,11 @@ export function ReportDialog({ postId, isOpen, onClose }: ReportDialogProps) {
           </button>
 
           <div className="flex items-center gap-2.5 mb-4">
-            <div className="size-9 rounded-xl bg-destructive/10 text-destructive flex items-center justify-center">
+            <div className="size-9 rounded-xl bg-danger/10 text-danger flex items-center justify-center">
               <AlertTriangle className="size-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold tracking-tight text-fg">Report Post</h2>
+              <h2 className="text-lg text-fg">Report post</h2>
               <p className="text-xs text-fg-muted">Keep your campus safe and constructive</p>
             </div>
           </div>
@@ -141,7 +141,7 @@ export function ReportDialog({ postId, isOpen, onClose }: ReportDialogProps) {
               </div>
 
               {error && (
-                <div className="rounded-xl bg-destructive/15 p-3 text-xs text-destructive border border-destructive/20 font-medium">
+                <div className="rounded-xl bg-danger/15 p-3 text-xs text-danger border border-danger/20 font-medium">
                   {error}
                 </div>
               )}

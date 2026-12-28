@@ -1135,7 +1135,7 @@ export function PostComposer({
                   <button
                     type="button"
                     onClick={() => handleRemoveImage(i)}
-                    className="absolute right-1.5 top-1.5 flex size-9 items-center justify-center rounded-full bg-black/65 text-white transition-colors hover:bg-destructive cursor-pointer"
+                    className="absolute right-1.5 top-1.5 flex size-9 items-center justify-center rounded-full bg-black/65 text-white transition-colors hover:bg-danger cursor-pointer"
                     aria-label="Remove image"
                   >
                     <X className="size-3" />
@@ -1164,7 +1164,7 @@ export function PostComposer({
                   }
                   setUploadedVideos((prev) => prev.filter((_, i) => i !== idx));
                 }}
-                className="absolute top-2 right-6 size-9 rounded-full bg-black/75 text-white flex items-center justify-center hover:bg-destructive transition-colors cursor-pointer shadow-md"
+                className="absolute top-2 right-6 size-9 rounded-full bg-black/75 text-white flex items-center justify-center hover:bg-danger transition-colors cursor-pointer shadow-md"
                 title="Remove video"
                 aria-label="Remove video"
               >
@@ -1180,7 +1180,7 @@ export function PostComposer({
               <button
                 type="button"
                 onClick={() => setUploadedAudios((prev) => prev.filter((_, i) => i !== idx))}
-                className="absolute top-2 right-6 size-9 rounded-full bg-black/75 text-white flex items-center justify-center hover:bg-destructive transition-colors cursor-pointer shadow-md"
+                className="absolute top-2 right-6 size-9 rounded-full bg-black/75 text-white flex items-center justify-center hover:bg-danger transition-colors cursor-pointer shadow-md"
                 title="Remove audio"
                 aria-label="Remove audio"
               >
@@ -1196,7 +1196,7 @@ export function PostComposer({
               <button
                 type="button"
                 onClick={() => setUploadedDocs((prev) => prev.filter((_, i) => i !== idx))}
-                className="absolute top-2 right-6 size-9 rounded-full bg-black/75 text-white flex items-center justify-center hover:bg-destructive transition-colors cursor-pointer shadow-md"
+                className="absolute top-2 right-6 size-9 rounded-full bg-black/75 text-white flex items-center justify-center hover:bg-danger transition-colors cursor-pointer shadow-md"
                 title="Remove document"
                 aria-label="Remove document"
               >

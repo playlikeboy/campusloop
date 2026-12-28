@@ -183,7 +183,7 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
           aria-modal="true"
           aria-labelledby="gif-picker-title"
           aria-describedby="gif-picker-description"
-          className="flex h-[94dvh] max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[30px] border border-border bg-surface text-card-foreground shadow-2xl sm:h-[680px] sm:max-h-[calc(100dvh-32px)] sm:rounded-lg animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200"
+          className="flex h-[94dvh] max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[30px] border border-border bg-surface text-fg shadow-2xl sm:h-[680px] sm:max-h-[calc(100dvh-32px)] sm:rounded-lg animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200"
         >
           <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3.5 sm:px-5">
             <div className="flex min-w-0 items-center gap-2.5">
@@ -275,7 +275,7 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
                 ))}
               </div>
               <div
-                className="pointer-events-none absolute right-0 top-0 h-full w-8 bg-gradient-to-l from-card to-transparent"
+                className="pointer-events-none absolute right-0 top-0 h-full w-8 bg-gradient-to-l from-surface to-transparent"
                 aria-hidden="true"
               />
             </div>
@@ -297,7 +297,7 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
               </div>
             ) : status === "error" && !hasResults ? (
               <div className="flex min-h-[55vh] flex-col items-center justify-center px-6 text-center">
-                <div className="grid size-14 place-items-center rounded-lg border border-destructive/15 bg-destructive/10 text-destructive">
+                <div className="grid size-14 place-items-center rounded-lg border border-danger/15 bg-danger/10 text-danger">
                   <RefreshCw className="size-6" />
                 </div>
                 <h3 className="mt-4 text-sm font-bold text-fg">GIFs couldn&apos;t load</h3>
@@ -337,12 +337,12 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
                 )}
 
                 {status === "error" && errorMessage && (
-                  <div className="mb-2 flex items-center justify-between gap-3 rounded-xl border border-destructive/15 bg-destructive/5 px-3 py-2.5 text-[10px] font-semibold text-fg-muted">
+                  <div className="mb-2 flex items-center justify-between gap-3 rounded-xl border border-danger/15 bg-danger/5 px-3 py-2.5 text-[10px] font-semibold text-fg-muted">
                     <span className="min-w-0">{errorMessage}</span>
                     <button
                       type="button"
                       onClick={handleRetry}
-                      className="shrink-0 cursor-pointer font-bold text-destructive hover:underline focus-visible:outline-none"
+                      className="shrink-0 cursor-pointer font-bold text-danger hover:underline focus-visible:outline-none"
                     >
                       Retry
                     </button>

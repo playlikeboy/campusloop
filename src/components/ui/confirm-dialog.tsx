@@ -35,14 +35,14 @@ export function ConfirmDialog({
   if (!mounted) return null;
 
   const icons = {
-    danger: <Trash2 className="size-5 text-destructive" />,
+    danger: <Trash2 className="size-5 text-danger" />,
     warning: <AlertTriangle className="size-5 text-warning" />,
     info: <Info className="size-5 text-brand-text" />,
     success: <CheckCircle2 className="size-5 text-success" />,
   };
 
   const bgVariants = {
-    danger: "bg-destructive/10 text-destructive border-destructive/20",
+    danger: "bg-danger/10 text-danger border-danger/20",
     warning: "bg-warning-subtle text-warning border-warning/20",
     info: "bg-brand-subtle text-brand-text border-brand-subtle-border",
     success: "bg-success-subtle text-success border-success/20",

@@ -215,7 +215,6 @@ export function AskInbox({ username, displayName, enabled, promptId, isNew, mess
             title="No messages yet"
             description="Post your link on your Instagram story. Messages show up here, and you get a notification for each one."
             bordered
-            className="mx-4 sm:mx-0"
           />
         ) : (
           <ul className="board-stack">

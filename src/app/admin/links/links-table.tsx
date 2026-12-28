@@ -337,7 +337,7 @@ export function AdminLinksClient() {
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="rounded-lg border border-input px-4 py-2 text-xs font-bold text-fg-muted hover:bg-surface-muted"
+                  className="rounded-lg border border-border px-4 py-2 text-xs font-bold text-fg-muted hover:bg-surface-muted"
                 >
                   Cancel
                 </button>

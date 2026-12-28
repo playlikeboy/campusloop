@@ -46,7 +46,6 @@ export default async function ConnectedAppsPage() {
         <EmptyState
           icon={LogIn}
           bordered
-          className="mx-4 sm:mx-0"
           title="No connected apps"
           description="When you use Log in with CampusLoop on another site, it shows up here."
         />

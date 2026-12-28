@@ -70,7 +70,7 @@ export function NineGagEmbed({ gagId, rawUrl, isHome }: NineGagEmbedProps) {
               href="https://9gag.com/home"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3.5 py-1.5 text-xs font-bold text-background transition-opacity hover:opacity-90"
+              className="inline-flex items-center gap-1.5 rounded-full bg-fg px-3.5 py-1.5 text-xs font-bold text-bg transition-opacity hover:opacity-90"
             >
               <span>Open 9GAG</span>
               <ExternalLink className="size-3.5" />
