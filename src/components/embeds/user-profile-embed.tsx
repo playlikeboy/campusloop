@@ -44,11 +44,11 @@ export function UserProfileEmbed({ username }: UserProfileEmbedProps) {
 
   if (isLoading) {
     return (
-      <div className="mt-3 p-3 rounded-2xl border border-border bg-surface-muted animate-pulse flex items-center gap-3">
-        <div className="size-10 rounded-full bg-muted/60" />
+      <div className="mt-3 p-3 rounded-lg border border-border bg-surface-muted animate-pulse flex items-center gap-3">
+        <div className="size-10 rounded-full bg-surface-muted" />
         <div className="space-y-1.5 flex-1">
-          <div className="h-3.5 bg-muted/60 rounded-md w-32" />
-          <div className="h-3 bg-muted/40 rounded-md w-24" />
+          <div className="h-3.5 bg-surface-muted rounded-md w-32" />
+          <div className="h-3 bg-surface-muted rounded-md w-24" />
         </div>
       </div>
     );
@@ -90,7 +90,7 @@ export function UserProfileEmbed({ username }: UserProfileEmbedProps) {
     <Link
       href={`/@${profile.username}`}
       onClick={(e) => e.stopPropagation()}
-      className="mt-3 block rounded-2xl border border-border bg-card hover:bg-muted/20 transition-ui p-3.5 shadow-xs group"
+      className="mt-3 block rounded-lg border border-border bg-surface hover:bg-surface-muted transition-ui p-3.5 shadow-xs group"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -100,14 +100,14 @@ export function UserProfileEmbed({ username }: UserProfileEmbedProps) {
           </Avatar>
 
           <div className="min-w-0">
-            <h4 className="line-clamp-2 break-words text-sm leading-snug font-bold text-foreground group-hover:underline">
+            <h4 className="line-clamp-2 break-words text-sm leading-snug font-bold text-fg group-hover:underline">
               {profile.displayName}
             </h4>
-            <p className="truncate text-xs text-muted-foreground">@{profile.username}</p>
+            <p className="truncate text-xs text-fg-muted">@{profile.username}</p>
 
             {profile.institution?.name ? (
-              <p className="mt-0.5 flex min-w-0 items-center gap-1 text-xs font-medium text-muted-foreground">
-                <School className="size-3 shrink-0 text-muted-foreground" />
+              <p className="mt-0.5 flex min-w-0 items-center gap-1 text-xs font-medium text-fg-muted">
+                <School className="size-3 shrink-0 text-fg-muted" />
                 {/* One span, so the college and branch shorten together with an ellipsis. */}
                 <span className="min-w-0 truncate">
                   {profile.institution.name.split(",")[0]}
@@ -115,7 +115,7 @@ export function UserProfileEmbed({ username }: UserProfileEmbedProps) {
                 </span>
               </p>
             ) : profile.bio ? (
-              <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{profile.bio}</p>
+              <p className="text-xs text-fg-muted line-clamp-1 mt-0.5">{profile.bio}</p>
             ) : null}
           </div>
         </div>

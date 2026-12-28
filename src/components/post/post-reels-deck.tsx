@@ -8,11 +8,11 @@ import { DeckAcademicDropCard } from "@/components/post/deck/deck-academic-drop-
 import type { LoopDeckItem } from "@/components/post/deck/deck-types";
 import { DeckUserSuggestionsCard } from "@/components/post/deck/deck-user-suggestions-card";
 import { PostReelCard } from "@/components/post/post-reel-card";
+import { CaptionTabMark, captionTabClass } from "@/components/ui/caption-tab";
 import type { FeedPost } from "@/hooks/use-feed";
 import { fetcher } from "@/lib/api";
 import { haptics } from "@/lib/haptics";
 import { sounds } from "@/lib/sounds";
-import { cn } from "@/lib/utils";
 
 interface PostReelsDeckProps {
   initialItems: LoopDeckItem[];
@@ -446,7 +446,7 @@ export function PostReelsDeck({ initialItems, currentUserId, campusName }: PostR
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      className="relative w-full h-full min-h-0 flex flex-col overflow-hidden bg-background"
+      className="relative w-full h-full min-h-0 flex flex-col overflow-hidden bg-bg"
     >
       <header className="z-30 flex h-14 shrink-0 items-center gap-1 bg-bg px-1.5 sm:gap-3 sm:px-4">
         <Link
@@ -464,15 +464,10 @@ export function PostReelsDeck({ initialItems, currentUserId, campusName }: PostR
               type="button"
               onClick={() => handleTabChange(tab.id)}
               aria-pressed={activeTab === tab.id}
-              className={cn(
-                "sticker-caption relative flex h-12 shrink-0 cursor-pointer items-center rounded-sm text-xl whitespace-nowrap transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                activeTab === tab.id ? "text-fg" : "text-fg-subtle hover:text-fg"
-              )}
+              className={captionTabClass(activeTab === tab.id)}
             >
               {tab.label}
-              {activeTab === tab.id && (
-                <span className="absolute inset-x-0 bottom-0.5 h-1 rounded-full bg-brand" aria-hidden="true" />
-              )}
+              {activeTab === tab.id && <CaptionTabMark />}
             </button>
           ))}
         </div>

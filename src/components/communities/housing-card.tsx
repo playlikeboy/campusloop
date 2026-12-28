@@ -85,14 +85,14 @@ export function HousingCard({ item, currentUserId, variant = "card" }: HousingCa
       <article
         onClick={() => setDetailModalOpen(true)}
         className={cn(
-          "group flex flex-col justify-between rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--surface)] overflow-hidden transition-colors hover:border-[var(--border-strong)] cursor-pointer",
+          "group flex flex-col justify-between board-sheet overflow-hidden transition-ui hover:shadow-sticker cursor-pointer",
           variant === "list" && "sm:flex-row sm:items-center"
         )}
       >
         {/* Photo Container */}
         <div
           className={cn(
-            "relative w-full bg-muted/30 overflow-hidden shrink-0",
+            "relative w-full bg-surface-muted overflow-hidden shrink-0",
             variant === "list" ? "sm:w-56 aspect-video sm:aspect-auto sm:h-full" : "aspect-16/10"
           )}
         >
@@ -104,7 +104,7 @@ export function HousingCard({ item, currentUserId, variant = "card" }: HousingCa
               loading="lazy"
             />
           ) : (
-            <div className="flex size-full items-center justify-center text-muted-foreground/30">
+            <div className="flex size-full items-center justify-center text-fg-subtle">
               <Home className="size-10" />
             </div>
           )}
@@ -115,7 +115,7 @@ export function HousingCard({ item, currentUserId, variant = "card" }: HousingCa
               {money(item.rentPerMonth, item.institution?.country)}/mo
             </span>
             {item.genderPreference ? (
-              <span className="rounded-lg bg-bg px-2 py-0.5 text-xs font-bold text-foreground border border-border/30">
+              <span className="rounded-lg bg-bg px-2 py-0.5 text-xs font-bold text-fg border border-border">
                 {item.genderPreference.replace("_", " ")}
               </span>
             ) : null}
@@ -152,24 +152,24 @@ export function HousingCard({ item, currentUserId, variant = "card" }: HousingCa
         <div className="flex flex-1 flex-col justify-between p-4 space-y-3">
           <div className="space-y-1.5">
             <div className="flex items-start justify-between gap-2">
-              <h3 className="text-sm font-bold text-foreground line-clamp-1">{item.title}</h3>
+              <h3 className="text-sm font-bold text-fg line-clamp-1">{item.title}</h3>
             </div>
 
             {/* Location & Occupancy line */}
-            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
               <span className="inline-flex items-center gap-1 font-medium">
                 <MapPin className="size-3 shrink-0" aria-hidden="true" />
                 <span className="truncate max-w-[160px]">{item.location}</span>
               </span>
               <span>•</span>
-              <span className="font-semibold text-foreground/80">
+              <span className="font-semibold text-fg">
                 {item.occupancyType ? item.occupancyType.replace("_", " ") : "Room / Flat"}
               </span>
             </div>
 
             {/* Description */}
             {item.description ? (
-              <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{item.description}</p>
+              <p className="text-xs text-fg-muted line-clamp-2 leading-relaxed">{item.description}</p>
             ) : null}
 
             {/* Top Amenities Chips */}
@@ -178,14 +178,14 @@ export function HousingCard({ item, currentUserId, variant = "card" }: HousingCa
                 {amenities.slice(0, 4).map((am) => (
                   <span
                     key={am}
-                    className="inline-flex items-center gap-1 rounded-md bg-muted/40 px-1.5 py-0.5 text-xs font-medium text-muted-foreground"
+                    className="inline-flex items-center gap-1 rounded-md bg-surface-muted px-1.5 py-0.5 text-xs font-medium text-fg-muted"
                   >
                     <Check className="size-2.5 text-success" />
                     <span>{am}</span>
                   </span>
                 ))}
                 {amenities.length > 4 ? (
-                  <span className="rounded-md bg-muted/30 px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
+                  <span className="rounded-md bg-surface-muted px-1.5 py-0.5 text-xs font-medium text-fg-muted">
                     +{amenities.length - 4} more
                   </span>
                 ) : null}
@@ -194,21 +194,21 @@ export function HousingCard({ item, currentUserId, variant = "card" }: HousingCa
           </div>
 
           {/* Footer: Author Trust & CTAs */}
-          <div className="border-t border-border/30 pt-3 space-y-2.5">
+          <div className="border-t border-border pt-3 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
-                <Avatar className="size-5 rounded-full border border-border/50 shrink-0">
+                <Avatar className="size-5 rounded-full border border-border shrink-0">
                   <AvatarImage src={avatar} />
                   <AvatarFallback className="text-xs font-bold">
                     {item.author.displayName[0] || "U"}
                   </AvatarFallback>
                 </Avatar>
-                <span className="text-xs font-semibold text-foreground truncate">
+                <span className="text-xs font-semibold text-fg truncate">
                   {item.author.displayName}
                 </span>
               </div>
 
-              <span className="text-xs text-muted-foreground shrink-0">{formatTimeAgo(item.createdAt)}</span>
+              <span className="text-xs text-fg-muted shrink-0">{formatTimeAgo(item.createdAt)}</span>
             </div>
 
             <div className="flex items-center gap-2">

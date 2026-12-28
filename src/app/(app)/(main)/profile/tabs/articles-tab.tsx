@@ -17,7 +17,7 @@ interface ArticlesTabProps {
 export function ArticlesTab({ articles, isLoading, isOwnProfile, username }: ArticlesTabProps) {
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2" aria-busy="true">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3" aria-busy="true">
         <Skeleton className="h-56 rounded-lg" />
         <Skeleton className="h-56 rounded-lg" />
       </div>
@@ -46,15 +46,15 @@ export function ArticlesTab({ articles, isLoading, isOwnProfile, username }: Art
   }
 
   return (
-    <div className="space-y-4 p-4">
+    <div className="board-stack">
       {isOwnProfile && (
-        <div className="flex justify-end">
+        <div className="flex justify-end px-4 sm:px-0">
           <Button asChild variant="outline" size="sm">
             <Link href="/articles/new">Write an article</Link>
           </Button>
         </div>
       )}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
         {articles.map((article) => (
           <ArticleCard key={article.id} article={article} />
         ))}

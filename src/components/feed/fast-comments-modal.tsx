@@ -753,7 +753,7 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountDelta }
                     )}
                   </div>
 
-                  <div className="relative col-start-1 row-start-2 flex min-w-0 items-end rounded-3xl bg-surface-muted pl-4 pr-1 transition-ui focus-within:bg-surface focus-within:ring-1 focus-within:ring-border-strong">
+                  <div className="relative col-start-1 row-start-2 flex min-w-0 items-end rounded-lg bg-surface-muted pl-4 pr-1 transition-ui focus-within:bg-surface focus-within:ring-1 focus-within:ring-border-strong">
                     <MentionSuggestions
                       trigger={mentionTrigger}
                       onSelect={handleSelectSuggestion}

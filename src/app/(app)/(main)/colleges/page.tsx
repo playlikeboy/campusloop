@@ -123,9 +123,9 @@ export default async function CollegesPage({ searchParams }: { searchParams: Sea
       {/* Crawlable state filters: the dropdown above is a <select>, which search engines cannot follow. */}
       <nav
         aria-label="Browse colleges by state"
-        className="mx-auto w-full max-w-3xl pb-10 text-sm text-fg-muted"
+        className="mx-auto w-full max-w-3xl pb-10 text-sm text-fg-muted sm:px-1"
       >
-        <h2 className="mb-2 text-base font-bold text-fg">Colleges by state</h2>
+        <h2 className="mb-2 text-xl font-bold text-fg">Colleges by state</h2>
         <ul className="flex flex-wrap gap-x-4 gap-y-2">
           <li>
             <Link href="/colleges" className="underline-offset-4 transition-ui hover:text-fg hover:underline">
@@ -147,9 +147,9 @@ export default async function CollegesPage({ searchParams }: { searchParams: Sea
       {stats.topCountries.length > 0 && (
         <nav
           aria-label="Browse colleges by country"
-          className="mx-auto w-full max-w-3xl pb-28 text-sm text-fg-muted"
+          className="mx-auto w-full max-w-3xl pb-28 text-sm text-fg-muted sm:px-1"
         >
-          <h2 className="mb-2 text-base font-bold text-fg">Colleges by country</h2>
+          <h2 className="mb-2 text-xl font-bold text-fg">Colleges by country</h2>
           <ul className="flex flex-wrap gap-x-4 gap-y-2">
             {stats.topCountries.map(({ code }) => (
               <li key={code}>

@@ -66,7 +66,7 @@ export function CollegeRealityScorecard({
   ].filter((f): f is { label: string; value: string } => f !== null);
 
   return (
-    <div className="space-y-4">
+    <div className="board-stack">
       {(description || facts.length > 0) && (
         <section className="space-y-3 board-sheet p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3">

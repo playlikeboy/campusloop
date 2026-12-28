@@ -170,14 +170,14 @@ export function PostLikesModal({ postId, isOpen, onClose, currentUserId }: PostL
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-border bg-card">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-border bg-surface">
           <div className="flex items-center gap-2">
             <Heart className="size-4 text-fg-muted" aria-hidden="true" />
             <h2 id="post-likes-title" className="font-display text-base font-bold text-fg">
               Liked by
             </h2>
             {totalCount > 0 && (
-              <span className="text-xs font-bold text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-full border border-border">
+              <span className="text-xs font-bold text-fg-muted bg-surface-muted px-2 py-0.5 rounded-full border border-border">
                 {totalCount}
               </span>
             )}
@@ -194,9 +194,9 @@ export function PostLikesModal({ postId, isOpen, onClose, currentUserId }: PostL
         </div>
 
         {/* Search Bar */}
-        <div className="px-4 py-2.5 border-b border-border bg-muted/20">
+        <div className="px-4 py-2.5 border-b border-border bg-surface-muted">
           <div className="relative w-full">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-fg-muted" />
             <input
               type="text"
               placeholder="Search names"
@@ -219,17 +219,17 @@ export function PostLikesModal({ postId, isOpen, onClose, currentUserId }: PostL
         </div>
 
         {/* User List Body */}
-        <div className="flex-1 overflow-y-auto divide-y divide-border/20 p-2 scroll-smooth">
+        <div className="flex-1 overflow-y-auto divide-y divide-border p-2 scroll-smooth">
           {isLoadingInitial ? (
             <div className="space-y-2 p-2">
               {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="flex items-center gap-3 p-2.5 rounded-2xl animate-pulse">
-                  <div className="size-10 rounded-full bg-muted/60 shrink-0" />
+                <div key={i} className="flex items-center gap-3 p-2.5 rounded-lg animate-pulse">
+                  <div className="size-10 rounded-full bg-surface-muted shrink-0" />
                   <div className="space-y-1.5 flex-1 min-w-0">
-                    <div className="h-3.5 w-28 bg-muted/60 rounded" />
-                    <div className="h-2.5 w-40 bg-muted/40 rounded" />
+                    <div className="h-3.5 w-28 bg-surface-muted rounded" />
+                    <div className="h-2.5 w-40 bg-surface-muted rounded" />
                   </div>
-                  <div className="h-7 w-16 bg-muted/40 rounded-full shrink-0" />
+                  <div className="h-7 w-16 bg-surface-muted rounded-full shrink-0" />
                 </div>
               ))}
             </div>
@@ -241,14 +241,14 @@ export function PostLikesModal({ postId, isOpen, onClose, currentUserId }: PostL
             <div className="flex flex-col items-center justify-center py-16 text-center space-y-2">
               {debouncedQuery ? (
                 <>
-                  <div className="size-12 rounded-full bg-muted/40 flex items-center justify-center text-muted-foreground">
+                  <div className="size-12 rounded-full bg-surface-muted flex items-center justify-center text-fg-muted">
                     <Search className="size-6" />
                   </div>
                   <p className="text-sm font-bold text-fg">No one named &quot;{debouncedQuery}&quot;</p>
                 </>
               ) : (
                 <>
-                  <div className="size-12 rounded-full bg-muted/40 flex items-center justify-center text-muted-foreground">
+                  <div className="size-12 rounded-full bg-surface-muted flex items-center justify-center text-fg-muted">
                     <Heart className="size-6" />
                   </div>
                   <p className="text-sm font-bold text-fg">No likes yet</p>
@@ -263,7 +263,7 @@ export function PostLikesModal({ postId, isOpen, onClose, currentUserId }: PostL
                 return (
                   <div
                     key={user.id}
-                    className="flex items-center justify-between gap-3 p-3 hover:bg-muted/25 rounded-2xl transition-colors"
+                    className="flex items-center justify-between gap-3 p-3 hover:bg-surface-muted rounded-lg transition-colors"
                   >
                     <Link
                       href={`/@${user.username}`}
@@ -278,7 +278,7 @@ export function PostLikesModal({ postId, isOpen, onClose, currentUserId }: PostL
                       </Avatar>
 
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-bold text-foreground group-hover:text-primary transition-colors flex items-start gap-1">
+                        <p className="text-sm font-bold text-fg group-hover:text-primary transition-colors flex items-start gap-1">
                           <span className="line-clamp-2 min-w-0 break-words">{user.displayName}</span>
                           {user.isVerified && (
                             <BadgeCheck
@@ -287,7 +287,7 @@ export function PostLikesModal({ postId, isOpen, onClose, currentUserId }: PostL
                             />
                           )}
                         </p>
-                        <p className="text-xs text-muted-foreground truncate font-medium">
+                        <p className="text-xs text-fg-muted truncate font-medium">
                           @{user.username}
                           {user.branch ? ` · ${user.branch.split("&")[0].trim()}` : ""}
                           {user.year ? ` '${user.year.toString().slice(-2)}` : ""}
@@ -303,7 +303,7 @@ export function PostLikesModal({ postId, isOpen, onClose, currentUserId }: PostL
                         size="sm"
                       />
                     ) : (
-                      <span className="text-xs font-bold text-muted-foreground bg-muted px-2.5 py-1 rounded-full border border-border">
+                      <span className="text-xs font-bold text-fg-muted bg-surface-muted px-2.5 py-1 rounded-full border border-border">
                         You
                       </span>
                     )}
@@ -316,7 +316,7 @@ export function PostLikesModal({ postId, isOpen, onClose, currentUserId }: PostL
 
               {/* Loading More Spinner */}
               {isLoadingMore && (
-                <div className="flex items-center justify-center py-4 gap-2 text-muted-foreground">
+                <div className="flex items-center justify-center py-4 gap-2 text-fg-muted">
                   <Loader2 className="size-4 animate-spin text-primary" />
                   <span className="text-xs font-semibold">Loading more…</span>
                 </div>
@@ -324,7 +324,7 @@ export function PostLikesModal({ postId, isOpen, onClose, currentUserId }: PostL
 
               {/* End of list indicator */}
               {isReachingEnd && users.length > 5 && (
-                <p className="py-4 text-center text-xs font-semibold text-muted-foreground">
+                <p className="py-4 text-center text-xs font-semibold text-fg-muted">
                   That's everyone
                 </p>
               )}

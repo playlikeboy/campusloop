@@ -166,14 +166,14 @@ export function MarketplaceCard({ item, currentUserId, onDeleted, variant = "car
     <>
       <article
         className={cn(
-          "group flex flex-col justify-between rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--surface)] overflow-hidden transition-colors hover:border-[var(--border-strong)]",
+          "group flex flex-col justify-between board-sheet overflow-hidden transition-ui hover:shadow-sticker",
           variant === "list" && "sm:flex-row sm:items-center"
         )}
       >
         {/* Product Media Area */}
         <div
           className={cn(
-            "relative w-full bg-muted/30 overflow-hidden shrink-0",
+            "relative w-full bg-surface-muted overflow-hidden shrink-0",
             variant === "list" ? "sm:w-48 sm:h-full aspect-video sm:aspect-auto" : "aspect-4/3"
           )}
         >
@@ -192,7 +192,7 @@ export function MarketplaceCard({ item, currentUserId, onDeleted, variant = "car
               />
             </button>
           ) : (
-            <div className="flex size-full items-center justify-center text-muted-foreground/40">
+            <div className="flex size-full items-center justify-center text-fg-subtle">
               <ImageIcon className="size-10" />
             </div>
           )}
@@ -247,30 +247,30 @@ export function MarketplaceCard({ item, currentUserId, onDeleted, variant = "car
             {/* Price & Negotiation Row */}
             <div className="flex items-baseline justify-between gap-2">
               <div className="flex items-baseline gap-2">
-                <span className="text-xl font-bold tracking-tight text-foreground">
+                <span className="text-xl font-bold tracking-tight text-fg">
                   {money(item.price, item.institution?.country)}
                 </span>
                 {item.originalPrice && item.originalPrice > item.price ? (
-                  <span className="text-xs text-muted-foreground/60 line-through">
+                  <span className="text-xs text-fg-subtle line-through">
                     {money(item.originalPrice, item.institution?.country)}
                   </span>
                 ) : null}
               </div>
-              <span className="text-xs font-medium text-muted-foreground">
+              <span className="text-xs font-medium text-fg-muted">
                 {item.isNegotiable ? "Negotiable" : "Fixed"}
               </span>
             </div>
 
             {/* Title */}
-            <h3 className="text-sm font-bold text-foreground line-clamp-1 leading-snug">{item.title}</h3>
+            <h3 className="text-sm font-bold text-fg line-clamp-1 leading-snug">{item.title}</h3>
 
             {/* Description snippet */}
             {item.description ? (
-              <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{item.description}</p>
+              <p className="text-xs text-fg-muted line-clamp-2 leading-relaxed">{item.description}</p>
             ) : null}
 
             {/* Metadata tags */}
-            <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-fg-muted">
               {item.hostelLocation ? (
                 <span className="inline-flex items-center gap-1 font-medium">
                   <MapPin className="size-3 shrink-0" aria-hidden="true" />
@@ -287,24 +287,24 @@ export function MarketplaceCard({ item, currentUserId, onDeleted, variant = "car
           </div>
 
           {/* Seller Trust + Action Footer */}
-          <div className="border-t border-border/30 pt-3 space-y-2.5">
+          <div className="border-t border-border pt-3 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <Link
                 href={`/@${item.seller.username}`}
                 className="flex items-center gap-2 min-w-0 hover:opacity-80 transition-opacity"
               >
-                <Avatar className="size-6 rounded-full border border-border/50 shrink-0">
+                <Avatar className="size-6 rounded-full border border-border shrink-0">
                   <AvatarImage src={avatar} />
                   <AvatarFallback className="text-xs font-bold">
                     {item.seller.displayName[0] || "U"}
                   </AvatarFallback>
                 </Avatar>
-                <span className="text-xs font-semibold text-foreground truncate">
+                <span className="text-xs font-semibold text-fg truncate">
                   {item.seller.displayName}
                 </span>
               </Link>
 
-              <span className="text-xs text-muted-foreground shrink-0">{formatTimeAgo(item.createdAt)}</span>
+              <span className="text-xs text-fg-muted shrink-0">{formatTimeAgo(item.createdAt)}</span>
             </div>
 
             {/* Action Bar */}

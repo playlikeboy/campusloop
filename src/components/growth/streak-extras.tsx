@@ -71,7 +71,7 @@ export function StreakExtras() {
 
   if (isLoading && !data) {
     return (
-      <div className="space-y-4" aria-busy="true">
+      <div className="board-stack" aria-busy="true">
         <Skeleton className="h-28 rounded-lg" />
         <Skeleton className="h-36 rounded-lg" />
       </div>
@@ -121,9 +121,9 @@ export function StreakExtras() {
   const canAfford = data.points >= data.freezeCost;
 
   return (
-    <div className="space-y-8">
+    <div className="board-stack">
       {data.recentMilestone && (
-        <Sticker tone="reward" pop className="flex items-center gap-4 p-5">
+        <Sticker tone="reward" pop className="flex items-center gap-4 p-5 max-sm:mx-4">
           <Trophy className="size-10 shrink-0" aria-hidden="true" />
           <div className="min-w-0">
             <p className="sticker-caption text-2xl">
@@ -165,8 +165,8 @@ export function StreakExtras() {
         )}
       </section>
 
-      <section className="space-y-3" aria-labelledby="recap-title">
-        <div className="flex items-baseline justify-between gap-3">
+      <section className="board-sheet pt-4" aria-labelledby="recap-title">
+        <div className="flex items-baseline justify-between gap-3 px-4 pb-1">
           <h2 id="recap-title" className="text-lg text-fg">
             Your week
           </h2>
@@ -174,7 +174,7 @@ export function StreakExtras() {
             {shortDate(recap.from)} to {shortDate(recap.to)}
           </span>
         </div>
-        <dl className="divide-y divide-border board-sheet text-sm">
+        <dl className="divide-y divide-border text-sm">
           {[
             ["Days active", `${recap.activeDays} of 7`],
             ["Posts", plural(recap.posts, "post", "posts")],

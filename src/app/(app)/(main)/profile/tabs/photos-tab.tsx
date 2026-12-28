@@ -31,7 +31,7 @@ export function PhotosTab({ photos, isOwnProfile, displayName, onOpen }: PhotosT
   }
 
   return (
-    <div className="space-y-4 p-4">
+    <div className="space-y-4 board-sheet p-4">
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {photos.map((url, idx) => (
           <li key={url}>

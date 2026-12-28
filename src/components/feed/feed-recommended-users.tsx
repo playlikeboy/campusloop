@@ -30,10 +30,10 @@ export function FeedRecommendedUsers({ className }: FeedRecommendedUsersProps) {
       <div className={cn("p-4 space-y-3 select-none overflow-hidden max-w-full", className)}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="size-4 rounded-full bg-muted/65 shimmer-effect" />
-            <div className="h-4 w-44 rounded-md bg-muted/65 shimmer-effect" />
+            <div className="size-4 rounded-full bg-surface-muted shimmer-effect" />
+            <div className="h-4 w-44 rounded-md bg-surface-muted shimmer-effect" />
           </div>
-          <div className="h-3 w-16 rounded-md bg-muted/50 shimmer-effect" />
+          <div className="h-3 w-16 rounded-md bg-surface-muted shimmer-effect" />
         </div>
         <div className="flex gap-3 overflow-x-auto no-scrollbar py-1 -mx-4 px-4 snap-x">
           {[1, 2, 3].map((i) => (
@@ -42,14 +42,14 @@ export function FeedRecommendedUsers({ className }: FeedRecommendedUsersProps) {
               className="w-44 shrink-0 snap-start board-sheet p-3 space-y-2.5"
             >
               <div className="flex items-center gap-2.5">
-                <div className="size-10 rounded-full bg-muted/65 shimmer-effect shrink-0" />
+                <div className="size-10 rounded-full bg-surface-muted shimmer-effect shrink-0" />
                 <div className="space-y-1 flex-1 min-w-0">
-                  <div className="h-3.5 w-20 rounded bg-muted/65 shimmer-effect" />
-                  <div className="h-2.5 w-14 rounded bg-muted/50 shimmer-effect" />
+                  <div className="h-3.5 w-20 rounded bg-surface-muted shimmer-effect" />
+                  <div className="h-2.5 w-14 rounded bg-surface-muted shimmer-effect" />
                 </div>
               </div>
-              <div className="h-5 w-full rounded-full bg-muted/50 shimmer-effect" />
-              <div className="h-7 w-full rounded-full bg-muted/40 shimmer-effect" />
+              <div className="h-5 w-full rounded-full bg-surface-muted shimmer-effect" />
+              <div className="h-7 w-full rounded-full bg-surface-muted shimmer-effect" />
             </div>
           ))}
         </div>
@@ -87,7 +87,7 @@ export function FeedRecommendedUsers({ className }: FeedRecommendedUsersProps) {
                 <Link href={`/@${user.username}`} className="shrink-0">
                   <Avatar className="size-11 rounded-full border border-border transition-transform">
                     <AvatarImage src={user.avatarUrl || ""} alt={user.displayName} />
-                    <AvatarFallback className="bg-muted text-foreground font-bold text-xs">
+                    <AvatarFallback className="bg-surface-muted text-fg font-bold text-xs">
                       {user.displayName.slice(0, 2).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
@@ -110,10 +110,10 @@ export function FeedRecommendedUsers({ className }: FeedRecommendedUsersProps) {
                 >
                   {user.displayName}
                 </Link>
-                <p className="text-xs text-muted-foreground truncate">@{user.username}</p>
+                <p className="text-xs text-fg-muted truncate">@{user.username}</p>
 
                 {/* Institution / Branch subtitle */}
-                <p className="text-xs text-muted-foreground/80 truncate mt-1">
+                <p className="text-xs text-fg-muted truncate mt-1">
                   {user.institution?.name?.split(",")[0] || "Student"}
                   {user.branch ? ` · ${user.branch.toUpperCase()}` : ""}
                 </p>

@@ -18,6 +18,7 @@ import {
 import Link from "next/link";
 import type * as React from "react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import type { AchievementIcon } from "@/constants/play";
 import { PLAY_ROUTES } from "@/constants/play";
 import { cn } from "@/lib/utils";
@@ -37,8 +38,8 @@ export const ACHIEVEMENT_ICONS: Record<AchievementIcon, LucideIcon> = {
 };
 
 /**
- * Page header for Play screens. The title always gets the full width and may
- * wrap to two lines; actions sit underneath so they never squeeze it.
+ * Page header for Play screens, the same title row as `BoardPage`. Actions sit
+ * underneath so they never squeeze the title.
  */
 export function PlayHeader({
   title,
@@ -54,19 +55,19 @@ export function PlayHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <header className="space-y-3 pt-4">
-      {backHref && (
-        <Link
-          href={backHref}
-          className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm font-semibold text-fg-muted transition-ui outline-none hover:bg-surface-muted hover:text-fg focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <ArrowLeft aria-hidden="true" className="size-4" />
-          {backLabel}
-        </Link>
-      )}
-      <div className="space-y-1.5">
-        <h1 className="text-3xl leading-tight text-balance text-fg sm:text-4xl">{title}</h1>
-        {description && <p className="max-w-prose text-base text-fg-muted">{description}</p>}
+    <header className="space-y-3 pt-3">
+      <div className="flex items-start gap-1">
+        {backHref && (
+          <Button asChild variant="ghost" size="icon" aria-label={backLabel} className="-ml-2.5 shrink-0">
+            <Link href={backHref}>
+              <ArrowLeft aria-hidden="true" />
+            </Link>
+          </Button>
+        )}
+        <div className={cn("min-w-0 flex-1 space-y-1", backHref && "pt-1.5")}>
+          <h1 className="text-3xl text-balance text-fg">{title}</h1>
+          {description && <p className="max-w-prose text-sm text-fg-muted">{description}</p>}
+        </div>
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </header>

@@ -19,14 +19,14 @@ function Tabs({ className, orientation = "horizontal", ...props }: TabsPrimitive
   );
 }
 
-/** `default` = pill track (switching views). `line` = underline tabs (page sections). */
+/** `default` = pill track (switching views). `line` = caption tabs (page sections), the same look as `captionTabClass`. */
 const tabsListVariants = cva(
   "group/tabs-list inline-flex w-fit items-center text-fg-muted group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col",
   {
     variants: {
       variant: {
         default: "gap-1 rounded-full bg-surface-muted p-1",
-        line: "gap-4 border-b border-border",
+        line: "gap-5",
       },
     },
     defaultVariants: {
@@ -62,8 +62,9 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         // pill track
         "group-data-[variant=default]/tabs-list:rounded-full group-data-[variant=default]/tabs-list:data-active:bg-surface group-data-[variant=default]/tabs-list:data-active:text-fg group-data-[variant=default]/tabs-list:data-active:shadow-sm",
-        // underline
-        "group-data-[variant=line]/tabs-list:-mb-px group-data-[variant=line]/tabs-list:flex-none group-data-[variant=line]/tabs-list:border-b-2 group-data-[variant=line]/tabs-list:border-transparent group-data-[variant=line]/tabs-list:px-1 group-data-[variant=line]/tabs-list:data-active:border-brand group-data-[variant=line]/tabs-list:data-active:text-fg",
+        // caption
+        "group-data-[variant=line]/tabs-list:sticker-caption group-data-[variant=line]/tabs-list:min-h-12 group-data-[variant=line]/tabs-list:flex-none group-data-[variant=line]/tabs-list:rounded-sm group-data-[variant=line]/tabs-list:px-0 group-data-[variant=line]/tabs-list:text-xl group-data-[variant=line]/tabs-list:text-fg-subtle group-data-[variant=line]/tabs-list:hover:text-fg group-data-[variant=line]/tabs-list:data-active:text-fg group-data-[variant=line]/tabs-list:focus-visible:ring-inset",
+        "group-data-[variant=line]/tabs-list:data-active:after:absolute group-data-[variant=line]/tabs-list:data-active:after:inset-x-0 group-data-[variant=line]/tabs-list:data-active:after:bottom-0.5 group-data-[variant=line]/tabs-list:data-active:after:h-1 group-data-[variant=line]/tabs-list:data-active:after:rounded-full group-data-[variant=line]/tabs-list:data-active:after:bg-brand",
         className
       )}
       {...props}

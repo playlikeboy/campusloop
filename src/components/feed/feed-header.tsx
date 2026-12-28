@@ -4,6 +4,7 @@ import { Check, ChevronDown, Globe, School, SlidersHorizontal } from "lucide-rea
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { StreakBadge } from "@/components/streaks/streak-badge";
+import { CaptionTabMark, captionTabClass } from "@/components/ui/caption-tab";
 import { Chip } from "@/components/ui/chip";
 import {
   FEED_CATEGORY_OPTIONS as CATEGORY_OPTIONS,
@@ -83,16 +84,10 @@ export function FeedHeader({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onSortChange(tab.id)}
-                className={cn(
-                  "sticker-caption relative flex h-12 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-sm text-xl transition-ui select-none min-[380px]:text-2xl",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  active ? "text-fg" : "text-fg-subtle hover:text-fg"
-                )}
+                className={captionTabClass(active, "min-[380px]:text-2xl")}
               >
                 {tab.label}
-                {active && (
-                  <span className="absolute inset-x-0 bottom-0.5 h-1 rounded-full bg-brand" aria-hidden="true" />
-                )}
+                {active && <CaptionTabMark />}
               </button>
             );
           })}

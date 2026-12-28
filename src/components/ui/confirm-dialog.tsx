@@ -74,7 +74,7 @@ export function ConfirmDialog({
           <div className="flex items-center gap-3">
             <div
               className={cn(
-                "size-10 rounded-2xl border flex items-center justify-center shrink-0",
+                "size-10 rounded-lg border flex items-center justify-center shrink-0",
                 bgVariants[variant]
               )}
             >
@@ -93,7 +93,7 @@ export function ConfirmDialog({
             disabled={isLoading}
             onClick={onClose}
             aria-label="Close dialog"
-            className="size-9 rounded-full bg-muted/60 text-muted-foreground hover:text-foreground flex items-center justify-center cursor-pointer disabled:opacity-50 transition-colors outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg shrink-0"
+            className="size-9 rounded-full bg-surface-muted text-fg-muted hover:text-fg flex items-center justify-center cursor-pointer disabled:opacity-50 transition-colors outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg shrink-0"
           >
             <X className="size-4" />
           </button>
@@ -101,12 +101,12 @@ export function ConfirmDialog({
 
         {children}
 
-        <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-border/50">
+        <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-border">
           <button
             type="button"
             disabled={isLoading}
             onClick={onClose}
-            className="h-9 min-h-[36px] px-4 rounded-xl border border-border/70 bg-muted/30 hover:bg-muted text-xs font-bold text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:opacity-50 outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            className="h-9 min-h-[36px] px-4 rounded-xl border border-border bg-surface-muted hover:bg-surface-muted text-xs font-bold text-fg-muted hover:text-fg transition-colors cursor-pointer disabled:opacity-50 outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
           >
             {cancelText}
           </button>

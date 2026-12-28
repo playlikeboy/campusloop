@@ -38,7 +38,7 @@ export function StreaksClient({ profileId }: { profileId?: string }) {
 
   if (isLoading) {
     return (
-      <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6" aria-busy="true">
+      <div className="mx-auto w-full max-w-3xl space-y-3 py-4" aria-busy="true">
         <Skeleton className="h-20 w-56 rounded-sticker" />
         <Skeleton className="h-24 rounded-lg" />
         <Skeleton className="h-48 rounded-lg" />
@@ -81,8 +81,8 @@ export function StreaksClient({ profileId }: { profileId?: string }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-8 px-4 py-6 pb-28 sm:px-6">
-      <header className="space-y-4">
+    <div className="board-bleed board-stack mx-auto w-full max-w-3xl pb-28 max-sm:-mx-[var(--gutter)] max-sm:w-auto sm:pt-4">
+      <header className="space-y-4 board-sheet px-4 py-5 sm:p-6">
         <div className="flex flex-wrap items-center gap-3">
           <Sticker pop className="inline-flex items-center gap-3 px-5 py-3">
             <Flame aria-hidden="true" className="size-8 shrink-0 text-brand-text" />
@@ -105,10 +105,7 @@ export function StreaksClient({ profileId }: { profileId?: string }) {
       </header>
 
       {isOwn && !isSafeToday && (
-        <section
-          className="space-y-3 board-sheet p-4"
-          aria-labelledby="today-title"
-        >
+        <section className="space-y-3 board-sheet p-4 sm:p-5" aria-labelledby="today-title">
           <h2 id="today-title" className="text-lg text-fg">
             Today
           </h2>
@@ -138,7 +135,7 @@ export function StreaksClient({ profileId }: { profileId?: string }) {
       {isOwn && <StreakExtras />}
 
       {nextMilestone && (
-        <section className="space-y-2" aria-labelledby="next-title">
+        <section className="space-y-2 board-sheet p-4 sm:p-5" aria-labelledby="next-title">
           <div className="flex items-baseline justify-between gap-3">
             <h2 id="next-title" className="text-lg text-fg">
               Next: {nextMilestone.title}
@@ -169,14 +166,14 @@ export function StreaksClient({ profileId }: { profileId?: string }) {
 
       <StreakHeatmap historyDates={historyDates} isSafeToday={isSafeToday} />
 
-      <section className="space-y-3" aria-labelledby="milestones-title">
-        <h2 id="milestones-title" className="text-lg text-fg">
+      <section className="space-y-2 pt-3" aria-labelledby="milestones-title">
+        <h2 id="milestones-title" className="px-4 text-lg text-fg sm:px-1">
           Milestones
         </h2>
         <StreakMilestones longestStreak={longestStreak} />
       </section>
 
-      <section className="space-y-3" aria-labelledby="how-title">
+      <section className="space-y-3 board-sheet p-4 sm:p-5" aria-labelledby="how-title">
         <h2 id="how-title" className="text-lg text-fg">
           What counts
         </h2>

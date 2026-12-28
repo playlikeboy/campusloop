@@ -69,13 +69,13 @@ export function ReportDialog({ postId, isOpen, onClose }: ReportDialogProps) {
       >
         <div
           data-state={state}
-          className="cl-panel relative w-full max-w-md rounded-3xl border border-border/80 bg-card p-6 shadow-2xl"
+          className="cl-panel relative w-full max-w-md rounded-lg border border-border bg-surface p-6 shadow-2xl"
           onClick={(e) => e.stopPropagation()}
         >
           <button
             type="button"
             onClick={onClose}
-            className="absolute right-4 top-4 size-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
+            className="absolute right-4 top-4 size-8 rounded-full flex items-center justify-center text-fg-muted hover:text-fg hover:bg-surface-muted transition-colors cursor-pointer"
             aria-label="Close"
           >
             <X className="size-4" />
@@ -86,16 +86,16 @@ export function ReportDialog({ postId, isOpen, onClose }: ReportDialogProps) {
               <AlertTriangle className="size-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold tracking-tight text-foreground">Report Post</h2>
-              <p className="text-xs text-muted-foreground">Keep your campus safe and constructive</p>
+              <h2 className="text-base font-bold tracking-tight text-fg">Report Post</h2>
+              <p className="text-xs text-fg-muted">Keep your campus safe and constructive</p>
             </div>
           </div>
 
           {success ? (
             <div className="py-8 text-center space-y-2">
               <CheckCircle2 className="size-10 text-success mx-auto animate-in zoom-in-75 duration-300 ease-out" />
-              <p className="text-sm font-bold text-foreground">Report Submitted</p>
-              <p className="text-xs text-muted-foreground">Our campus safety team will review this shortly.</p>
+              <p className="text-sm font-bold text-fg">Report Submitted</p>
+              <p className="text-xs text-fg-muted">Our campus safety team will review this shortly.</p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -114,12 +114,12 @@ export function ReportDialog({ postId, isOpen, onClose }: ReportDialogProps) {
                     className="w-full appearance-none rounded-sm border border-border bg-surface px-3.5 py-2.5 text-xs text-fg font-semibold outline-none focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30 cursor-pointer pr-9"
                   >
                     {REPORT_REASONS.map((r) => (
-                      <option key={r.value} value={r.value} className="bg-card text-foreground">
+                      <option key={r.value} value={r.value} className="bg-surface text-fg">
                         {r.label}
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 size-4 text-fg-muted" />
                 </div>
               </div>
 
@@ -150,7 +150,7 @@ export function ReportDialog({ postId, isOpen, onClose }: ReportDialogProps) {
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-xl border border-border/80 px-4 py-2 text-xs font-bold text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
+                  className="rounded-xl border border-border px-4 py-2 text-xs font-bold text-fg-muted hover:bg-surface-muted hover:text-fg transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>

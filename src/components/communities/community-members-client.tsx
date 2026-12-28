@@ -1,15 +1,16 @@
 "use client";
 
-import { CheckCircle2, Clock, Crown, Search, ShieldCheck, Users } from "lucide-react";
+import { CheckCircle2, Crown, Search, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import { approveJoinRequest, rejectJoinRequest } from "@/app/(app)/(main)/communities/actions";
+import { BOARD_INSET } from "@/components/shells/board-page";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
-import { initialOf } from "@/lib/utils";
+import { cn, initialOf } from "@/lib/utils";
 
 interface MemberItem {
   id: string;
@@ -88,11 +89,10 @@ export function CommunityMembersClient({
   }
 
   return (
-    <div className="space-y-5">
-      {/* Search Box */}
-      <div className="relative w-full">
+    <div className="space-y-4">
+      <div className={cn(BOARD_INSET, "relative w-full")}>
         <Search
-          className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-fg-subtle"
+          className="pointer-events-none absolute top-1/2 left-7.5 size-4 sm:left-4.5 -translate-y-1/2 text-fg-subtle"
           aria-hidden="true"
         />
         <Input
@@ -107,7 +107,7 @@ export function CommunityMembersClient({
           <button
             type="button"
             onClick={() => setSearch("")}
-            className="absolute top-1/2 right-0.5 inline-flex min-h-11 -translate-y-1/2 cursor-pointer items-center rounded-full px-3 text-sm font-semibold text-fg-muted hover:text-fg"
+            className="absolute top-1/2 right-4.5 inline-flex min-h-11 sm:right-1.5 -translate-y-1/2 cursor-pointer items-center rounded-full px-3 text-sm font-semibold text-fg-muted hover:text-fg"
           >
             Clear
           </button>
@@ -117,14 +117,12 @@ export function CommunityMembersClient({
       {/* Pending Join Requests (For Admins of Private Groups) */}
       {isAdmin && pendingMembers.length > 0 && (
         <div className="space-y-3 board-sheet p-4">
-          <div className="flex items-center justify-between">
-            <h3 className="flex items-center gap-1.5 text-sm font-semibold text-fg">
-              <Clock className="size-4 text-fg-muted" aria-hidden="true" /> Waiting to join (
-              {pendingMembers.length})
-            </h3>
-          </div>
+          <h2 className="flex items-baseline gap-2 text-xl font-bold text-fg">
+            Waiting to join
+            <span className="text-sm font-medium tabular-nums text-fg-subtle">{pendingMembers.length}</span>
+          </h2>
 
-          <div className="divide-y divide-border/40">
+          <div className="divide-y divide-border">
             {pendingMembers.map((m) => (
               <div key={m.id} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <Link href={`/@${m.user.username}`} className="flex items-center gap-3 min-w-0">
@@ -135,7 +133,7 @@ export function CommunityMembersClient({
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-fg">{m.user.displayName}</p>
                     <p className="truncate text-xs text-fg-muted">
-                      @{m.user.username} {m.user.branch ? `• ${m.user.branch}` : ""}
+                      @{m.user.username} {m.user.branch ? `· ${m.user.branch}` : ""}
                     </p>
                   </div>
                 </Link>
@@ -170,62 +168,55 @@ export function CommunityMembersClient({
 
       {/* Leadership & Admins */}
       <div className="space-y-2">
-        <h3 className="flex items-center gap-1.5 px-1 text-sm font-semibold text-fg">
-          <Crown className="size-3.5" aria-hidden="true" /> Admins and mods
-        </h3>
+        <h2 className={cn(BOARD_INSET, "text-xl font-bold text-fg")}>Admins and mods</h2>
 
-        <div className="grid gap-2.5 sm:grid-cols-2">
+        <ul className="divide-y divide-border overflow-clip board-sheet">
           {admins.map((m) => (
-            <Link key={m.id} href={`/@${m.user.username}`} className="min-w-0">
-              <div className="flex min-h-16 cursor-pointer items-center gap-3 board-sheet p-3.5 transition-ui hover:shadow-sticker">
-                <div className="flex min-w-0 flex-1 items-center gap-3">
-                  <Avatar className="size-10 shrink-0">
-                    <AvatarImage src={m.user.avatarUrl || ""} alt="" />
-                    <AvatarFallback className="text-xs font-semibold">{initialOf(m.user.displayName)}</AvatarFallback>
-                  </Avatar>
-                  <div className="min-w-0 space-y-0.5">
-                    <MemberName name={m.user.displayName} verified={m.user.isCollegeVerified} />
-                    <MemberMeta username={m.user.username} branch={m.user.branch} role={m.role} />
-                  </div>
-                </div>
-              </div>
-            </Link>
+            <MemberRow key={m.id} member={m} />
           ))}
-        </div>
+        </ul>
       </div>
 
       {/* Members Directory */}
       <div className="space-y-2">
-        <h3 className="flex items-center gap-1.5 px-1 text-sm font-semibold text-fg">
-          <Users className="size-3.5 text-fg-muted" aria-hidden="true" /> Members ({regularMembers.length})
-        </h3>
+        <h2 className={cn(BOARD_INSET, "flex items-baseline gap-2 text-xl font-bold text-fg")}>
+          Members
+          <span className="text-sm font-medium tabular-nums text-fg-subtle">{regularMembers.length}</span>
+        </h2>
 
-        <div className="grid gap-2.5 sm:grid-cols-2">
-          {regularMembers.map((m) => (
-            <Link key={m.id} href={`/@${m.user.username}`} className="min-w-0">
-              <div className="flex min-h-16 cursor-pointer items-center gap-3 board-sheet p-3.5 transition-ui hover:shadow-sticker">
-                <div className="flex min-w-0 flex-1 items-center gap-3">
-                  <Avatar className="size-10 shrink-0">
-                    <AvatarImage src={m.user.avatarUrl || ""} alt="" />
-                    <AvatarFallback className="text-xs font-semibold">{initialOf(m.user.displayName)}</AvatarFallback>
-                  </Avatar>
-                  <div className="min-w-0 space-y-0.5">
-                    <MemberName name={m.user.displayName} verified={m.user.isCollegeVerified} />
-                    <MemberMeta username={m.user.username} branch={m.user.branch} role={m.role} />
-                  </div>
-                </div>
-              </div>
-            </Link>
-          ))}
-
-          {regularMembers.length === 0 && (
-            <p className="col-span-full rounded-lg border border-dashed border-border-strong px-6 py-8 text-center text-sm text-fg-muted">
-              {search ? "No members match that search." : "No other members yet."}
-            </p>
-          )}
-        </div>
+        {regularMembers.length > 0 ? (
+          <ul className="divide-y divide-border overflow-clip board-sheet">
+            {regularMembers.map((m) => (
+              <MemberRow key={m.id} member={m} />
+            ))}
+          </ul>
+        ) : (
+          <p className="board-sheet px-6 py-8 text-center text-sm text-fg-muted">
+            {search ? "No members match that search." : "No other members yet."}
+          </p>
+        )}
       </div>
     </div>
+  );
+}
+
+function MemberRow({ member: m }: { member: MemberItem }) {
+  return (
+    <li>
+      <Link
+        href={`/@${m.user.username}`}
+        className="flex min-h-16 items-center gap-3 px-4 py-3 transition-ui outline-none hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+      >
+        <Avatar className="size-10 shrink-0">
+          <AvatarImage src={m.user.avatarUrl || ""} alt="" />
+          <AvatarFallback className="text-xs font-semibold">{initialOf(m.user.displayName)}</AvatarFallback>
+        </Avatar>
+        <div className="min-w-0 space-y-0.5">
+          <MemberName name={m.user.displayName} verified={m.user.isCollegeVerified} />
+          <MemberMeta username={m.user.username} branch={m.user.branch} role={m.role} />
+        </div>
+      </Link>
+    </li>
   );
 }
 

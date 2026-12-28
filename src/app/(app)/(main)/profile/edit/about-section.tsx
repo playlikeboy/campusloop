@@ -42,7 +42,7 @@ export function AboutSection({ values, set, nameError, usernameStatus }: AboutSe
 
   return (
     <>
-      <section className="space-y-4" aria-labelledby="about-title">
+      <section className="space-y-4 board-sheet p-4 sm:p-5" aria-labelledby="about-title">
         <h2 id="about-title" className="text-lg text-fg">
           About you
         </h2>
@@ -116,7 +116,7 @@ export function AboutSection({ values, set, nameError, usernameStatus }: AboutSe
         </label>
       </section>
 
-      <section className="space-y-4 border-t border-border pt-6" aria-labelledby="study-title">
+      <section className="space-y-4 board-sheet p-4 sm:p-5" aria-labelledby="study-title">
         <h2 id="study-title" className="text-lg text-fg">
           What you study
         </h2>
@@ -170,7 +170,7 @@ export function AboutSection({ values, set, nameError, usernameStatus }: AboutSe
         </div>
       </section>
 
-      <section className="space-y-3 border-t border-border pt-6" aria-labelledby="interests-title">
+      <section className="space-y-3 board-sheet p-4 sm:p-5" aria-labelledby="interests-title">
         <h2 id="interests-title" className="text-lg text-fg">
           Interests
         </h2>
@@ -196,7 +196,7 @@ export function AboutSection({ values, set, nameError, usernameStatus }: AboutSe
         </div>
       </section>
 
-      <section className="space-y-3 border-t border-border pt-6" aria-labelledby="anon-title">
+      <section className="space-y-3 board-sheet p-4 sm:p-5" aria-labelledby="anon-title">
         <h2 id="anon-title" className="text-lg text-fg">
           Anonymous name
         </h2>

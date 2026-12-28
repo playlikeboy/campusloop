@@ -271,7 +271,7 @@ export function CommentPermalinkView({
             <button
               type="button"
               onClick={() => handleCopyLink(comment.id)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer border border-border"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium text-fg-muted hover:text-fg hover:bg-surface-muted transition-colors cursor-pointer border border-border"
               title="Copy link to comment"
             >
               {copied ? <Check className="size-3 text-success" /> : <Link2 className="size-3" />}
@@ -318,11 +318,11 @@ export function CommentPermalinkView({
               <Link href={`/@${handle}`} className="shrink-0">
                 <Avatar className="size-11 rounded-full border border-border hover:opacity-90 transition-opacity">
                   <AvatarImage src={avatarUrl} />
-                  <AvatarFallback className="text-sm font-bold bg-muted">{fallback}</AvatarFallback>
+                  <AvatarFallback className="text-sm font-bold bg-surface-muted">{fallback}</AvatarFallback>
                 </Avatar>
               </Link>
             ) : (
-              <Avatar className="size-11 rounded-full border border-border bg-muted shrink-0">
+              <Avatar className="size-11 rounded-full border border-border bg-surface-muted shrink-0">
                 <AvatarFallback className="text-sm font-bold">{fallback}</AvatarFallback>
               </Avatar>
             )}
@@ -330,11 +330,11 @@ export function CommentPermalinkView({
             <div className="min-w-0 space-y-1">
               <div className="flex items-center gap-1.5 flex-wrap text-sm leading-none">
                 {!isAnon ? (
-                  <Link href={`/@${handle}`} className="font-bold text-foreground hover:underline truncate">
+                  <Link href={`/@${handle}`} className="font-bold text-fg hover:underline truncate">
                     {authorName}
                   </Link>
                 ) : (
-                  <span className="font-bold text-foreground truncate">{authorName}</span>
+                  <span className="font-bold text-fg truncate">{authorName}</span>
                 )}
                 {!isAnon && <AiBadge user={comment.author} size="xs" />}
 
@@ -353,9 +353,9 @@ export function CommentPermalinkView({
                   </span>
                 )}
 
-                <span className="text-xs text-muted-foreground truncate">@{handle}</span>
-                <span className="text-muted-foreground/40">·</span>
-                <span className="text-xs text-muted-foreground/70 shrink-0">
+                <span className="text-xs text-fg-muted truncate">@{handle}</span>
+                <span className="text-fg-subtle">·</span>
+                <span className="text-xs text-fg-muted shrink-0">
                   {formatTimeAgo(comment.createdAt)}
                 </span>
               </div>
@@ -363,8 +363,8 @@ export function CommentPermalinkView({
               {/* Badges: College and Loop Points */}
               <div className="flex items-center gap-2 flex-wrap pt-0.5">
                 {collegeName && (
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground bg-muted/50 px-2 py-0.5 rounded-full border border-border">
-                    <Building2 className="size-3 text-muted-foreground" />
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-fg-muted bg-surface-muted px-2 py-0.5 rounded-full border border-border">
+                    <Building2 className="size-3 text-fg-muted" />
                     <span>{collegeName}</span>
                   </span>
                 )}
@@ -381,7 +381,7 @@ export function CommentPermalinkView({
         </div>
 
         {/* Comment Body */}
-        <div className="py-4 text-base sm:text-lg leading-relaxed text-foreground break-words font-normal">
+        <div className="py-4 text-base sm:text-lg leading-relaxed text-fg break-words font-normal">
           <RichText content={comment.body} />
         </div>
 
@@ -470,7 +470,7 @@ export function CommentPermalinkView({
       {/* Direct Replies Section */}
       <section className="space-y-3 pt-2">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-foreground inline-flex items-center gap-2">
+          <h3 className="text-sm font-bold text-fg inline-flex items-center gap-2">
             <MessageCircle className="size-4 text-primary" />
             <span>Direct Replies ({replies.length})</span>
           </h3>
@@ -510,13 +510,13 @@ export function CommentPermalinkView({
                         <Link href={`/@${replyHandle}`}>
                           <Avatar className="size-7 rounded-full border border-border">
                             <AvatarImage src={replyAvatarUrl} />
-                            <AvatarFallback className="text-xs font-bold bg-muted">
+                            <AvatarFallback className="text-xs font-bold bg-surface-muted">
                               {replyFallback}
                             </AvatarFallback>
                           </Avatar>
                         </Link>
                       ) : (
-                        <Avatar className="size-7 rounded-full border border-border bg-muted">
+                        <Avatar className="size-7 rounded-full border border-border bg-surface-muted">
                           <AvatarFallback className="text-xs font-bold">{replyFallback}</AvatarFallback>
                         </Avatar>
                       )}
@@ -525,17 +525,17 @@ export function CommentPermalinkView({
                         {!replyAnon ? (
                           <Link
                             href={`/@${replyHandle}`}
-                            className="font-bold text-foreground hover:underline truncate"
+                            className="font-bold text-fg hover:underline truncate"
                           >
                             {replyAuthorName}
                           </Link>
                         ) : (
-                          <span className="font-bold text-foreground truncate">{replyAuthorName}</span>
+                          <span className="font-bold text-fg truncate">{replyAuthorName}</span>
                         )}
                         {!replyAnon && <AiBadge user={{ username: replyHandle }} size="xs" />}
-                        <span className="text-muted-foreground/70 text-xs">@{replyHandle}</span>
-                        <span className="text-muted-foreground/40">·</span>
-                        <span className="text-muted-foreground/70 text-xs shrink-0">
+                        <span className="text-fg-muted text-xs">@{replyHandle}</span>
+                        <span className="text-fg-subtle">·</span>
+                        <span className="text-fg-muted text-xs shrink-0">
                           {formatTimeAgo(reply.createdAt)}
                         </span>
                       </div>
@@ -544,14 +544,14 @@ export function CommentPermalinkView({
                     <button
                       type="button"
                       onClick={() => handleCopyLink(reply.id)}
-                      className="size-9 rounded-full hover:bg-muted text-muted-foreground/50 hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
+                      className="size-9 rounded-full hover:bg-surface-muted text-fg-subtle hover:text-fg flex items-center justify-center transition-colors cursor-pointer"
                       aria-label="Copy link to reply"
                     >
                       <Link2 className="size-3" />
                     </button>
                   </div>
 
-                  <div className="text-xs sm:text-sm text-foreground/90 pl-9 leading-relaxed break-words font-normal">
+                  <div className="text-xs sm:text-sm text-fg pl-9 leading-relaxed break-words font-normal">
                     <RichText content={reply.body} />
                   </div>
                 </div>
@@ -559,9 +559,9 @@ export function CommentPermalinkView({
             })}
           </div>
         ) : (
-          <div className="rounded-xl border border-dashed border-border p-6 text-center text-muted-foreground space-y-1">
+          <div className="rounded-xl border border-dashed border-border p-6 text-center text-fg-muted space-y-1">
             <p className="text-xs font-semibold">No replies yet.</p>
-            <p className="text-xs text-muted-foreground/70">
+            <p className="text-xs text-fg-muted">
               Be the first to reply. Use the box above.
             </p>
           </div>

@@ -21,7 +21,7 @@ export function CreateCommunityPreview({
   const initial = (name.trim()[0] || "C").toUpperCase();
   return (
     <section aria-label="Preview" className="space-y-2">
-      <h2 className="text-sm font-semibold text-fg-muted">Preview</h2>
+      <h2 className="px-4 text-sm font-semibold text-fg-muted sm:px-1">Preview</h2>
       <div className="overflow-hidden board-sheet">
         {bannerUrl ? (
           <img src={bannerUrl} alt="" className="h-20 w-full object-cover" referrerPolicy="no-referrer" />

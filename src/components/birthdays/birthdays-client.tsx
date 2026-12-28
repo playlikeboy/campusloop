@@ -4,6 +4,7 @@ import { Cake, Calendar, Globe, School, Search } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
+import { BoardPage } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -84,18 +85,18 @@ export function BirthdaysClient() {
   const monthName = month ? MONTHS[Number(month) - 1] : "";
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-5 px-4 pt-4 pb-28">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl text-fg">Birthdays</h1>
-        <SegmentedControl<Scope>
-          value={scope}
-          onChange={setScope}
-          options={[
-            { value: "CAMPUS", label: "My college", icon: <School aria-hidden="true" className="size-4" /> },
-            { value: "GLOBAL", label: "All colleges", icon: <Globe aria-hidden="true" className="size-4" /> },
-          ]}
-        />
-      </header>
+    <BoardPage loose title="Birthdays" className="space-y-5">
+      <SegmentedControl<Scope>
+        aria-label="Whose birthdays"
+        fullWidth
+        className="sm:w-80"
+        value={scope}
+        onChange={setScope}
+        options={[
+          { value: "CAMPUS", label: "My college", icon: <School aria-hidden="true" className="size-4" /> },
+          { value: "GLOBAL", label: "All colleges", icon: <Globe aria-hidden="true" className="size-4" /> },
+        ]}
+      />
 
       {data && (
         <BirthdayPrivacyCard
@@ -121,7 +122,7 @@ export function BirthdaysClient() {
             className="pl-9"
           />
         </div>
-        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" aria-label="Filter by month">
+        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0" aria-label="Filter by month">
           <Chip size="sm" selected={!month} onSelectedChange={() => setMonth("")} className="shrink-0">
             Next 60 days
           </Chip>
@@ -144,6 +145,7 @@ export function BirthdaysClient() {
 
       {error ? (
         <EmptyState
+          bordered
           icon={Cake}
           title="Couldn't load birthdays"
           description="Check your connection and try again."
@@ -161,11 +163,11 @@ export function BirthdaysClient() {
         </div>
       ) : month ? (
         <section className="space-y-3">
-          <h2 className="text-base text-fg">Born in {monthName}</h2>
+          <h2 className="text-xl text-fg">Born in {monthName}</h2>
           {byMonth.length > 0 ? (
             <List people={byMonth} />
           ) : (
-            <EmptyState size="compact" icon={Calendar} title={`No birthdays in ${monthName}`} />
+            <EmptyState bordered size="compact" icon={Calendar} title={`No birthdays in ${monthName}`} />
           )}
         </section>
       ) : (
@@ -179,12 +181,13 @@ export function BirthdaysClient() {
                 </h2>
               </Sticker>
             ) : (
-              <h2 className="text-base text-fg">Today</h2>
+              <h2 className="text-xl text-fg">Today</h2>
             )}
             {today.length > 0 ? (
               <List people={today} isToday />
             ) : (
               <EmptyState
+                bordered
                 size="compact"
                 icon={Cake}
                 title="No birthdays today"
@@ -193,15 +196,15 @@ export function BirthdaysClient() {
             )}
           </section>
           <section className="space-y-3">
-            <h2 className="text-base text-fg">Coming up</h2>
+            <h2 className="text-xl text-fg">Coming up</h2>
             {upcoming.length > 0 ? (
               <List people={upcoming} />
             ) : (
-              <EmptyState size="compact" icon={Calendar} title="No birthdays in the next 60 days" />
+              <EmptyState bordered size="compact" icon={Calendar} title="No birthdays in the next 60 days" />
             )}
           </section>
         </>
       )}
-    </div>
+    </BoardPage>
   );
 }

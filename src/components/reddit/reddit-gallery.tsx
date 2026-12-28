@@ -38,7 +38,7 @@ export function RedditGallery({ mediaList, externalPost, className = "", onImage
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border border-border bg-black/5 dark:bg-black/40 max-w-xl no-card-nav select-none group ${className}`}
+      className={`relative overflow-hidden rounded-lg border border-border bg-black/5 dark:bg-black/40 max-w-xl no-card-nav select-none group ${className}`}
       data-no-nav="true"
       onClick={(e) => {
         if (!isFailed && onImageClick && currentItem) {
@@ -47,9 +47,9 @@ export function RedditGallery({ mediaList, externalPost, className = "", onImage
       }}
     >
       {/* Current Gallery Image */}
-      <div className="relative aspect-[4/3] sm:aspect-[16/10] w-full flex items-center justify-center overflow-hidden bg-muted/20">
+      <div className="relative aspect-[4/3] sm:aspect-[16/10] w-full flex items-center justify-center overflow-hidden bg-surface-muted">
         {isFailed ? (
-          <div className="flex flex-col items-center gap-2 p-6 text-center text-muted-foreground">
+          <div className="flex flex-col items-center gap-2 p-6 text-center text-fg-muted">
             <ImageIcon className="size-8 opacity-40" />
             <span className="text-xs">No preview for this image</span>
             <a

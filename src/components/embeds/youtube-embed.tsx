@@ -15,7 +15,7 @@ export function YouTubeEmbed({ videoId, rawUrl }: YouTubeEmbedProps) {
 
   return (
     <div
-      className="mt-3 overflow-hidden rounded-2xl border border-border bg-black/5 dark:bg-black/40 shadow-xs"
+      className="mt-3 overflow-hidden rounded-lg border border-border bg-black/5 dark:bg-black/40 shadow-xs"
       onClick={(e) => e.stopPropagation()}
     >
       {isPlaying ? (
@@ -25,13 +25,13 @@ export function YouTubeEmbed({ videoId, rawUrl }: YouTubeEmbedProps) {
             title="YouTube video player"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen
-            className="absolute inset-0 h-full w-full border-0 rounded-2xl"
+            className="absolute inset-0 h-full w-full border-0 rounded-lg"
           />
         </div>
       ) : (
         <div
           onClick={() => setIsPlaying(true)}
-          className="group relative aspect-video w-full cursor-pointer overflow-hidden bg-muted/40"
+          className="group relative aspect-video w-full cursor-pointer overflow-hidden bg-surface-muted"
         >
           <img
             src={thumbnailUrl}

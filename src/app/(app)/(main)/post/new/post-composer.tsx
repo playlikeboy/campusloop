@@ -869,7 +869,7 @@ export function PostComposer({
       id: "format",
       label: "Formatting",
       icon: Type,
-      color: cn("hover:bg-muted", showFormatting ? "text-foreground" : "text-muted-foreground"),
+      color: cn("hover:bg-surface-muted", showFormatting ? "text-fg" : "text-fg-muted"),
       onClick: () => setShowFormatting((s) => !s),
     },
     ...(allowAnonymous
@@ -880,7 +880,7 @@ export function PostComposer({
             icon: VenetianMask,
             color: cn(
               "hover:bg-brand-hover/10",
-              anonActive ? "text-brand-text" : "text-muted-foreground hover:text-brand-text"
+              anonActive ? "text-brand-text" : "text-fg-muted hover:text-brand-text"
             ),
             onClick: () => {
               if (!isConfession) {
@@ -1143,8 +1143,8 @@ export function PostComposer({
                 </div>
               ))}
               {isUploadingMedia && (
-                <div className="flex aspect-square items-center justify-center rounded-2xl border border-dashed border-border bg-muted/40">
-                  <Loader2 className="size-5 animate-spin text-muted-foreground" />
+                <div className="flex aspect-square items-center justify-center rounded-lg border border-dashed border-border bg-surface-muted">
+                  <Loader2 className="size-5 animate-spin text-fg-muted" />
                 </div>
               )}
             </div>

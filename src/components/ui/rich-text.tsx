@@ -165,7 +165,7 @@ export function RichText({
       if (raw.startsWith("**") && tokenMatch[2]) {
         // Markdown bold; the inside can still hold links, tags and mentions.
         parts.push(
-          <strong key={`bold-${tokenMatch.index}`} className="font-semibold text-foreground">
+          <strong key={`bold-${tokenMatch.index}`} className="font-semibold text-fg">
             {parseText(tokenMatch[2])}
           </strong>
         );
@@ -229,7 +229,7 @@ export function RichText({
           parts.push(
             <div
               key={`img-bare-${tokenMatch.index}`}
-              className="my-2 block no-card-nav relative group rounded-2xl overflow-hidden border border-border/80 bg-muted/20 shadow-xs max-w-lg cursor-pointer"
+              className="my-2 block no-card-nav relative group rounded-lg overflow-hidden border border-border bg-surface-muted shadow-xs max-w-lg cursor-pointer"
               data-no-nav="true"
               onClick={(e) => handleOpenImage(e, raw)}
               onPointerDown={(e) => e.stopPropagation()}
@@ -368,7 +368,7 @@ export function RichText({
               const key = `block-${blockIdx}`;
               if (block.type === "heading") {
                 return (
-                  <div key={key} className="font-bold text-foreground">
+                  <div key={key} className="font-bold text-fg">
                     {parseText(block.text)}
                   </div>
                 );
@@ -379,7 +379,7 @@ export function RichText({
                   <ListTag
                     key={key}
                     className={cn(
-                      "space-y-1.5 pl-5 marker:text-muted-foreground",
+                      "space-y-1.5 pl-5 marker:text-fg-muted",
                       block.ordered ? "list-decimal marker:font-semibold" : "list-disc"
                     )}
                   >
@@ -516,7 +516,7 @@ export function RichText({
               <img
                 src={selectedImage}
                 alt="Expanded view"
-                className="max-h-[85vh] max-w-[95vw] object-contain rounded-2xl shadow-2xl transition-transform"
+                className="max-h-[85vh] max-w-[95vw] object-contain rounded-lg shadow-2xl transition-transform"
                 onClick={(e) => e.stopPropagation()}
               />
             </div>
@@ -547,7 +547,7 @@ function ImageCarousel({ images, onOpenImage, createdAt, collegeName }: ImageCar
     const single = images[0];
     return (
       <div
-        className="relative group rounded-2xl overflow-hidden border border-border/80 bg-muted/20 shadow-xs max-w-lg cursor-pointer no-card-nav"
+        className="relative group rounded-lg overflow-hidden border border-border bg-surface-muted shadow-xs max-w-lg cursor-pointer no-card-nav"
         data-no-nav="true"
         onClick={(e) => onOpenImage(e, single.url)}
         onPointerDown={(e) => e.stopPropagation()}
@@ -625,7 +625,7 @@ function ImageCarousel({ images, onOpenImage, createdAt, collegeName }: ImageCar
 
   return (
     <div
-      className="relative rounded-2xl overflow-hidden border border-border/80 bg-black/5 dark:bg-muted/10 shadow-xs max-w-lg select-none no-card-nav group"
+      className="relative rounded-lg overflow-hidden border border-border bg-black/5 dark:bg-surface-muted shadow-xs max-w-lg select-none no-card-nav group"
       data-no-nav="true"
       onPointerDown={(e) => e.stopPropagation()}
       onTouchStart={handleTouchStart}

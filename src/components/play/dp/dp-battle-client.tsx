@@ -19,7 +19,7 @@ export function DpBattleClient() {
   const { data, error, isLoading, mutate } = useSWR<DpState>("/api/play/dp", fetcher);
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-8 pb-10">
+    <div className="board-bleed-out mx-auto w-full max-w-2xl space-y-6 pb-10">
       <PlayHeader
         title="DP Battle"
         description="Two DPs from your college. Tap the better one. Only students who entered are ever shown."
@@ -75,7 +75,7 @@ export function DpBattleClient() {
       )}
 
       <PlaySection title="How it works" id="dp-how">
-        <ul className="list-disc space-y-1.5 pl-5 text-sm text-fg">
+        <ul className="list-disc space-y-1.5 board-sheet py-4 pr-4 pl-9 text-sm text-fg">
           <li>You pick which DP looks better as a photo. It's about the picture, not the person.</li>
           <li>Ratings move like chess ratings: beating a higher-rated DP earns more.</li>
           <li>Each week starts fresh on Monday. You enter again each week if you want to.</li>

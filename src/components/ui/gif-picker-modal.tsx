@@ -183,9 +183,9 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
           aria-modal="true"
           aria-labelledby="gif-picker-title"
           aria-describedby="gif-picker-description"
-          className="flex h-[94dvh] max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[30px] border border-border/80 bg-card text-card-foreground shadow-2xl sm:h-[680px] sm:max-h-[calc(100dvh-32px)] sm:rounded-3xl animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200"
+          className="flex h-[94dvh] max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[30px] border border-border bg-surface text-card-foreground shadow-2xl sm:h-[680px] sm:max-h-[calc(100dvh-32px)] sm:rounded-lg animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200"
         >
-          <div className="flex shrink-0 items-center justify-between border-b border-border/50 px-4 py-3.5 sm:px-5">
+          <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3.5 sm:px-5">
             <div className="flex min-w-0 items-center gap-2.5">
               <div className="grid size-9 shrink-0 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
                 <Zap className="size-4.5" />
@@ -193,13 +193,13 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
               <div className="min-w-0">
                 <h2
                   id="gif-picker-title"
-                  className="truncate text-sm font-bold tracking-tight text-foreground sm:text-[15px]"
+                  className="truncate text-sm font-bold tracking-tight text-fg sm:text-[15px]"
                 >
                   Choose a GIF
                 </h2>
                 <p
                   id="gif-picker-description"
-                  className="text-[10px] font-semibold text-muted-foreground sm:text-[11px]"
+                  className="text-[10px] font-semibold text-fg-muted sm:text-[11px]"
                 >
                   Powered by GIPHY
                 </p>
@@ -209,16 +209,16 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
             <button
               type="button"
               onClick={onClose}
-              className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
+              className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
               aria-label="Close GIF picker"
             >
               <X className="size-5" />
             </button>
           </div>
 
-          <div className="shrink-0 border-b border-border/40 bg-card px-3 py-3 sm:px-4">
+          <div className="shrink-0 border-b border-border bg-surface px-3 py-3 sm:px-4">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4.5 -translate-y-1/2 text-muted-foreground" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4.5 -translate-y-1/2 text-fg-muted" />
               <input
                 ref={searchInputRef}
                 type="search"
@@ -242,7 +242,7 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
                 <button
                   type="button"
                   onClick={handleClearSearch}
-                  className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-fg-muted hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   aria-label="Clear GIF search"
                 >
                   <X className="size-4" />
@@ -267,7 +267,7 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
                       "shrink-0 cursor-pointer rounded-full px-3.5 py-2 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg active:scale-[0.98]",
                       selectedTag === tag.id
                         ? "bg-primary text-primary-foreground shadow-sm"
-                        : "border border-border/50 bg-muted/45 text-muted-foreground hover:bg-muted hover:text-foreground"
+                        : "border border-border bg-surface-muted text-fg-muted hover:bg-surface-muted hover:text-fg"
                     )}
                   >
                     {tag.label}
@@ -290,18 +290,18 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
                 {SKELETONS.map((height, index) => (
                   <div
                     key={index}
-                    className="shimmer-effect mb-2 break-inside-avoid overflow-hidden rounded-xl border border-border/40 bg-muted/45"
+                    className="shimmer-effect mb-2 break-inside-avoid overflow-hidden rounded-xl border border-border bg-surface-muted"
                     style={{ height: `${height * 3}px` }}
                   />
                 ))}
               </div>
             ) : status === "error" && !hasResults ? (
               <div className="flex min-h-[55vh] flex-col items-center justify-center px-6 text-center">
-                <div className="grid size-14 place-items-center rounded-2xl border border-destructive/15 bg-destructive/10 text-destructive">
+                <div className="grid size-14 place-items-center rounded-lg border border-destructive/15 bg-destructive/10 text-destructive">
                   <RefreshCw className="size-6" />
                 </div>
-                <h3 className="mt-4 text-sm font-bold text-foreground">GIFs couldn&apos;t load</h3>
-                <p className="mt-1 max-w-xs text-xs leading-5 text-muted-foreground">
+                <h3 className="mt-4 text-sm font-bold text-fg">GIFs couldn&apos;t load</h3>
+                <p className="mt-1 max-w-xs text-xs leading-5 text-fg-muted">
                   {errorMessage || "Something went wrong while reaching GIPHY."}
                 </p>
                 <button
@@ -315,11 +315,11 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
               </div>
             ) : status === "empty" && !hasResults ? (
               <div className="flex min-h-[55vh] flex-col items-center justify-center px-6 text-center">
-                <div className="grid size-14 place-items-center rounded-2xl bg-muted text-muted-foreground/70">
+                <div className="grid size-14 place-items-center rounded-lg bg-surface-muted text-fg-muted">
                   <ImageIcon className="size-6" />
                 </div>
-                <h3 className="mt-4 text-sm font-bold text-foreground">No GIFs found</h3>
-                <p className="mt-1 max-w-xs text-xs leading-5 text-muted-foreground">
+                <h3 className="mt-4 text-sm font-bold text-fg">No GIFs found</h3>
+                <p className="mt-1 max-w-xs text-xs leading-5 text-fg-muted">
                   Try another search such as &quot;reaction&quot;, &quot;exam&quot;, or &quot;crush&quot;.
                 </p>
               </div>
@@ -327,7 +327,7 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
               <>
                 {showRefreshIndicator && (
                   <div
-                    className="mb-2 flex items-center justify-center gap-1.5 text-[10px] font-bold text-muted-foreground"
+                    className="mb-2 flex items-center justify-center gap-1.5 text-[10px] font-bold text-fg-muted"
                     role="status"
                     aria-live="polite"
                   >
@@ -337,7 +337,7 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
                 )}
 
                 {status === "error" && errorMessage && (
-                  <div className="mb-2 flex items-center justify-between gap-3 rounded-xl border border-destructive/15 bg-destructive/5 px-3 py-2.5 text-[10px] font-semibold text-muted-foreground">
+                  <div className="mb-2 flex items-center justify-between gap-3 rounded-xl border border-destructive/15 bg-destructive/5 px-3 py-2.5 text-[10px] font-semibold text-fg-muted">
                     <span className="min-w-0">{errorMessage}</span>
                     <button
                       type="button"
@@ -359,7 +359,7 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
                         onClose();
                       }}
                       aria-label={`Send GIF: ${gif.title}`}
-                      className="group relative mb-2 block w-full break-inside-avoid cursor-pointer overflow-hidden rounded-xl border border-border/40 bg-muted/40 text-left shadow-xs outline-none transition-transform hover:-translate-y-0.5 hover:border-brand focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98]"
+                      className="group relative mb-2 block w-full break-inside-avoid cursor-pointer overflow-hidden rounded-xl border border-border bg-surface-muted text-left shadow-xs outline-none transition-transform hover:-translate-y-0.5 hover:border-brand focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98]"
                       style={{
                         aspectRatio: `${Math.max(gif.width, 1)} / ${Math.max(gif.height, 1)}`,
                       }}
@@ -381,7 +381,7 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
                 </div>
               </>
             ) : (
-              <div className="flex min-h-[55vh] flex-col items-center justify-center text-center text-muted-foreground">
+              <div className="flex min-h-[55vh] flex-col items-center justify-center text-center text-fg-muted">
                 <Loader2 className="size-7 animate-spin text-primary" aria-hidden="true" />
                 <p className="mt-3 text-xs font-bold">Finding reactions…</p>
               </div>

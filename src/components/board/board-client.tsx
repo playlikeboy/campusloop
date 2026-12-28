@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { navPress } from "@/components/shells/nav-utils";
+import { CaptionTabMark, captionTabClass } from "@/components/ui/caption-tab";
 import { trackBoardView } from "@/lib/analytics/ga4";
-import { cn } from "@/lib/utils";
 import { BOARD_TABS, type BoardTab, boardHref } from "./board-tabs";
 import { HousingPanel } from "./housing-panel";
 import { LostFoundPanel } from "./lost-found-panel";
@@ -24,49 +24,40 @@ export function BoardClient({ tab, profileId, campusId }: BoardClientProps) {
   }, [tab]);
 
   return (
-    <div className="min-h-dvh pb-24">
-      <div className="mx-auto max-w-5xl space-y-5 py-6">
-        <header className="space-y-1">
-          <h1 className="text-balance text-3xl text-fg">Campus board</h1>
-          <p className="max-w-xl text-pretty text-sm text-fg-muted">
-            Rides, rooms, lost things and stuff for sale, posted by students.
-          </p>
-        </header>
+    <div className="board-bleed-out mx-auto min-h-dvh w-full max-w-5xl space-y-4 pt-3 pb-24">
+      <header className="space-y-1">
+        <h1 className="text-3xl text-balance text-fg">Campus board</h1>
+        <p className="max-w-xl text-sm text-pretty text-fg-muted">
+          Rides, rooms, lost things and stuff for sale, posted by students.
+        </p>
+      </header>
 
-        <nav aria-label="Campus board">
-          <ul className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-            {BOARD_TABS.map((item) => {
-              const active = item.id === tab;
-              const Icon = item.icon;
-              return (
-                <li key={item.id}>
-                  <Link
-                    href={boardHref(item.id)}
-                    scroll={false}
-                    onClick={navPress}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "flex h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-ui",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-[0.98]",
-                      active
-                        ? "bg-brand text-brand-fg shadow-sticker"
-                        : "bg-surface-muted text-fg-muted hover:bg-surface-sunken hover:text-fg"
-                    )}
-                  >
-                    <Icon className="size-4 shrink-0" aria-hidden="true" />
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+      <nav aria-label="Campus board" className="no-scrollbar -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <ul className="flex gap-5">
+          {BOARD_TABS.map((item) => {
+            const active = item.id === tab;
+            return (
+              <li key={item.id}>
+                <Link
+                  href={boardHref(item.id)}
+                  scroll={false}
+                  onClick={navPress}
+                  aria-current={active ? "page" : undefined}
+                  className={captionTabClass(active)}
+                >
+                  {item.label}
+                  {active && <CaptionTabMark />}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
 
-        {tab === "rides" && <RidesPanel profileId={profileId} />}
-        {tab === "housing" && <HousingPanel profileId={profileId} />}
-        {tab === "lost-found" && <LostFoundPanel profileId={profileId} campusId={campusId} />}
-        {tab === "sell" && <SellPanel profileId={profileId} />}
-      </div>
+      {tab === "rides" && <RidesPanel profileId={profileId} />}
+      {tab === "housing" && <HousingPanel profileId={profileId} />}
+      {tab === "lost-found" && <LostFoundPanel profileId={profileId} campusId={campusId} />}
+      {tab === "sell" && <SellPanel profileId={profileId} />}
     </div>
   );
 }

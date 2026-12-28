@@ -16,14 +16,14 @@ export function ManageHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <header className="flex flex-wrap items-start gap-2">
+    <header className="flex flex-wrap items-start gap-1 py-3 pr-4 pl-1.5 sm:px-0">
       <Button asChild variant="ghost" size="icon" aria-label="Back to event">
         <Link href={`/events/manage/${slug}`}>
           <ArrowLeft aria-hidden="true" />
         </Link>
       </Button>
-      <div className="min-w-0 flex-1">
-        <h1 className="text-2xl font-bold text-fg">{title}</h1>
+      <div className="min-w-0 flex-1 pt-1.5">
+        <h1 className="text-3xl break-words text-fg">{title}</h1>
         {eventTitle && <p className="truncate text-sm text-fg-muted">{eventTitle}</p>}
       </div>
       {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}

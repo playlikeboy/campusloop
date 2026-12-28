@@ -50,7 +50,7 @@ function FreeGames({ games, countLabel }: { games: Game[]; countLabel: string })
       title={`${countLabel} free games`}
       id="play-free-games"
       aside={
-        <Link href={PLAY_ROUTES.games} className="text-sm font-semibold text-brand-text hover:underline">
+        <Link href={PLAY_ROUTES.games} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-text hover:underline">
           See all games
         </Link>
       }
@@ -85,7 +85,7 @@ type PlayHubProps = {
 export function PlayHub({ data, featuredGames = [], gameCountLabel = "1,000+" }: PlayHubProps) {
   if (!data) {
     return (
-      <div className="mx-auto w-full max-w-2xl space-y-6 pb-10">
+      <div className="board-bleed-out mx-auto w-full max-w-2xl space-y-6 pb-10">
         <HomeTabs active="play" className="px-0 pt-3" />
         <PlayHeader backHref={null} title="Play" description="Games with your campus are almost ready. Check back soon." />
         <SeasonCard />
@@ -103,7 +103,7 @@ export function PlayHub({ data, featuredGames = [], gameCountLabel = "1,000+" }:
         : "5 questions, 20 seconds each. Tech, GK, campus life and placements.";
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-8 pb-10">
+    <div className="board-bleed-out mx-auto w-full max-w-2xl space-y-6 pb-10">
       <HomeTabs active="play" className="px-0 pt-3" />
 
       <PlayHeader
@@ -191,7 +191,7 @@ export function PlayHub({ data, featuredGames = [], gameCountLabel = "1,000+" }:
           title="Branch table"
           id="play-branches"
           aside={
-            <Link href={PLAY_ROUTES.branches} className="text-sm font-semibold text-brand-text hover:underline">
+            <Link href={PLAY_ROUTES.branches} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-text hover:underline">
               Full table
             </Link>
           }

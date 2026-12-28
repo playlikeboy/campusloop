@@ -75,7 +75,7 @@ export function AcademicWatchClient({
   const completedCount = flat.filter((f) => watched.has(f.attachment.id)).length;
 
   return (
-    <div className="min-h-dvh bg-background max-sm:-mx-4">
+    <div className="min-h-dvh bg-bg max-sm:-mx-4">
       {/* Top bar */}
       <div className="border-b border-border bg-surface sticky top-(--app-bar-h) z-20">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-2 sm:px-5">
@@ -90,11 +90,11 @@ export function AcademicWatchClient({
             </Link>
             <div className="min-w-0">
               <p className="text-xs font-mono font-bold text-primary">{subjectCode}</p>
-              <h1 className="text-sm font-bold text-foreground truncate">{title}</h1>
+              <h1 className="text-sm font-bold text-fg truncate">{title}</h1>
             </div>
           </div>
           {flat.length > 0 && (
-            <span className="text-xs font-bold text-muted-foreground shrink-0 tabular-nums">
+            <span className="text-xs font-bold text-fg-muted shrink-0 tabular-nums">
               {completedCount}/{flat.length} viewed
             </span>
           )}
@@ -150,15 +150,15 @@ export function AcademicWatchClient({
         {flat.length > 0 && (
         <aside className="overflow-hidden lg:col-span-4 lg:rounded-lg lg:border lg:border-border lg:bg-surface">
           <div className="border-b border-border px-4 py-3">
-            <h3 className="text-xs font-bold text-foreground">Course Content</h3>
-            <p className="text-xs text-muted-foreground">
+            <h3 className="text-xs font-bold text-fg">Course Content</h3>
+            <p className="text-xs text-fg-muted">
               {modules.length} {modules.length === 1 ? "module" : "modules"} · {flat.length} items
             </p>
           </div>
           <div className="lg:max-h-[70vh] lg:overflow-y-auto">
             {modules.map((mod, mIdx) => (
-              <div key={mod.id} className="border-b border-border/20 last:border-b-0">
-                <div className="px-4 py-2 bg-muted/20 text-xs font-bold text-foreground">
+              <div key={mod.id} className="border-b border-border last:border-b-0">
+                <div className="px-4 py-2 bg-surface-muted text-xs font-bold text-fg">
                   {mod.title?.trim() || `Module ${mIdx + 1}`}
                 </div>
                 {mod.attachments.map((att) => {
@@ -174,7 +174,7 @@ export function AcademicWatchClient({
                       }}
                       className={cn(
                         "flex min-h-11 w-full cursor-pointer items-center gap-2.5 px-4 py-2.5 text-left transition-colors",
-                        isActive ? "bg-primary/10" : "hover:bg-muted/40"
+                        isActive ? "bg-primary/10" : "hover:bg-surface-muted"
                       )}
                     >
                       <span
@@ -182,7 +182,7 @@ export function AcademicWatchClient({
                           "flex size-5 items-center justify-center rounded-full border shrink-0",
                           isWatched
                             ? "bg-success-subtle border-success/40 text-success"
-                            : "border-border/50 text-muted-foreground"
+                            : "border-border text-fg-muted"
                         )}
                       >
                         {isWatched ? (
@@ -196,7 +196,7 @@ export function AcademicWatchClient({
                       <span
                         className={cn(
                           "line-clamp-2 flex-1 text-sm",
-                          isActive ? "font-bold text-primary" : "font-semibold text-foreground"
+                          isActive ? "font-bold text-primary" : "font-semibold text-fg"
                         )}
                       >
                         {att.title}

@@ -16,9 +16,9 @@ export function AppPageSkeleton() {
     <div
       role="status"
       aria-label="Loading"
-      className="mx-auto w-full max-w-2xl space-y-4 px-[var(--gutter)] py-6"
+      className="board-bleed-out mx-auto w-full max-w-2xl space-y-3 py-4"
     >
-      <Skeleton className="h-8 w-40 rounded-full" />
+      <Skeleton className="h-8 w-40 rounded-sm" />
       {[0, 1, 2].map((i) => (
         <div key={i} className="space-y-3 board-sheet p-4">
           <div className="flex items-center gap-3">

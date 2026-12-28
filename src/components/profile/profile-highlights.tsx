@@ -49,9 +49,37 @@ export function ProfileHighlights({ userId, isOwnProfile }: ProfileHighlightsPro
     return null;
   }
 
+  const archiveModal = showArchiveModal && (
+    <StoryArchiveModal
+      isOpen={showArchiveModal}
+      onClose={() => setShowArchiveModal(false)}
+      onHighlightCreated={() => {
+        mutateHighlights();
+        setShowArchiveModal(false);
+      }}
+    />
+  );
+
+  // Nothing pinned yet: one short row instead of an empty strip.
+  if (!hasHighlights) {
+    return (
+      <div className="board-sheet overflow-clip">
+        <button
+          type="button"
+          onClick={() => setShowArchiveModal(true)}
+          className="flex min-h-12 w-full cursor-pointer items-center gap-3 px-4 text-left text-sm font-semibold text-fg transition-ui outline-none hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        >
+          <Plus aria-hidden="true" className="size-5 text-brand-text" />
+          Pin a story to your profile
+        </button>
+        {archiveModal}
+      </div>
+    );
+  }
+
   return (
-    <div className="px-4 py-2">
-      <ul className="no-scrollbar flex items-start gap-3 overflow-x-auto py-1" aria-label="Highlights">
+    <div className="board-sheet">
+      <ul className="no-scrollbar flex items-start gap-3 overflow-x-auto px-4 py-3" aria-label="Highlights">
         {isOwnProfile && (
           <li className="flex shrink-0 flex-col items-center gap-1">
             <button
@@ -66,39 +94,28 @@ export function ProfileHighlights({ userId, isOwnProfile }: ProfileHighlightsPro
           </li>
         )}
 
-        {hasHighlights &&
-          highlights.map((h) => (
-            <li key={h.id} className="flex shrink-0 flex-col items-center gap-1">
-              <button
-                type="button"
-                onClick={() => handleOpenHighlight(h)}
-                className="size-16 cursor-pointer rounded-full border-2 border-brand p-0.5 transition-ui active:scale-95"
-                aria-label={`Open highlight ${h.title}`}
-              >
-                <span className="flex size-full items-center justify-center overflow-hidden rounded-full bg-surface-muted">
-                  {h.coverUrl ? (
-                    <img src={h.coverUrl} alt="" className="size-full object-cover" />
-                  ) : (
-                    <Bookmark aria-hidden="true" className="size-5 text-fg-muted" />
-                  )}
-                </span>
-              </button>
-              <span className="max-w-16 truncate text-center text-xs text-fg">{h.title}</span>
-            </li>
-          ))}
+        {highlights.map((h) => (
+          <li key={h.id} className="flex shrink-0 flex-col items-center gap-1">
+            <button
+              type="button"
+              onClick={() => handleOpenHighlight(h)}
+              className="size-16 cursor-pointer rounded-full border-2 border-brand p-0.5 transition-ui active:scale-95"
+              aria-label={`Open highlight ${h.title}`}
+            >
+              <span className="flex size-full items-center justify-center overflow-hidden rounded-full bg-surface-muted">
+                {h.coverUrl ? (
+                  <img src={h.coverUrl} alt="" className="size-full object-cover" />
+                ) : (
+                  <Bookmark aria-hidden="true" className="size-5 text-fg-muted" />
+                )}
+              </span>
+            </button>
+            <span className="max-w-16 truncate text-center text-xs text-fg">{h.title}</span>
+          </li>
+        ))}
       </ul>
 
-      {/* Story Archive & New Highlight Modal */}
-      {showArchiveModal && (
-        <StoryArchiveModal
-          isOpen={showArchiveModal}
-          onClose={() => setShowArchiveModal(false)}
-          onHighlightCreated={() => {
-            mutateHighlights();
-            setShowArchiveModal(false);
-          }}
-        />
-      )}
+      {archiveModal}
     </div>
   );
 }

@@ -41,7 +41,7 @@ export function NineGagEmbed({ gagId, rawUrl, isHome }: NineGagEmbedProps) {
   if (isHome || !gagId) {
     return (
       <div
-        className="mt-3 overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition-ui hover:border-border"
+        className="mt-3 overflow-hidden rounded-lg border border-border bg-surface shadow-xs transition-ui hover:border-border"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-border bg-black/90 px-3.5 py-2 text-white dark:bg-black">
@@ -84,7 +84,7 @@ export function NineGagEmbed({ gagId, rawUrl, isHome }: NineGagEmbedProps) {
   // 2. Specific Gag Embed
   return (
     <div
-      className="mt-3 overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition-ui"
+      className="mt-3 overflow-hidden rounded-lg border border-border bg-surface shadow-xs transition-ui"
       onClick={(e) => e.stopPropagation()}
     >
       {/* Header bar */}
@@ -160,7 +160,7 @@ export function NineGagEmbed({ gagId, rawUrl, isHome }: NineGagEmbedProps) {
             loading="lazy"
           />
         ) : (
-          <div className="flex flex-col items-center justify-center p-8 text-center text-muted-foreground">
+          <div className="flex flex-col items-center justify-center p-8 text-center text-fg-muted">
             <p className="text-xs font-semibold">This 9GAG post can't play here. Open it on 9GAG.</p>
             <a
               href={rawUrl}
@@ -175,7 +175,7 @@ export function NineGagEmbed({ gagId, rawUrl, isHome }: NineGagEmbedProps) {
       </div>
 
       {/* Footer bar */}
-      <div className="flex items-center justify-between border-t border-border px-3.5 py-2 text-xs text-muted-foreground">
+      <div className="flex items-center justify-between border-t border-border px-3.5 py-2 text-xs text-fg-muted">
         <span className="font-semibold text-xs">9gag.com/gag/{gagId}</span>
         <a
           href={rawUrl}

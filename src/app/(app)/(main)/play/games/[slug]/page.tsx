@@ -71,7 +71,7 @@ export default async function GamePage({ params }: Props) {
   const categoryPath = gameCategoryPath(game.category);
 
   return (
-    <article className="mx-auto w-full max-w-3xl space-y-6 pb-10">
+    <article className="board-bleed-out mx-auto w-full max-w-3xl space-y-6 pb-10">
       <JsonLd
         data={[
           breadcrumbJsonLd([
@@ -97,7 +97,7 @@ export default async function GamePage({ params }: Props) {
       />
 
       <header className="space-y-3">
-        <h1 className="text-3xl leading-tight text-balance text-fg sm:text-4xl">{game.title}</h1>
+        <h1 className="text-3xl text-balance text-fg">{game.title}</h1>
         <div className="flex flex-wrap gap-2">
           <Badge variant="neutral">{game.categoryName}</Badge>
           <Badge variant="neutral">Free</Badge>
@@ -115,7 +115,7 @@ export default async function GamePage({ params }: Props) {
         height={game.height}
       />
 
-      <section aria-labelledby="game-about" className="space-y-2">
+      <section aria-labelledby="game-about" className="space-y-2 board-sheet p-4 sm:p-5">
         <h2 id="game-about" className="text-xl text-fg">
           About {game.title}
         </h2>
@@ -139,7 +139,7 @@ export default async function GamePage({ params }: Props) {
       </section>
 
       {game.howToPlay && (
-        <section aria-labelledby="game-how" className="space-y-2">
+        <section aria-labelledby="game-how" className="space-y-2 board-sheet p-4 sm:p-5">
           <h2 id="game-how" className="text-xl text-fg">
             How to play
           </h2>

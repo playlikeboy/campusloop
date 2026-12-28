@@ -212,112 +212,114 @@ export function OnboardingForm({
   const index = screen === "done" ? screens.length - 1 : screens.indexOf(screen);
 
   return (
-    <div className="pt-6 pb-10">
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp,image/gif"
-        className="hidden"
-        onChange={handlePhoto}
-      />
+    <div className="board-bleed -mx-[var(--gutter)] pb-10 sm:mx-0">
+      <div className="board-sheet px-[var(--gutter)] pt-5 pb-6 sm:px-8 sm:pt-6">
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          className="hidden"
+          onChange={handlePhoto}
+        />
 
-      <StoryProgress
-        count={screens.length}
-        current={index}
-        progress={1}
-        aria-label={`Step ${index + 1} of ${screens.length}`}
-      />
-      <h1 className="mt-6 text-3xl text-fg">{TITLES[screen]}</h1>
+        <StoryProgress
+          count={screens.length}
+          current={index}
+          progress={1}
+          aria-label={`Step ${index + 1} of ${screens.length}`}
+        />
+        <h1 className="mt-6 text-3xl text-fg">{TITLES[screen]}</h1>
 
-      <div className="mt-5">
-        {(screen === "you" || screen === "college") && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (screen === "you" && splitCollege) {
-                if (basicsReady) setScreen("college");
-                return;
-              }
-              const ready = screen === "college" ? collegeReady : profileReady;
-              if (ready && !saving) void saveProfile();
-            }}
-          >
-            <StepYou
-              part={splitCollege ? (screen === "college" ? "college" : "basics") : "all"}
-              values={values}
-              set={set}
-              isViewer={isViewer}
-              isMember={isMember}
-              collegeName={collegeName}
-              avatarSrc={values.avatarUrl || defaultCharacterAvatarUrl(values.username)}
-              nameError={nameVal && !nameVal.isValid ? nameVal.error : undefined}
-              usernameHint={<UsernameStatusHint status={usernameStatus} />}
-              usernameInvalid={usernameStatus.state === "taken" || usernameStatus.state === "invalid"}
-              uploading={uploading}
-              onPickPhoto={() => fileInputRef.current?.click()}
-            />
-            {screen === "you" && (
-              <div className="mt-6">
-                <InvitedByField value={invitedBy} onChange={setInvitedBy} />
+        <div className="mt-5">
+          {(screen === "you" || screen === "college") && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (screen === "you" && splitCollege) {
+                  if (basicsReady) setScreen("college");
+                  return;
+                }
+                const ready = screen === "college" ? collegeReady : profileReady;
+                if (ready && !saving) void saveProfile();
+              }}
+            >
+              <StepYou
+                part={splitCollege ? (screen === "college" ? "college" : "basics") : "all"}
+                values={values}
+                set={set}
+                isViewer={isViewer}
+                isMember={isMember}
+                collegeName={collegeName}
+                avatarSrc={values.avatarUrl || defaultCharacterAvatarUrl(values.username)}
+                nameError={nameVal && !nameVal.isValid ? nameVal.error : undefined}
+                usernameHint={<UsernameStatusHint status={usernameStatus} />}
+                usernameInvalid={usernameStatus.state === "taken" || usernameStatus.state === "invalid"}
+                uploading={uploading}
+                onPickPhoto={() => fileInputRef.current?.click()}
+              />
+              {screen === "you" && (
+                <div className="mt-6">
+                  <InvitedByField value={invitedBy} onChange={setInvitedBy} />
+                </div>
+              )}
+              {error && (
+                <p role="alert" className="mt-6 rounded-md bg-danger-subtle p-3 text-sm font-medium text-danger">
+                  {error}
+                </p>
+              )}
+              <div className="sticky bottom-0 -mx-[var(--gutter)] mt-8 -mb-6 rounded-b-(--sheet-radius) border-t border-border bg-surface px-[var(--gutter)] pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:-mx-8 sm:px-8">
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="w-full"
+                  loading={saving}
+                  disabled={screen === "college" ? !collegeReady : !profileReady}
+                >
+                  Continue
+                </Button>
               </div>
-            )}
-            {error && (
-              <p role="alert" className="mt-6 rounded-md bg-danger-subtle p-3 text-sm font-medium text-danger">
-                {error}
-              </p>
-            )}
-            <div className="sticky bottom-0 -mx-[var(--gutter)] mt-8 border-t border-border bg-bg px-[var(--gutter)] pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-              <Button
-                type="submit"
-                size="lg"
-                className="w-full"
-                loading={saving}
-                disabled={screen === "college" ? !collegeReady : !profileReady}
-              >
-                Continue
+            </form>
+          )}
+
+          {screen === "taste" && <StepTaste posts={quizPosts} saving={saving} onDone={saveTaste} />}
+
+          {screen === "follow" && <StepFollow saving={saving} onDone={saveFollows} />}
+
+          {screen === "post" && (
+            <StepFirstPost
+              collegeName={(collegeName ?? values.college?.name ?? null)?.split(",")[0].trim() ?? null}
+              onDone={(posted) => {
+                trackOnboardingStep("first_post", { posted });
+                finish(posted);
+              }}
+            />
+          )}
+
+          {screen === "done" && (
+            <div className="space-y-6">
+              {fromCourse ? (
+                <p className="text-base text-fg-muted">Your profile is set. Your course progress now saves to your account.</p>
+              ) : (
+                <p className="text-base text-fg-muted">
+                  Your profile is set. Want to meet students from other colleges too? Join the group or follow us. You can
+                  do this later from More.
+                </p>
+              )}
+              {!fromCourse && <CommunityLinks placement="onboarding" showConnect />}
+              <Button type="button" size="lg" className="w-full" onClick={leave}>
+                {fromCourse
+                  ? course?.title
+                    ? `Continue ${course.title}`
+                    : "Continue learning"
+                  : returnTo
+                    ? "Continue"
+                    : isLearner
+                      ? "Browse courses"
+                      : "Go to my feed"}
               </Button>
             </div>
-          </form>
-        )}
-
-        {screen === "taste" && <StepTaste posts={quizPosts} saving={saving} onDone={saveTaste} />}
-
-        {screen === "follow" && <StepFollow saving={saving} onDone={saveFollows} />}
-
-        {screen === "post" && (
-          <StepFirstPost
-            collegeName={(collegeName ?? values.college?.name ?? null)?.split(",")[0].trim() ?? null}
-            onDone={(posted) => {
-              trackOnboardingStep("first_post", { posted });
-              finish(posted);
-            }}
-          />
-        )}
-
-        {screen === "done" && (
-          <div className="space-y-6">
-            {fromCourse ? (
-              <p className="text-base text-fg-muted">Your profile is set. Your course progress now saves to your account.</p>
-            ) : (
-              <p className="text-base text-fg-muted">
-                Your profile is set. Want to meet students from other colleges too? Join the group or follow us. You can
-                do this later from More.
-              </p>
-            )}
-            {!fromCourse && <CommunityLinks placement="onboarding" showConnect />}
-            <Button type="button" size="lg" className="w-full" onClick={leave}>
-              {fromCourse
-                ? course?.title
-                  ? `Continue ${course.title}`
-                  : "Continue learning"
-                : returnTo
-                  ? "Continue"
-                  : isLearner
-                    ? "Browse courses"
-                    : "Go to my feed"}
-            </Button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );

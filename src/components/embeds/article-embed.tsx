@@ -50,11 +50,11 @@ export function ArticleEmbed({ slug }: ArticleEmbedProps) {
 
   if (isLoading) {
     return (
-      <div className="mt-2.5 p-3 rounded-2xl border border-border bg-card animate-pulse flex items-center gap-3">
-        <div className="size-12 rounded-xl bg-muted/60" />
+      <div className="mt-2.5 p-3 rounded-lg border border-border bg-surface animate-pulse flex items-center gap-3">
+        <div className="size-12 rounded-xl bg-surface-muted" />
         <div className="space-y-1.5 flex-1">
-          <div className="h-3.5 bg-muted/60 rounded-md w-3/4" />
-          <div className="h-3 bg-muted/40 rounded-md w-1/2" />
+          <div className="h-3.5 bg-surface-muted rounded-md w-3/4" />
+          <div className="h-3 bg-surface-muted rounded-md w-1/2" />
         </div>
       </div>
     );
@@ -106,10 +106,10 @@ export function ArticleEmbed({ slug }: ArticleEmbedProps) {
     <Link
       href={`/articles/${article.slug}`}
       onClick={(e) => e.stopPropagation()}
-      className="mt-2.5 block overflow-hidden rounded-2xl border border-border bg-card hover:bg-muted/15 transition-colors shadow-xs group"
+      className="mt-2.5 block overflow-hidden rounded-lg border border-border bg-surface hover:bg-surface-muted transition-colors shadow-xs group"
     >
       {article.coverImageUrl && (
-        <div className="relative aspect-24/10 w-full overflow-hidden bg-muted/30">
+        <div className="relative aspect-24/10 w-full overflow-hidden bg-surface-muted">
           <img
             src={article.coverImageUrl}
             alt={article.title}
@@ -132,24 +132,24 @@ export function ArticleEmbed({ slug }: ArticleEmbedProps) {
               <AvatarImage src={authorAvatar} alt={article.author.displayName} />
               <AvatarFallback className="text-xs font-bold">{article.author.displayName[0]}</AvatarFallback>
             </Avatar>
-            <span className="text-xs font-bold text-foreground/80 truncate">
+            <span className="text-xs font-bold text-fg truncate">
               {article.author.displayName}
             </span>
-            <span className="text-xs text-muted-foreground truncate">@{article.author.username}</span>
+            <span className="text-xs text-fg-muted truncate">@{article.author.username}</span>
           </div>
 
-          <div className="flex items-center gap-1 text-xs font-bold text-muted-foreground shrink-0">
-            <Clock className="size-3 text-muted-foreground" />
+          <div className="flex items-center gap-1 text-xs font-bold text-fg-muted shrink-0">
+            <Clock className="size-3 text-fg-muted" />
             <span>{article.readingTimeMinutes} min read</span>
           </div>
         </div>
 
         <div>
-          <h4 className="font-bold text-sm text-foreground group-hover:underline line-clamp-1">
+          <h4 className="font-bold text-sm text-fg group-hover:underline line-clamp-1">
             {article.title}
           </h4>
           {(article.subtitle || article.excerpt) && (
-            <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5 font-medium leading-relaxed">
+            <p className="text-xs text-fg-muted line-clamp-2 mt-0.5 font-medium leading-relaxed">
               {article.subtitle || article.excerpt}
             </p>
           )}
@@ -164,7 +164,7 @@ export function ArticleEmbed({ slug }: ArticleEmbedProps) {
             className={`h-7 px-2.5 text-xs font-bold rounded-full transition-colors cursor-pointer ${
               isUpvoted
                 ? "bg-danger/15 text-danger hover:bg-danger/20"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                : "text-fg-muted hover:text-fg hover:bg-surface-muted"
             }`}
           >
             <Heart className={`size-3.5 mr-1 ${isUpvoted ? "fill-danger text-danger" : ""}`} />

@@ -118,7 +118,7 @@ export default async function OnboardingPage({
   return (
     <main className="min-h-svh bg-bg text-fg">
       <div className="mx-auto w-full max-w-xl px-[var(--gutter)]">
-        <header className="flex items-center justify-between gap-3 border-b border-border py-4">
+        <header className="flex items-center justify-between gap-3 py-3">
           <BrandLogo size="sm" href="" />
           {/* Signing in with the wrong address is the usual reason to leave, so show it and offer a way out. */}
           <div className="flex min-w-0 items-center gap-2">
@@ -132,8 +132,8 @@ export default async function OnboardingPage({
         </header>
 
         {memberMode && (
-          <p className="mt-6 flex gap-3 rounded-lg bg-surface-muted p-4 text-sm text-fg-muted">
-            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-fg" aria-hidden="true" />
+          <p className="mb-3 flex gap-3 rounded-lg bg-brand-subtle p-4 text-sm text-fg">
+            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-text" aria-hidden="true" />
             <span>
               {classifyEmailDomain(email) === "college"
                 ? "Your college email isn't confirmed yet, so you'll join as an unverified member."

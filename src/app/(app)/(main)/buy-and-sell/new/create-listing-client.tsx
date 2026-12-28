@@ -1,11 +1,11 @@
 "use client";
 
-import { ArrowLeft, Send } from "lucide-react";
-import Link from "next/link";
+import { Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 import { mutate } from "swr";
+import { BoardPage } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { FormField } from "@/components/ui/form-field";
@@ -112,20 +112,14 @@ export function CreateListingClient({ currencySymbol = "₹" }: CreateListingCli
   }
 
   return (
-    <div className="mx-auto w-full max-w-xl px-4 pt-4 pb-28 sm:pt-6">
-      <Button asChild variant="ghost" size="sm" className="-ml-2">
-        <Link href="/board?tab=sell">
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          Buy and sell
-        </Link>
-      </Button>
-
-      <header className="mt-3 mb-6 space-y-1">
-        <h1 className="text-3xl text-fg">Sell something</h1>
-        <p className="text-sm text-fg-muted">Students at your college will see it and can message you.</p>
-      </header>
-
-      <form onSubmit={handlePublish} noValidate className="space-y-5">
+    <BoardPage
+      loose
+      title="Sell something"
+      description="Students at your college will see it and can message you."
+      back={{ href: "/board?tab=sell", label: "Back to buy and sell" }}
+      className="max-w-xl"
+    >
+      <form onSubmit={handlePublish} noValidate className="space-y-5 board-sheet p-4 sm:p-6">
         <fieldset className="space-y-2">
           <legend className="mb-2 text-sm font-semibold text-fg">What are you selling?</legend>
           <div className="flex flex-wrap gap-2">
@@ -231,6 +225,6 @@ export function CreateListingClient({ currencySymbol = "₹" }: CreateListingCli
           {isSubmitting ? "Posting" : "Post listing"}
         </Button>
       </form>
-    </div>
+    </BoardPage>
   );
 }

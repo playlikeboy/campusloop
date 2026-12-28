@@ -3,12 +3,14 @@
 import { ArrowUpRight, BookOpen, Download, Plus, Search, ThumbsUp, X } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { BOARD_INSET } from "@/components/shells/board-page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { VerifiedSticker } from "@/components/ui/stickers";
+import { cn } from "@/lib/utils";
 
 export interface CollegeAcademicResourceItem {
   id: string;
@@ -102,60 +104,62 @@ export function CollegeAcademicsView({ collegeName, collegeSlug, resources }: Co
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-bold text-fg">Notes and PYQs</h2>
-        <div className="flex gap-2">
-          <Button asChild variant="ghost" size="sm">
-            <Link href={`/academics?college=${collegeSlug}`}>All study material</Link>
-          </Button>
-          <Button asChild size="sm">
-            <Link href={uploadHref}>
-              <Plus />
-              Upload
-            </Link>
-          </Button>
+    <div className="board-stack">
+      <div className={cn(BOARD_INSET, "space-y-3 pb-1")}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-bold text-fg">Notes and PYQs</h2>
+          <div className="flex gap-2">
+            <Button asChild variant="ghost" size="sm">
+              <Link href={`/academics?college=${collegeSlug}`}>All study material</Link>
+            </Button>
+            <Button asChild size="sm">
+              <Link href={uploadHref}>
+                <Plus />
+                Upload
+              </Link>
+            </Button>
+          </div>
         </div>
-      </div>
 
-      <div className="relative">
-        <Search
-          className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-fg-subtle"
-          aria-hidden="true"
-        />
-        <Input
-          type="search"
-          aria-label="Search notes"
-          placeholder="Subject, code or topic"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="pr-11 pl-10"
-        />
-        {searchQuery && (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Clear search"
-            onClick={() => setSearchQuery("")}
-            className="absolute top-1/2 right-1 -translate-y-1/2"
-          >
-            <X />
-          </Button>
-        )}
-      </div>
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-fg-subtle"
+            aria-hidden="true"
+          />
+          <Input
+            type="search"
+            aria-label="Search notes"
+            placeholder="Subject, code or topic"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pr-11 pl-10"
+          />
+          {searchQuery && (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Clear search"
+              onClick={() => setSearchQuery("")}
+              className="absolute top-1/2 right-1 -translate-y-1/2"
+            >
+              <X />
+            </Button>
+          )}
+        </div>
 
-      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
-        {TYPES.map((t) => (
-          <Chip key={t.id} size="sm" selected={selectedType === t.id} onClick={() => setSelectedType(t.id)}>
-            {t.label}
-          </Chip>
-        ))}
-        {branches.length > 1 &&
-          ["ALL", ...branches.slice(0, 4)].map((b) => (
-            <Chip key={b} size="sm" selected={selectedBranch === b} onClick={() => setSelectedBranch(b)}>
-              {b === "ALL" ? "All branches" : b}
+        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+          {TYPES.map((t) => (
+            <Chip key={t.id} size="sm" selected={selectedType === t.id} onClick={() => setSelectedType(t.id)}>
+              {t.label}
             </Chip>
           ))}
+          {branches.length > 1 &&
+            ["ALL", ...branches.slice(0, 4)].map((b) => (
+              <Chip key={b} size="sm" selected={selectedBranch === b} onClick={() => setSelectedBranch(b)}>
+                {b === "ALL" ? "All branches" : b}
+              </Chip>
+            ))}
+        </div>
       </div>
 
       {filteredResources.length === 0 ? (

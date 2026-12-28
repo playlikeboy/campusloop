@@ -84,7 +84,7 @@ export function FeedMarketplaceSpotlight({ className }: { className?: string }) 
                     {item.title}
                   </h4>
                   {item.hostelLocation && (
-                    <p className="mt-1 flex items-center gap-1 truncate text-xs text-muted-foreground">
+                    <p className="mt-1 flex items-center gap-1 truncate text-xs text-fg-muted">
                       <MapPin className="size-3 shrink-0" aria-hidden />
                       <span className="truncate">{item.hostelLocation}</span>
                     </p>
@@ -97,7 +97,7 @@ export function FeedMarketplaceSpotlight({ className }: { className?: string }) 
                       {money(item.price, item.institution?.country)}
                     </span>
                     {item.originalPrice && item.originalPrice > item.price && (
-                      <span className="text-xs text-muted-foreground line-through">
+                      <span className="text-xs text-fg-muted line-through">
                         {money(item.originalPrice, item.institution?.country)}
                       </span>
                     )}

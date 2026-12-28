@@ -11,6 +11,7 @@ import {
   MAX_COMMUNITY_RULES,
 } from "@/components/communities/community-rules-editor";
 import { CommunityWebhooksManager } from "@/components/communities/community-webhooks-manager";
+import { BOARD_INSET } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
@@ -152,8 +153,8 @@ export function CommunitySettingsClient({ community }: CommunitySettingsClientPr
   }
 
   return (
-    <Tabs defaultValue="general" className="gap-4">
-      <TabsList variant="line" className="w-full">
+    <Tabs defaultValue="general">
+      <TabsList className={cn(BOARD_INSET, "bg-transparent py-0")}>
         <TabsTrigger value="general">
           <Sliders />
           General
@@ -169,7 +170,7 @@ export function CommunitySettingsClient({ community }: CommunitySettingsClientPr
       </TabsContent>
 
       <TabsContent value="general">
-        <form onSubmit={handleSave} className="space-y-4">
+        <form onSubmit={handleSave} className="board-stack">
           <Card>
             <CardHeader>
               <CardTitle>Details</CardTitle>
@@ -279,7 +280,7 @@ export function CommunitySettingsClient({ community }: CommunitySettingsClientPr
 
           <div
             className={cn(
-              "sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-20 transition-ui md:bottom-4",
+              "sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-20 px-2 transition-ui sm:px-0 md:bottom-4",
               isDirty ? "opacity-100" : "pointer-events-none opacity-0"
             )}
             aria-hidden={!isDirty}

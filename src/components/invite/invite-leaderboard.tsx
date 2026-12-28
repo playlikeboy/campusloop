@@ -1,18 +1,16 @@
 "use client";
 
-import { Check, Copy, Share2, Trophy } from "lucide-react";
+import { Trophy } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import useSWR from "swr";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Button } from "@/components/ui/button";
 import { CollegeScopeControl } from "@/components/ui/college-scope-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetcher } from "@/lib/api";
 import type { InviteLeader } from "@/lib/referrals/leaderboard";
 import { cn } from "@/lib/utils";
-import { InviteCard } from "./invite-card";
 import { useInviteLink } from "./use-invite-link";
 
 type Scope = "campus" | "all";
@@ -23,11 +21,8 @@ interface LeaderboardResponse {
   me: { username: string; invites: number };
 }
 
-/**
- * Top inviters with the campus / all-India switch. `embedded` (on /invites,
- * under the "Invite your class" card) drops the page title and the invite card.
- */
-export function InviteLeaderboard({ embedded = false }: { embedded?: boolean } = {}) {
+/** Top connectors on /invites, with the campus / all colleges switch. */
+export function InviteLeaderboard() {
   const [scope, setScope] = useState<Scope>("campus");
   const invite = useInviteLink();
   const { data, isLoading, error } = useSWR<LeaderboardResponse>(
@@ -38,38 +33,25 @@ export function InviteLeaderboard({ embedded = false }: { embedded?: boolean } =
 
   return (
     <div className="w-full">
-      {/* Flat page header, same pattern as Confessions: title, one muted line, then the scope switch. */}
-      {embedded ? (
-        <header className="px-4 pb-2">
-          <h2 className="flex items-center gap-2 text-lg text-fg">
-            <Trophy className="size-5 text-fg-muted" aria-hidden />
-            Top connectors
-          </h2>
-          <p className="mt-0.5 text-xs text-fg-muted">
-            An invite counts when a friend signs up with your link and finishes their profile.
-          </p>
-        </header>
-      ) : (
-        <header className="px-4 pt-3 pb-2">
-          <h1 className="flex items-center gap-2 text-xl text-fg">
-            <Trophy className="size-5 text-fg-muted" aria-hidden />
-            Top inviters
-          </h1>
-          <p className="mt-0.5 text-xs text-fg-muted">
-            An invite counts when a friend signs up with your link and finishes their profile.
-          </p>
-        </header>
-      )}
+      <header className="px-4 pt-4 pb-2 sm:px-1">
+        <h2 className="flex items-center gap-2 text-lg text-fg">
+          <Trophy className="size-5 text-fg-muted" aria-hidden />
+          Top connectors
+        </h2>
+        <p className="mt-0.5 text-sm text-fg-muted">
+          An invite counts when a friend signs up with your link and finishes their profile.
+        </p>
+      </header>
 
-      <div className="space-y-4 px-4 pb-2">
-        {!embedded && <InviteCard flat invites={data?.me.invites} className="border-b border-border pb-4" />}
-
-        <CollegeScopeControl
-          value={scope}
-          onChange={setScope}
-          collegeName={invite.profile?.institution?.name}
-          aria-label="Leaderboard"
-        />
+      <div className="space-y-3 pb-2">
+        <div className="px-4 sm:px-0">
+          <CollegeScopeControl
+            value={scope}
+            onChange={setScope}
+            collegeName={invite.profile?.institution?.name}
+            aria-label="Leaderboard"
+          />
+        </div>
 
         {isLoading && !data ? (
           <div className="space-y-2">
@@ -91,22 +73,9 @@ export function InviteLeaderboard({ embedded = false }: { embedded?: boolean } =
             icon={Trophy}
             title="Nobody is on the board yet"
             description="Send your link to one friend and you take first place."
-            action={
-              // On /invites the share buttons sit right above, so the empty board does not repeat them.
-              invite.link && !embedded ? (
-                <div className="flex flex-col items-center gap-2 min-[400px]:flex-row">
-                  <Button onClick={invite.share}>
-                    <Share2 aria-hidden /> Share invite link
-                  </Button>
-                  <Button variant="secondary" onClick={invite.copy}>
-                    {invite.copied ? <Check aria-hidden /> : <Copy aria-hidden />} Copy link
-                  </Button>
-                </div>
-              ) : null
-            }
           />
         ) : (
-          <ol className="divide-y divide-border board-sheet">
+          <ol className="divide-y divide-border overflow-clip board-sheet">
             {data.leaders.map((leader) => (
               <LeaderRow key={leader.username} leader={leader} isMe={leader.username === data.me.username} />
             ))}
@@ -132,7 +101,7 @@ function LeaderRow({ leader, isMe }: { leader: InviteLeader; isMe: boolean }) {
         {leader.avatarUrl ? <AvatarImage src={leader.avatarUrl} alt="" /> : null}
         <AvatarFallback>{leader.displayName.slice(0, 1).toUpperCase()}</AvatarFallback>
       </Avatar>
-      <Link href={`/${leader.username}`} className="min-w-0 flex-1">
+      <Link href={`/@${leader.username}`} className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold text-fg">
           {leader.displayName}
           {isMe ? " (you)" : ""}

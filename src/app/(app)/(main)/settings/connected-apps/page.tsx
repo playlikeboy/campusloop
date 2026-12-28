@@ -1,10 +1,9 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
-import { ArrowLeft, LogIn } from "lucide-react";
-import Link from "next/link";
+import { LogIn } from "lucide-react";
 import { redirect } from "next/navigation";
 import { RevokeButton } from "@/components/oauth/revoke-button";
+import { BoardPage } from "@/components/shells/board-page";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getDb } from "@/db";
 import { oauthClients, oauthGrants } from "@/db/schema";
@@ -38,25 +37,16 @@ export default async function ConnectedAppsPage() {
     .orderBy(desc(oauthGrants.lastUsedAt));
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-4 pb-20">
-      <header className="mb-6 flex items-center gap-2">
-        <Button asChild variant="ghost" size="icon" aria-label="Back to settings">
-          <Link href="/settings">
-            <ArrowLeft aria-hidden="true" />
-          </Link>
-        </Button>
-        <div>
-          <h1 className="text-2xl text-fg">Connected apps</h1>
-          <p className="text-sm text-fg-muted">
-            Apps you signed in to with CampusLoop, and what they can see.
-          </p>
-        </div>
-      </header>
-
+    <BoardPage
+      title="Connected apps"
+      description="Apps you signed in to with CampusLoop, and what they can see."
+      back={{ href: "/settings", label: "Back to settings" }}
+    >
       {rows.length === 0 ? (
         <EmptyState
           icon={LogIn}
           bordered
+          className="mx-4 sm:mx-0"
           title="No connected apps"
           description="When you use Log in with CampusLoop on another site, it shows up here."
         />
@@ -99,6 +89,6 @@ export default async function ConnectedAppsPage() {
           ))}
         </ul>
       )}
-    </div>
+    </BoardPage>
   );
 }

@@ -61,7 +61,7 @@ export default async function GameCategoryPage({ params, searchParams }: Props) 
   const first = (result.page - 1) * GAMES_PER_PAGE;
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6 pb-10">
+    <div className="board-bleed-out mx-auto w-full max-w-5xl space-y-6 pb-10">
       <JsonLd
         data={[
           breadcrumbJsonLd([
@@ -82,9 +82,9 @@ export default async function GameCategoryPage({ params, searchParams }: Props) 
         items={[{ name: "Play", path: PLAY_ROUTES.hub }, { name: "Games", path: GAMES_PATH }, { name: category.name }]}
       />
 
-      <header className="space-y-1.5">
-        <h1 className="text-3xl leading-tight text-balance text-fg sm:text-4xl">{heading}</h1>
-        <p className="max-w-prose text-base text-fg-muted">
+      <header className="space-y-1">
+        <h1 className="text-3xl text-balance text-fg">{heading}</h1>
+        <p className="max-w-prose text-sm text-fg-muted">
           {category.count} {inSentence(category.name)} games that run in your browser. No download, no sign-up.
           {result.pages > 1 ? ` Page ${result.page} of ${result.pages}.` : ""}
         </p>

@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { mutate } from "swr";
+import { BOARD_COLUMN, BOARD_INSET } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { haptics } from "@/lib/haptics";
@@ -170,15 +171,15 @@ export function NewEventClient() {
   const sectionProps = { form, set, isExternal };
 
   return (
-    <div className="min-h-dvh bg-bg pb-24 text-fg">
-      <header className="sticky top-(--app-bar-h) z-40 border-b border-border bg-bg">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2 sm:px-6">
+    <div className={cn(BOARD_COLUMN, "min-h-dvh max-w-6xl pb-24 text-fg")}>
+      <header className="sticky top-(--app-bar-h) z-40 bg-bg">
+        <div className="flex items-center justify-between gap-2 py-2 pr-4 pl-1.5 sm:px-0">
           <div className="flex min-w-0 items-center gap-2">
             <Button variant="ghost" size="icon" aria-label="Go back" onClick={() => router.back()}>
               <ArrowLeft aria-hidden="true" />
             </Button>
             <div className="min-w-0">
-              <h1 className="truncate text-lg font-bold text-fg">Host an event</h1>
+              <h1 className="truncate text-2xl text-fg">Host an event</h1>
               {savedAt && <p className="text-xs text-fg-subtle">Draft saved on this device at {savedAt}</p>}
             </div>
           </div>
@@ -209,8 +210,8 @@ export function NewEventClient() {
       </header>
 
       {draftRestored && (
-        <div role="status" className="border-b border-border bg-surface-muted px-4 py-2">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 text-sm text-fg">
+        <div role="status" className="mb-2 board-sheet px-4 py-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-fg">
             <span>We brought back your unsaved draft.</span>
             <Button
               type="button"
@@ -228,8 +229,8 @@ export function NewEventClient() {
         </div>
       )}
 
-      <div className="mx-auto max-w-7xl py-4 sm:py-6">
-        <div className="mb-6 space-y-3">
+      <div className="pb-4">
+        <div className={cn(BOARD_INSET, "space-y-3 pt-1 pb-4")}>
           <SegmentedControl
             aria-label="Where the event happens"
             fullWidth
@@ -257,14 +258,14 @@ export function NewEventClient() {
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
           <form
             noValidate
             onSubmit={(e) => {
               e.preventDefault();
               void submit("PUBLISHED");
             }}
-            className={cn("space-y-6 lg:col-span-7", mobileTab === "preview" && "hidden lg:block")}
+            className={cn("board-stack lg:col-span-7", mobileTab === "preview" && "max-lg:hidden")}
           >
             <BasicsSection {...sectionProps} />
             <PosterSection {...sectionProps} />
@@ -273,7 +274,7 @@ export function NewEventClient() {
             <WhoSection {...sectionProps} />
             <PrizesSection {...sectionProps} />
             <DetailsSection {...sectionProps} />
-            <div className="flex gap-3">
+            <div className={cn(BOARD_INSET, "flex gap-3 pt-2")}>
               <Button
                 type="button"
                 variant="outline"

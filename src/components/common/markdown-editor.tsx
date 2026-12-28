@@ -179,7 +179,7 @@ export function MarkdownEditor({
     <div className={cn("space-y-2", className)}>
       {/* Write / Preview switch */}
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1 rounded-full border border-border/40 bg-muted/30 p-0.5">
+        <div className="flex items-center gap-1 rounded-full border border-border bg-surface-muted p-0.5">
           {(["write", "preview"] as const).map((t) => (
             <button
               key={t}
@@ -188,8 +188,8 @@ export function MarkdownEditor({
               className={cn(
                 "flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-ui",
                 tab === t
-                  ? "bg-background text-foreground shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "bg-bg text-fg shadow-2xs"
+                  : "text-fg-muted hover:text-fg"
               )}
             >
               {t === "write" ? <PenLine className="size-3.5" /> : <Eye className="size-3.5" />}
@@ -198,7 +198,7 @@ export function MarkdownEditor({
           ))}
         </div>
 
-        <span className="text-xs font-bold text-muted-foreground">
+        <span className="text-xs font-bold text-fg-muted">
           {wordCount} {wordCount === 1 ? "word" : "words"} · Markdown
         </span>
       </div>
@@ -222,7 +222,7 @@ export function MarkdownEditor({
                   title={action.title}
                   aria-label={action.title}
                   onClick={() => insertFormatting(action.prefix, action.suffix)}
-                  className="cursor-pointer rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-95"
+                  className="cursor-pointer rounded-lg p-2 text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg active:scale-95"
                 >
                   <action.icon className="size-4" />
                 </button>
@@ -267,19 +267,19 @@ export function MarkdownEditor({
             onDrop={handleDrop}
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
-            className="w-full resize-y rounded-2xl border border-border/40 bg-muted/20 p-4 font-mono text-[13px] leading-relaxed text-foreground outline-none transition-colors placeholder:text-muted-foreground/50 focus:border-primary focus:bg-background"
+            className="w-full resize-y rounded-lg border border-border bg-surface-muted p-4 font-mono text-[13px] leading-relaxed text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-primary focus:bg-bg"
           />
 
-          <p className="px-1 text-xs text-muted-foreground">
+          <p className="px-1 text-xs text-fg-muted">
             Paste or drop a screenshot to upload it inline. ⌘B bold · ⌘I italic.
           </p>
         </>
       ) : (
-        <div className="min-h-[16rem] rounded-2xl border border-border/40 bg-muted/10 p-4 md:p-6">
+        <div className="min-h-[16rem] rounded-lg border border-border bg-surface-muted p-4 md:p-6">
           {value.trim() ? (
             <MarkdownContent content={value} />
           ) : (
-            <p className="text-xs font-medium text-muted-foreground">
+            <p className="text-xs font-medium text-fg-muted">
               Nothing to preview yet — switch back to Write and start typing.
             </p>
           )}

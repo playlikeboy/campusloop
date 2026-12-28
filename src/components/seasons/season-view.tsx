@@ -80,7 +80,7 @@ function NextSeason({ season }: { season: SeasonDefinition }) {
   const Emblem = season.emblem;
   return (
     <PlaySection title="Next season" id="season-next">
-      <div className="flex items-center gap-3 rounded-lg border border-border bg-surface p-4">
+      <div className="flex items-center gap-3 board-sheet p-4">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-md bg-surface-muted text-fg-muted">
           <Emblem className="size-6" />
         </span>
@@ -111,7 +111,7 @@ export interface SeasonViewProps {
 export function SeasonView({ season, next, progress, now, signInHref }: SeasonViewProps) {
   if (!season) {
     return (
-      <div className="mx-auto w-full max-w-2xl space-y-8 pb-10">
+      <div className="board-bleed-out mx-auto w-full max-w-2xl space-y-6 pb-10">
         <PlayHeader title="Seasons" description="Every few weeks CampusLoop gets a new look and a new set of challenges." />
         <EmptyState
           icon={CalendarClock}
@@ -141,7 +141,7 @@ export function SeasonView({ season, next, progress, now, signInHref }: SeasonVi
     );
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-8 pb-10">
+    <div className="board-bleed-out mx-auto w-full max-w-2xl space-y-6 pb-10">
       <PlayHeader title={season.name} description={season.tagline} />
 
       <section aria-label="This season" className="space-y-4 rounded-xl bg-season-field p-5 text-season-field-fg sm:p-6">
@@ -201,7 +201,7 @@ export function SeasonView({ season, next, progress, now, signInHref }: SeasonVi
 
       <PlaySection title="Challenges" id="season-challenges">
         <p className="text-sm text-fg-muted">{nothingYet ? season.copy.emptyState : season.copy.challengesIntro}</p>
-        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+        <ul className="divide-y divide-border overflow-hidden board-sheet">
           {season.challenges.map((c) => (
             <ChallengeRow key={c.id} challenge={c} progress={byId.get(c.id)} />
           ))}

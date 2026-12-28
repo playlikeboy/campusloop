@@ -652,7 +652,7 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
         <div
           onDoubleClick={handleDoubleTap}
           onClick={handleTogglePlay}
-          className="relative w-full h-full sm:max-w-[420px] sm:max-h-[calc(100dvh-140px)] sm:rounded-3xl overflow-hidden bg-black flex items-center justify-center cursor-pointer select-none"
+          className="relative w-full h-full sm:max-w-[420px] sm:max-h-[calc(100dvh-140px)] sm:rounded-lg overflow-hidden bg-black flex items-center justify-center cursor-pointer select-none"
         >
           {/* 9:16 Video Player & Audio Stream */}
           {/* biome-ignore lint/a11y/useMediaCaption: student-uploaded and Reddit clips ship without caption files */}
@@ -758,7 +758,7 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
               >
                 <Avatar className="size-9 border-2 border-white/40 shrink-0 group-hover:border-white transition-colors">
                   {avatarUrl && <AvatarImage src={avatarUrl} alt={authorName} />}
-                  <AvatarFallback className="bg-muted text-foreground text-xs font-bold">
+                  <AvatarFallback className="bg-surface-muted text-fg text-xs font-bold">
                     {avatarFallback}
                   </AvatarFallback>
                 </Avatar>

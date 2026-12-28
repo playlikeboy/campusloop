@@ -1,7 +1,5 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -12,6 +10,7 @@ import {
   MAX_COMMUNITY_RULES,
 } from "@/components/communities/community-rules-editor";
 import { CreateCommunityPreview } from "@/components/communities/create-community-preview";
+import { BOARD_INSET, BoardPage } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
@@ -115,21 +114,14 @@ export function CreateCommunityClient() {
   }
 
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-5xl pt-3 pb-32">
-      <Button variant="ghost" asChild className="-ml-2">
-        <Link href="/communities">
-          <ArrowLeft />
-          Communities
-        </Link>
-      </Button>
-
-      <div className="mt-4 grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <form onSubmit={handleSubmit} className="space-y-5 lg:col-span-7">
-          <div className="space-y-1">
-            <h1 className="text-3xl text-fg">Start a community</h1>
-            <p className="text-fg-muted">For a club, a study group or anything your campus is into.</p>
-          </div>
-
+    <BoardPage
+      title="Start a community"
+      description="For a club, a study group or anything your campus is into."
+      back={{ href: "/communities", label: "Back to communities" }}
+      className="min-h-dvh max-w-5xl"
+    >
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <form onSubmit={handleSubmit} className="board-stack lg:col-span-7">
           <Card>
             <CardHeader>
               <CardTitle>Name and topic</CardTitle>
@@ -257,9 +249,11 @@ export function CreateCommunityClient() {
             }
           />
 
-          <Button type="submit" size="lg" loading={loading} disabled={!name.trim()} className="w-full">
-            Create community
-          </Button>
+          <div className={BOARD_INSET}>
+            <Button type="submit" size="lg" loading={loading} disabled={!name.trim()} className="w-full">
+              Create community
+            </Button>
+          </div>
         </form>
 
         <aside className="lg:col-span-5">
@@ -275,6 +269,6 @@ export function CreateCommunityClient() {
           </div>
         </aside>
       </div>
-    </div>
+    </BoardPage>
   );
 }

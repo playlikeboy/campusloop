@@ -29,6 +29,7 @@ import {
   EventRelated,
 } from "@/components/events/event-detail-sections";
 import { EventRegisterDialog } from "@/components/events/event-register-dialog";
+import { BOARD_COLUMN, BOARD_INSET } from "@/components/shells/board-page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -41,6 +42,7 @@ import { type CalendarEvent, downloadAppleCalendarIcs, openGoogleCalendar } from
 import { haptics } from "@/lib/haptics";
 import { useViewerLocale } from "@/hooks/use-viewer-locale";
 import { eventLocale, formatDate } from "@/lib/locale-format";
+import { cn } from "@/lib/utils";
 
 interface EventDetailClientProps {
   eventId: string;
@@ -174,9 +176,9 @@ export function EventDetailClient({ eventId, initialEvent, initialRelated }: Eve
   const openUntilMs = regClosesMs !== null && regClosesMs < endMs ? regClosesMs : endMs;
 
   return (
-    <article className="mx-auto w-full max-w-3xl pt-2 pb-36 sm:pt-5 lg:pb-12">
-      <div className="flex items-center justify-between gap-2">
-        <Button variant="ghost" onClick={() => router.back()} className="-ml-3">
+    <div className={cn(BOARD_COLUMN, "max-w-3xl pb-36 lg:pb-12")}>
+      <div className="flex items-center justify-between gap-2 px-2 py-2 sm:px-0">
+        <Button variant="ghost" onClick={() => router.back()} className="sm:-ml-3">
           <ArrowLeft aria-hidden /> Back
         </Button>
         <div className="flex items-center gap-2">
@@ -198,8 +200,10 @@ export function EventDetailClient({ eventId, initialEvent, initialRelated }: Eve
         </div>
       </div>
 
+      <div className="board-stack">
+      <article className="overflow-clip board-sheet">
       {showPoster && (
-        <div className="mt-2 aspect-[16/9] overflow-hidden rounded-lg bg-surface-muted">
+        <div className="aspect-[16/9] overflow-hidden bg-surface-muted">
           <img
             src={posterUrl as string}
             alt={`${event.title} poster`}
@@ -213,7 +217,8 @@ export function EventDetailClient({ eventId, initialEvent, initialRelated }: Eve
         </div>
       )}
 
-      <header className="mt-4 space-y-2.5">
+      <div className="p-4 sm:p-5">
+      <header className="space-y-2.5">
         <div className="flex flex-wrap items-center gap-1.5">
           {isHappening ? (
             <Badge variant="danger" className="h-7">
@@ -237,7 +242,7 @@ export function EventDetailClient({ eventId, initialEvent, initialRelated }: Eve
           </Badge>
           {Number.isFinite(goingCount) && goingCount > 0 && <GoingSticker count={goingCount} />}
         </div>
-        <h1 className="font-display text-2xl leading-tight font-extrabold text-balance break-words text-fg sm:text-4xl">
+        <h1 className="text-3xl text-balance break-words text-fg sm:text-4xl">
           {event.title}
         </h1>
         <p className="text-base text-fg-muted">
@@ -333,9 +338,11 @@ export function EventDetailClient({ eventId, initialEvent, initialRelated }: Eve
         </div>
       )}
 
+      <div className="mt-4 border-t border-border">
+        <EventFacts event={event} />
+      </div>
       {!hasEnded && (
-        <div className="mt-4 space-y-1">
-          <div className="flex flex-wrap items-center gap-x-3 text-sm text-fg-muted">
+        <div className="flex flex-wrap items-center gap-x-3 border-t border-border pt-2 text-sm text-fg-muted">
             <span className="inline-flex items-center gap-1.5">
               <CalendarPlus className="size-4" aria-hidden /> Add to calendar:
             </span>
@@ -351,11 +358,13 @@ export function EventDetailClient({ eventId, initialEvent, initialRelated }: Eve
               Apple (.ics)
             </Button>
           </div>
-        </div>
       )}
 
+      </div>
+      </article>
+
       {!hasEnded && now !== null && (
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className={cn(BOARD_INSET, "grid gap-3 py-1 sm:grid-cols-2")}>
           {!isLive && <CountdownSticker title="Starts in" target={event.startDate} />}
           {regClosesMs !== null &&
             regClosesMs > now &&
@@ -371,14 +380,12 @@ export function EventDetailClient({ eventId, initialEvent, initialRelated }: Eve
         </div>
       )}
 
-      <div className="mt-4">
-        <EventFacts event={event} />
-      </div>
       <EventPrizes event={event} />
       <EventAbout description={event.description} />
       <EventHost event={event} />
       <EventAttendees registrations={event.registrations} />
       <EventRelated related={relatedEvents} />
+      </div>
 
       <EventRegisterDialog event={event} swrKey={swrKey} open={showRegModal} onOpenChange={setShowRegModal} />
 
@@ -391,6 +398,6 @@ export function EventDetailClient({ eventId, initialEvent, initialRelated }: Eve
         shortUrl={`https://campusloop.space/e/${event.slug || event.id}`}
         category="event"
       />
-    </article>
+    </div>
   );
 }

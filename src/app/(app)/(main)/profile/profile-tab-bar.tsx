@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@/lib/utils";
+import { CaptionTabCount, CaptionTabMark, captionTabClass } from "@/components/ui/caption-tab";
 
 export type ProfileTab = "posts" | "photos" | "articles" | "academics" | "clout" | "archived";
 
@@ -20,11 +20,11 @@ interface ProfileTabBarProps {
   onChange: (tab: ProfileTab) => void;
 }
 
-/** Underline tabs that stick under the app top bar. Solid surface, no blur. */
+/** Caption tabs, the same as the home tabs. They sit on the board and stick under the app bar. */
 export function ProfileTabBar({ tabs, active, onChange }: ProfileTabBarProps) {
   return (
-    <div className="sticky top-(--app-bar-h) z-20 border-b border-border bg-bg">
-      <div role="tablist" aria-label="Profile sections" className="no-scrollbar flex overflow-x-auto px-2">
+    <div className="sticky top-(--app-bar-h) z-20 bg-bg">
+      <div role="tablist" aria-label="Profile sections" className="no-scrollbar flex gap-5 overflow-x-auto px-4 sm:px-1">
         {tabs.map((tab) => {
           const isActive = tab.id === active;
           return (
@@ -45,19 +45,11 @@ export function ProfileTabBar({ tabs, active, onChange }: ProfileTabBarProps) {
                 document.getElementById(`profile-tab-${next.id}`)?.focus();
               }}
               onClick={() => onChange(tab.id)}
-              className={cn(
-                "-mb-px inline-flex h-11 shrink-0 cursor-pointer items-center gap-1.5 border-b-2 px-3 text-sm transition-ui outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                isActive
-                  ? "border-brand font-semibold text-fg"
-                  : "border-transparent font-medium text-fg-muted hover:text-fg"
-              )}
+              className={captionTabClass(isActive)}
             >
               {tab.label}
-              {tab.count ? (
-                <span className="rounded-full bg-surface-muted px-1.5 text-xs tabular-nums text-fg-muted">
-                  {tab.count}
-                </span>
-              ) : null}
+              {tab.count ? <CaptionTabCount>{tab.count}</CaptionTabCount> : null}
+              {isActive && <CaptionTabMark />}
             </button>
           );
         })}

@@ -61,7 +61,7 @@ export function ProfileAvatar({
   className?: string;
 }) {
   return (
-    <Avatar className={cn("size-24 border-4 border-bg bg-surface shadow-sm sm:size-32", className)}>
+    <Avatar className={cn("size-24 border-4 border-surface bg-surface sm:size-32", className)}>
       <AvatarImage src={avatarUrl || ""} alt={`${displayName}'s photo`} className="object-cover" />
       <AvatarFallback className="bg-surface-muted font-display text-3xl font-bold text-fg">
         {initialOf(displayName)}
@@ -109,10 +109,15 @@ export function ProfileIdentity({
     : undefined;
 
   return (
-    <section aria-label={`${displayName}'s profile`} style={themeStyle} data-profile-theme={theme?.key}>
+    <section
+      aria-label={`${displayName}'s profile`}
+      style={themeStyle}
+      data-profile-theme={theme?.key}
+      className="board-sheet overflow-clip"
+    >
       <div
         className={cn(
-          "relative h-36 w-full overflow-hidden sm:h-52 sm:rounded-b-xl lg:h-60",
+          "relative h-32 w-full overflow-hidden sm:h-48",
           bannerUrl ? "bg-surface-muted" : "story-field"
         )}
       >
@@ -124,7 +129,7 @@ export function ProfileIdentity({
         )}
       </div>
 
-      <div className="sm:px-6">
+      <div className="px-4 pb-4 sm:px-6 sm:pb-5">
         <div className="relative z-10 -mt-12 mb-3 flex flex-wrap items-end justify-between gap-3 sm:-mt-16">
           <div className={cn(theme && "profile-theme-ring rounded-full")}>
             {avatarSlot ?? <ProfileAvatar displayName={displayName} avatarUrl={avatarUrl} />}
@@ -134,7 +139,7 @@ export function ProfileIdentity({
 
         <div className="space-y-3">
           <div className="min-w-0">
-            <h1 className="flex flex-wrap items-center gap-2 text-2xl break-words text-fg sm:text-3xl">
+            <h1 className="flex flex-wrap items-center gap-2 text-3xl break-words text-fg sm:text-4xl">
               {displayName}
               <AiBadge user={{ username }} size="md" />
               <ConnectorBadge invites={invites} />
@@ -183,38 +188,6 @@ export function ProfileIdentity({
 
           {extra}
 
-          <ul className="flex flex-wrap items-center gap-x-5 border-y border-border py-1">
-            {stats.map((stat) => {
-              const body = (
-                <>
-                  <span className="font-semibold tabular-nums text-fg">{stat.value}</span>{" "}
-                  <span className="text-fg-muted">{stat.label}</span>
-                </>
-              );
-              const interactive =
-                "inline-flex min-h-11 items-center rounded-sm text-sm transition-ui hover:text-brand-text focus-visible:ring-2 focus-visible:ring-ring outline-none";
-              return (
-                <li key={stat.label}>
-                  {stat.href ? (
-                    <Link href={stat.href} className={interactive}>
-                      {body}
-                    </Link>
-                  ) : stat.onClick ? (
-                    <button
-                      type="button"
-                      onClick={stat.onClick}
-                      className={cn(interactive, "cursor-pointer")}
-                    >
-                      {body}
-                    </button>
-                  ) : (
-                    <span className="inline-flex min-h-11 items-center text-sm">{body}</span>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-
           {interests && interests.length > 0 && (
             <ul className="flex flex-wrap gap-1.5" aria-label="Interests">
               {interests.map((interest) => (
@@ -226,6 +199,37 @@ export function ProfileIdentity({
           )}
         </div>
       </div>
+
+      <ul className="flex divide-x divide-border border-t border-border">
+        {stats.map((stat) => {
+          const body = (
+            <>
+              <span className="sticker-caption text-2xl leading-none tabular-nums text-fg">{stat.value}</span>
+              <span className="text-xs text-fg-muted">{stat.label}</span>
+            </>
+          );
+          const cell = "flex h-full min-h-16 w-full flex-col items-center justify-center gap-1 px-1 py-2.5";
+          const interactive = cn(
+            cell,
+            "transition-ui outline-none hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          );
+          return (
+            <li key={stat.label} className="min-w-0 flex-1">
+              {stat.href ? (
+                <Link href={stat.href} className={interactive}>
+                  {body}
+                </Link>
+              ) : stat.onClick ? (
+                <button type="button" onClick={stat.onClick} className={cn(interactive, "cursor-pointer")}>
+                  {body}
+                </button>
+              ) : (
+                <div className={cell}>{body}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

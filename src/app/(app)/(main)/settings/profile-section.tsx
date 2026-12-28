@@ -74,7 +74,7 @@ export function ProfileSection({ profile }: ProfileSectionProps) {
 
   return (
     <section aria-labelledby="settings-profile" className="space-y-2">
-      <h2 id="settings-profile" className="px-1 text-lg text-fg">
+      <h2 id="settings-profile" className="px-4 text-lg text-fg sm:px-1">
         Profile
       </h2>
       <form onSubmit={save} className="space-y-4 board-sheet p-4">

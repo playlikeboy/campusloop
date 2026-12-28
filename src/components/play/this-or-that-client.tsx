@@ -74,7 +74,7 @@ export function ThisOrThatClient() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-8 pb-10">
+    <div className="board-bleed-out mx-auto w-full max-w-2xl space-y-6 pb-10">
       <PlayHeader title="This or That" description="Pick a side. Then see how your college voted." />
 
       {isLoading ? (

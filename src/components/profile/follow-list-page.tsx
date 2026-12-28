@@ -89,7 +89,7 @@ export async function FollowListPageView({
   if (!currentProfile) {
     return (
       <MarketingShell>
-        <div className="mx-auto w-full max-w-2xl">{list}</div>
+        <div className="board-bleed mx-auto w-full max-w-2xl">{list}</div>
       </MarketingShell>
     );
   }
@@ -107,7 +107,7 @@ export async function FollowListPageView({
       collegeName={college?.name ?? "Your college"}
       isAdmin={currentProfile.role === "ADMIN"}
     >
-      <div className="-mx-[var(--gutter)] sm:mx-auto sm:max-w-2xl">{list}</div>
+      <div className="board-bleed -mx-[var(--gutter)] sm:mx-auto sm:max-w-2xl">{list}</div>
     </AppShell>
   );
 }

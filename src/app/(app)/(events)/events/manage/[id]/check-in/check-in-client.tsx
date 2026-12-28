@@ -6,6 +6,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 import { ManageHeader } from "@/components/events/manage-header";
+import { BOARD_COLUMN, BOARD_INSET } from "@/components/shells/board-page";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -15,7 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { fetcher } from "@/lib/api";
 import { haptics } from "@/lib/haptics";
 import { sounds } from "@/lib/sounds";
-import { initialOf } from "@/lib/utils";
+import { cn, initialOf } from "@/lib/utils";
 
 interface RegistrationItem {
   id: string;
@@ -83,7 +84,7 @@ export function CheckInClient({ eventId, initialSlug, eventTitle }: CheckInClien
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-5 py-6">
+    <div className={cn(BOARD_COLUMN, "max-w-2xl space-y-3 pb-28")}>
       <ManageHeader
         slug={slug}
         title="Check-in"
@@ -95,6 +96,7 @@ export function CheckInClient({ eventId, initialSlug, eventTitle }: CheckInClien
         }
       />
 
+      <div className={cn(BOARD_INSET, "space-y-3")}>
       <p className="text-sm text-fg" aria-live="polite">
         <span className="font-semibold tabular-nums">{attended.length}</span> of{" "}
         <span className="tabular-nums">{registrations.length}</span> checked in
@@ -125,6 +127,7 @@ export function CheckInClient({ eventId, initialSlug, eventTitle }: CheckInClien
           { value: "CHECKED_IN", label: `Checked in (${attended.length})` },
         ]}
       />
+      </div>
 
       {isLoading ? (
         <div className="space-y-2" aria-busy="true">

@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useMemo } from "react";
 import useSWR from "swr";
 import { ManageHeader } from "@/components/events/manage-header";
+import { BOARD_COLUMN, BOARD_INSET } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetcher } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
 interface RegistrationItem {
   id: string;
@@ -99,7 +101,7 @@ export function AnalyticsClient({ eventId, initialSlug, eventTitle }: AnalyticsC
   }, [registrations]);
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-5 py-6">
+    <div className={cn(BOARD_COLUMN, "max-w-3xl space-y-3 pb-28")}>
       <ManageHeader
         slug={slug}
         title="Analytics"
@@ -127,7 +129,7 @@ export function AnalyticsClient({ eventId, initialSlug, eventTitle }: AnalyticsC
         <EmptyState title="No sign-ups yet" description="Numbers show up here once people sign up." />
       ) : (
         <>
-          <p className="text-sm text-fg">
+          <p className={cn(BOARD_INSET, "text-sm text-fg")}>
             <span className="font-semibold tabular-nums">{total}</span>
             {max ? ` of ${max} spots taken` : " signed up"} ·{" "}
             <span className="font-semibold tabular-nums">{attended}</span> checked in (

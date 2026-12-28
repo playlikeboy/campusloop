@@ -37,11 +37,11 @@ export function LinkPreviewEmbed({ url }: LinkPreviewEmbedProps) {
 
   if (isLoading) {
     return (
-      <div className="mt-3 p-3 rounded-2xl border border-border bg-surface-muted animate-pulse flex items-center gap-3">
-        <div className="size-12 rounded-xl bg-muted/60" />
+      <div className="mt-3 p-3 rounded-lg border border-border bg-surface-muted animate-pulse flex items-center gap-3">
+        <div className="size-12 rounded-xl bg-surface-muted" />
         <div className="space-y-1.5 flex-1">
-          <div className="h-3.5 bg-muted/60 rounded-md w-3/4" />
-          <div className="h-3 bg-muted/40 rounded-md w-1/2" />
+          <div className="h-3.5 bg-surface-muted rounded-md w-3/4" />
+          <div className="h-3 bg-surface-muted rounded-md w-1/2" />
         </div>
       </div>
     );
@@ -69,10 +69,10 @@ export function LinkPreviewEmbed({ url }: LinkPreviewEmbedProps) {
       target="_blank"
       rel="noopener noreferrer"
       onClick={(e) => e.stopPropagation()}
-      className="mt-3 block overflow-hidden rounded-2xl border border-border bg-card hover:bg-muted/20 transition-ui shadow-xs group"
+      className="mt-3 block overflow-hidden rounded-lg border border-border bg-surface hover:bg-surface-muted transition-ui shadow-xs group"
     >
       {data.image && (
-        <div className="relative aspect-1.91/1 max-h-52 w-full overflow-hidden bg-muted/30">
+        <div className="relative aspect-1.91/1 max-h-52 w-full overflow-hidden bg-surface-muted">
           <img
             src={data.image}
             alt={data.title || "Link Preview"}
@@ -86,7 +86,7 @@ export function LinkPreviewEmbed({ url }: LinkPreviewEmbedProps) {
       )}
 
       <div className="p-3.5 space-y-1">
-        <div className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
+        <div className="flex items-center gap-1.5 text-xs font-bold text-fg-muted">
           {data.favicon ? (
             <img
               src={data.favicon}
@@ -104,13 +104,13 @@ export function LinkPreviewEmbed({ url }: LinkPreviewEmbedProps) {
         </div>
 
         {data.title && (
-          <h4 className="font-bold text-xs text-foreground line-clamp-1 group-hover:underline">
+          <h4 className="font-bold text-xs text-fg line-clamp-1 group-hover:underline">
             {data.title}
           </h4>
         )}
 
         {data.description && (
-          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{data.description}</p>
+          <p className="text-xs text-fg-muted line-clamp-2 leading-relaxed">{data.description}</p>
         )}
       </div>
     </a>

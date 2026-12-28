@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { buildAskAnswerImage, buildAskLinkStoryImage, shareOrDownloadImage } from "@/components/ask/ask-story-image";
+import { BoardPage } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -135,18 +136,14 @@ export function AskInbox({ username, displayName, enabled, promptId, isNew, mess
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-6 pb-28">
-      <header className="space-y-1">
-        <h1 className="text-2xl text-fg">Anonymous messages</h1>
-        <p className="text-sm text-fg-muted">
-          Share your link. Anyone can send you a message without their name. Only you see them.
-        </p>
-      </header>
-
-      <section aria-labelledby="ask-link-title" className="space-y-4 board-sheet p-4">
+    <BoardPage
+      title="Anonymous messages"
+      description="Share your link. Anyone can send you a message without their name. Only you see them."
+    >
+      <section aria-labelledby="ask-link-title" className="space-y-4 board-sheet p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 id="ask-link-title" className="text-base font-semibold text-fg">
+            <h2 id="ask-link-title" className="text-lg text-fg">
               Your link
             </h2>
             <p className="truncate text-sm text-brand-text">{askDisplayUrl(username)}</p>
@@ -207,9 +204,9 @@ export function AskInbox({ username, displayName, enabled, promptId, isNew, mess
         )}
       </section>
 
-      <section aria-labelledby="ask-inbox-title" className="space-y-3">
-        <h2 id="ask-inbox-title" className="text-base font-semibold text-fg">
-          Inbox <span className="font-normal text-fg-muted tabular-nums">{messages.length}</span>
+      <section aria-labelledby="ask-inbox-title" className="space-y-3 pt-6">
+        <h2 id="ask-inbox-title" className="px-4 text-lg text-fg sm:px-1">
+          Inbox <span className="text-fg-subtle tabular-nums">{messages.length}</span>
         </h2>
 
         {messages.length === 0 ? (
@@ -218,9 +215,10 @@ export function AskInbox({ username, displayName, enabled, promptId, isNew, mess
             title="No messages yet"
             description="Post your link on your Instagram story. Messages show up here, and you get a notification for each one."
             bordered
+            className="mx-4 sm:mx-0"
           />
         ) : (
-          <ul className="space-y-3">
+          <ul className="board-stack">
             {messages.map((m) => (
               <li key={m.id} className="board-sheet">
                 <div className="space-y-2 p-4">
@@ -274,7 +272,7 @@ export function AskInbox({ username, displayName, enabled, promptId, isNew, mess
           </ul>
         )}
 
-        <p className="text-xs leading-5 text-fg-muted">
+        <p className="px-4 text-xs leading-5 text-fg-muted sm:px-1">
           Every message here was written by a real person. We never add fake or bot messages. Messages with threats or
           bullying are filtered out before they reach you.
         </p>
@@ -310,7 +308,7 @@ export function AskInbox({ username, displayName, enabled, promptId, isNew, mess
           else act(() => reportAskMessage(id, "Abusive anonymous message"), "Reported. Thanks for telling us.");
         }}
       />
-    </div>
+    </BoardPage>
   );
 }
 

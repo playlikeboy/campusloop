@@ -65,14 +65,14 @@ export function FeedAcademicsSpotlight({ className }: { className?: string }) {
                   <p className="line-clamp-2 text-sm font-semibold leading-snug text-fg group-hover:text-brand-text transition-ui">
                     {stripEmptyParens(res.title)}
                   </p>
-                  <p className="mt-1 truncate text-xs font-medium text-muted-foreground">
+                  <p className="mt-1 truncate text-xs font-medium text-fg-muted">
                     {stripEmptyParens(res.subjectName)} ({res.subjectCode})
                   </p>
                 </div>
               </div>
 
               {/* Stats Footer */}
-              <div className="mt-2 flex items-center justify-between border-t border-border px-3.5 py-2.5 text-xs text-muted-foreground">
+              <div className="mt-2 flex items-center justify-between border-t border-border px-3.5 py-2.5 text-xs text-fg-muted">
                 <div className="flex items-center gap-2.5">
                   <span className="inline-flex items-center gap-1 font-medium">
                     <ThumbsUp className="size-3.5" aria-hidden />

@@ -69,9 +69,9 @@ export function CommunityEmbed({ slugOrId }: CommunityEmbedProps) {
 
   if (isLoading && !community) {
     return (
-      <div className="mt-3.5 p-4 rounded-3xl border border-brand-subtle-border/20 bg-surface-muted/60 animate-pulse space-y-3">
+      <div className="mt-3.5 p-4 rounded-lg border border-brand-subtle-border/20 bg-surface-muted/60 animate-pulse space-y-3">
         <div className="flex items-center gap-3">
-          <div className="size-14 rounded-2xl bg-brand-subtle/40" />
+          <div className="size-14 rounded-lg bg-brand-subtle/40" />
           <div className="space-y-2 flex-1">
             <div className="h-3 bg-brand-subtle/40 rounded w-20" />
             <div className="h-4 bg-brand-subtle/50 rounded w-36" />
@@ -125,13 +125,13 @@ export function CommunityEmbed({ slugOrId }: CommunityEmbedProps) {
   return (
     <div
       onClick={handleCardClick}
-      className="mt-3.5 block overflow-hidden rounded-3xl border border-border bg-card p-4 sm:p-5 shadow-md space-y-4 select-none cursor-pointer group/comm hover:border-primary/40 hover:shadow-lg transition-colors no-card-nav"
+      className="mt-3.5 block overflow-hidden rounded-lg border border-border bg-surface p-4 sm:p-5 shadow-md space-y-4 select-none cursor-pointer group/comm hover:border-primary/40 hover:shadow-lg transition-colors no-card-nav"
       data-no-nav="true"
     >
       {/* Top Row: Community Icon, Badge, Share, Title & Description */}
       <div className="flex items-start gap-3.5">
         {/* Squircle Icon Container */}
-        <div className="size-14 sm:size-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0 overflow-hidden">
+        <div className="size-14 sm:size-16 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0 overflow-hidden">
           {community.avatarUrl ? (
             <img
               src={community.avatarUrl}
@@ -153,7 +153,7 @@ export function CommunityEmbed({ slugOrId }: CommunityEmbedProps) {
             <button
               type="button"
               onClick={handleShare}
-              className="size-10 rounded-full border border-border hover:border-border bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
+              className="size-10 rounded-full border border-border hover:border-border bg-surface-muted hover:bg-surface-muted text-fg-muted hover:text-fg flex items-center justify-center transition-colors cursor-pointer"
               title="Share community"
               aria-label="Share community"
             >
@@ -161,11 +161,11 @@ export function CommunityEmbed({ slugOrId }: CommunityEmbedProps) {
             </button>
           </div>
 
-          <h3 className="font-bold text-base sm:text-lg text-foreground tracking-tight leading-snug line-clamp-2 group-hover/comm:text-primary transition-colors">
+          <h3 className="font-bold text-base sm:text-lg text-fg tracking-tight leading-snug line-clamp-2 group-hover/comm:text-primary transition-colors">
             {community.name}
           </h3>
 
-          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+          <p className="text-xs text-fg-muted line-clamp-2 leading-relaxed">
             {community.description}
           </p>
         </div>
@@ -191,7 +191,7 @@ export function CommunityEmbed({ slugOrId }: CommunityEmbedProps) {
               <Users className="size-3" />
             </div>
           )}
-          <span className="text-xs font-semibold text-foreground/80 truncate">
+          <span className="text-xs font-semibold text-fg truncate">
             {memberCount} {memberCount === 1 ? "member" : "members"}
           </span>
         </div>
@@ -210,7 +210,7 @@ export function CommunityEmbed({ slugOrId }: CommunityEmbedProps) {
           {community.tags.map((tag) => (
             <span
               key={tag}
-              className="rounded-full border border-border bg-muted/30 px-3 py-1 text-xs sm:text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-default"
+              className="rounded-full border border-border bg-surface-muted px-3 py-1 text-xs sm:text-xs font-semibold text-fg-muted hover:bg-surface-muted hover:text-fg transition-colors cursor-default"
             >
               {tag}
             </span>
@@ -219,13 +219,13 @@ export function CommunityEmbed({ slugOrId }: CommunityEmbedProps) {
       )}
 
       {/* Bottom Row: Link Capsule Bar */}
-      <div className="rounded-2xl border border-border bg-muted/30 hover:bg-muted/50 transition-colors px-3.5 py-2.5 flex items-center justify-between group/link">
+      <div className="rounded-lg border border-border bg-surface-muted hover:bg-surface-muted transition-colors px-3.5 py-2.5 flex items-center justify-between group/link">
         <div className="flex items-center gap-2 min-w-0 text-xs font-medium">
-          <Link2 className="size-3.5 text-muted-foreground shrink-0" />
-          <span className="font-semibold text-foreground truncate">campusloop.space</span>
-          <span className="text-muted-foreground truncate">/c/{community.slug || community.id}</span>
+          <Link2 className="size-3.5 text-fg-muted shrink-0" />
+          <span className="font-semibold text-fg truncate">campusloop.space</span>
+          <span className="text-fg-muted truncate">/c/{community.slug || community.id}</span>
         </div>
-        <ChevronRight className="size-4 text-muted-foreground group-hover/link:text-foreground transition-colors shrink-0" />
+        <ChevronRight className="size-4 text-fg-muted group-hover/link:text-fg transition-colors shrink-0" />
       </div>
     </div>
   );

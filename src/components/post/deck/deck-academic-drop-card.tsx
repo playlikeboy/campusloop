@@ -49,7 +49,7 @@ export function DeckAcademicDropCard({ resource }: DeckAcademicDropCardProps) {
             </div>
             <div>
               <h3 className="text-base">Study material</h3>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-fg-muted">
                 {resource.institutionName || "Shared by students"}
               </p>
             </div>
@@ -65,21 +65,21 @@ export function DeckAcademicDropCard({ resource }: DeckAcademicDropCardProps) {
             <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-surface-muted text-fg tabular-nums">
               {resource.subjectCode}
             </span>
-            <span className="text-xs text-muted-foreground truncate">
+            <span className="text-xs text-fg-muted truncate">
               {resource.branch} · Sem {resource.semester}
             </span>
           </div>
 
-          <h4 className="font-bold text-base text-foreground leading-snug">
+          <h4 className="font-bold text-base text-fg leading-snug">
             {stripEmptyParens(resource.title || resource.subjectName)}
           </h4>
 
-          <p className="text-xs text-muted-foreground line-clamp-2">
-            Subject: <strong className="text-foreground">{stripEmptyParens(resource.subjectName)}</strong>
+          <p className="text-xs text-fg-muted line-clamp-2">
+            Subject: <strong className="text-fg">{stripEmptyParens(resource.subjectName)}</strong>
           </p>
 
-          <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
-            <span className="flex items-center gap-1 font-semibold text-foreground">
+          <div className="flex items-center gap-2 text-xs text-fg-muted pt-1">
+            <span className="flex items-center gap-1 font-semibold text-fg">
               <Download className="size-3.5" aria-hidden /> {resource.downloadsCount || 0} downloads
             </span>
           </div>

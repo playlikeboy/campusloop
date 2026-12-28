@@ -48,11 +48,11 @@ export function EventEmbed({ eventId }: EventEmbedProps) {
 
   if (isLoading) {
     return (
-      <div className="mt-3 p-3.5 rounded-2xl border border-border bg-surface-muted animate-pulse flex items-center gap-3">
-        <div className="size-12 rounded-2xl bg-muted/60" />
+      <div className="mt-3 p-3.5 rounded-lg border border-border bg-surface-muted animate-pulse flex items-center gap-3">
+        <div className="size-12 rounded-lg bg-surface-muted" />
         <div className="space-y-1.5 flex-1">
-          <div className="h-3.5 bg-muted/60 rounded-md w-40" />
-          <div className="h-3 bg-muted/40 rounded-md w-28" />
+          <div className="h-3.5 bg-surface-muted rounded-md w-40" />
+          <div className="h-3 bg-surface-muted rounded-md w-28" />
         </div>
       </div>
     );
@@ -104,10 +104,10 @@ export function EventEmbed({ eventId }: EventEmbedProps) {
     <Link
       href={`/events/${event.slug || event.id}`}
       onClick={(e) => e.stopPropagation()}
-      className="mt-3 block overflow-hidden rounded-2xl border border-border bg-card hover:bg-muted/20 transition-colors shadow-xs group"
+      className="mt-3 block overflow-hidden rounded-lg border border-border bg-surface hover:bg-surface-muted transition-colors shadow-xs group"
     >
       {event.bannerUrl && (
-        <div className="relative aspect-24/10 w-full overflow-hidden bg-muted/30">
+        <div className="relative aspect-24/10 w-full overflow-hidden bg-surface-muted">
           <img
             src={event.bannerUrl}
             alt={event.title}
@@ -128,23 +128,23 @@ export function EventEmbed({ eventId }: EventEmbedProps) {
       <div className="p-3.5 space-y-2">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-bold text-primary">{event.clubName}</span>
-          <div className="flex items-center gap-1 text-xs font-bold text-muted-foreground">
-            <Calendar className="size-3.5 text-muted-foreground" />
+          <div className="flex items-center gap-1 text-xs font-bold text-fg-muted">
+            <Calendar className="size-3.5 text-fg-muted" />
             <span>{dateStr}</span>
           </div>
         </div>
 
         <div>
-          <h4 className="font-bold text-sm text-foreground group-hover:underline line-clamp-1">
+          <h4 className="font-bold text-sm text-fg group-hover:underline line-clamp-1">
             {event.title}
           </h4>
           {event.tagline && (
-            <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5 font-medium">{event.tagline}</p>
+            <p className="text-xs text-fg-muted line-clamp-1 mt-0.5 font-medium">{event.tagline}</p>
           )}
         </div>
 
         <div className="flex items-center justify-between gap-3 pt-1 border-t border-border">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium">
+          <div className="flex items-center gap-2 text-xs text-fg-muted font-medium">
             {event.venue && (
               <span className="flex items-center gap-1 truncate max-w-[140px]">
                 <MapPin className="size-3 shrink-0" />

@@ -50,8 +50,8 @@ function MatchRow({ item, showType }: { item: MatchItem; showType: boolean }) {
 export function ItemMatches({ isLost, category, potentialMatches, similarReports }: ItemMatchesProps) {
   if (potentialMatches.length === 0 && similarReports.length === 0) {
     return (
-      <section aria-labelledby="matches-heading" className="space-y-1 border-t border-border pt-6">
-        <h2 id="matches-heading" className="text-lg text-fg">
+      <section aria-labelledby="matches-heading" className="space-y-1 board-sheet p-4 sm:p-5">
+        <h2 id="matches-heading" className="text-xl text-fg">
           Possible matches
         </h2>
         <p className="text-sm text-fg-muted">
@@ -63,11 +63,11 @@ export function ItemMatches({ isLost, category, potentialMatches, similarReports
   }
 
   return (
-    <div className="space-y-6 border-t border-border pt-6">
+    <div className="space-y-5 pt-2">
       {potentialMatches.length > 0 && (
         <section aria-labelledby="matches-heading" className="space-y-3">
           <div>
-            <h2 id="matches-heading" className="text-lg text-fg">
+            <h2 id="matches-heading" className="text-xl text-fg">
               Possible matches
             </h2>
             <p className="text-sm text-fg-muted">
@@ -84,7 +84,7 @@ export function ItemMatches({ isLost, category, potentialMatches, similarReports
 
       {similarReports.length > 0 && (
         <section aria-labelledby="similar-heading" className="space-y-3">
-          <h2 id="similar-heading" className="text-lg text-fg">
+          <h2 id="similar-heading" className="text-xl text-fg">
             Similar reports
           </h2>
           <ul className="divide-y divide-border overflow-hidden board-sheet">

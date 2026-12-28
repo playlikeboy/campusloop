@@ -223,7 +223,7 @@ export function PostEditClient({ post, currentUserId }: PostEditClientProps) {
                 toast.info("Changes undone");
               }}
               disabled={isSaving}
-              className="text-xs text-muted-foreground hover:text-foreground hidden sm:flex items-center gap-1.5"
+              className="text-xs text-fg-muted hover:text-fg hidden sm:flex items-center gap-1.5"
             >
               <RotateCcw className="size-3.5" />
               <span>Reset</span>

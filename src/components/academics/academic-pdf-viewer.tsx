@@ -361,8 +361,8 @@ export function AcademicPdfViewer({
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-subtle text-brand-text border border-brand-subtle-border">
             National Instruments Multisim Circuit Simulation
           </span>
-          <h3 className="text-base sm:lg font-bold text-foreground">{title}</h3>
-          <p className="text-xs text-muted-foreground leading-relaxed">
+          <h3 className="text-base sm:lg font-bold text-fg">{title}</h3>
+          <p className="text-xs text-fg-muted leading-relaxed">
             Interactive circuit schematic &amp; simulation file for {subjectCode}. Compatible with NI Multisim
             v14.0+. Directly download and simulate BJT, Op-Amp, and amplifier stages.
           </p>
@@ -383,7 +383,7 @@ export function AcademicPdfViewer({
               href={rawUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold bg-muted hover:bg-surface-muted text-foreground border border-border/60 transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold bg-surface-muted hover:bg-surface-muted text-fg border border-border transition-colors cursor-pointer"
             >
               <ExternalLink className="size-3.5" />
               <span>Direct Link</span>
@@ -400,7 +400,7 @@ export function AcademicPdfViewer({
       className={cn(
         "w-full min-w-0 max-w-full board-sheet overflow-hidden relative flex flex-col select-none",
         isFullscreen
-          ? "fixed inset-0 z-(--z-modal) rounded-none h-dvh bg-background"
+          ? "fixed inset-0 z-(--z-modal) rounded-none h-dvh bg-bg"
           : // A video sizes itself (16:9); documents get a tall reading frame.
             isYoutube && (ytVideoId || ytPlaylistId)
             ? ""
@@ -410,7 +410,7 @@ export function AcademicPdfViewer({
     >
       {/* ─── Multi-Document Switcher Bar (if multiple attachments) ─── */}
       {effectiveAttachments.length > 1 && (
-        <div className="flex items-center gap-2 overflow-x-auto px-3 sm:px-4 py-2 bg-muted/70 border-b border-border/40 scrollbar-none shrink-0">
+        <div className="flex items-center gap-2 overflow-x-auto px-3 sm:px-4 py-2 bg-surface-muted border-b border-border scrollbar-none shrink-0">
           <span className="text-xs font-semibold text-fg-muted shrink-0 flex items-center gap-1 mr-1">
             <Layers className="size-3 text-primary" />
             <span>Files ({effectiveAttachments.length}):</span>
@@ -430,14 +430,14 @@ export function AcademicPdfViewer({
                   "flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold transition-colors shrink-0 cursor-pointer border",
                   isSelected
                     ? "bg-foreground text-background border-foreground shadow-xs font-bold"
-                    : "bg-surface hover:bg-background text-muted-foreground hover:text-foreground border-border/40"
+                    : "bg-surface hover:bg-bg text-fg-muted hover:text-fg border-border"
                 )}
               >
                 <span className="text-xs opacity-70">#{idx + 1}</span>
                 <span className="truncate max-w-[130px] sm:max-w-[220px]">
                   {att.title || `Document ${idx + 1}`}
                 </span>
-                <span className="text-xs px-1 py-0.2 rounded bg-muted/30 font-mono">{att.type || "PDF"}</span>
+                <span className="text-xs px-1 py-0.2 rounded bg-surface-muted font-mono">{att.type || "PDF"}</span>
               </button>
             );
           })}
@@ -478,7 +478,7 @@ export function AcademicPdfViewer({
                           : "PDF"}
             </span>
           </span>
-          <span className="text-xs font-bold text-foreground truncate max-w-[140px] sm:max-w-xs">
+          <span className="text-xs font-bold text-fg truncate max-w-[140px] sm:max-w-xs">
             {currentDocTitle}
           </span>
         </div>
@@ -492,7 +492,7 @@ export function AcademicPdfViewer({
               haptics.medium();
               window.open(chatGptUrl, "_blank", "noopener,noreferrer");
             }}
-            className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-muted/60 hover:bg-muted text-foreground border border-border/40 transition-colors cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-surface-muted hover:bg-surface-muted text-fg border border-border transition-colors cursor-pointer"
             title="Study this syllabus on ChatGPT"
           >
             <Bot className="size-3" />
@@ -505,7 +505,7 @@ export function AcademicPdfViewer({
               haptics.medium();
               window.open(claudeUrl, "_blank", "noopener,noreferrer");
             }}
-            className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-muted/60 hover:bg-muted text-foreground border border-border/40 transition-colors cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-surface-muted hover:bg-surface-muted text-fg border border-border transition-colors cursor-pointer"
             title="Study this syllabus on Claude"
           >
             <Sparkles className="size-3" />
@@ -530,7 +530,7 @@ export function AcademicPdfViewer({
 
           {/* Drive Folder Layout Switcher (Grid vs List) */}
           {isDriveFolder && isRealDriveFolder && (
-            <div className="flex items-center bg-card rounded-full border border-border/50 p-0.5">
+            <div className="flex items-center bg-surface rounded-full border border-border p-0.5">
               <button
                 type="button"
                 onClick={() => {
@@ -541,7 +541,7 @@ export function AcademicPdfViewer({
                   "p-1 rounded-full transition-colors cursor-pointer",
                   folderViewMode === "grid"
                     ? "bg-brand-subtle text-brand-text font-bold"
-                    : "text-muted-foreground hover:text-foreground"
+                    : "text-fg-muted hover:text-fg"
                 )}
                 title="Grid layout"
                 aria-label="Grid layout"
@@ -558,7 +558,7 @@ export function AcademicPdfViewer({
                   "p-1 rounded-full transition-colors cursor-pointer",
                   folderViewMode === "list"
                     ? "bg-brand-subtle text-brand-text font-bold"
-                    : "text-muted-foreground hover:text-foreground"
+                    : "text-fg-muted hover:text-fg"
                 )}
                 title="List layout"
                 aria-label="List layout"
@@ -579,7 +579,7 @@ export function AcademicPdfViewer({
                   viewerEngine === "google" ? "Using your browser's PDF viewer" : "Using Google Docs viewer"
                 );
               }}
-              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border border-border/50 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border border-border hover:bg-surface-muted text-fg-muted hover:text-fg transition-colors cursor-pointer"
               title={
                 viewerEngine === "google"
                   ? "Using Google Docs viewer. Switch to browser viewer"
@@ -592,25 +592,25 @@ export function AcademicPdfViewer({
 
           {/* Zoom controls (for direct document embeds) */}
           {!isDriveFolder && !isYoutube && (
-            <div className="hidden sm:flex items-center bg-card rounded-full border border-border/50 p-0.5">
+            <div className="hidden sm:flex items-center bg-surface rounded-full border border-border p-0.5">
               <button
                 type="button"
                 onClick={() => handleZoom("out")}
                 disabled={zoomLevel <= 60}
-                className="p-1 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 transition-colors cursor-pointer"
+                className="p-1 rounded-full text-fg-muted hover:text-fg hover:bg-surface-muted disabled:opacity-30 transition-colors cursor-pointer"
                 title="Zoom out"
                 aria-label="Zoom out"
               >
                 <ZoomOut className="size-3.5" />
               </button>
-              <span className="text-xs font-mono font-bold px-1.5 text-muted-foreground tabular-nums">
+              <span className="text-xs font-mono font-bold px-1.5 text-fg-muted tabular-nums">
                 {zoomLevel}%
               </span>
               <button
                 type="button"
                 onClick={() => handleZoom("in")}
                 disabled={zoomLevel >= 200}
-                className="p-1 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 transition-colors cursor-pointer"
+                className="p-1 rounded-full text-fg-muted hover:text-fg hover:bg-surface-muted disabled:opacity-30 transition-colors cursor-pointer"
                 title="Zoom in"
                 aria-label="Zoom in"
               >
@@ -630,7 +630,7 @@ export function AcademicPdfViewer({
               "flex size-10 items-center justify-center rounded-full border transition-colors cursor-pointer",
               isNightMode
                 ? "bg-brand-subtle text-brand-text border-brand-subtle-border"
-                : "border-border/50 hover:bg-muted text-muted-foreground hover:text-foreground"
+                : "border-border hover:bg-surface-muted text-fg-muted hover:text-fg"
             )}
             title={isNightMode ? "Disable dark reader" : "Night reading"}
             aria-label={isNightMode ? "Disable dark reader" : "Enable dark reader"}
@@ -645,7 +645,7 @@ export function AcademicPdfViewer({
               onClick={() => {
                 setRotation((r) => (r + 90) % 360);
               }}
-              className="hidden sm:flex p-1.5 rounded-full border border-border/50 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              className="hidden sm:flex p-1.5 rounded-full border border-border hover:bg-surface-muted text-fg-muted hover:text-fg transition-colors cursor-pointer"
               title="Rotate 90 degrees"
               aria-label="Rotate 90 degrees"
             >
@@ -657,7 +657,7 @@ export function AcademicPdfViewer({
           <button
             type="button"
             onClick={toggleFullscreen}
-            className="flex size-10 items-center justify-center rounded-full border border-border/50 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+            className="flex size-10 items-center justify-center rounded-full border border-border hover:bg-surface-muted text-fg-muted hover:text-fg transition-colors cursor-pointer"
             title={isFullscreen ? "Exit Fullscreen" : "Fullscreen Reader"}
             aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
           >
@@ -726,7 +726,7 @@ export function AcademicPdfViewer({
                 navigator.clipboard.writeText(isDriveFolder ? cleanDriveFolderUrl : rawUrl);
                 toast.success("Link copied");
               }}
-              className="flex size-10 items-center justify-center rounded-full border border-border/50 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              className="flex size-10 items-center justify-center rounded-full border border-border hover:bg-surface-muted text-fg-muted hover:text-fg transition-colors cursor-pointer"
               title="Copy direct URL"
               aria-label="Copy direct URL"
             >
@@ -747,7 +747,7 @@ export function AcademicPdfViewer({
               <p className="font-bold text-xs truncate">
                 {isYoutubePlaylist ? "YouTube playlist" : "YouTube lecture"}
               </p>
-              <p className="hidden text-xs text-muted-foreground truncate sm:block">Watch full screen and take notes.</p>
+              <p className="hidden text-xs text-fg-muted truncate sm:block">Watch full screen and take notes.</p>
             </div>
           </div>
 
@@ -774,7 +774,7 @@ export function AcademicPdfViewer({
             </span>
             <div className="min-w-0 leading-tight">
               <p className="font-bold text-xs truncate">Page preview</p>
-              <p className="text-xs text-muted-foreground truncate">
+              <p className="text-xs text-fg-muted truncate">
                 Rendered in a sandboxed frame for safety — scripts are disabled.
               </p>
             </div>
@@ -804,7 +804,7 @@ export function AcademicPdfViewer({
               <p className="font-bold text-xs truncate">
                 {isGoogleSites ? "Course website" : "External Web Resource"}
               </p>
-              <p className="text-xs text-muted-foreground truncate">
+              <p className="text-xs text-fg-muted truncate">
                 Live course website embed. If your college network blocks in-frame viewing, tap Open Portal.
               </p>
             </div>
@@ -833,7 +833,7 @@ export function AcademicPdfViewer({
             </span>
             <div className="min-w-0 leading-tight">
               <p className="font-bold text-xs truncate">Google Drive folder</p>
-              <p className="text-xs text-muted-foreground truncate">
+              <p className="text-xs text-fg-muted truncate">
                 Contains verified lecture slides, modules, problem sets &amp; notes
               </p>
             </div>
@@ -876,10 +876,10 @@ export function AcademicPdfViewer({
                   <Loader2 className="size-6 animate-spin" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-xs font-bold text-foreground">
+                  <p className="text-xs font-bold text-fg">
                     {isDriveFolder ? "Loading folder…" : "Loading preview…"}
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-fg-muted">
                     {isDriveFolder
                       ? "Google Drive folder"
                       : effectiveViewerEngine === "google" || isGoogleDrive
@@ -923,8 +923,8 @@ export function AcademicPdfViewer({
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-subtle text-brand-text border border-brand-subtle-border">
                 Google Drive Course Collection
               </span>
-              <h3 className="text-base sm:text-lg font-bold text-foreground">{title}</h3>
-              <p className="text-xs text-muted-foreground leading-relaxed">
+              <h3 className="text-base sm:text-lg font-bold text-fg">{title}</h3>
+              <p className="text-xs text-fg-muted leading-relaxed">
                 This study collection is hosted on Google Drive. Access all lecture modules, past year
                 questions, and notes directly.
               </p>
@@ -946,7 +946,7 @@ export function AcademicPdfViewer({
                   navigator.clipboard.writeText(cleanDriveFolderUrl);
                   toast.success("Drive link copied");
                 }}
-                className="flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold bg-muted hover:bg-surface-muted text-foreground border border-border/60 transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold bg-surface-muted hover:bg-surface-muted text-fg border border-border transition-colors cursor-pointer"
               >
                 <Copy className="size-3.5" />
                 <span>Copy Link</span>
@@ -955,12 +955,12 @@ export function AcademicPdfViewer({
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center p-6 text-center space-y-3">
-            <div className="flex size-14 items-center justify-center rounded-2xl bg-muted/20 text-muted-foreground">
+            <div className="flex size-14 items-center justify-center rounded-lg bg-surface-muted text-fg-muted">
               <FileText className="size-7" />
             </div>
             <div>
-              <p className="text-sm font-bold text-foreground">Direct Cloud Document</p>
-              <p className="text-xs text-muted-foreground mt-1 max-w-sm">You can download this file.</p>
+              <p className="text-sm font-bold text-fg">Direct Cloud Document</p>
+              <p className="text-xs text-fg-muted mt-1 max-w-sm">You can download this file.</p>
             </div>
             <button
               type="button"
@@ -976,10 +976,10 @@ export function AcademicPdfViewer({
         {/* Fallback overlay if iframe encounters embedding blockage */}
         {hasIframeError && (
           <div className="absolute inset-0 bg-bg/95 flex flex-col items-center justify-center p-6 text-center space-y-3 z-20">
-            <p className="text-sm font-bold text-foreground">
+            <p className="text-sm font-bold text-fg">
               {isDriveFolder ? "Google Drive Direct Access" : "Viewer Embed Protected"}
             </p>
-            <p className="text-xs text-muted-foreground max-w-md">
+            <p className="text-xs text-fg-muted max-w-md">
               {isDriveFolder
                 ? "Your browser blocked third-party Google cookies in iframe. Open the folder directly in Google Drive below:"
                 : "This document cannot be previewed here. Open it directly or download a copy to continue studying:"}
@@ -1009,7 +1009,7 @@ export function AcademicPdfViewer({
       </div>
 
       {/* ─── Footer Notice ─── */}
-      <div className="px-4 py-1.5 bg-muted/20 border-t border-border/30 flex items-center justify-between text-xs text-muted-foreground">
+      <div className="px-4 py-1.5 bg-surface-muted border-t border-border flex items-center justify-between text-xs text-fg-muted">
         <span className="flex items-center gap-1 font-semibold text-brand-text">
           <span>Public Access: Free reading &amp; download (No sign-in required)</span>
         </span>

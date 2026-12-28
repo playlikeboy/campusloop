@@ -82,13 +82,13 @@ export function LostFoundCard({ item, currentUserId, variant = "card" }: LostFou
     <>
       <article
         className={cn(
-          "group flex flex-col justify-between board-sheet overflow-hidden transition-colors duration-200 hover:shadow-sticker",
+          "group flex flex-col justify-between board-sheet overflow-hidden transition-ui hover:shadow-sticker",
           resolved && "opacity-75"
         )}
       >
         {/* Card Media or Status Header */}
         {item.imageUrl ? (
-          <div className="relative aspect-16/9 w-full bg-muted/30 overflow-hidden">
+          <div className="relative aspect-16/9 w-full bg-surface-muted overflow-hidden">
             <Link href={detailHref} className="block size-full">
               <img
                 src={item.imageUrl}
@@ -125,12 +125,12 @@ export function LostFoundCard({ item, currentUserId, variant = "card" }: LostFou
             </div>
           </div>
         ) : (
-          <div className="flex items-center justify-between border-b border-border/30 px-4 py-3 bg-muted/15">
+          <div className="flex items-center justify-between pt-3 pr-2 pl-4">
             <span
               className={cn(
                 "rounded-lg px-2.5 py-0.5 text-xs font-bold border shadow-2xs",
                 resolved
-                  ? "bg-muted text-muted-foreground border-border/50"
+                  ? "bg-surface-muted text-fg-muted border-border"
                   : isLost
                     ? "bg-danger-subtle text-danger border-danger"
                     : "bg-success-subtle text-success border-success"
@@ -149,22 +149,22 @@ export function LostFoundCard({ item, currentUserId, variant = "card" }: LostFou
         <div className="flex flex-1 flex-col justify-between p-4 space-y-3">
           <div className="space-y-1.5">
             <Link href={detailHref} className="block group-hover:text-primary transition-colors">
-              <h3 className="text-sm font-bold text-foreground leading-snug line-clamp-2">{item.title}</h3>
+              <h3 className="text-sm font-bold text-fg leading-snug line-clamp-2">{item.title}</h3>
             </Link>
 
             {item.description ? (
-              <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{item.description}</p>
+              <p className="text-xs text-fg-muted line-clamp-2 leading-relaxed">{item.description}</p>
             ) : null}
 
             {/* Location & Time specs */}
-            <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1 font-medium bg-muted/40 px-2 py-0.5 rounded-lg border border-border/30">
+            <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-fg-muted">
+              <span className="inline-flex items-center gap-1 font-medium bg-surface-muted px-2 py-0.5 rounded-lg border border-border">
                 <MapPin className="size-3 shrink-0" aria-hidden="true" />
                 <span className="truncate max-w-[150px]">{item.location}</span>
               </span>
 
               {item.itemDate ? (
-                <span className="inline-flex items-center gap-1 font-medium bg-muted/40 px-2 py-0.5 rounded-lg border border-border/30">
+                <span className="inline-flex items-center gap-1 font-medium bg-surface-muted px-2 py-0.5 rounded-lg border border-border">
                   <Calendar className="size-3 shrink-0" aria-hidden="true" />
                   <span>{item.itemDate}</span>
                 </span>
@@ -180,24 +180,24 @@ export function LostFoundCard({ item, currentUserId, variant = "card" }: LostFou
           </div>
 
           {/* Author Trust & Safe Recovery CTA */}
-          <div className="border-t border-border/30 pt-3 space-y-2.5">
+          <div className="border-t border-border pt-3 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <Link
                 href={`/@${item.author.username}`}
                 className="flex items-center gap-1.5 min-w-0 hover:opacity-80 transition-opacity"
               >
-                <Avatar className="size-5 rounded-full border border-border/50 shrink-0">
+                <Avatar className="size-5 rounded-full border border-border shrink-0">
                   <AvatarImage src={avatar} />
                   <AvatarFallback className="text-xs font-bold">
                     {item.author.displayName[0] || "U"}
                   </AvatarFallback>
                 </Avatar>
-                <span className="text-xs font-semibold text-foreground truncate">
+                <span className="text-xs font-semibold text-fg truncate">
                   {item.author.displayName}
                 </span>
               </Link>
 
-              <span className="text-xs text-muted-foreground shrink-0">{formatTimeAgo(item.createdAt)}</span>
+              <span className="text-xs text-fg-muted shrink-0">{formatTimeAgo(item.createdAt)}</span>
             </div>
 
             <div className="flex items-center gap-2">

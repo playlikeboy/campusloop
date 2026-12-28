@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BOARD_COLUMN, BOARD_INSET } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { FeedPost } from "@/hooks/use-feed";
 import type { InstitutionEmailFormat } from "@/lib/student-email-domains";
+import { cn } from "@/lib/utils";
 import { type CollegeAcademicResourceItem, CollegeAcademicsView } from "./college-academics-view";
 import { CollegeClubsView } from "./college-clubs-view";
 import { CollegeFeedPanel } from "./college-feed-panel";
@@ -150,7 +152,7 @@ export function CollegeHubClient({
   const shortName = college.name.split(",")[0];
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-4 pt-3 pb-24">
+    <div className={cn(BOARD_COLUMN, "min-h-dvh max-w-3xl space-y-2 pb-24 sm:space-y-3")}>
       <CollegeHeroHeader
         college={college}
         allowedDomains={allowedDomains}
@@ -163,12 +165,12 @@ export function CollegeHubClient({
         onAskSeniorClick={handleAskSenior}
       />
 
-      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TabType)} className="min-w-0 gap-4">
-        <div className="sticky top-(--app-bar-h) z-20 -mx-4 bg-bg px-4">
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TabType)} className="min-w-0 gap-2">
+        <div className="sticky top-(--app-bar-h) z-20 bg-bg">
           <TabsList
             variant="line"
             aria-label="College sections"
-            className="no-scrollbar w-full overflow-x-auto"
+            className={cn(BOARD_INSET, "no-scrollbar w-full overflow-x-auto")}
           >
             <TabsTrigger value="feed">Posts</TabsTrigger>
             <TabsTrigger value="academics">Notes</TabsTrigger>

@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 const TIER_ICONS = { connector_1: Users, connector_3: Medal, connector_10: Crown } as const;
 
 /**
- * /invites: "Invite your class" first (prewritten message, WhatsApp, copy,
+ * /invites under the page title: the class message first (prewritten text, WhatsApp, copy,
  * share, story image), then the member's Connector badges and the leaderboard.
  */
 export function InviteHub() {
@@ -20,18 +20,13 @@ export function InviteHub() {
   const next = nextConnectorTier(invites);
 
   return (
-    <div className="w-full space-y-6">
-      <section aria-labelledby="invite-class-title" className="space-y-3 px-4 pt-3">
-        <div className="space-y-1">
-          <h1 id="invite-class-title" className="text-xl text-fg">
-            Invite your class
-          </h1>
-          <p className="text-sm text-fg-muted">{inviteClassLine(data)}</p>
-        </div>
+    <div className="board-stack">
+      <section aria-label="Your invite message" className="space-y-3 board-sheet p-4 sm:p-5">
+        <p className="text-base text-fg">{inviteClassLine(data)}</p>
         <InviteClassPanel />
       </section>
 
-      <section aria-labelledby="connector-title" className="mx-4 w-auto space-y-3 board-sheet p-4">
+      <section aria-labelledby="connector-title" className="space-y-3 board-sheet p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
             <h2 id="connector-title" className="flex flex-wrap items-center gap-2 text-lg text-fg">
@@ -45,7 +40,7 @@ export function InviteHub() {
             </p>
           </div>
           <p className="shrink-0 text-right">
-            <span className="block text-2xl font-bold tabular-nums text-fg">{invites}</span>
+            <span className="sticker-caption block text-3xl leading-none tabular-nums text-fg">{invites}</span>
             <span className="text-xs text-fg-muted">{invites === 1 ? "friend joined" : "friends joined"}</span>
           </p>
         </div>
@@ -81,7 +76,7 @@ export function InviteHub() {
         </ol>
       </section>
 
-      <InviteLeaderboard embedded />
+      <InviteLeaderboard />
     </div>
   );
 }

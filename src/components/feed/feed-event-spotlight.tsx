@@ -160,7 +160,7 @@ function FeedEventCard({ event }: { event: EventItem }) {
             <Icon className="size-3" aria-hidden />
             {event.eventType.toLowerCase().replace(/_/g, " ")}
           </span>
-          <span className="rounded-full bg-bg px-2 py-0.5 text-xs font-semibold text-muted-foreground">
+          <span className="rounded-full bg-bg px-2 py-0.5 text-xs font-semibold text-fg-muted">
             {event.mode === "ONLINE" ? "Online" : event.mode === "HYBRID" ? "Hybrid" : "On campus"}
           </span>
         </div>
@@ -169,16 +169,16 @@ function FeedEventCard({ event }: { event: EventItem }) {
           <p className="line-clamp-2 text-sm font-semibold leading-snug text-fg transition-ui group-hover:text-brand-text">
             {event.title}
           </p>
-          <p className="mt-1 truncate text-xs font-medium text-muted-foreground">{event.clubName}</p>
+          <p className="mt-1 truncate text-xs font-medium text-fg-muted">{event.clubName}</p>
         </Link>
       </div>
 
       {/* Card Details & Action Footer */}
       <div className="flex flex-1 flex-col justify-between p-3.5 pt-2.5">
-        <div className="space-y-1.5 text-xs text-muted-foreground">
+        <div className="space-y-1.5 text-xs text-fg-muted">
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1 font-medium">
-              <CalendarDays className="size-3.5 text-muted-foreground/80" aria-hidden />
+              <CalendarDays className="size-3.5 text-fg-muted" aria-hidden />
               {formatDate(event.startDate, viewer)}
             </span>
             {event.prizesDescription ? (
@@ -187,7 +187,7 @@ function FeedEventCard({ event }: { event: EventItem }) {
                 <span className="truncate">{event.prizesDescription}</span>
               </span>
             ) : (
-              <span className="font-semibold text-foreground">{event.entryFee || "Free"}</span>
+              <span className="font-semibold text-fg">{event.entryFee || "Free"}</span>
             )}
           </div>
         </div>

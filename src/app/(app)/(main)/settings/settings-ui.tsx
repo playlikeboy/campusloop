@@ -41,10 +41,10 @@ export function SettingsSection({
 }) {
   return (
     <section aria-labelledby={id} className="space-y-2">
-      <h2 id={id} className="px-1 text-lg text-fg">
+      <h2 id={id} className="px-4 text-lg text-fg sm:px-1">
         {title}
       </h2>
-      <div className="divide-y divide-border board-sheet">{children}</div>
+      <div className="divide-y divide-border overflow-clip board-sheet">{children}</div>
     </section>
   );
 }

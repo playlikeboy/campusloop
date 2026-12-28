@@ -6,6 +6,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 import { ManageHeader } from "@/components/events/manage-header";
+import { BOARD_COLUMN, BOARD_INSET } from "@/components/shells/board-page";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge, type BadgeVariant } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetcher } from "@/lib/api";
-import { formatTimeAgo, initialOf } from "@/lib/utils";
+import { cn, formatTimeAgo, initialOf } from "@/lib/utils";
 import { type AttendeeRegistration, downloadAttendeesCsv } from "./attendees-csv";
 
 interface AttendeesClientProps {
@@ -87,7 +88,7 @@ export function AttendeesClient({ eventId, initialSlug, eventTitle }: AttendeesC
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-5 py-6">
+    <div className={cn(BOARD_COLUMN, "max-w-3xl space-y-3 pb-28")}>
       <ManageHeader
         slug={slug}
         title="Attendees"
@@ -108,11 +109,12 @@ export function AttendeesClient({ eventId, initialSlug, eventTitle }: AttendeesC
         }
       />
 
-      <p className="text-sm text-fg">
+      <p className={cn(BOARD_INSET, "text-sm text-fg")}>
         <span className="font-semibold tabular-nums">{registrations.length}</span> signed up ·{" "}
         <span className="font-semibold tabular-nums">{checkedIn}</span> checked in
       </p>
 
+      <div className={BOARD_INSET}>
       <div className="relative">
         <Search
           aria-hidden="true"
@@ -127,8 +129,9 @@ export function AttendeesClient({ eventId, initialSlug, eventTitle }: AttendeesC
           className="pl-10"
         />
       </div>
+      </div>
 
-      <div className="overflow-x-auto no-scrollbar">
+      <div className={cn(BOARD_INSET, "no-scrollbar overflow-x-auto")}>
         <SegmentedControl<Filter>
           aria-label="Filter by status"
           value={filter}

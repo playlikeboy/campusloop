@@ -61,7 +61,7 @@ export function ArchiveTab({ currentUserId }: { currentUserId: string }) {
 
   if (isLoading) {
     return (
-      <div className="space-y-3 p-4" aria-busy="true">
+      <div className="board-stack" aria-busy="true">
         <Skeleton className="h-32 rounded-lg" />
         <Skeleton className="h-32 rounded-lg" />
       </div>
@@ -90,11 +90,11 @@ export function ArchiveTab({ currentUserId }: { currentUserId: string }) {
   }
 
   return (
-    <div className="space-y-4 p-4">
-      <p className="text-sm text-fg-muted">Only you can see these posts.</p>
+    <div className="board-stack">
+      <p className="px-4 text-sm text-fg-muted sm:px-1">Only you can see these posts.</p>
       {posts.map((post) => (
         <article key={post.id} className="space-y-1.5">
-          <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2 px-4 sm:px-0">
             <Button size="sm" variant="outline" onClick={() => restore(post.id)}>
               Make public
             </Button>

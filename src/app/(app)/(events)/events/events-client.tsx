@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, CalendarDays, History, Plus, Search, SlidersHorizontal, Ticket, X } from "lucide-react";
+import { CalendarDays, History, Plus, Search, SlidersHorizontal, Ticket, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
@@ -11,12 +11,14 @@ import {
   type EventFilters,
   EventFiltersSheet,
 } from "@/components/events/event-filters-sheet";
+import { BOARD_INSET, BoardPage } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
+import { CaptionTabMark, captionTabClass } from "@/components/ui/caption-tab";
 import { Chip } from "@/components/ui/chip";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { fetcher } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
 type ActiveTab = "ALL" | "CLOSING_SOON" | "REGISTERED";
 type EventsClientProps = {
@@ -122,42 +124,48 @@ export function EventsClient({
       : "Events";
 
   return (
-    <section className="mx-auto w-full max-w-3xl space-y-3 pt-3 pb-12 sm:space-y-4 sm:pt-6">
-      <header>
-        {isArchive && (
-          <Link
-            href="/events"
-            className="mb-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-brand-text hover:underline"
-          >
-            <ArrowLeft className="size-4" aria-hidden /> All events
-          </Link>
-        )}
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="min-w-0 truncate font-display text-2xl font-extrabold text-fg sm:text-3xl">{pageTitle}</h1>
-          <div className="flex shrink-0 items-center gap-2">
-            <Button asChild variant="circleIcon" size="icon" aria-label="My tickets" title="My tickets">
-              <Link href="/events/my-tickets">
-                <Ticket />
+    <BoardPage
+      title={pageTitle}
+      description={isArchive ? undefined : "Fests, hackathons and meetups. Tap one to register."}
+      back={isArchive ? { href: "/events", label: "All events" } : undefined}
+      className="max-w-3xl pb-12"
+      actions={
+        <>
+          <Button asChild variant="circleIcon" size="icon" aria-label="My tickets" title="My tickets">
+            <Link href="/events/my-tickets">
+              <Ticket />
+            </Link>
+          </Button>
+          {!isArchive && (
+            <Button asChild size="header">
+              <Link href="/events/new">
+                <Plus aria-hidden /> <span className="hidden sm:inline">Host an event</span>
+                <span className="sm:hidden">Host</span>
               </Link>
             </Button>
-            {!isArchive && (
-              <Button asChild>
-                <Link href="/events/new">
-                  <Plus aria-hidden /> <span className="hidden sm:inline">Host an event</span>
-                  <span className="sm:hidden">Host</span>
-                </Link>
-              </Button>
-            )}
-          </div>
-        </div>
-        {!isArchive && (
-          <p className="mt-1 hidden text-sm text-fg-muted sm:block">
-            Fests, hackathons and meetups. Tap one to register.
-          </p>
-        )}
-      </header>
+          )}
+        </>
+      }
+    >
+      {!isArchive && (
+        <fieldset className={cn(BOARD_INSET, "no-scrollbar flex min-w-0 gap-5 overflow-x-auto")}>
+          <legend className="sr-only">Show</legend>
+          {TABS.map((tab) => (
+            <button
+              key={tab.value}
+              type="button"
+              aria-pressed={activeTab === tab.value}
+              onClick={() => setActiveTab(tab.value)}
+              className={captionTabClass(activeTab === tab.value)}
+            >
+              {tab.label}
+              {activeTab === tab.value && <CaptionTabMark />}
+            </button>
+          ))}
+        </fieldset>
+      )}
 
-      <div className="flex items-center gap-2">
+      <div className={cn(BOARD_INSET, "flex items-center gap-2 pt-3")}>
         <div className="relative min-w-0 flex-1">
           <Search
             className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-fg-subtle"
@@ -170,7 +178,7 @@ export function EventsClient({
             placeholder="Search events or clubs"
             aria-label="Search events"
             autoComplete="off"
-            className="rounded-full pr-12 pl-10"
+            className="pr-12 pl-10"
           />
           {search && (
             <Button
@@ -201,7 +209,7 @@ export function EventsClient({
         </Button>
       </div>
 
-      <fieldset className="no-scrollbar -mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <fieldset className={cn(BOARD_INSET, "no-scrollbar flex min-w-0 gap-2 overflow-x-auto py-3")}>
         <legend className="sr-only">Category</legend>
         {CATEGORIES.map((category) => (
           <Chip
@@ -214,16 +222,6 @@ export function EventsClient({
           </Chip>
         ))}
       </fieldset>
-
-      {!isArchive && (
-        <SegmentedControl
-          options={TABS}
-          value={activeTab}
-          onChange={setActiveTab}
-          fullWidth
-          aria-label="Show"
-        />
-      )}
 
       <EventFiltersSheet
         open={filtersOpen}
@@ -247,13 +245,13 @@ export function EventsClient({
           }
         />
       ) : isLoading && rawEvents.length === 0 ? (
-        <div className="grid gap-3 sm:grid-cols-2" role="status" aria-label="Loading events">
+        <div className="grid gap-2 sm:grid-cols-2 sm:gap-3" role="status" aria-label="Loading events">
           <EventCardSkeleton />
           <EventCardSkeleton />
           <EventCardSkeleton />
         </div>
       ) : visibleEvents.length > 0 ? (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-2 sm:grid-cols-2 sm:gap-3">
           {visibleEvents.map((event) => (
             <EventCard key={event.id} event={event} variant="row" />
           ))}
@@ -298,6 +296,6 @@ export function EventsClient({
           </Button>
         </div>
       )}
-    </section>
+    </BoardPage>
   );
 }

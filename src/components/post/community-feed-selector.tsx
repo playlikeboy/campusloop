@@ -231,18 +231,18 @@ export function CommunityFeedSelector({
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
           disabled && "opacity-50 cursor-not-allowed",
           isMainFeed
-            ? "border border-border bg-muted/50 text-foreground hover:bg-muted hover:border-border"
+            ? "border border-border bg-surface-muted text-fg hover:bg-surface-muted hover:border-border"
             : "border border-primary/30 bg-primary/10 text-primary hover:bg-primary/15"
         )}
       >
         {isMainFeed ? (
           <>
-            <Globe className="size-3.5 text-muted-foreground group-hover:text-foreground transition-colors" />
+            <Globe className="size-3.5 text-fg-muted group-hover:text-fg transition-colors" />
             <span className="font-semibold">Main feed</span>
-            <span className="text-xs font-medium text-muted-foreground hidden sm:inline">(Public)</span>
+            <span className="text-xs font-medium text-fg-muted hidden sm:inline">(Public)</span>
             <ChevronDown
               className={cn(
-                "size-3 text-muted-foreground transition-transform duration-200",
+                "size-3 text-fg-muted transition-transform duration-200",
                 isOpen && "rotate-180"
               )}
             />
@@ -275,17 +275,17 @@ export function CommunityFeedSelector({
         <div
           role="listbox"
           className={cn(
-            "absolute left-0 top-full mt-2 z-50 w-72 sm:w-80 rounded-2xl overflow-hidden",
-            "border border-border bg-card",
+            "absolute left-0 top-full mt-2 z-50 w-72 sm:w-80 rounded-lg overflow-hidden",
+            "border border-border bg-surface",
             "shadow-lg shadow-black/10 dark:shadow-black/40",
             "animate-in fade-in-0 zoom-in-95 duration-150"
           )}
         >
           {/* Popover Header & Search Bar */}
-          <div className="p-2.5 pb-2 border-b border-border bg-muted/20">
+          <div className="p-2.5 pb-2 border-b border-border bg-surface-muted">
             <div className="flex items-center justify-between px-1 mb-2">
-              <span className="text-xs font-bold text-muted-foreground">Destination Feed</span>
-              <span className="text-xs font-medium text-muted-foreground">
+              <span className="text-xs font-bold text-fg-muted">Destination Feed</span>
+              <span className="text-xs font-medium text-fg-muted">
                 {isSearchingAsync ? (
                   <span className="inline-flex items-center gap-1">
                     <Loader2 className="size-2.5 animate-spin" /> Searching...
@@ -298,7 +298,7 @@ export function CommunityFeedSelector({
 
             {/* Instant Search Bar */}
             <div className="relative flex items-center">
-              <Search className="pointer-events-none absolute left-3 size-3.5 text-muted-foreground" />
+              <Search className="pointer-events-none absolute left-3 size-3.5 text-fg-muted" />
               <input
                 ref={searchInputRef}
                 id={searchInputId}
@@ -309,8 +309,8 @@ export function CommunityFeedSelector({
                 placeholder="Search communities"
                 className={cn(
                   "w-full h-8.5 rounded-xl pl-8.5 pr-8 text-xs font-medium",
-                  "bg-bg border border-border text-foreground",
-                  "placeholder:text-muted-foreground/70",
+                  "bg-bg border border-border text-fg",
+                  "placeholder:text-fg-muted",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-primary/40",
                   "transition-ui"
                 )}
@@ -322,7 +322,7 @@ export function CommunityFeedSelector({
                     setSearchQuery("");
                     searchInputRef.current?.focus();
                   }}
-                  className="absolute right-2.5 rounded-full p-0.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                  className="absolute right-2.5 rounded-full p-0.5 text-fg-muted hover:text-fg transition-colors cursor-pointer"
                   title="Clear search"
                   aria-label="Clear search"
                 >
@@ -350,14 +350,14 @@ export function CommunityFeedSelector({
                 isMainFeed
                   ? "bg-primary/10 text-primary"
                   : activeIndex === 0
-                    ? "bg-muted text-foreground"
-                    : "hover:bg-muted/60 text-foreground"
+                    ? "bg-surface-muted text-fg"
+                    : "hover:bg-surface-muted text-fg"
               )}
             >
               <div
                 className={cn(
                   "size-8 rounded-xl flex items-center justify-center shrink-0 transition-colors",
-                  isMainFeed ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+                  isMainFeed ? "bg-primary text-primary-foreground" : "bg-surface-muted text-fg-muted"
                 )}
               >
                 <Globe className="size-4" />
@@ -370,7 +370,7 @@ export function CommunityFeedSelector({
                     Global
                   </Badge>
                 </div>
-                <p className="text-xs text-muted-foreground truncate">
+                <p className="text-xs text-fg-muted truncate">
                   Share across all campus students & timelines
                 </p>
               </div>
@@ -379,7 +379,7 @@ export function CommunityFeedSelector({
             </button>
 
             {/* Separator / Communities Heading */}
-            <div className="flex items-center gap-2 px-2.5 pt-2 pb-1 text-xs font-bold text-muted-foreground">
+            <div className="flex items-center gap-2 px-2.5 pt-2 pb-1 text-xs font-bold text-fg-muted">
               <span>Communities</span>
               <div className="h-px flex-1 bg-border/40" />
             </div>
@@ -406,24 +406,24 @@ export function CommunityFeedSelector({
                       isSelected
                         ? "bg-primary/10 text-primary"
                         : isFocused
-                          ? "bg-muted text-foreground"
-                          : "hover:bg-muted/60 text-foreground"
+                          ? "bg-surface-muted text-fg"
+                          : "hover:bg-surface-muted text-fg"
                     )}
                   >
                     <Avatar className="size-8 rounded-xl border border-border shrink-0">
                       {comm.avatarUrl && <AvatarImage src={comm.avatarUrl} alt={comm.name} />}
-                      <AvatarFallback className="rounded-xl text-xs font-bold bg-muted text-muted-foreground">
+                      <AvatarFallback className="rounded-xl text-xs font-bold bg-surface-muted text-fg-muted">
                         {comm.name ? comm.name.slice(0, 2).toUpperCase() : "C"}
                       </AvatarFallback>
                     </Avatar>
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-bold text-foreground truncate">{comm.name}</span>
-                        {comm.isPrivate && <Lock className="size-2.5 text-muted-foreground shrink-0" />}
+                        <span className="text-xs font-bold text-fg truncate">{comm.name}</span>
+                        {comm.isPrivate && <Lock className="size-2.5 text-fg-muted shrink-0" />}
                       </div>
 
-                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <div className="flex items-center gap-1.5 text-xs text-fg-muted">
                         <span className="font-mono font-semibold text-primary/80">c/{slug}</span>
                         <span>•</span>
                         <span>
@@ -445,13 +445,13 @@ export function CommunityFeedSelector({
               })
             ) : (
               <div className="py-6 px-3 text-center">
-                <div className="size-10 rounded-2xl bg-muted/60 text-muted-foreground flex items-center justify-center mx-auto mb-2">
+                <div className="size-10 rounded-lg bg-surface-muted text-fg-muted flex items-center justify-center mx-auto mb-2">
                   <Hash className="size-5" />
                 </div>
-                <p className="text-xs font-bold text-foreground">
+                <p className="text-xs font-bold text-fg">
                   No community found for &ldquo;{searchQuery}&rdquo;
                 </p>
-                <p className="text-xs text-muted-foreground mt-0.5 mb-3">
+                <p className="text-xs text-fg-muted mt-0.5 mb-3">
                   You can post to the Main Feed or search another sub-hub keyword.
                 </p>
                 <button
@@ -467,7 +467,7 @@ export function CommunityFeedSelector({
           </div>
 
           {/* Popover Footer Info */}
-          <div className="px-3 py-2 border-t border-border bg-muted/15 flex items-center justify-between text-xs text-muted-foreground">
+          <div className="px-3 py-2 border-t border-border bg-surface-muted flex items-center justify-between text-xs text-fg-muted">
             <span className="flex items-center gap-1">
               <Info className="size-3.5" aria-hidden />
               <span>Posts in a community show up in that community</span>

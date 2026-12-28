@@ -5,12 +5,14 @@ import { useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 import { ManageHeader } from "@/components/events/manage-header";
+import { BOARD_COLUMN, BOARD_INSET } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { fetcher } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
 interface BroadcastClientProps {
   eventId: string;
@@ -91,10 +93,10 @@ export function BroadcastClient({ eventId, initialSlug, eventTitle }: BroadcastC
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-6 py-6">
+    <div className={cn(BOARD_COLUMN, "max-w-2xl space-y-3 pb-28")}>
       <ManageHeader slug={slug} title="Send an update" eventTitle={eventTitle} />
 
-      <fieldset className="min-w-0">
+      <fieldset className={cn(BOARD_INSET, "min-w-0")}>
         <legend className="text-sm font-semibold text-fg">Start from</legend>
         <div className="mt-2 flex gap-2 overflow-x-auto no-scrollbar pb-1">
           {TEMPLATES.map((t) => (
@@ -139,7 +141,7 @@ export function BroadcastClient({ eventId, initialSlug, eventTitle }: BroadcastC
 
       {sent.length > 0 && (
         <section aria-labelledby="sent-title" className="space-y-3">
-          <h2 id="sent-title" className="text-lg font-bold text-fg">
+          <h2 id="sent-title" className={cn(BOARD_INSET, "text-xl font-bold text-fg")}>
             Sent
           </h2>
           <ul className="divide-y divide-border board-sheet">

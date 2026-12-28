@@ -74,12 +74,12 @@ export function EntityResult({ result }: { result: SearchResult }) {
     <Link
       href={result.href}
       className={cn(
-        "group flex items-start gap-3.5 p-3 rounded-xl border border-border bg-muted/15 hover:bg-muted/40 hover:border-border transition-ui",
+        "group flex items-start gap-3.5 p-3 rounded-xl border border-border bg-surface-muted hover:bg-surface-muted hover:border-border transition-ui",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       )}
     >
       {/* Visual Avatar or Icon Thumbnail */}
-      <Avatar className="size-10 rounded-xl shrink-0 border border-border bg-muted/40">
+      <Avatar className="size-10 rounded-xl shrink-0 border border-border bg-surface-muted">
         {result.imageUrl && <AvatarImage src={result.imageUrl} alt={result.title} />}
         <AvatarFallback className="rounded-xl text-xs font-semibold bg-primary/10 text-primary">
           <EntityTypeIcon type={result.type} className="size-4" />
@@ -88,25 +88,25 @@ export function EntityResult({ result }: { result: SearchResult }) {
 
       {/* Main Content */}
       <div className="space-y-1 min-w-0 flex-1">
-        <h3 className="text-sm font-semibold leading-snug text-foreground group-hover:text-primary transition-colors line-clamp-2 break-words">
+        <h3 className="text-sm font-semibold leading-snug text-fg group-hover:text-primary transition-colors line-clamp-2 break-words">
           {result.title}
         </h3>
 
-        <p className="text-xs text-muted-foreground truncate">
+        <p className="text-xs text-fg-muted truncate">
           <span className="font-semibold">{typeLabel}</span>
           {result.metadata?.nirfRank ? ` · ${result.metadata.nirfRank}` : ""}
           {result.subtitle ? ` · ${result.subtitle}` : ""}
         </p>
 
         {result.description && (
-          <p className="text-xs text-muted-foreground/80 line-clamp-2 leading-relaxed">
+          <p className="text-xs text-fg-muted line-clamp-2 leading-relaxed">
             {result.description}
           </p>
         )}
 
         {/* Dynamic Metadata Badges */}
         {result.metadata && Object.keys(result.metadata).length > 0 && (
-          <div className="flex items-center gap-2 pt-0.5 text-xs text-muted-foreground/70">
+          <div className="flex items-center gap-2 pt-0.5 text-xs text-fg-muted">
             {result.metadata.course && <span>{result.metadata.course}</span>}
             {result.metadata.venue && <span>{result.metadata.venue}</span>}
             {result.metadata.downloads && <span>{result.metadata.downloads} downloads</span>}

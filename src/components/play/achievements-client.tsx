@@ -110,7 +110,7 @@ export function AchievementsClient() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-8 pb-10">
+    <div className="board-bleed-out mx-auto w-full max-w-2xl space-y-6 pb-10">
       <PlayHeader
         title="Your badges"
         description={
@@ -132,7 +132,7 @@ export function AchievementsClient() {
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-fg-muted">No badges yet. The daily quiz is the quickest first one.</p>
+              <p className="board-sheet p-4 text-sm text-fg-muted">No badges yet. The daily quiz is the quickest first one.</p>
             )}
           </PlaySection>
           {locked.length > 0 && (

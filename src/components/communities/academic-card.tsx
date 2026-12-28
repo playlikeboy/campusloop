@@ -345,7 +345,7 @@ export function AcademicCard({ item, currentUserId, isHighlighted }: AcademicCar
       onKeyDown={handleKeyDown}
       className={cn(
         "group relative p-4 sm:p-5 transition-colors duration-150 cursor-pointer",
-        "border-b border-border/25 hover:bg-muted/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+        "border-b border-border hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
         isHighlighted && "bg-primary/5 ring-1 ring-primary/30"
       )}
     >
@@ -359,7 +359,7 @@ export function AcademicCard({ item, currentUserId, isHighlighted }: AcademicCar
               className="shrink-0"
               title={`View @${item.uploader.username}'s profile`}
             >
-              <Avatar className="size-6.5 sm:size-7 rounded-full border border-border/40 hover:opacity-90 transition-opacity">
+              <Avatar className="size-6.5 sm:size-7 rounded-full border border-border hover:opacity-90 transition-opacity">
                 <AvatarImage src={avatar} alt={item.uploader.displayName} />
                 <AvatarFallback className="text-xs font-semibold">
                   {item.uploader.displayName?.[0] || "U"}
@@ -371,16 +371,16 @@ export function AcademicCard({ item, currentUserId, isHighlighted }: AcademicCar
               <Link
                 href={`/@${item.uploader.username}?tab=academics`}
                 onClick={(e) => e.stopPropagation()}
-                className="font-bold text-foreground hover:text-primary transition-colors truncate max-w-[130px] sm:max-w-[200px]"
+                className="font-bold text-fg hover:text-primary transition-colors truncate max-w-[130px] sm:max-w-[200px]"
               >
                 {item.uploader.displayName}
               </Link>
-              <span className="text-muted-foreground/40 shrink-0">·</span>
-              <span className="text-muted-foreground truncate max-w-[130px] sm:max-w-[220px]">
+              <span className="text-fg-subtle shrink-0">·</span>
+              <span className="text-fg-muted truncate max-w-[130px] sm:max-w-[220px]">
                 {getCollegeShortName(item.institution) || "Campus"}
               </span>
-              <span className="text-muted-foreground/40 shrink-0">·</span>
-              <span className="text-muted-foreground/70 shrink-0 text-xs tabular-nums">
+              <span className="text-fg-subtle shrink-0">·</span>
+              <span className="text-fg-muted shrink-0 text-xs tabular-nums">
                 {formatTimeAgo(item.createdAt)}
               </span>
             </div>
@@ -402,21 +402,21 @@ export function AcademicCard({ item, currentUserId, isHighlighted }: AcademicCar
         <div className="space-y-0.5">
           <div className="flex items-center gap-2 flex-wrap text-xs">
             <span className="font-semibold text-fg">{item.subjectCode}</span>
-            <span className="text-muted-foreground/40">·</span>
-            <span className="font-semibold text-foreground/90 truncate max-w-[280px] sm:max-w-[420px]">
+            <span className="text-fg-subtle">·</span>
+            <span className="font-semibold text-fg truncate max-w-[280px] sm:max-w-[420px]">
               {stripEmptyParens(item.subjectName)}
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 flex-wrap text-xs sm:text-xs text-muted-foreground">
+          <div className="flex items-center gap-1.5 flex-wrap text-xs sm:text-xs text-fg-muted">
             <span>Sem {item.semester}</span>
-            <span className="text-muted-foreground/40">·</span>
+            <span className="text-fg-subtle">·</span>
             <span>{item.branch}</span>
-            <span className="text-muted-foreground/40">·</span>
-            <span className="font-medium text-foreground/80">{formattedType}</span>
+            <span className="text-fg-subtle">·</span>
+            <span className="font-medium text-fg">{formattedType}</span>
             {item.moduleOrChapter && (
               <>
-                <span className="text-muted-foreground/40">·</span>
+                <span className="text-fg-subtle">·</span>
                 <span className="max-w-[140px] truncate font-medium">{item.moduleOrChapter}</span>
               </>
             )}
@@ -439,7 +439,7 @@ export function AcademicCard({ item, currentUserId, isHighlighted }: AcademicCar
               }}
               aria-expanded={showDescription}
               aria-controls={`academic-description-${item.id}`}
-              className="inline-flex min-h-11 items-center gap-1 rounded-md pr-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+              className="inline-flex min-h-11 items-center gap-1 rounded-md pr-1 text-xs font-semibold text-fg-muted transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
             >
               {showDescription ? "Hide details" : "Details"}
               <ChevronDown
@@ -474,19 +474,19 @@ export function AcademicCard({ item, currentUserId, isHighlighted }: AcademicCar
           )}
           {reliability !== null && (
             <>
-              {item.isVerified && <span className="text-muted-foreground/40">·</span>}
-              <span className="inline-flex items-center gap-1 font-medium text-muted-foreground">
+              {item.isVerified && <span className="text-fg-subtle">·</span>}
+              <span className="inline-flex items-center gap-1 font-medium text-fg-muted">
                 <span>{reliability}% found helpful</span>
               </span>
             </>
           )}
           {reliability === null && !item.isVerified && (
-            <span className="font-medium text-muted-foreground">No reviews yet</span>
+            <span className="font-medium text-fg-muted">No reviews yet</span>
           )}
         </div>
 
         {/* Footer: votes, comments, save and open */}
-        <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/15 text-xs text-muted-foreground w-full">
+        <div className="flex items-center justify-between gap-2 pt-2 border-t border-border text-xs text-fg-muted w-full">
           {/* Left: Voting & Comments */}
           <div className="flex items-center gap-1 shrink-0">
             <div className="inline-flex items-center rounded-full bg-surface-muted">
@@ -558,7 +558,7 @@ export function AcademicCard({ item, currentUserId, isHighlighted }: AcademicCar
       {showComments && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="mt-3 border-t border-border/20 pt-3 space-y-3 animate-in fade-in duration-150"
+          className="mt-3 border-t border-border pt-3 space-y-3 animate-in fade-in duration-150"
         >
           {/* Comment Composer */}
           <form onSubmit={handleSubmitComment} className="flex flex-col gap-2">
@@ -602,24 +602,24 @@ export function AcademicCard({ item, currentUserId, isHighlighted }: AcademicCar
           </form>
 
           {/* Comments List */}
-          <div className="space-y-2 max-h-56 overflow-y-auto pr-1 no-scrollbar divide-y divide-border/15">
+          <div className="space-y-2 max-h-56 overflow-y-auto pr-1 no-scrollbar divide-y divide-border">
             {commentsList.length === 0 ? (
-              <p className="text-xs text-muted-foreground italic py-1 text-center">
+              <p className="text-xs text-fg-muted italic py-1 text-center">
                 No peer reviews yet. Be the first to verify!
               </p>
             ) : (
               commentsList.map((c: any) => (
                 <div key={c.id} className="pt-2 first:pt-0 space-y-1">
                   <div className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-1.5 font-bold text-foreground">
+                    <div className="flex items-center gap-1.5 font-bold text-fg">
                       <span>{c.author?.displayName || "Student"}</span>
                       {c.author?.username && (
-                        <span className="text-xs text-muted-foreground font-normal">
+                        <span className="text-xs text-fg-muted font-normal">
                           @{c.author.username}
                         </span>
                       )}
-                      <span className="text-muted-foreground/50">·</span>
-                      <span className="text-xs text-muted-foreground/75 font-normal">
+                      <span className="text-fg-subtle">·</span>
+                      <span className="text-xs text-fg-muted font-normal">
                         {formatTimeAgo(c.createdAt)}
                       </span>
                     </div>
@@ -632,7 +632,7 @@ export function AcademicCard({ item, currentUserId, isHighlighted }: AcademicCar
                       {c.isHelpful ? "Accurate" : "Errata"}
                     </span>
                   </div>
-                  <p className="text-xs text-foreground/90 font-normal leading-relaxed">{c.body}</p>
+                  <p className="text-xs text-fg font-normal leading-relaxed">{c.body}</p>
                 </div>
               ))
             )}

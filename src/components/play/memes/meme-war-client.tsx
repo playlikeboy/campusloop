@@ -24,7 +24,7 @@ export function MemeWarClient() {
   const canPost = data && data.myMemeStatus !== "ACTIVE" && data.myMemeStatus !== "HIDDEN";
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-8 pb-10">
+    <div className="board-bleed-out mx-auto w-full max-w-2xl space-y-6 pb-10">
       <PlayHeader title="Meme War" description="One theme a week. Post your best meme, and your college votes for the winner." />
 
       {isLoading ? (
@@ -97,7 +97,7 @@ export function MemeWarClient() {
         ) : data.memes.length === 0 ? (
           <EmptyState bordered icon={Laugh} title="No memes yet this week" description="Be the first. Early memes get seen the most." />
         ) : (
-          <div className="space-y-4">
+          <div className="board-stack">
             {data.memes.map((m) => (
               <MemeCard key={m.id} meme={m} onChange={() => void mutate()} />
             ))}

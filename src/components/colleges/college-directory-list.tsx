@@ -100,7 +100,7 @@ export function CollegePager({
   };
   return (
     // Real ?page= links so crawlers can walk the list; JS keeps it in place.
-    <nav aria-label="Pages" className="flex items-center justify-between gap-3 pt-5">
+    <nav aria-label="Pages" className="flex items-center justify-between gap-3 px-4 pt-3 sm:px-1">
       <Button asChild variant="outline" size="sm">
         <Link
           href={hrefFor(Math.max(1, page - 1))}

@@ -26,7 +26,7 @@ export function BranchWarsClient() {
   const mine = normalizeBranch(data?.myBranch);
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-8 pb-10">
+    <div className="board-bleed-out mx-auto w-full max-w-2xl space-y-6 pb-10">
       <PlayHeader title="Branch Wars" description="Every point you score in Play counts for your branch. Top branch at your college wins the week." />
 
       <PlaySection
@@ -86,13 +86,13 @@ export function BranchWarsClient() {
       {data && (
         <PlaySection title="You" id="branch-you">
           {data.myBranch ? (
-            <p className="text-base text-fg">
+            <p className="board-sheet p-4 text-base text-fg">
               {data.myBranch}
               {data.myBranchRank ? ` is #${data.myBranchRank}` : " has no points yet"}. You added{" "}
               <span className="font-bold tabular-nums">{data.myPoints}</span> points.
             </p>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-3 board-sheet p-4">
               <p className="text-base text-fg">Add your branch to your profile so your points count.</p>
               <Button asChild variant="secondary">
                 <Link href="/profile/edit">Edit profile</Link>

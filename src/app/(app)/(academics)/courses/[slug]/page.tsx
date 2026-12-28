@@ -119,34 +119,34 @@ export default async function CourseLandingPage({ params }: Props) {
       <div className="pb-20">
         <nav
           aria-label="Course navigation"
-          className="mb-2 flex min-w-0 items-center gap-1 text-xs font-semibold text-muted-foreground sm:mb-6"
+          className="mb-2 flex min-w-0 items-center gap-1 text-xs font-semibold text-fg-muted sm:mb-6"
         >
           <Link
             href="/courses"
-            className="-ml-2 inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-2 text-xs font-bold text-foreground transition-ui hover:bg-muted hover:text-primary cursor-pointer sm:ml-0 sm:h-auto sm:bg-muted/70 sm:px-3.5 sm:py-1.5"
+            className="-ml-2 inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-2 text-xs font-bold text-fg transition-ui hover:bg-surface-muted hover:text-primary cursor-pointer sm:ml-0 sm:h-auto sm:bg-surface-muted sm:px-3.5 sm:py-1.5"
           >
             <ArrowLeft className="size-3.5" aria-hidden />
             <span>Courses</span>
           </Link>
-          <span className="text-muted-foreground/40">/</span>
+          <span className="text-fg-subtle">/</span>
           <Link
             href={`/courses/category/${categorySlug(c.category)}`}
-            className="inline-flex h-11 min-w-0 items-center truncate rounded-full px-2 text-xs hover:bg-muted/50 hover:text-foreground transition-colors sm:h-auto sm:py-1"
+            className="inline-flex h-11 min-w-0 items-center truncate rounded-full px-2 text-xs hover:bg-surface-muted hover:text-fg transition-colors sm:h-auto sm:py-1"
           >
             {c.category}
           </Link>
-          <span className="hidden text-muted-foreground/40 sm:inline">/</span>
-          <span className="hidden max-w-md truncate font-medium text-foreground sm:inline">{c.title}</span>
+          <span className="hidden text-fg-subtle sm:inline">/</span>
+          <span className="hidden max-w-md truncate font-medium text-fg sm:inline">{c.title}</span>
         </nav>
         <div className="grid gap-6 lg:grid-cols-[1fr_340px] lg:gap-8">
           <div className="min-w-0">
             {/* Phones already show the category in the breadcrumb right above. */}
             <p className="text-sm font-semibold text-primary max-sm:hidden">{c.category}</p>
-            <h1 className="text-2xl sm:mt-1 font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl">
+            <h1 className="text-2xl sm:mt-1 font-extrabold leading-tight tracking-tight text-fg sm:text-4xl">
               {c.title}
             </h1>
-            {c.subtitle && <p className="mt-1.5 text-base text-muted-foreground sm:mt-2 sm:text-lg">{c.subtitle}</p>}
-            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+            {c.subtitle && <p className="mt-1.5 text-base text-fg-muted sm:mt-2 sm:text-lg">{c.subtitle}</p>}
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-fg-muted">
               {c.ratingCount > 0 && <RatingStars value={c.ratingAvg} count={c.ratingCount} />}
               <span>{c.enrollCount.toLocaleString("en-IN")} learners</span>
               <span className="inline-flex items-center gap-1">
@@ -158,7 +158,7 @@ export default async function CourseLandingPage({ params }: Props) {
                 {c.language}
               </span>
             </div>
-            <p className="mt-2 text-sm text-foreground">
+            <p className="mt-2 text-sm text-fg">
               Created by <span className="font-semibold">{d.creator?.displayName ?? c.instructorName}</span>
               {c.sourceUrl && c.source !== "COMMUNITY" && (
                 <>
@@ -190,10 +190,10 @@ export default async function CourseLandingPage({ params }: Props) {
 
             {c.outcomes.length > 0 && (
               <section className="mt-8 rounded-lg bg-surface-muted p-4 sm:mt-10 sm:p-5">
-                <h2 className="text-xl font-bold text-foreground">What you'll learn</h2>
+                <h2 className="text-xl font-bold text-fg">What you'll learn</h2>
                 <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                   {c.outcomes.map((o) => (
-                    <li key={o} className="flex gap-2 text-sm text-foreground">
+                    <li key={o} className="flex gap-2 text-sm text-fg">
                       <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
                       {o}
                     </li>
@@ -203,8 +203,8 @@ export default async function CourseLandingPage({ params }: Props) {
             )}
 
             <section className="mt-8 sm:mt-10">
-              <h2 className="text-xl font-bold text-foreground">Course content</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <h2 className="text-xl font-bold text-fg">Course content</h2>
+              <p className="mt-1 text-sm text-fg-muted">
                 {sections.length} section{sections.length === 1 ? "" : "s"} · {c.lecturesCount} lectures ·{" "}
                 {formatDuration(c.durationSec)} total
               </p>
@@ -220,8 +220,8 @@ export default async function CourseLandingPage({ params }: Props) {
 
             {c.requirements.length > 0 && (
               <section className="mt-8 sm:mt-10">
-                <h2 className="text-xl font-bold text-foreground">Requirements</h2>
-                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-foreground marker:text-muted-foreground">
+                <h2 className="text-xl font-bold text-fg">Requirements</h2>
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-fg marker:text-fg-muted">
                   {c.requirements.map((r) => (
                     <li key={r}>{r}</li>
                   ))}
@@ -231,7 +231,7 @@ export default async function CourseLandingPage({ params }: Props) {
 
             {c.description && (
               <section className="mt-8 sm:mt-10">
-                <h2 className="text-xl font-bold text-foreground">Description</h2>
+                <h2 className="text-xl font-bold text-fg">Description</h2>
                 <div className="mt-2">
                   <MarkdownContent content={c.description} />
                 </div>
@@ -239,13 +239,13 @@ export default async function CourseLandingPage({ params }: Props) {
             )}
 
             <section className="mt-8 sm:mt-10">
-              <h2 className="text-xl font-bold text-foreground">Instructor</h2>
-              <p className="mt-2 font-semibold text-foreground">{c.instructorName}</p>
+              <h2 className="text-xl font-bold text-fg">Instructor</h2>
+              <p className="mt-2 font-semibold text-fg">{c.instructorName}</p>
               {c.instructorBio && (
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{c.instructorBio}</p>
+                <p className="mt-1 text-sm leading-relaxed text-fg-muted">{c.instructorBio}</p>
               )}
               {attributionNote(c) && (
-                <p className="mt-3 flex gap-2 rounded-xl bg-muted/50 p-3 text-xs leading-relaxed text-muted-foreground">
+                <p className="mt-3 flex gap-2 rounded-xl bg-surface-muted p-3 text-xs leading-relaxed text-fg-muted">
                   <Scale className="mt-0.5 size-4 shrink-0" aria-hidden />
                   <span>
                     {attributionNote(c)}
@@ -253,7 +253,7 @@ export default async function CourseLandingPage({ params }: Props) {
                     {c.sourceUrl && (
                       <a
                         href={c.sourceUrl}
-                        className="font-semibold text-foreground underline"
+                        className="font-semibold text-fg underline"
                         target="_blank"
                         rel="noopener noreferrer"
                       >
@@ -267,7 +267,7 @@ export default async function CourseLandingPage({ params }: Props) {
             </section>
 
             <section className="mt-8 sm:mt-10">
-              <h2 className="text-xl font-bold text-foreground">Reviews</h2>
+              <h2 className="text-xl font-bold text-fg">Reviews</h2>
               <div className="mt-3">
                 <CourseReviews slug={c.slug} />
               </div>

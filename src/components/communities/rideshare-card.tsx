@@ -66,7 +66,7 @@ export function RideshareCard({ item, currentUserId }: RideshareCardProps) {
   }
 
   return (
-    <article className="group flex flex-col justify-between board-sheet p-5 transition-colors duration-200 hover:shadow-sticker space-y-4">
+    <article className="group flex flex-col justify-between board-sheet p-5 transition-ui hover:shadow-sticker space-y-4">
       {/* Route Timeline Block */}
       <div className="space-y-3">
         {/* Origin & Destination Route */}
@@ -74,14 +74,14 @@ export function RideshareCard({ item, currentUserId }: RideshareCardProps) {
           <div className="min-w-0 flex-1 space-y-2.5">
             <div className="flex items-center gap-2.5">
               <span className="flex size-3 items-center justify-center rounded-full bg-success ring-4 ring-success" />
-              <span className="text-sm font-bold text-foreground truncate">{item.origin}</span>
+              <span className="text-sm font-bold text-fg truncate">{item.origin}</span>
             </div>
 
             <div className="ml-1.5 h-4 border-l-2 border-dashed border-border" />
 
             <div className="flex items-center gap-2.5">
               <span className="flex size-3 items-center justify-center rounded-full bg-brand ring-4 ring-ring" />
-              <span className="text-sm font-bold text-foreground truncate">{item.destination}</span>
+              <span className="text-sm font-bold text-fg truncate">{item.destination}</span>
             </div>
           </div>
 
@@ -98,8 +98,8 @@ export function RideshareCard({ item, currentUserId }: RideshareCardProps) {
         </div>
 
         {/* Departure Time & Vehicle Row */}
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/30 p-2.5 text-xs text-muted-foreground border border-border/30">
-          <div className="flex items-center gap-1.5 font-semibold text-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-muted p-2.5 text-xs text-fg-muted border border-border">
+          <div className="flex items-center gap-1.5 font-semibold text-fg">
             <Clock className="size-3.5 text-warning" />
             <span>{item.departureTime}</span>
           </div>
@@ -112,20 +112,20 @@ export function RideshareCard({ item, currentUserId }: RideshareCardProps) {
 
         {/* Notes snippet */}
         {item.notes ? (
-          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{item.notes}</p>
+          <p className="text-xs text-fg-muted line-clamp-2 leading-relaxed">{item.notes}</p>
         ) : null}
       </div>
 
       {/* Metrics & Host Trust */}
-      <div className="border-t border-border/30 pt-3 space-y-3">
+      <div className="border-t border-border pt-3 space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <span className="text-lg font-bold text-foreground">{money(item.pricePerSeat, item.institution?.country)}</span>
-            <span className="text-xs text-muted-foreground"> / seat</span>
+            <span className="text-lg font-bold text-fg">{money(item.pricePerSeat, item.institution?.country)}</span>
+            <span className="text-xs text-fg-muted"> / seat</span>
           </div>
 
           <div className="flex items-center gap-1.5">
-            <Users className="size-3.5 text-muted-foreground" />
+            <Users className="size-3.5 text-fg-muted" />
             <span
               className={cn(
                 "rounded-md px-2 py-0.5 text-xs font-bold",
@@ -143,7 +143,7 @@ export function RideshareCard({ item, currentUserId }: RideshareCardProps) {
             href={`/@${item.creator.username}`}
             className="flex items-center gap-2 min-w-0 hover:opacity-80 transition-opacity"
           >
-            <Avatar className="size-6 rounded-full border border-border/50 shrink-0">
+            <Avatar className="size-6 rounded-full border border-border shrink-0">
               <AvatarImage src={avatar} />
               <AvatarFallback className="text-xs font-bold">
                 {item.creator.displayName[0] || "U"}
@@ -151,7 +151,7 @@ export function RideshareCard({ item, currentUserId }: RideshareCardProps) {
             </Avatar>
             <div className="min-w-0">
               <div className="flex items-center gap-1">
-                <span className="text-xs font-semibold text-foreground truncate">
+                <span className="text-xs font-semibold text-fg truncate">
                   {item.creator.displayName}
                 </span>
               </div>
@@ -172,7 +172,7 @@ export function RideshareCard({ item, currentUserId }: RideshareCardProps) {
             ) : null}
 
             {isHost ? (
-              <span className="text-xs font-semibold text-muted-foreground">Your ride</span>
+              <span className="text-xs font-semibold text-fg-muted">Your ride</span>
             ) : isFull ? (
               <Button type="button" variant="secondary" size="sm" disabled>
                 Full

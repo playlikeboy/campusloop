@@ -69,70 +69,45 @@ export function ConfessionsFeedSkeleton() {
 
 export function FeedLoadingMoreSkeleton() {
   return (
-    <div className="divide-y divide-border/30 select-none py-1 animate-in fade-in duration-200">
+    <div className="divide-y divide-border select-none py-1 animate-in fade-in duration-200">
       <SinglePostSkeleton />
       <SinglePostSkeleton />
     </div>
   );
 }
 
-// ──────── 6. Profile Skeleton (Twitter / X Header + Feed) ────────
+// ──────── 6. Profile Skeleton (cover, name and counts on one sheet, then posts) ────────
 
 export function ProfileSkeleton() {
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-2xl select-none">
-      {/* Sticky Header */}
-      <div className="sticky top-0 z-30 bg-background px-4 py-2.5 flex items-center gap-4">
-        <Skeleton className="size-8 rounded-full" />
-        <div className="space-y-1">
-          <Skeleton className="h-4 w-28 rounded-md" />
-          <Skeleton className="h-3 w-16 rounded-md" />
+    <div className="board-bleed mx-auto min-h-dvh max-w-3xl select-none max-sm:-mx-[var(--gutter)] sm:pt-4">
+      <div className="board-stack">
+        <div className="board-sheet overflow-hidden">
+          <Skeleton className="h-32 w-full rounded-none sm:h-48" />
+          <div className="space-y-3 px-4 pb-4 sm:px-6">
+            <div className="relative z-10 -mt-12 flex items-end justify-between sm:-mt-16">
+              <Skeleton className="size-24 rounded-full border-4 border-surface sm:size-32" />
+              <Skeleton className="h-11 w-28 rounded-full" />
+            </div>
+            <Skeleton className="h-8 w-48 rounded-md" />
+            <Skeleton className="h-4 w-3/4 rounded-full" />
+            <Skeleton className="h-4 w-1/2 rounded-full" />
+          </div>
+          <div className="flex divide-x divide-border border-t border-border">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="flex h-16 flex-1 items-center justify-center">
+                <Skeleton className="h-6 w-10 rounded-md" />
+              </div>
+            ))}
+          </div>
         </div>
+        <div className="flex h-12 items-center gap-5 px-4 sm:px-1">
+          {[1, 2, 3, 4].map((i) => (
+            <Skeleton key={i} className="h-5 w-16 rounded-md" />
+          ))}
+        </div>
+        <FeedSkeleton />
       </div>
-
-      {/* Banner & Avatar Bar */}
-      <div className="relative">
-        <Skeleton className="h-36 sm:h-44 w-full rounded-none" />
-        <div className="px-4 flex justify-between items-end -mt-12 relative z-10">
-          <Skeleton className="size-24 sm:size-28 rounded-full border-4 border-background" />
-          <Skeleton className="h-8 w-24 rounded-full" />
-        </div>
-      </div>
-
-      {/* Bio Info */}
-      <div className="px-4 pt-3 pb-4 space-y-3">
-        <div className="space-y-1">
-          <Skeleton className="h-5 w-36 rounded-full" />
-          <Skeleton className="h-3.5 w-24 rounded-full" />
-        </div>
-
-        <div className="space-y-1.5 pt-1">
-          <Skeleton className="h-3.5 w-3/4 rounded-md" />
-          <Skeleton className="h-3.5 w-1/2 rounded-md" />
-        </div>
-
-        <div className="flex items-center gap-4 pt-1">
-          <Skeleton className="h-3 w-28 rounded-full" />
-          <Skeleton className="h-3 w-24 rounded-full" />
-        </div>
-
-        <div className="flex items-center gap-4 pt-1">
-          <Skeleton className="h-3.5 w-20 rounded-full" />
-          <Skeleton className="h-3.5 w-20 rounded-full" />
-          <Skeleton className="h-3.5 w-20 rounded-full" />
-        </div>
-      </div>
-
-      {/* Tabs */}
-      <div className="grid grid-cols-4 text-center py-3 px-2">
-        <Skeleton className="h-4 w-12 mx-auto rounded-full" />
-        <Skeleton className="h-4 w-12 mx-auto rounded-full" />
-        <Skeleton className="h-4 w-16 mx-auto rounded-full" />
-        <Skeleton className="h-4 w-14 mx-auto rounded-full" />
-      </div>
-
-      {/* Posts Stream */}
-      <FeedSkeleton />
     </div>
   );
 }
@@ -171,11 +146,11 @@ export function NotificationsSkeleton() {
 
 export function CommunitySkeleton() {
   return (
-    <div className="divide-y divide-border/25 p-4 select-none">
+    <div className="divide-y divide-border board-sheet px-4 select-none">
       {[1, 2, 3, 4, 5, 6].map((i) => (
         <div key={i} className="flex items-center justify-between gap-3 py-3">
           <div className="flex items-center gap-3 min-w-0 flex-1">
-            <Skeleton className="size-11 rounded-full shrink-0" />
+            <Skeleton className="size-11 rounded-sm shrink-0" />
             <div className="space-y-1.5 flex-1 min-w-0">
               <Skeleton className="h-4 w-36 rounded-full" />
               <Skeleton className="h-3 w-24 rounded-full" />
@@ -193,25 +168,19 @@ export function CommunitySkeleton() {
 
 export function CollegesSkeleton() {
   return (
-    <div className="max-w-4xl mx-auto w-full p-4 space-y-4 select-none">
-      <div className="flex items-center justify-between">
-        <Skeleton className="h-7 w-44 rounded-xl" />
-        <Skeleton className="h-7 w-28 rounded-full" />
+    <div className="board-bleed mx-auto w-full max-w-3xl space-y-3 pt-3 select-none max-sm:-mx-[var(--gutter)] max-sm:w-auto">
+      <div className="space-y-3 px-4 sm:px-1">
+        <Skeleton className="h-8 w-44 rounded-sm" />
+        <Skeleton className="h-4 w-64 rounded-sm" />
+        <Skeleton className="h-11 w-full rounded-md" />
       </div>
-      <Skeleton className="h-10 w-full rounded-full" />
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 pt-2">
+      <div className="divide-y divide-border board-sheet px-4">
         {[1, 2, 3, 4, 5, 6].map((i) => (
-          <div key={i} className="rounded-2xl border border-border/30 bg-muted/10 p-4 space-y-3">
-            <div className="flex items-center gap-3">
-              <Skeleton className="size-11 rounded-full shrink-0" />
-              <div className="space-y-1.5 flex-1 min-w-0">
-                <Skeleton className="h-4 w-full rounded-full" />
-                <Skeleton className="h-2.5 w-20 rounded-full" />
-              </div>
-            </div>
-            <div className="flex items-center justify-between pt-2 border-t border-border/25">
-              <Skeleton className="h-3 w-16 rounded-full" />
-              <Skeleton className="h-6 w-20 rounded-full" />
+          <div key={i} className="flex min-h-16 items-center gap-3 py-3">
+            <Skeleton className="size-11 shrink-0 rounded-sm" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <Skeleton className="h-4 w-3/4 rounded-sm" />
+              <Skeleton className="h-3 w-32 rounded-sm" />
             </div>
           </div>
         ))}
@@ -248,14 +217,14 @@ export function SecretCrushSkeleton() {
   return (
     <div className="w-full max-w-lg mx-auto px-4 py-5 space-y-5 select-none pb-24">
       {/* Hero Vault Box */}
-      <div className="rounded-3xl border border-border/50 bg-card p-6 text-center space-y-3 shadow-sm">
-        <Skeleton className="size-14 mx-auto rounded-2xl" />
+      <div className="rounded-lg border border-border bg-surface p-6 text-center space-y-3 shadow-sm">
+        <Skeleton className="size-14 mx-auto rounded-lg" />
         <Skeleton className="h-5 w-40 mx-auto rounded-lg" />
         <Skeleton className="h-3.5 w-60 mx-auto rounded-md" />
       </div>
 
       {/* Search Input */}
-      <Skeleton className="h-11 w-full rounded-2xl" />
+      <Skeleton className="h-11 w-full rounded-lg" />
 
       {/* Crush Slots */}
       <div className="space-y-3 pt-2">

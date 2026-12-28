@@ -289,12 +289,12 @@ export function ImageCropModal({ isOpen, onClose, imageUrl, mode, onCropComplete
   return (
     <OverlayPortal>
       <div className="fixed inset-0 z-(--z-modal) flex select-none items-center justify-center bg-overlay p-4 animate-in fade-in">
-        <div className="relative w-full max-w-lg space-y-4 overflow-hidden rounded-3xl border border-border bg-card p-5 shadow-2xl">
+        <div className="relative w-full max-w-lg space-y-4 overflow-hidden rounded-lg border border-border bg-surface p-5 shadow-2xl">
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-border/60 pb-3">
+          <div className="flex items-center justify-between border-b border-border pb-3">
             <div className="flex items-center gap-2">
               <Move className="size-4 text-primary" />
-              <h3 className="text-sm font-bold text-foreground">
+              <h3 className="text-sm font-bold text-fg">
                 {mode === "avatar" ? "Position your photo" : "Position your cover"}
               </h3>
             </div>
@@ -302,14 +302,14 @@ export function ImageCropModal({ isOpen, onClose, imageUrl, mode, onCropComplete
               type="button"
               onClick={onClose}
               disabled={busy}
-              className="flex size-8 cursor-pointer items-center justify-center rounded-full bg-muted/40 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
+              className="flex size-8 cursor-pointer items-center justify-center rounded-full bg-surface-muted text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg disabled:opacity-50"
             >
               <X className="size-4" />
             </button>
           </div>
 
           {/* Viewport */}
-          <div className="flex flex-col items-center justify-center overflow-hidden rounded-2xl bg-black/90 p-4">
+          <div className="flex flex-col items-center justify-center overflow-hidden rounded-lg bg-black/90 p-4">
             <div
               ref={containerRef}
               onPointerDown={handlePointerDown}
@@ -323,7 +323,7 @@ export function ImageCropModal({ isOpen, onClose, imageUrl, mode, onCropComplete
               className={cn(
                 "relative touch-none overflow-hidden border-2 border-primary/60 shadow-lg",
                 isDragging ? "cursor-grabbing" : "cursor-grab",
-                mode === "avatar" ? "size-64 rounded-full sm:size-72" : "aspect-3/1 w-full rounded-2xl"
+                mode === "avatar" ? "size-64 rounded-full sm:size-72" : "aspect-3/1 w-full rounded-lg"
               )}
             >
               <img
@@ -362,7 +362,7 @@ export function ImageCropModal({ isOpen, onClose, imageUrl, mode, onCropComplete
                 type="button"
                 onClick={() => applyZoom(zoom - 0.25)}
                 aria-label="Zoom out"
-                className="shrink-0 cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+                className="shrink-0 cursor-pointer text-fg-muted transition-colors hover:text-fg"
               >
                 <ZoomOut className="size-4" />
               </button>
@@ -374,17 +374,17 @@ export function ImageCropModal({ isOpen, onClose, imageUrl, mode, onCropComplete
                 value={zoom}
                 aria-label="Zoom"
                 onChange={(e) => applyZoom(parseFloat(e.target.value))}
-                className="h-1.5 w-full cursor-pointer rounded-lg bg-muted accent-primary"
+                className="h-1.5 w-full cursor-pointer rounded-lg bg-surface-muted accent-primary"
               />
               <button
                 type="button"
                 onClick={() => applyZoom(zoom + 0.25)}
                 aria-label="Zoom in"
-                className="shrink-0 cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+                className="shrink-0 cursor-pointer text-fg-muted transition-colors hover:text-fg"
               >
                 <ZoomIn className="size-4" />
               </button>
-              <span className="w-10 text-right text-xs font-bold text-foreground">
+              <span className="w-10 text-right text-xs font-bold text-fg">
                 {Math.round(zoom * 100)}%
               </span>
             </div>
@@ -393,7 +393,7 @@ export function ImageCropModal({ isOpen, onClose, imageUrl, mode, onCropComplete
               <button
                 type="button"
                 onClick={applyRotation}
-                className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-border/60 bg-muted/20 px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted/50"
+                className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-surface-muted px-3 py-1.5 text-xs font-semibold text-fg transition-colors hover:bg-surface-muted"
               >
                 <RotateCw className="size-3.5" /> Rotate 90°
               </button>
@@ -405,7 +405,7 @@ export function ImageCropModal({ isOpen, onClose, imageUrl, mode, onCropComplete
                   setRotation(0);
                   setOffset({ x: 0, y: 0 });
                 }}
-                className="cursor-pointer rounded-xl border border-border/60 bg-muted/20 px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+                className="cursor-pointer rounded-xl border border-border bg-surface-muted px-3 py-1.5 text-xs font-semibold text-fg-muted transition-colors hover:text-fg"
               >
                 Reset
               </button>
@@ -413,13 +413,13 @@ export function ImageCropModal({ isOpen, onClose, imageUrl, mode, onCropComplete
           </div>
 
           {/* Actions */}
-          <div className="flex flex-col gap-2 border-t border-border/60 pt-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-2 border-t border-border pt-3 sm:flex-row sm:items-center sm:justify-between">
             <button
               type="button"
               onClick={handleUseOriginal}
               disabled={busy}
               title="Upload the photo exactly as it is, without cropping"
-              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-border/60 px-3.5 py-2 text-xs font-bold text-foreground transition-colors hover:bg-muted/50 disabled:opacity-50"
+              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-border px-3.5 py-2 text-xs font-bold text-fg transition-colors hover:bg-surface-muted disabled:opacity-50"
             >
               {isUploadingOriginal ? (
                 <Loader2 className="size-3.5 animate-spin" />
@@ -434,7 +434,7 @@ export function ImageCropModal({ isOpen, onClose, imageUrl, mode, onCropComplete
                 type="button"
                 onClick={onClose}
                 disabled={busy}
-                className="cursor-pointer rounded-xl px-4 py-2 text-xs font-bold text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground disabled:opacity-50"
+                className="cursor-pointer rounded-xl px-4 py-2 text-xs font-bold text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg disabled:opacity-50"
               >
                 Cancel
               </button>

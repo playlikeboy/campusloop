@@ -1,12 +1,11 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { UnsplashImagePicker } from "@/components/common/unsplash-image-picker";
 import { AvatarPicker } from "@/components/profile/avatar-picker";
 import { SocialLinksEditor } from "@/components/profile/social-links-editor";
+import { BoardPage } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ImageCropModal } from "@/components/ui/image-crop-modal";
@@ -63,7 +62,7 @@ export function EditProfileClient() {
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-xl space-y-4 px-4 pt-4" aria-busy="true">
+      <div className="mx-auto w-full max-w-2xl space-y-4 pt-4" aria-busy="true">
         <Skeleton className="h-48 rounded-lg" />
         <Skeleton className="h-11 rounded-md" />
         <Skeleton className="h-11 rounded-md" />
@@ -79,7 +78,7 @@ export function EditProfileClient() {
     isUsernameBlocking(usernameStatus);
 
   return (
-    <div className="mx-auto max-w-xl px-4 pt-2 pb-28">
+    <BoardPage title="Edit profile" back={{ href: "/profile", label: "Back to profile" }}>
       <input
         ref={avatarInputRef}
         type="file"
@@ -102,16 +101,7 @@ export function EditProfileClient() {
         onChange={addGalleryPhoto}
       />
 
-      <header className="mb-4 flex items-center gap-2">
-        <Button asChild variant="ghost" size="icon" aria-label="Back to profile">
-          <Link href="/profile">
-            <ArrowLeft aria-hidden="true" />
-          </Link>
-        </Button>
-        <h1 className="text-2xl text-fg">Edit profile</h1>
-      </header>
-
-      <form onSubmit={save} className="space-y-8" noValidate>
+      <form onSubmit={save} className="board-stack" noValidate>
         <PhotoSection
           avatarUrl={values.avatarUrl}
           bannerUrl={values.bannerUrl}
@@ -132,7 +122,7 @@ export function EditProfileClient() {
           usernameStatus={usernameStatus}
         />
 
-        <div className="border-t border-border pt-6">
+        <div className="board-sheet p-4 sm:p-5">
           <GallerySection
             photos={values.photos}
             isUploading={isUploadingPhoto}
@@ -141,11 +131,11 @@ export function EditProfileClient() {
           />
         </div>
 
-        <div className="border-t border-border pt-6">
+        <div className="board-sheet p-4 sm:p-5">
           <SocialLinksEditor value={values.socialLinks} onChange={(v) => set("socialLinks", v)} />
         </div>
 
-        <div className="sticky bottom-20 z-10 space-y-2 board-sheet p-3 shadow-sm md:bottom-4">
+        <div className="sticky bottom-[calc(var(--nav-mobile-h)+env(safe-area-inset-bottom))] z-10 space-y-2 board-sheet p-3 shadow-sm lg:bottom-4">
           {error && (
             <p className="text-sm text-danger" role="alert">
               {error}
@@ -185,6 +175,6 @@ export function EditProfileClient() {
         defaultQuery="campus"
         title="Pick a cover photo"
       />
-    </div>
+    </BoardPage>
   );
 }

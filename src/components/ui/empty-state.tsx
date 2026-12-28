@@ -13,7 +13,7 @@ export interface EmptyStateProps extends Omit<React.HTMLAttributes<HTMLDivElemen
   action?: React.ReactNode;
   /** `compact` tightens padding for inline lists. */
   size?: "default" | "compact";
-  /** Draw a dashed boundary; off inside Cards and list columns. */
+  /** Put it on its own sheet; off inside Cards and list columns. */
   bordered?: boolean;
 }
 
@@ -49,7 +49,7 @@ export function EmptyState({
       className={cn(
         "flex flex-col items-center justify-center text-center",
         compact ? "gap-2 px-6 py-8" : "gap-3 px-6 py-12 sm:py-16",
-        bordered && "rounded-lg border border-dashed border-border-strong",
+        bordered && "board-sheet",
         className
       )}
       {...props}

@@ -1,17 +1,19 @@
 "use client";
 
-import { ArrowLeft, LayoutList, Ticket } from "lucide-react";
+import { LayoutList, Ticket } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 import { TicketCard, type TicketEvent } from "@/components/events/ticket-card";
+import { BOARD_INSET, BoardPage } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
+import { CaptionTabCount, CaptionTabMark, captionTabClass } from "@/components/ui/caption-tab";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetcher } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
 export function MyTicketsClient({
   profile,
@@ -53,33 +55,39 @@ export function MyTicketsClient({
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-5 pt-4 pb-12 sm:pt-6">
-      <header className="space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <Button asChild variant="ghost" className="-ml-3">
-            <Link href="/events">
-              <ArrowLeft aria-hidden /> Events
-            </Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/events/dashboard">
-              <LayoutList aria-hidden /> Events I host
-            </Link>
-          </Button>
-        </div>
-        <h1 className="font-display text-3xl font-extrabold text-fg">My tickets</h1>
-      </header>
-
-      <SegmentedControl
-        fullWidth
-        aria-label="Show"
-        value={filter}
-        onChange={setFilter}
-        options={[
-          { value: "UPCOMING", label: `Upcoming (${upcoming.length})` },
-          { value: "PAST", label: `Past (${past.length})` },
-        ]}
-      />
+    <BoardPage
+      title="My tickets"
+      back={{ href: "/events", label: "All events" }}
+      className="max-w-3xl pb-12"
+      actions={
+        <Button asChild variant="outline" size="header">
+          <Link href="/events/dashboard">
+            <LayoutList aria-hidden /> Events I host
+          </Link>
+        </Button>
+      }
+    >
+      <fieldset className={cn(BOARD_INSET, "mb-2 flex gap-5")}>
+        <legend className="sr-only">Show</legend>
+        {(
+          [
+            { id: "UPCOMING", label: "Upcoming", count: upcoming.length },
+            { id: "PAST", label: "Past", count: past.length },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            aria-pressed={filter === tab.id}
+            onClick={() => setFilter(tab.id)}
+            className={captionTabClass(filter === tab.id)}
+          >
+            {tab.label}
+            <CaptionTabCount>{tab.count}</CaptionTabCount>
+            {filter === tab.id && <CaptionTabMark />}
+          </button>
+        ))}
+      </fieldset>
 
       {error && !events.length ? (
         <EmptyState
@@ -95,12 +103,12 @@ export function MyTicketsClient({
           }
         />
       ) : isLoading ? (
-        <div className="space-y-3" role="status" aria-label="Loading tickets">
-          <Skeleton className="h-48 w-full rounded-lg" />
-          <Skeleton className="h-48 w-full rounded-lg" />
+        <div className="board-stack" role="status" aria-label="Loading tickets">
+          <Skeleton className="h-48 w-full rounded-none sm:rounded-lg" />
+          <Skeleton className="h-48 w-full rounded-none sm:rounded-lg" />
         </div>
       ) : shown.length > 0 ? (
-        <div className="space-y-3">
+        <div className="board-stack">
           {shown.map((ev) => (
             <TicketCard
               key={ev.id}
@@ -138,6 +146,6 @@ export function MyTicketsClient({
         onConfirm={() => (cancelTarget ? cancelRegistration(cancelTarget) : undefined)}
         onClose={() => setCancelTarget(null)}
       />
-    </div>
+    </BoardPage>
   );
 }

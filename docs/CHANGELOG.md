@@ -6,6 +6,14 @@ A log of significant product updates, UI decisions, and architectural commits.
 
 ### Recent Updates
 
+- **App board, stages 3 and 4 (2026-12-29)**:
+  - Rebuilt on the board: profile, edit profile, settings, plan, verification, insights, invites, streaks, follow lists, ask and onboarding; communities, colleges, events and hosting, play, campus board, birthdays and developer apps.
+  - `BoardPage` gives these screens one title row and one column. On phones their sheets run edge to edge.
+  - Page tabs look the same everywhere: large caption type with a bar under the open one.
+  - Empty states are sheets, not dashed boxes, and lists are rows in one sheet instead of a card per row.
+  - Old colour names (`text-muted-foreground`, `bg-card` and others) are gone from the member screens in favour of the tokens.
+  - No API route, data or URL changed.
+
 - **App board: new look for the signed-in app, stages 1 and 2 (2026-12-28)**:
   - The app is a tinted board with sheets on it. The sidebar, app bar, tab bar, drawer, feed, post card, story row and right rail were rebuilt; the old markup is gone.
   - Post card: short posts are set larger, like and comment are filled buttons, share, repost and save are plain icons, and Follow sits at the right of the name. Confessions are dark sheets in both themes.

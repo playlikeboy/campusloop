@@ -2,6 +2,7 @@
 
 import { ChevronRight, ExternalLink, Shield } from "lucide-react";
 import Link from "next/link";
+import { BoardPage } from "@/components/shells/board-page";
 import { CommunityLinks } from "@/components/growth/community-links";
 import { NavBadge } from "@/components/shells/nav-badge";
 import { BlueskyIcon, LinkedinIcon, TelegramIcon, XIcon } from "@/components/ui/social-icons";
@@ -71,17 +72,18 @@ export function MoreClient({ isAdmin: propIsAdmin }: MoreClientProps) {
   const isAdmin = propIsAdmin ?? profile?.role === "ADMIN";
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8 px-4 pt-6 pb-24">
-      <header className="space-y-1">
-        <h1 className="text-3xl text-fg">More</h1>
-        <p className="text-sm text-fg-muted">Everything on CampusLoop in one list.</p>
-      </header>
+    <BoardPage
+      loose
+      title="More"
+      description="Everything on CampusLoop in one list."
+      className="space-y-6 pb-24"
+    >
 
       {MORE_HUB_SECTIONS.map((section) => {
         const headingId = `more-${section.id ?? section.group}`;
         return (
           <section key={section.group} aria-labelledby={headingId} className="space-y-2">
-            <h2 id={headingId} className="px-1 text-lg text-fg">
+            <h2 id={headingId} className="text-xl text-fg sm:px-1">
               {section.group}
             </h2>
             <ul className="board-sheet divide-y divide-border overflow-hidden">
@@ -95,7 +97,7 @@ export function MoreClient({ isAdmin: propIsAdmin }: MoreClientProps) {
 
       {isAdmin && (
         <section aria-labelledby="more-admin" className="space-y-2">
-          <h2 id="more-admin" className="px-1 text-lg text-fg">
+          <h2 id="more-admin" className="text-xl text-fg sm:px-1">
             Admin
           </h2>
           <ul className="board-sheet overflow-hidden">
@@ -112,10 +114,10 @@ export function MoreClient({ isAdmin: propIsAdmin }: MoreClientProps) {
       )}
 
       <section aria-labelledby="more-follow" className="space-y-2">
-        <h2 id="more-follow" className="px-1 text-lg text-fg">
+        <h2 id="more-follow" className="text-xl text-fg sm:px-1">
           Follow CampusLoop
         </h2>
-        <p className="px-1 text-sm text-fg-muted">Talk to students from other colleges in the Telegram group.</p>
+        <p className="text-sm text-fg-muted sm:px-1">Talk to students from other colleges in the Telegram group.</p>
         <CommunityLinks placement="more" showConnect />
         <ul className="flex flex-wrap gap-2 pt-1">
           {SOCIALS.map(({ key, label, icon: Icon, link }) => (
@@ -134,6 +136,6 @@ export function MoreClient({ isAdmin: propIsAdmin }: MoreClientProps) {
           ))}
         </ul>
       </section>
-    </div>
+    </BoardPage>
   );
 }

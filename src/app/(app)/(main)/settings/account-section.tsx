@@ -11,7 +11,7 @@ import { SettingsLink, SettingsRow, SettingsSection } from "./settings-ui";
 export function NotificationsSection() {
   return (
     <section aria-labelledby="settings-notifications" className="space-y-2">
-      <h2 id="settings-notifications" className="px-1 text-lg text-fg">
+      <h2 id="settings-notifications" className="px-4 text-lg text-fg sm:px-1">
         Notifications
       </h2>
       <div className="space-y-4 board-sheet p-4">

@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowLeft, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import { LockedPerk } from "@/components/plans/locked-perk";
+import { BoardPage } from "@/components/shells/board-page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { PlanId } from "@/lib/plans/catalog";
@@ -73,17 +74,8 @@ export function PlanSettingsClient({
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-4 pb-32 sm:px-6">
-      <header className="mb-6 flex items-center gap-2">
-        <Button asChild variant="ghost" size="icon" aria-label="Back to settings">
-          <Link href="/settings">
-            <ArrowLeft aria-hidden="true" />
-          </Link>
-        </Button>
-        <h1 className="text-2xl text-fg">Your plan</h1>
-      </header>
-
-      <div className="space-y-8">
+    <BoardPage title="Your plan" back={{ href: "/settings", label: "Back to settings" }}>
+      <div className="space-y-6">
         <SettingsSection id="plan-current" title="Current plan">
           <div className="space-y-3 p-4">
             <div className="flex items-center gap-2">
@@ -183,6 +175,6 @@ export function PlanSettingsClient({
           )}
         </SettingsSection>
       </div>
-    </div>
+    </BoardPage>
   );
 }

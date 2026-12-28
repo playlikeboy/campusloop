@@ -9,6 +9,7 @@ import useSWR from "swr";
 import { MarkdownEditor } from "@/components/common/markdown-editor";
 import { EVENT_STATUS, type EventStatus } from "@/components/events/event-status";
 import { ManageHeader } from "@/components/events/manage-header";
+import { BOARD_COLUMN, BOARD_INSET } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FormField } from "@/components/ui/form-field";
@@ -17,6 +18,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetcher } from "@/lib/api";
 import { uploadImageToImgBB } from "@/lib/upload";
+import { cn } from "@/lib/utils";
 import {
   EVENT_TYPES,
   MODES,
@@ -186,7 +188,7 @@ export function EditEventClient({ eventId, initialSlug }: EditEventClientProps) 
       ];
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 py-6">
+    <div className={cn(BOARD_COLUMN, "max-w-3xl pb-28")}>
       <ManageHeader
         slug={slug}
         title="Edit event"
@@ -201,7 +203,7 @@ export function EditEventClient({ eventId, initialSlug }: EditEventClientProps) 
         }
       />
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-6">
+      <form onSubmit={handleSubmit} noValidate className="board-stack">
         <FormSection title="Basics">
           <FormField label="Name" required>
             <Input required value={form.title} onChange={(e) => set("title", e.target.value)} />
@@ -358,7 +360,7 @@ export function EditEventClient({ eventId, initialSlug }: EditEventClientProps) 
           />
         </FormSection>
 
-        <div className="flex justify-end gap-3">
+        <div className={cn(BOARD_INSET, "flex justify-end gap-3 pt-2")}>
           <Button asChild variant="ghost">
             <Link href={`/events/manage/${slug}`}>Cancel</Link>
           </Button>

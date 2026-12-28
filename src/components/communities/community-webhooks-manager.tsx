@@ -142,7 +142,7 @@ export function CommunityWebhooksManager({ community }: CommunityWebhooksManager
 
   return (
     <section className="space-y-4" aria-labelledby="webhooks-heading">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-1">
         <div className="space-y-1">
           <h2 id="webhooks-heading" className="text-lg font-semibold text-fg">
             Webhooks and bots
@@ -181,7 +181,7 @@ export function CommunityWebhooksManager({ community }: CommunityWebhooksManager
           }
         />
       ) : (
-        <ul className="space-y-3">
+        <ul className="board-stack">
           {webhooks.map((wh) => (
             <CommunityWebhookRow
               key={wh.id}

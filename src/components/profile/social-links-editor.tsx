@@ -48,9 +48,9 @@ export function SocialLinksEditor({ value, onChange }: SocialLinksEditorProps) {
     <section className="space-y-5" aria-labelledby="links-title">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 id="links-title" className="text-base text-fg">
+          <h2 id="links-title" className="text-lg text-fg">
             Links
-          </h3>
+          </h2>
           <p className="text-sm text-fg-muted">Type a username or paste a link.</p>
         </div>
         {filled > 0 && <Badge variant="neutral">{filled} added</Badge>}

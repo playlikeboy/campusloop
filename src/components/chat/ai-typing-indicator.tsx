@@ -43,7 +43,7 @@ export function useAiTyping({
 export function AiTypingIndicator({ name }: { name: string }) {
   return (
     <div role="status" aria-live="polite" className="mt-2 flex items-center gap-2 px-1 text-xs text-fg-muted">
-      <span className="inline-flex items-center gap-1 rounded-2xl bg-surface-muted px-3 py-2">
+      <span className="inline-flex items-center gap-1 rounded-lg bg-surface-muted px-3 py-2">
         <span className="size-1.5 animate-bounce rounded-full bg-fg-subtle [animation-delay:-0.3s]" />
         <span className="size-1.5 animate-bounce rounded-full bg-fg-subtle [animation-delay:-0.15s]" />
         <span className="size-1.5 animate-bounce rounded-full bg-fg-subtle" />

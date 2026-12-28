@@ -62,7 +62,7 @@ export function FeedSocialContextBar({ socialContext, className }: FeedSocialCon
   return (
     <div
       className={cn(
-        "w-fit max-w-full flex items-center gap-1.5 py-0.5 px-1.5 -ml-1 rounded-md text-xs sm:text-xs text-muted-foreground/90 transition-colors select-none",
+        "w-fit max-w-full flex items-center gap-1.5 py-0.5 px-1.5 -ml-1 rounded-md text-xs sm:text-xs text-fg-muted transition-colors select-none",
         className
       )}
       onClick={(e) => e.stopPropagation()}
@@ -81,7 +81,7 @@ export function FeedSocialContextBar({ socialContext, className }: FeedSocialCon
               {actor.avatarUrl && (
                 <AvatarImage src={actor.avatarUrl} alt={actor.displayName || actor.username} />
               )}
-              <AvatarFallback className="text-[8px] font-bold bg-muted text-muted-foreground uppercase">
+              <AvatarFallback className="text-[8px] font-bold bg-surface-muted text-fg-muted uppercase">
                 {(actor.displayName || actor.username || "U").slice(0, 1)}
               </AvatarFallback>
             </Avatar>
@@ -93,17 +93,17 @@ export function FeedSocialContextBar({ socialContext, className }: FeedSocialCon
       <div className="flex items-center shrink-0">{icon}</div>
 
       {/* Dynamic Activity Grammar */}
-      <div className="min-w-0 truncate text-foreground/80 leading-none">
+      <div className="min-w-0 truncate text-fg leading-none">
         {actors.length === 1 && (
           <span>
             <Link
               href={`/@${actors[0].username}`}
               onClick={(e) => e.stopPropagation()}
-              className="font-semibold text-foreground hover:underline hover:text-primary transition-colors"
+              className="font-semibold text-fg hover:underline hover:text-primary transition-colors"
             >
               {actors[0].displayName || `@${actors[0].username}`}
             </Link>{" "}
-            <span className="text-muted-foreground">{getActionVerb(actors[0].actions)}</span>
+            <span className="text-fg-muted">{getActionVerb(actors[0].actions)}</span>
           </span>
         )}
 
@@ -112,7 +112,7 @@ export function FeedSocialContextBar({ socialContext, className }: FeedSocialCon
             <Link
               href={`/@${actors[0].username}`}
               onClick={(e) => e.stopPropagation()}
-              className="font-semibold text-foreground hover:underline hover:text-primary transition-colors"
+              className="font-semibold text-fg hover:underline hover:text-primary transition-colors"
             >
               {actors[0].displayName?.split(" ")[0] || `@${actors[0].username}`}
             </Link>{" "}
@@ -120,11 +120,11 @@ export function FeedSocialContextBar({ socialContext, className }: FeedSocialCon
             <Link
               href={`/@${actors[1].username}`}
               onClick={(e) => e.stopPropagation()}
-              className="font-semibold text-foreground hover:underline hover:text-primary transition-colors"
+              className="font-semibold text-fg hover:underline hover:text-primary transition-colors"
             >
               {actors[1].displayName?.split(" ")[0] || `@${actors[1].username}`}
             </Link>{" "}
-            <span className="text-muted-foreground">
+            <span className="text-fg-muted">
               {actors[0].actions.length === 1 &&
               actors[1].actions.length === 1 &&
               actors[0].actions[0] === actors[1].actions[0]
@@ -139,7 +139,7 @@ export function FeedSocialContextBar({ socialContext, className }: FeedSocialCon
             <Link
               href={`/@${actors[0].username}`}
               onClick={(e) => e.stopPropagation()}
-              className="font-semibold text-foreground hover:underline hover:text-primary transition-colors"
+              className="font-semibold text-fg hover:underline hover:text-primary transition-colors"
             >
               {actors[0].displayName?.split(" ")[0] || `@${actors[0].username}`}
             </Link>
@@ -147,15 +147,15 @@ export function FeedSocialContextBar({ socialContext, className }: FeedSocialCon
             <Link
               href={`/@${actors[1].username}`}
               onClick={(e) => e.stopPropagation()}
-              className="font-semibold text-foreground hover:underline hover:text-primary transition-colors"
+              className="font-semibold text-fg hover:underline hover:text-primary transition-colors"
             >
               {actors[1].displayName?.split(" ")[0] || `@${actors[1].username}`}
             </Link>{" "}
             and{" "}
-            <span className="font-semibold text-foreground">
+            <span className="font-semibold text-fg">
               {totalActors - 2} other{totalActors - 2 > 1 ? "s" : ""}
             </span>{" "}
-            <span className="text-muted-foreground">
+            <span className="text-fg-muted">
               {actors.every((a) => a.actions.length === 1 && a.actions[0] === "LIKE")
                 ? "liked this"
                 : "interacted"}

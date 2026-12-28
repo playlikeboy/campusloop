@@ -20,9 +20,9 @@ export function PollOptionsEditor({ options, onChange, onAdd, onRemove }: PollOp
         transition={{ duration: 0.25, ease: "easeOut" }}
         className="overflow-hidden"
       >
-        <div className="mx-4 sm:mx-5 mb-4 rounded-2xl border border-success/20 bg-success/5 p-4 space-y-3">
+        <div className="mx-4 sm:mx-5 mb-4 rounded-lg border border-success/20 bg-success/5 p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="flex items-center gap-1.5 text-xs font-bold text-foreground">
+            <span className="flex items-center gap-1.5 text-xs font-bold text-fg">
               <BarChart3 className="size-4 text-success" /> Voting Options
             </span>
             {options.length < 6 && (
@@ -55,14 +55,14 @@ export function PollOptionsEditor({ options, onChange, onAdd, onRemove }: PollOp
                   required={index < 2}
                   maxLength={80}
                   onChange={(e) => onChange(index, e.target.value)}
-                  className="h-11 min-w-0 flex-1 rounded-md border border-border bg-surface px-3.5 text-base sm:text-sm font-medium outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-success/50 focus:ring-1 focus:ring-success/20 shadow-xs"
+                  className="h-11 min-w-0 flex-1 rounded-md border border-border bg-surface px-3.5 text-base sm:text-sm font-medium outline-none transition-colors placeholder:text-fg-subtle focus:border-success/50 focus:ring-1 focus:ring-success/20 shadow-xs"
                 />
                 {options.length > 2 && (
                   <button
                     type="button"
                     onClick={() => onRemove(index)}
                     aria-label={`Remove option ${index + 1}`}
-                    className="rounded-xl p-2 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive cursor-pointer active:scale-95"
+                    className="rounded-xl p-2 text-fg-muted transition-colors hover:bg-destructive/10 hover:text-destructive cursor-pointer active:scale-95"
                   >
                     <Trash2 className="size-4" />
                   </button>
@@ -71,7 +71,7 @@ export function PollOptionsEditor({ options, onChange, onAdd, onRemove }: PollOp
             ))}
           </div>
 
-          <p className="text-xs font-semibold text-muted-foreground flex items-center justify-between">
+          <p className="text-xs font-semibold text-fg-muted flex items-center justify-between">
             <span>Add at least 2 options</span>
             <span className="tabular-nums font-bold">{options.filter((o) => o.trim()).length}/6 options</span>
           </p>

@@ -56,7 +56,7 @@ export function StickerPickerModal({ isOpen, onClose, onSelectSticker }: Sticker
         onClick={onClose}
       >
         <div
-          className="w-full max-w-md rounded-3xl bg-card p-4 shadow-2xl space-y-3.5 border border-border/30 animate-in zoom-in-95 duration-150 max-h-[85vh] flex flex-col overflow-hidden"
+          className="w-full max-w-md rounded-lg bg-surface p-4 shadow-2xl space-y-3.5 border border-border animate-in zoom-in-95 duration-150 max-h-[85vh] flex flex-col overflow-hidden"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
@@ -66,8 +66,8 @@ export function StickerPickerModal({ isOpen, onClose, onSelectSticker }: Sticker
                 <Smile className="size-4" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-foreground">Campus Stickers</h3>
-                <p className="text-[10px] text-muted-foreground font-semibold">
+                <h3 className="text-sm font-bold text-fg">Campus Stickers</h3>
+                <p className="text-[10px] text-fg-muted font-semibold">
                   Pick a sticker to send
                 </p>
               </div>
@@ -75,7 +75,7 @@ export function StickerPickerModal({ isOpen, onClose, onSelectSticker }: Sticker
             <button
               type="button"
               onClick={onClose}
-              className="size-7 rounded-full bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
+              className="size-7 rounded-full bg-surface-muted hover:bg-surface-muted text-fg-muted hover:text-fg flex items-center justify-center transition-colors cursor-pointer"
               aria-label="Close"
             >
               <X className="size-3.5" />
@@ -84,7 +84,7 @@ export function StickerPickerModal({ isOpen, onClose, onSelectSticker }: Sticker
 
           {/* Search Bar */}
           <div className="relative w-full">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-fg-muted" />
             <input
               type="text"
               placeholder="Search stickers (maggi, tea, exam, 75%, pass)..."
@@ -106,7 +106,7 @@ export function StickerPickerModal({ isOpen, onClose, onSelectSticker }: Sticker
                   "px-2.5 py-1 rounded-md text-[11px] font-bold whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
                   selectedCategory === cat.id
                     ? "bg-foreground text-background shadow-xs"
-                    : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    : "bg-surface-muted text-fg-muted hover:bg-surface-muted hover:text-fg"
                 )}
               >
                 {getCategoryIcon(cat.id)}
@@ -125,7 +125,7 @@ export function StickerPickerModal({ isOpen, onClose, onSelectSticker }: Sticker
                   onSelectSticker(sticker);
                   onClose();
                 }}
-                className="group flex flex-col items-center justify-between p-2 rounded-2xl bg-muted/30 hover:bg-muted/70 transition-colors cursor-pointer active:scale-95 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                className="group flex flex-col items-center justify-between p-2 rounded-lg bg-surface-muted hover:bg-surface-muted transition-colors cursor-pointer active:scale-95 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
               >
                 <div className="relative size-16 flex items-center justify-center overflow-hidden">
                   <img
@@ -135,16 +135,16 @@ export function StickerPickerModal({ isOpen, onClose, onSelectSticker }: Sticker
                     loading="lazy"
                   />
                 </div>
-                <span className="text-[10px] font-bold text-foreground/80 group-hover:text-foreground truncate w-full mt-1.5">
+                <span className="text-[10px] font-bold text-fg group-hover:text-fg truncate w-full mt-1.5">
                   {sticker.name}
                 </span>
               </button>
             ))}
 
             {filteredStickers.length === 0 && (
-              <div className="col-span-3 py-12 text-center text-xs text-muted-foreground space-y-1">
-                <Zap className="size-5 mx-auto text-muted-foreground/50" />
-                <p className="font-bold text-foreground">No stickers match &ldquo;{searchQuery}&rdquo;</p>
+              <div className="col-span-3 py-12 text-center text-xs text-fg-muted space-y-1">
+                <Zap className="size-5 mx-auto text-fg-subtle" />
+                <p className="font-bold text-fg">No stickers match &ldquo;{searchQuery}&rdquo;</p>
                 <p className="text-[10px]">
                   Try searching &ldquo;chai&rdquo;, &ldquo;dead&rdquo;, &ldquo;exam&rdquo;, or
                   &ldquo;fest&rdquo;

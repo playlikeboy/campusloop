@@ -1,8 +1,7 @@
 import { and, eq } from "drizzle-orm";
-import { ArrowLeft, Users } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { BoardPage } from "@/components/shells/board-page";
 import { AppCredentials } from "@/components/oauth/app-credentials";
 import { AppForm } from "@/components/oauth/app-form";
 import { Quickstart } from "@/components/oauth/quickstart";
@@ -26,26 +25,20 @@ export default async function OauthAppPage({ params }: { params: Promise<{ id: s
   if (!app) notFound();
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 px-4 py-4 pb-20">
-      <div>
-        <Link
-          href="/developer"
-          className="-ml-1 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-fg-muted hover:text-fg"
-        >
-          <ArrowLeft className="size-4" aria-hidden /> Developer settings
-        </Link>
-        <h1 className="mt-2 text-3xl text-fg sm:text-4xl">{app.name}</h1>
-        <p className="mt-1 flex items-center gap-2 text-sm text-fg-muted tabular-nums">
-          <Users className="size-4" aria-hidden />
-          {app.usersCount} students signed in ·{" "}
-          {app.type === "PUBLIC" ? "Browser or mobile app (PKCE)" : "Web app with a server"}
+    <BoardPage
+      loose
+      title={app.name}
+      description={`${app.usersCount} students signed in · ${
+        app.type === "PUBLIC" ? "Browser or mobile app (PKCE)" : "Web app with a server"
+      }`}
+      back={{ href: "/developer", label: "Back to developer settings" }}
+      className="max-w-5xl space-y-6"
+    >
+      {app.status === "SUSPENDED" && (
+        <p role="alert" className="rounded-md bg-danger-subtle p-3 text-sm font-semibold text-danger">
+          This app is suspended. Sign-ins are blocked. {app.reviewNote}
         </p>
-        {app.status === "SUSPENDED" && (
-          <p role="alert" className="mt-3 rounded-md bg-danger-subtle p-3 text-sm font-semibold text-danger">
-            This app is suspended. Sign-ins are blocked. {app.reviewNote}
-          </p>
-        )}
-      </div>
+      )}
 
       <AppCredentials
         id={app.id}
@@ -77,6 +70,6 @@ export default async function OauthAppPage({ params }: { params: Promise<{ id: s
           }}
         />
       </section>
-    </div>
+    </BoardPage>
   );
 }

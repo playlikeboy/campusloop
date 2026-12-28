@@ -204,7 +204,7 @@ export function PlaylistDetailClient({ slugOrId }: { slugOrId: string }) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center space-y-3">
         <Loader2 className="size-8 animate-spin text-brand-text" />
-        <p className="text-xs font-bold text-muted-foreground">Loading playlist…</p>
+        <p className="text-xs font-bold text-fg-muted">Loading playlist…</p>
       </div>
     );
   }
@@ -212,9 +212,9 @@ export function PlaylistDetailClient({ slugOrId }: { slugOrId: string }) {
   if (!playlist) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4 text-center px-4">
-        <Layers className="size-12 text-muted-foreground opacity-40" />
-        <h2 className="text-lg font-bold text-foreground">Playlist not found</h2>
-        <p className="text-xs text-muted-foreground max-w-sm">It may have been deleted or made private.</p>
+        <Layers className="size-12 text-fg-muted opacity-40" />
+        <h2 className="text-lg font-bold text-fg">Playlist not found</h2>
+        <p className="text-xs text-fg-muted max-w-sm">It may have been deleted or made private.</p>
         <Link
           href="/academics/study-material"
           className="px-5 py-2.5 rounded-full text-xs font-bold bg-brand text-brand-fg hover:bg-brand-hover shadow-xs cursor-pointer transition-colors"
@@ -362,7 +362,7 @@ export function PlaylistDetailClient({ slugOrId }: { slugOrId: string }) {
             <div className="flex items-center justify-between px-1">
               <div className="flex items-center gap-2">
                 <ListOrdered className="size-4 text-brand-text" />
-                <h2 className="text-xs font-bold tracking-tight text-foreground">{items.length} files</h2>
+                <h2 className="text-xs font-bold tracking-tight text-fg">{items.length} files</h2>
                 <span className="px-1.5 py-0.5 rounded-md bg-brand-subtle text-brand-text text-xs font-bold">
                   {items.length}
                 </span>
@@ -371,7 +371,7 @@ export function PlaylistDetailClient({ slugOrId }: { slugOrId: string }) {
               <button
                 type="button"
                 onClick={() => setIsQueueOpen(!isQueueOpen)}
-                className="hidden lg:flex p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted text-xs font-bold cursor-pointer"
+                className="hidden lg:flex p-1 rounded-lg text-fg-muted hover:text-fg hover:bg-surface-muted text-xs font-bold cursor-pointer"
                 title={isQueueOpen ? "Collapse queue" : "Expand queue"}
               >
                 {isQueueOpen ? "Hide" : "Show"}
@@ -392,7 +392,7 @@ export function PlaylistDetailClient({ slugOrId }: { slugOrId: string }) {
                       "w-full flex items-start gap-2.5 p-2.5 rounded-lg text-left transition-colors cursor-pointer",
                       isActive
                         ? "bg-brand text-brand-fg"
-                        : "border border-border/50 hover:bg-muted/60 text-muted-foreground hover:text-foreground"
+                        : "border border-border hover:bg-surface-muted text-fg-muted hover:text-fg"
                     )}
                   >
                     <span
@@ -462,11 +462,11 @@ export function PlaylistDetailClient({ slugOrId }: { slugOrId: string }) {
                       <span className="px-2 py-0.5 rounded-md bg-brand-subtle text-brand-text font-mono text-xs font-bold">
                         {currentItem.resource.subjectCode}
                       </span>
-                      <span className="text-xs font-bold text-muted-foreground">
+                      <span className="text-xs font-bold text-fg-muted">
                         {stripEmptyParens(currentItem.resource.subjectName)}
                       </span>
                     </div>
-                    <h2 className="text-sm sm:text-base font-bold text-foreground truncate mt-1">
+                    <h2 className="text-sm sm:text-base font-bold text-fg truncate mt-1">
                       {currentItem.resource.title}
                     </h2>
                   </div>
@@ -474,7 +474,7 @@ export function PlaylistDetailClient({ slugOrId }: { slugOrId: string }) {
                   <Link
                     href={`/academics/study-material/${currentItem.resource.id}`}
                     target="_blank"
-                    className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-muted hover:bg-surface-muted text-foreground border border-border/60 transition-colors shrink-0"
+                    className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-surface-muted hover:bg-surface-muted text-fg border border-border transition-colors shrink-0"
                     title="Open full page"
                   >
                     <span>Inspect</span>
@@ -498,16 +498,16 @@ export function PlaylistDetailClient({ slugOrId }: { slugOrId: string }) {
                     type="button"
                     onClick={prevItem}
                     disabled={activeIndex <= 0}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold border border-border/60 hover:bg-muted disabled:opacity-30 transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold border border-border hover:bg-surface-muted disabled:opacity-30 transition-colors cursor-pointer"
                   >
                     <ChevronLeft className="size-4" />
                     <span className="hidden sm:inline">Previous Material</span>
                     <span className="sm:hidden">Prev</span>
                   </button>
 
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-fg">
                     <span className="tabular-nums">Material {activeIndex + 1}</span>
-                    <span className="text-muted-foreground font-normal">of {items.length}</span>
+                    <span className="text-fg-muted font-normal">of {items.length}</span>
                   </div>
 
                   <button

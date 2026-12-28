@@ -27,7 +27,7 @@ export function NotesTab({
 }: NotesTabProps) {
   if (isLoading) {
     return (
-      <div className="space-y-3 p-4" aria-busy="true">
+      <div className="board-stack" aria-busy="true">
         <Skeleton className="h-20 rounded-lg" />
         <Skeleton className="h-20 rounded-lg" />
       </div>
@@ -35,7 +35,7 @@ export function NotesTab({
   }
 
   const ownerActions = isOwnProfile ? (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2 px-4 sm:px-0">
       <Button asChild size="sm">
         <Link href="/academics">Upload notes</Link>
       </Button>
@@ -61,13 +61,13 @@ export function NotesTab({
   }
 
   return (
-    <div className="space-y-6 p-4">
+    <div className="space-y-6">
       {ownerActions}
 
       {playlists.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-base text-fg">Playlists</h2>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <h2 className="px-4 text-lg text-fg sm:px-1">Playlists</h2>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
             {playlists.map((pl) => (
               <AcademicPlaylistCard key={pl.id} playlist={pl} />
             ))}
@@ -77,7 +77,7 @@ export function NotesTab({
 
       {resources.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-base text-fg">Notes and PYQs</h2>
+          <h2 className="px-4 text-lg text-fg sm:px-1">Notes and PYQs</h2>
           <div className="divide-y divide-border overflow-hidden board-sheet">
             {resources.map((res) => (
               <AcademicCard key={res.id} item={res} currentUserId={currentUserId} />

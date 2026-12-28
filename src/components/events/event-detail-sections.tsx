@@ -7,15 +7,26 @@ import type { ReactNode } from "react";
 import { MarkdownContent } from "@/components/common/markdown-content";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { getAvatarUrl } from "@/lib/utils";
+import { cn, getAvatarUrl } from "@/lib/utils";
 import { eventModeLabel } from "./event-card";
 import { useViewerLocale } from "@/hooks/use-viewer-locale";
 import { eventLocale, formatDate, formatTime, isIndiaTimeZone } from "@/lib/locale-format";
 
-function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+function Section({
+  title,
+  action,
+  flush = false,
+  children,
+}: {
+  title: string;
+  action?: ReactNode;
+  /** The content is a list of full-width rows. */
+  flush?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <section className="space-y-3 pt-6">
-      <div className="flex items-center justify-between gap-3">
+    <section className={cn("board-sheet", flush ? "overflow-clip" : "space-y-3 p-4 sm:p-5")}>
+      <div className={cn("flex items-center justify-between gap-3", flush && "px-4 pt-4 pb-2 sm:px-5")}>
         <h2 className="font-display text-xl font-bold text-fg">{title}</h2>
         {action}
       </div>
@@ -205,18 +216,19 @@ export function EventRelated({ related }: { related: any[] }) {
   return (
     <Section
       title="More like this"
+      flush
       action={
         <Button asChild variant="link" size="sm">
           <Link href="/events">See all</Link>
         </Button>
       }
     >
-      <ul className="divide-y divide-border board-sheet">
+      <ul className="divide-y divide-border border-t border-border">
         {related.map((rel) => (
           <li key={rel.id}>
             <Link
               href={`/events/${rel.slug || rel.id}`}
-              className="flex items-center justify-between gap-3 px-4 py-3 transition-ui hover:bg-surface-muted"
+              className="flex items-center justify-between gap-3 px-4 py-3 transition-ui hover:bg-surface-muted sm:px-5"
             >
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-2 font-semibold leading-snug break-words text-fg">{rel.title}</span>

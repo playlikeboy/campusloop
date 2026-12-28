@@ -68,7 +68,7 @@ export function TicketCard({
   return (
     <article className="board-sheet">
       <div className="flex gap-4 p-4">
-        <EventDateTile date={event.startDate} />
+        <EventDateTile date={event.startDate} className="self-start" />
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex flex-wrap gap-1.5">
             <Badge variant={status.variant}>{status.label}</Badge>

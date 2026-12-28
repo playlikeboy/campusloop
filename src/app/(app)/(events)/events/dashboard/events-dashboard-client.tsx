@@ -5,12 +5,14 @@ import Link from "next/link";
 import { useState } from "react";
 import useSWR from "swr";
 import { EVENT_STATUS, type EventStatus } from "@/components/events/event-status";
+import { BOARD_INSET, BoardPage } from "@/components/shells/board-page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetcher } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
 interface HostedEvent {
   id: string;
@@ -47,43 +49,46 @@ export function EventsDashboardClient(_props: {
   const shown = filter === "ALL" ? events : events.filter((ev) => ev.status === filter);
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 py-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-fg">My events</h1>
-        <div className="flex gap-2">
-          <Button asChild variant="outline">
+    <BoardPage
+      title="My events"
+      back={{ href: "/events", label: "All events" }}
+      className="max-w-3xl"
+      actions={
+        <>
+          <Button asChild variant="circleIcon" size="icon" aria-label="My tickets" title="My tickets">
             <Link href="/events/my-tickets">
               <Ticket aria-hidden="true" />
-              My tickets
             </Link>
           </Button>
-          <Button asChild>
+          <Button asChild size="header">
             <Link href="/events/new">
               <Plus aria-hidden="true" />
-              Host an event
+              Host
             </Link>
           </Button>
-        </div>
-      </header>
-
-      <div className="overflow-x-auto no-scrollbar">
+        </>
+      }
+    >
+      <div className={cn(BOARD_INSET, "no-scrollbar overflow-x-auto pb-3")}>
         <SegmentedControl aria-label="Filter events" value={filter} onChange={setFilter} options={FILTERS} />
       </div>
 
       {isLoading ? (
-        <div className="space-y-3" aria-busy="true">
+        <div className="board-stack" aria-busy="true">
           {[1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-24 w-full rounded-lg" />
+            <Skeleton key={i} className="h-24 w-full rounded-none sm:rounded-lg" />
           ))}
         </div>
       ) : error ? (
         <EmptyState
+          bordered
           title="Your events didn't load"
           description="Check your connection and try again."
           action={<Button onClick={() => mutate()}>Try again</Button>}
         />
       ) : shown.length === 0 ? (
         <EmptyState
+          bordered
           icon={CalendarPlus}
           title={filter === "ALL" ? "You haven't hosted anything yet" : "Nothing here"}
           description={filter === "ALL" ? "Events you host show up here." : "Try another filter."}
@@ -96,13 +101,13 @@ export function EventsDashboardClient(_props: {
           }
         />
       ) : (
-        <ul className="space-y-3">
+        <ul className="board-stack">
           {shown.map((ev) => (
             <HostedEventRow key={ev.id} event={ev} />
           ))}
         </ul>
       )}
-    </div>
+    </BoardPage>
   );
 }
 
@@ -119,7 +124,7 @@ function HostedEventRow({ event }: { event: HostedEvent }) {
     <li>
       <Link
         href={`/events/manage/${slug}`}
-        className="flex gap-3 board-sheet p-4 transition-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex gap-3 board-sheet p-4 transition-ui hover:shadow-sticker focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {event.bannerUrl ? (
           <img

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { CommunityHeader } from "@/components/communities/community-header";
 import { CommunitySettingsClient } from "@/components/communities/community-settings-client";
+import { BOARD_COLUMN } from "@/components/shells/board-page";
 import { getDb } from "@/db";
 import { posts } from "@/db/schema";
 import { privateMetadata } from "@/lib/seo";
@@ -51,7 +52,7 @@ export default async function CommunitySettingsPage({ params }: PageProps) {
   const activeMembersCount = comm.members.filter((m) => m.status === "ACTIVE").length;
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col min-h-dvh bg-background text-foreground pb-24 select-none">
+    <div className={`${BOARD_COLUMN} min-h-dvh max-w-2xl pb-24`}>
       <CommunityHeader
         community={comm}
         membersCount={activeMembersCount}
@@ -61,7 +62,7 @@ export default async function CommunitySettingsPage({ params }: PageProps) {
         memberStatus={userMembership?.status || "NONE"}
       />
 
-      <div className="px-4 sm:px-5 py-4">
+      <div className="pt-3">
         <CommunitySettingsClient
           community={{
             id: comm.id,

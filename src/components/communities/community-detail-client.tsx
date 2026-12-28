@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { recordCommunityInviteShare } from "@/app/(app)/(main)/communities/actions";
 import { JoinCommunityButton } from "@/app/(app)/(main)/communities/join-community-button";
 import { PostComposer } from "@/app/(app)/(main)/post/new/post-composer";
+import { BOARD_COLUMN, BOARD_INSET } from "@/components/shells/board-page";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -17,7 +18,7 @@ import type { FeedPost } from "@/hooks/use-feed";
 import { useProfile } from "@/hooks/use-profile";
 import { trackShare } from "@/lib/analytics/ga4";
 import { haptics } from "@/lib/haptics";
-import { initialOf } from "@/lib/utils";
+import { cn, initialOf } from "@/lib/utils";
 import { CommunityDetailHero } from "./community-detail-hero";
 import { EmptySticker } from "./empty-sticker";
 import { CommunityMembersPanel, CommunityRulesPanel, CommunitySidebar } from "./community-detail-panels";
@@ -197,7 +198,7 @@ export function CommunityDetailClient({
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl min-w-0 space-y-4 pt-3 pb-24">
+    <div className={cn(BOARD_COLUMN, "max-w-5xl min-w-0 space-y-2 pb-24 sm:space-y-3")}>
       <CommunityDetailHero
         community={community}
         identifier={identifier}
@@ -212,23 +213,23 @@ export function CommunityDetailClient({
         onShowMembers={() => setActiveTab("members")}
       />
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-2 sm:gap-3 lg:grid-cols-12 lg:gap-6">
         <Tabs
           value={activeTab}
           onValueChange={(v) => setActiveTab(v as typeof activeTab)}
-          className="min-w-0 gap-4 lg:col-span-8"
+          className="min-w-0 gap-2 lg:col-span-8"
         >
           <TabsList
             variant="line"
             aria-label="Community sections"
-            className="no-scrollbar w-full overflow-x-auto"
+            className={cn(BOARD_INSET, "no-scrollbar w-full overflow-x-auto")}
           >
             <TabsTrigger value="discussions">Posts</TabsTrigger>
             <TabsTrigger value="members">Members</TabsTrigger>
             <TabsTrigger value="rules">Rules</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="discussions" className="space-y-4">
+          <TabsContent value="discussions" className="board-stack">
             {isMember ? (
               <button
                 type="button"
@@ -257,7 +258,7 @@ export function CommunityDetailClient({
             )}
 
             {posts.length > 0 && (
-              <fieldset className="no-scrollbar flex min-w-0 gap-2 overflow-x-auto">
+              <fieldset className={cn(BOARD_INSET, "no-scrollbar flex min-w-0 gap-2 overflow-x-auto py-1")}>
                 <legend className="sr-only">Sort posts</legend>
                 {FEED_FILTERS.map((f) => (
                   <Chip

@@ -59,6 +59,10 @@ Signed-in screens sit on a tinted ground (`.app-surface`), and everything people
 | `board-sheet` | One post, panel, list or form. Brings its own background, corners and edge, so add no `border`, `bg-*` or `rounded-*`. |
 | `board-stack` | A column of sheets with the ground showing between them. |
 | `board-bleed` | On the column: sheets run edge to edge on phones and get corners from 640px. |
+| `board-bleed-out` | On the column, for pages with loose content: everything keeps the side gutter and only sheets placed straight in the column reach the screen edge. |
+| `BoardPage` | The column and title row of an ordinary screen (`src/components/shells/board-page.tsx`). `back` adds the arrow, `actions` the buttons, `loose` picks `board-bleed-out`. |
+| `BOARD_INSET` | Side padding for text and controls that sit straight on the ground inside a `board-bleed` column. |
+| `captionTabClass`, `CaptionTabMark` | Tabs that switch the content of a page (`src/components/ui/caption-tab.tsx`). `Tabs variant="line"` draws the same look. |
 
 - The edge is `--sheet-shadow`: a soft drop on the board by day, a hairline by night, inside another sheet, in dialogs and on white pages.
 - **Night sheets:** a confession in a feed carries the class `dark`, so it stays a dark sheet in both themes. Season colours follow it.

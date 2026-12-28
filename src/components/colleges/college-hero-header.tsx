@@ -86,9 +86,9 @@ export function CollegeHeroHeader({
   ];
 
   return (
-    <header className="space-y-3">
-      <div className="flex items-center justify-between">
-        <Button asChild variant="ghost" size="sm" className="-ml-2">
+    <header>
+      <div className="flex items-center justify-between px-2 py-2 sm:px-0">
+        <Button asChild variant="ghost" size="sm" className="sm:-ml-2">
           <Link href="/colleges">
             <ArrowLeft />
             All colleges
@@ -125,7 +125,7 @@ export function CollegeHeroHeader({
           <div className="flex items-start gap-4">
             <CollegeCrest name={college.name} logoUrl={college.logoUrl} size="lg" />
             <div className="min-w-0 flex-1 space-y-1.5">
-              <h1 className="text-xl leading-tight font-bold text-balance break-words text-fg sm:text-3xl">
+              <h1 className="text-2xl text-balance break-words text-fg sm:text-3xl">
                 {college.name}
               </h1>
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-muted">
@@ -141,15 +141,6 @@ export function CollegeHeroHeader({
               </p>
             </div>
           </div>
-
-          <dl className="grid grid-cols-3 divide-x divide-border rounded-md border border-border">
-            {stats.map((stat) => (
-              <div key={stat.label} className="px-2 py-2.5 text-center">
-                <dd className="text-xl font-bold tabular-nums text-fg">{stat.value.toLocaleString("en-IN")}</dd>
-                <dt className="text-xs text-fg-muted">{stat.label}</dt>
-              </div>
-            ))}
-          </dl>
 
           {isEnrolledHere ? (
             <VerifiedSticker size="sm" label="Your college" />
@@ -188,6 +179,15 @@ export function CollegeHeroHeader({
             )}
           </div>
         </div>
+
+        <dl className="grid grid-cols-3 divide-x divide-border border-t border-border">
+          {stats.map((stat) => (
+            <div key={stat.label} className="flex flex-col-reverse px-2 py-3 text-center">
+              <dt className="text-xs text-fg-muted">{stat.label}</dt>
+              <dd className="sticker-caption text-2xl tabular-nums text-fg">{stat.value.toLocaleString("en-IN")}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </header>
   );

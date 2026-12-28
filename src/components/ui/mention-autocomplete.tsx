@@ -121,11 +121,11 @@ export function MentionSuggestions({ trigger, onSelect, onClose, className }: Me
   return (
     <div
       className={cn(
-        "absolute z-50 w-72 sm:w-80 rounded-2xl border border-border/50 bg-popover shadow-2xl p-1.5 overflow-hidden animate-in fade-in-50 zoom-in-95",
+        "absolute z-50 w-72 sm:w-80 rounded-lg border border-border bg-surface-raised shadow-2xl p-1.5 overflow-hidden animate-in fade-in-50 zoom-in-95",
         className
       )}
     >
-      <div className="px-3 py-1.5 text-xs font-semibold text-muted-foreground flex items-center gap-1.5 border-b border-border/30">
+      <div className="px-3 py-1.5 text-xs font-semibold text-fg-muted flex items-center gap-1.5 border-b border-border">
         {trigger.type === "mention" ? (
           <>
             <Users className="size-3" />
@@ -154,22 +154,22 @@ export function MentionSuggestions({ trigger, onSelect, onClose, className }: Me
                 onMouseEnter={() => setSelectedIndex(idx)}
                 className={cn(
                   "w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left transition-colors cursor-pointer",
-                  isSelected ? "bg-accent text-accent-foreground" : "hover:bg-muted/50"
+                  isSelected ? "bg-accent text-accent-foreground" : "hover:bg-surface-muted"
                 )}
               >
-                <Avatar className="size-8 border border-border/40 shrink-0">
+                <Avatar className="size-8 border border-border shrink-0">
                   <AvatarImage src={user.avatarUrl || ""} />
-                  <AvatarFallback className="text-[11px] font-bold bg-muted text-foreground">
+                  <AvatarFallback className="text-[11px] font-bold bg-surface-muted text-fg">
                     {initialOf(user.displayName)}
                   </AvatarFallback>
                 </Avatar>
 
                 <div className="min-w-0 flex-1 space-y-0.5">
-                  <p className="text-xs font-bold text-foreground truncate flex items-center gap-1">
+                  <p className="text-xs font-bold text-fg truncate flex items-center gap-1">
                     <span>{user.displayName}</span>
                     {user.isVerified && <ShieldCheck className="size-3 text-brand shrink-0" />}
                   </p>
-                  <p className="text-[11px] text-muted-foreground truncate">
+                  <p className="text-[11px] text-fg-muted truncate">
                     @{user.username}
                     {user.institutionName && ` · ${user.institutionName}`}
                   </p>
@@ -192,21 +192,21 @@ export function MentionSuggestions({ trigger, onSelect, onClose, className }: Me
                 onMouseEnter={() => setSelectedIndex(idx)}
                 className={cn(
                   "w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left transition-colors cursor-pointer",
-                  isSelected ? "bg-accent text-accent-foreground" : "hover:bg-muted/50"
+                  isSelected ? "bg-accent text-accent-foreground" : "hover:bg-surface-muted"
                 )}
               >
                 <div className="min-w-0 flex-1 space-y-0.5">
                   <div className="flex items-center gap-1.5">
-                    <p className="text-xs font-bold text-foreground truncate">{h.tag}</p>
+                    <p className="text-xs font-bold text-fg truncate">{h.tag}</p>
                     {h.isHot && (
                       <span className="inline-flex items-center rounded px-1.5 py-0.5 text-xs font-semibold bg-surface-muted text-fg-muted">
                         Trending
                       </span>
                     )}
                   </div>
-                  {h.category && <p className="text-[10px] text-muted-foreground truncate">{h.category}</p>}
+                  {h.category && <p className="text-[10px] text-fg-muted truncate">{h.category}</p>}
                 </div>
-                <span className="text-[11px] text-muted-foreground shrink-0 font-medium">
+                <span className="text-[11px] text-fg-muted shrink-0 font-medium">
                   {h.formattedCount}
                 </span>
               </button>

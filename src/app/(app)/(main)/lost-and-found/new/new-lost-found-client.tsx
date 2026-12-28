@@ -1,10 +1,10 @@
 "use client";
 
-import { ArrowLeft, Send } from "lucide-react";
-import Link from "next/link";
+import { Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { BoardPage } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { FormField } from "@/components/ui/form-field";
@@ -112,20 +112,14 @@ export function NewLostFoundClient({ defaultCampusName = "your college" }: Props
   }
 
   return (
-    <div className="mx-auto w-full max-w-xl px-4 pt-4 pb-28 sm:pt-6">
-      <Button asChild variant="ghost" size="sm" className="-ml-2">
-        <Link href="/board?tab=lost-found">
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          Lost and found
-        </Link>
-      </Button>
-
-      <header className="mt-3 mb-6 space-y-1">
-        <h1 className="text-3xl text-fg">Report an item</h1>
-        <p className="text-sm text-fg-muted">Students at {defaultCampusName} will see it.</p>
-      </header>
-
-      <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <BoardPage
+      loose
+      title="Report an item"
+      description={`Students at ${defaultCampusName} will see it.`}
+      back={{ href: "/board?tab=lost-found", label: "Back to lost and found" }}
+      className="max-w-xl"
+    >
+      <form onSubmit={handleSubmit} noValidate className="space-y-5 board-sheet p-4 sm:p-6">
         <SegmentedControl<ReportType>
           aria-label="What happened"
           fullWidth
@@ -235,6 +229,6 @@ export function NewLostFoundClient({ defaultCampusName = "your college" }: Props
           {isSubmitting ? "Posting" : "Post report"}
         </Button>
       </form>
-    </div>
+    </BoardPage>
   );
 }

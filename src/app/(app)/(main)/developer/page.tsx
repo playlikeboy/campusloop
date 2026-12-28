@@ -1,6 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { BoardPage } from "@/components/shells/board-page";
 import { DeveloperMcpClient } from "@/components/developer/developer-mcp-client";
 import { AppsSection } from "@/components/oauth/apps-section";
 import { getDb } from "@/db";
@@ -38,17 +39,18 @@ export default async function DeveloperPortalPage() {
   ]);
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-6">
-      <header className="mb-6">
-        <h1 className="text-3xl text-fg">Developer settings</h1>
-        <p className="mt-1 text-sm text-fg-muted">Your Login with CampusLoop apps and your AI agent keys.</p>
-      </header>
+    <BoardPage
+      loose
+      title="Developer settings"
+      description="Your Login with CampusLoop apps and your AI agent keys."
+      className="max-w-4xl"
+    >
       <AppsSection apps={apps} />
       <DeveloperMcpClient
         initialKeys={initialKeys}
         studentUsername={profile.username}
         collegeName={profile.institution?.name || "Campus"}
       />
-    </div>
+    </BoardPage>
   );
 }

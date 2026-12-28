@@ -4,7 +4,9 @@ import { MessageSquare, Plus, Search, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { BOARD_INSET, BoardPage } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
+import { CaptionTabCount, CaptionTabMark, captionTabClass } from "@/components/ui/caption-tab";
 import { Chip } from "@/components/ui/chip";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FeedCard } from "@/components/ui/feed-card";
@@ -13,6 +15,7 @@ import { Pagination } from "@/components/ui/pagination";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import type { FeedPost } from "@/hooks/use-feed";
 import { haptics } from "@/lib/haptics";
+import { cn } from "@/lib/utils";
 import { CommunityList } from "./community-row";
 import { EmptySticker } from "./empty-sticker";
 
@@ -201,66 +204,73 @@ export function CommunitiesIndexClient({
   );
 
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-3xl space-y-4 pt-4 pb-24">
-      <header>
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="min-w-0 truncate font-display text-3xl font-extrabold text-fg">Communities</h1>
-          <Button asChild size="header" className="shrink-0">
-            <Link href="/communities/new">
-              <Plus aria-hidden="true" />
-              <span className="hidden sm:inline">Start a community</span>
-              <span className="sm:hidden">Start one</span>
-            </Link>
-          </Button>
-        </div>
-        <p className="mt-1 text-sm text-fg-muted">Clubs, branch groups and interest circles.</p>
-      </header>
-
-      <SegmentedControl
-        aria-label="View"
-        value={activeTab}
-        onChange={handleTabChange}
-        fullWidth
-        className="sm:w-96"
-        options={TABS.map((t) => ({
-          value: t.id,
-          label:
-            t.id === "my_communities" && myCommunityCount > 0 ? `${t.label} (${myCommunityCount})` : t.label,
-        }))}
-      />
+    <BoardPage
+      title="Communities"
+      description="Clubs, branch groups and interest circles."
+      className="min-h-dvh max-w-3xl"
+      actions={
+        <Button asChild size="header">
+          <Link href="/communities/new">
+            <Plus aria-hidden="true" />
+            <span className="hidden sm:inline">Start a community</span>
+            <span className="sm:hidden">Start one</span>
+          </Link>
+        </Button>
+      }
+    >
+      <fieldset className={cn(BOARD_INSET, "no-scrollbar flex min-w-0 gap-5 overflow-x-auto")}>
+        <legend className="sr-only">View</legend>
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            aria-pressed={activeTab === t.id}
+            onClick={() => handleTabChange(t.id)}
+            className={captionTabClass(activeTab === t.id)}
+          >
+            {t.label}
+            {t.id === "my_communities" && myCommunityCount > 0 && (
+              <CaptionTabCount>{myCommunityCount}</CaptionTabCount>
+            )}
+            {activeTab === t.id && <CaptionTabMark />}
+          </button>
+        ))}
+      </fieldset>
 
       {activeTab === "explore" && (
-        <div className="space-y-4">
-          {searchBox("Search communities", "Search clubs and interests")}
+        <div className="board-stack pt-3">
+          <div className={cn(BOARD_INSET, "space-y-3 pb-1")}>
+            {searchBox("Search communities", "Search clubs and interests")}
 
-          <fieldset className="no-scrollbar -mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
-            <legend className="sr-only">Category</legend>
-            {CATEGORY_DEFINITIONS.map((def) => (
-              <Chip
-                key={def.id}
+            <fieldset className="no-scrollbar -mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+              <legend className="sr-only">Category</legend>
+              {CATEGORY_DEFINITIONS.map((def) => (
+                <Chip
+                  key={def.id}
+                  size="sm"
+                  selected={selectedCategory === def.id}
+                  count={categoryCounts[def.id] || undefined}
+                  onClick={() => handleCategoryChange(def.id)}
+                >
+                  {def.label}
+                </Chip>
+              ))}
+            </fieldset>
+
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-sm text-fg-muted">Sort by</span>
+              <SegmentedControl
+                aria-label="Sort"
                 size="sm"
-                selected={selectedCategory === def.id}
-                count={categoryCounts[def.id] || undefined}
-                onClick={() => handleCategoryChange(def.id)}
-              >
-                {def.label}
-              </Chip>
-            ))}
-          </fieldset>
-
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-sm text-fg-muted">Sort by</span>
-            <SegmentedControl
-              aria-label="Sort"
-              size="sm"
-              value={
-                (SORT_OPTIONS.some((o) => o.id === currentSort)
-                  ? currentSort
-                  : "trending") as (typeof SORT_OPTIONS)[number]["id"]
-              }
-              onChange={handleSortChange}
-              options={SORT_OPTIONS.map((o) => ({ value: o.id, label: o.label }))}
-            />
+                value={
+                  (SORT_OPTIONS.some((o) => o.id === currentSort)
+                    ? currentSort
+                    : "trending") as (typeof SORT_OPTIONS)[number]["id"]
+                }
+                onChange={handleSortChange}
+                options={SORT_OPTIONS.map((o) => ({ value: o.id, label: o.label }))}
+              />
+            </div>
           </div>
 
           {initialCommunities.length > 0 ? (
@@ -292,8 +302,8 @@ export function CommunitiesIndexClient({
       )}
 
       {activeTab === "feed" && (
-        <section aria-label="Posts from communities" className="space-y-4">
-          {searchBox("Search posts", "Search community posts")}
+        <section aria-label="Posts from communities" className="board-stack pt-3">
+          <div className={cn(BOARD_INSET, "pb-1")}>{searchBox("Search posts", "Search community posts")}</div>
           {initialPosts.length > 0 ? (
             <>
               <div className="board-stack">
@@ -316,7 +326,7 @@ export function CommunitiesIndexClient({
       )}
 
       {activeTab === "my_communities" && (
-        <section aria-label="Communities you joined" className="space-y-4">
+        <section aria-label="Communities you joined" className="board-stack pt-3">
           {initialCommunities.length > 0 ? (
             <>
               <CommunityList
@@ -338,6 +348,6 @@ export function CommunitiesIndexClient({
           )}
         </section>
       )}
-    </div>
+    </BoardPage>
   );
 }

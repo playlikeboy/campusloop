@@ -3,6 +3,7 @@
 import { ArrowUpDown, MessageSquareText, Plus, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { BOARD_INSET } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -10,6 +11,7 @@ import { FeedCard } from "@/components/ui/feed-card";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import type { FeedPost } from "@/hooks/use-feed";
+import { cn } from "@/lib/utils";
 
 type PostCategoryFilter = "ALL" | "CONFESSION" | "QUESTION" | "POLL" | "EVENT";
 type PostSortOrder = "LATEST" | "TOP_VOTED" | "MOST_DISCUSSED";
@@ -98,73 +100,75 @@ export function CollegeFeedPanel({
   }
 
   return (
-    <div className="space-y-4">
-      <div className="relative">
-        <Search
-          className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-fg-subtle"
-          aria-hidden="true"
-        />
-        <Input
-          type="search"
-          aria-label={`Search posts from ${shortName}`}
-          placeholder={`Search posts from ${shortName}`}
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="pr-11 pl-10"
-        />
-        {searchQuery && (
+    <div className="board-stack">
+      <div className={cn(BOARD_INSET, "space-y-3 pb-1")}>
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-fg-subtle"
+            aria-hidden="true"
+          />
+          <Input
+            type="search"
+            aria-label={`Search posts from ${shortName}`}
+            placeholder={`Search posts from ${shortName}`}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pr-11 pl-10"
+          />
+          {searchQuery && (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Clear search"
+              onClick={() => setSearchQuery("")}
+              className="absolute top-1/2 right-1 -translate-y-1/2"
+            >
+              <X />
+            </Button>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <fieldset className="no-scrollbar flex min-w-0 flex-1 gap-2 overflow-x-auto">
+            <legend className="sr-only">Post type</legend>
+            {FILTERS.map((f) => (
+              <Chip
+                key={f.id}
+                size="sm"
+                selected={categoryFilter === f.id}
+                onClick={() => setCategoryFilter(f.id)}
+              >
+                {f.label}
+              </Chip>
+            ))}
+          </fieldset>
           <Button
             variant="ghost"
-            size="icon-sm"
-            aria-label="Clear search"
-            onClick={() => setSearchQuery("")}
-            className="absolute top-1/2 right-1 -translate-y-1/2"
+            size="sm"
+            className="shrink-0"
+            aria-label={`Sort: ${SORT_LABEL[sortOrder]}. Tap to change.`}
+            onClick={() => setSortOrder(NEXT_SORT[sortOrder])}
           >
-            <X />
+            <ArrowUpDown />
+            {SORT_LABEL[sortOrder]}
           </Button>
+        </div>
+
+        {trendingTags.length > 0 && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+            <span className="text-fg-muted">Popular here:</span>
+            {trendingTags.map((tag) => (
+              <Link
+                key={tag}
+                href={`/hashtag/${tag}`}
+                className="font-semibold text-brand-text underline-offset-4 hover:underline"
+              >
+                #{tag}
+              </Link>
+            ))}
+          </div>
         )}
       </div>
-
-      <div className="flex items-center gap-2">
-        <fieldset className="no-scrollbar flex min-w-0 flex-1 gap-2 overflow-x-auto">
-          <legend className="sr-only">Post type</legend>
-          {FILTERS.map((f) => (
-            <Chip
-              key={f.id}
-              size="sm"
-              selected={categoryFilter === f.id}
-              onClick={() => setCategoryFilter(f.id)}
-            >
-              {f.label}
-            </Chip>
-          ))}
-        </fieldset>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="shrink-0"
-          aria-label={`Sort: ${SORT_LABEL[sortOrder]}. Tap to change.`}
-          onClick={() => setSortOrder(NEXT_SORT[sortOrder])}
-        >
-          <ArrowUpDown />
-          {SORT_LABEL[sortOrder]}
-        </Button>
-      </div>
-
-      {trendingTags.length > 0 && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-          <span className="text-fg-muted">Popular here:</span>
-          {trendingTags.map((tag) => (
-            <Link
-              key={tag}
-              href={`/hashtag/${tag}`}
-              className="font-semibold text-brand-text underline-offset-4 hover:underline"
-            >
-              #{tag}
-            </Link>
-          ))}
-        </div>
-      )}
 
       <div className="flex items-center justify-between gap-3 board-sheet p-3 pl-4">
         <p className="text-sm text-fg-muted">Something to share with {shortName}?</p>

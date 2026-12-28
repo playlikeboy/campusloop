@@ -29,11 +29,8 @@ export function PointsTab({ profileId, points, isOwnProfile }: PointsTabProps) {
   const progress = next ? Math.round(((points - tier.minPoints) / span) * 100) : 100;
 
   return (
-    <div className="space-y-6 p-4">
-      <section
-        className="space-y-4 board-sheet p-4"
-        aria-labelledby="points-title"
-      >
+    <div className="board-stack">
+      <section className="space-y-4 board-sheet p-4 sm:p-5" aria-labelledby="points-title">
         <h2 id="points-title" className="sr-only">
           Loop Points
         </h2>
@@ -74,11 +71,11 @@ export function PointsTab({ profileId, points, isOwnProfile }: PointsTabProps) {
       {isOwnProfile && <InviteCard />}
 
       {isOwnProfile && (
-        <section className="space-y-2" aria-labelledby="earn-title">
-          <h2 id="earn-title" className="text-lg text-fg">
+        <section className="board-sheet pt-4" aria-labelledby="earn-title">
+          <h2 id="earn-title" className="px-4 pb-1 text-lg text-fg">
             Ways to earn
           </h2>
-          <ul className="divide-y divide-border board-sheet">
+          <ul className="divide-y divide-border">
             {WAYS_TO_EARN.map((way) => (
               <li key={way.label} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                 <span className="text-fg">{way.label}</span>

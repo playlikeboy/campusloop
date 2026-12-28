@@ -100,7 +100,7 @@ export function Pagination({
             <span
               key={"ellipsis-" + index}
               aria-hidden="true"
-              className="inline-flex h-9 w-8 items-center justify-center text-muted-foreground"
+              className="inline-flex h-9 w-8 items-center justify-center text-fg-muted"
             >
               <MoreHorizontal className="size-4" />
             </span>

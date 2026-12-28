@@ -23,7 +23,7 @@ export function RedditAttribution({
         target="_blank"
         rel="noopener noreferrer"
         onClick={(e) => e.stopPropagation()}
-        className={`inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-warning transition-colors font-medium group select-none ${className}`}
+        className={`inline-flex items-center gap-1.5 text-xs text-fg-muted hover:text-warning transition-colors font-medium group select-none ${className}`}
         title={`View original post on r/${subreddit || "Reddit"}`}
       >
         <RedditLogoIcon className="size-3.5 text-warning shrink-0" />
@@ -47,7 +47,7 @@ export function RedditAttribution({
       <RedditLogoIcon className="size-3.5 text-warning shrink-0" />
       <span className="font-bold">r/{subreddit || "reddit"}</span>
       {externalAuthor && (
-        <span className="text-muted-foreground/80 dark:text-muted-foreground truncate max-w-[120px]">
+        <span className="text-fg-muted dark:text-fg-muted truncate max-w-[120px]">
           u/{externalAuthor}
         </span>
       )}

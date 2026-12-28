@@ -67,7 +67,7 @@ export function MemeComposer() {
   const alreadyPosted = data?.myMemeStatus === "ACTIVE" || data?.myMemeStatus === "HIDDEN";
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-6 pb-10">
+    <div className="board-bleed-out mx-auto w-full max-w-2xl space-y-6 pb-10">
       <PlayHeader title="Post a meme" backHref={PLAY_ROUTES.memes} backLabel="Back to Meme War" />
 
       {data?.theme && (

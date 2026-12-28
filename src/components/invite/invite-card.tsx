@@ -8,35 +8,21 @@ import { BrandedQrModal } from "@/components/common/branded-qr-modal";
 import { Button } from "@/components/ui/button";
 import { LP_ACTION_REWARDS } from "@/constants/gamification";
 import { trackShare } from "@/lib/analytics/ga4";
-import { cn } from "@/lib/utils";
 import { buildInviteStoryImage } from "./story-image";
 import { useInviteLink } from "./use-invite-link";
 
 const REWARD = LP_ACTION_REWARDS.REFERRAL_SIGNUP;
 const VERIFIED_BONUS = LP_ACTION_REWARDS.REFERRAL_VERIFIED_BONUS;
 
-/**
- * The signed-in student's personal invite link, with one-tap ways to send it.
- * `invites` overrides the cached profile count, so a page that loaded a fresh
- * count (the leaderboard) shows the same number everywhere.
- */
-export function InviteCard({
-  className,
-  invites: invitesOverride,
-  flat = false,
-}: {
-  className?: string;
-  invites?: number;
-  /** On the Top inviters page: no card frame, and no link back to the page you are on. */
-  flat?: boolean;
-}) {
+/** The signed-in student's personal invite link, with one-tap ways to send it. */
+export function InviteCard() {
   const { profile, link, message, copied, copy, share } = useInviteLink();
   const [qrOpen, setQrOpen] = useState(false);
   const [makingStory, setMakingStory] = useState(false);
 
   if (!profile?.username || !link) return null;
 
-  const invites = invitesOverride ?? profile.referralCount ?? 0;
+  const invites = profile.referralCount ?? 0;
   const college = profile.institution?.name?.split(",")[0]?.trim() ?? null;
 
   /** Instagram has no web share link for stories, so we share an image and copy the link for its link sticker. */
@@ -69,10 +55,7 @@ export function InviteCard({
   }
 
   return (
-    <section
-      className={cn("space-y-3", !flat && "board-sheet p-4", className)}
-      aria-labelledby="invite-title"
-    >
+    <section className="space-y-3 board-sheet p-4 sm:p-5" aria-labelledby="invite-title">
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1">
           <h2 id="invite-title" className="text-lg text-fg">
@@ -94,10 +77,7 @@ export function InviteCard({
       <button
         type="button"
         onClick={copy}
-        className={cn(
-          "flex w-full items-center justify-between gap-3 rounded-md border border-border",
-          "bg-surface-muted px-3 py-2.5 text-left"
-        )}
+        className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-md border border-border bg-surface-muted px-3 py-2.5 text-left"
         aria-label="Copy your invite link"
       >
         <span className="min-w-0 truncate text-sm font-medium text-fg">{link.replace("https://", "")}</span>
@@ -134,13 +114,11 @@ export function InviteCard({
         <Button variant="ghost" size="sm" onClick={() => setQrOpen(true)}>
           <QrCode aria-hidden /> QR code
         </Button>
-        {!flat && (
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/invites">
-              <Trophy aria-hidden /> Top inviters
-            </Link>
-          </Button>
-        )}
+        <Button asChild variant="ghost" size="sm">
+          <Link href="/invites">
+            <Trophy aria-hidden /> Top inviters
+          </Link>
+        </Button>
       </div>
 
       <BrandedQrModal

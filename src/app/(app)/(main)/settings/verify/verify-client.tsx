@@ -1,11 +1,11 @@
 "use client";
 
-import { ArrowLeft, Mail, School } from "lucide-react";
-import Link from "next/link";
+import { Mail, School } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { CampusUnlockedModal } from "@/components/preview/campus-unlocked-modal";
+import { BoardPage } from "@/components/shells/board-page";
 import { CollegePicker, type PickedCollege } from "@/components/trust/college-picker";
 import { Button } from "@/components/ui/button";
 import { GithubIcon } from "@/components/ui/social-icons";
@@ -32,8 +32,8 @@ interface VerifyClientProps {
 
 function Panel({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 space-y-3">
-      <h2 id={`${id}-title`} className="px-1 text-lg text-fg">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 space-y-2">
+      <h2 id={`${id}-title`} className="px-4 text-lg text-fg sm:px-1">
         {title}
       </h2>
       <div className="space-y-3 board-sheet p-4">{children}</div>
@@ -70,21 +70,12 @@ export function VerifyClient({
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-4 pb-32 sm:px-6">
-      <header className="mb-6 flex items-center gap-2">
-        <Button asChild variant="ghost" size="icon" aria-label="Back to settings">
-          <Link href="/settings">
-            <ArrowLeft aria-hidden="true" />
-          </Link>
-        </Button>
-        <h1 className="text-2xl text-fg">Verify your student status</h1>
-      </header>
-
+    <BoardPage title="Verify your student status" back={{ href: "/settings", label: "Back to settings" }}>
       {result && (
         <p
           role="status"
           className={cn(
-            "mb-6 rounded-md p-3 text-sm font-medium",
+            "mx-4 mb-6 rounded-md p-3 text-sm font-medium sm:mx-0",
             result.tone === "success" && "bg-verified-subtle text-verified-text",
             result.tone === "error" && "bg-danger-subtle text-danger",
             result.tone === "info" && "bg-surface-muted text-fg"
@@ -94,7 +85,7 @@ export function VerifyClient({
         </p>
       )}
 
-      <div className="space-y-8">
+      <div className="space-y-6">
         <Panel id="status" title="Your status">
           {verified ? (
             <div className="space-y-2">
@@ -185,6 +176,6 @@ export function VerifyClient({
       </div>
 
       <CampusUnlockedModal isOpen={emailOpen} onClose={() => setEmailOpen(false)} onSuccess={() => router.refresh()} />
-    </div>
+    </BoardPage>
   );
 }

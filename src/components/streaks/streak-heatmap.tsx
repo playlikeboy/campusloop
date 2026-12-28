@@ -76,7 +76,7 @@ export function StreakHeatmap({
   }, [historyDates, isSafeToday, todayStr, totalWeeks]);
 
   return (
-    <section className="space-y-4" aria-labelledby="heatmap-title">
+    <section className="space-y-4 board-sheet p-4 sm:p-5" aria-labelledby="heatmap-title">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="heatmap-title" className="text-lg text-fg">
@@ -99,7 +99,7 @@ export function StreakHeatmap({
         />
       </div>
 
-      <div className="overflow-x-auto board-sheet p-4">
+      <div className="no-scrollbar overflow-x-auto py-1">
         <div className="min-w-fit space-y-1.5">
           <div className="relative h-4 pl-8 text-xs text-fg-subtle" aria-hidden="true">
             {months.map(({ week, label }) => (

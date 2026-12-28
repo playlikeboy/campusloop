@@ -11,7 +11,7 @@ import { CodeBlock } from "./code-block";
 // Smart blocks (charts, calculators...) load as their own chunk so plain posts
 // and event descriptions never pay for chart code.
 const SmartBlock = dynamic(() => import("@/components/articles/smart-blocks/smart-block"), {
-  loading: () => <div className="my-6 h-40 animate-pulse rounded-2xl bg-muted/50" aria-hidden />,
+  loading: () => <div className="my-6 h-40 animate-pulse rounded-lg bg-surface-muted" aria-hidden />,
 });
 
 /**
@@ -148,7 +148,7 @@ function parseInline(text: string, keyPrefix: string, depth = 0): React.ReactNod
           src={imgUrl}
           alt={imgAlt || "Image"}
           loading="lazy"
-          className="my-3 max-h-[32rem] w-full rounded-2xl border border-border/40 object-cover"
+          className="my-3 max-h-[32rem] w-full rounded-lg border border-border object-cover"
         />
       );
     } else if (linkUrl !== undefined) {
@@ -167,14 +167,14 @@ function parseInline(text: string, keyPrefix: string, depth = 0): React.ReactNod
       nodes.push(
         <code
           key={key}
-          className="rounded-md border border-border/40 bg-muted/60 px-1.5 py-0.5 font-mono text-[0.9em]"
+          className="rounded-md border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-[0.9em]"
         >
           {code}
         </code>
       );
     } else if (bold !== undefined || boldAlt !== undefined) {
       nodes.push(
-        <strong key={key} className="font-bold text-foreground">
+        <strong key={key} className="font-bold text-fg">
           {parseInline((bold ?? boldAlt)!, key, depth + 1)}
         </strong>
       );
@@ -238,7 +238,7 @@ function MarkdownTable({
     <div className="my-6 -mx-1 overflow-x-auto board-sheet sm:mx-0">
       <table className="w-full min-w-[560px] border-separate border-spacing-0 text-left text-[14px] sm:text-[15px]">
         <thead>
-          <tr className="bg-muted/45">
+          <tr className="bg-surface-muted">
             {headers.map((header, columnIndex) => {
               const alignment = alignments[columnIndex] ?? "left";
               return (
@@ -246,7 +246,7 @@ function MarkdownTable({
                   key={["h", tableKey, columnIndex].join("-")}
                   scope="col"
                   className={cn(
-                    "border-b border-border/70 font-bold text-foreground align-middle",
+                    "border-b border-border font-bold text-fg align-middle",
                     headerPadding,
                     alignment === "center" && "text-center",
                     alignment === "right" && "text-right",
@@ -265,8 +265,8 @@ function MarkdownTable({
               key={["r", tableKey, rowIndex].join("-")}
               className={cn(
                 "align-top transition-colors",
-                rowIndex % 2 === 1 ? "bg-muted/10" : "bg-card",
-                "hover:bg-muted/30"
+                rowIndex % 2 === 1 ? "bg-surface-muted" : "bg-surface",
+                "hover:bg-surface-muted"
               )}
             >
               {row.map((cell, columnIndex) => {
@@ -275,7 +275,7 @@ function MarkdownTable({
                   <td
                     key={["r", tableKey, rowIndex, "c", columnIndex].join("-")}
                     className={cn(
-                      "border-b border-border/40 leading-relaxed text-foreground/85",
+                      "border-b border-border leading-relaxed text-fg",
                       bodyPadding,
                       alignment === "center" && "text-center",
                       alignment === "right" && "text-right",
@@ -383,7 +383,7 @@ export function MarkdownContent({
 
     // Horizontal rule.
     if (/^(---|\*\*\*|___)$/.test(trimmed)) {
-      blocks.push(<hr key={key++} className="my-6 border-border/40" />);
+      blocks.push(<hr key={key++} className="my-6 border-border" />);
       index++;
       continue;
     }
@@ -401,7 +401,7 @@ export function MarkdownContent({
             key={key++}
             id={anchor?.id}
             className={cn(
-              "border-b border-border/30 pb-2 pt-4 text-2xl font-bold tracking-tight text-foreground md:text-3xl",
+              "border-b border-border pb-2 pt-4 text-2xl font-bold tracking-tight text-fg md:text-3xl",
               anchor?.className
             )}
           >
@@ -414,7 +414,7 @@ export function MarkdownContent({
             key={key++}
             id={anchor?.id}
             className={cn(
-              "pt-3 text-xl font-bold tracking-tight text-foreground md:text-2xl",
+              "pt-3 text-xl font-bold tracking-tight text-fg md:text-2xl",
               anchor?.className
             )}
           >
@@ -426,7 +426,7 @@ export function MarkdownContent({
           <h4
             key={key++}
             id={anchor?.id}
-            className={cn("pt-2 text-lg font-bold text-foreground md:text-xl", anchor?.className)}
+            className={cn("pt-2 text-lg font-bold text-fg md:text-xl", anchor?.className)}
           >
             {inline}
           </h4>
@@ -446,7 +446,7 @@ export function MarkdownContent({
       blocks.push(
         <blockquote
           key={key++}
-          className="rounded-xl border border-border/50 bg-muted/20 py-2.5 px-4 italic text-foreground/80"
+          className="rounded-xl border border-border bg-surface-muted py-2.5 px-4 italic text-fg"
         >
           {parseInline(body.join(" "), `q${key}`)}
         </blockquote>
@@ -518,7 +518,7 @@ export function MarkdownContent({
 
     if (paragraph.length > 0) {
       blocks.push(
-        <p key={key++} className="leading-relaxed text-foreground/90">
+        <p key={key++} className="leading-relaxed text-fg">
           {parseInline(paragraph.join(" "), `p${key}`)}
         </p>
       );
@@ -528,7 +528,7 @@ export function MarkdownContent({
   return (
     <div
       className={cn(
-        "max-w-none break-words text-[15px] text-foreground",
+        "max-w-none break-words text-[15px] text-fg",
         compact ? "space-y-2.5" : "space-y-4",
         className
       )}

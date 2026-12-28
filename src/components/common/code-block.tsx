@@ -95,7 +95,7 @@ export function CodeBlock({
   return (
     <div
       className={cn(
-        "group relative my-4 overflow-hidden rounded-2xl border border-border bg-surface-sunken text-fg",
+        "group relative my-4 overflow-hidden rounded-lg border border-border bg-surface-sunken text-fg",
         className
       )}
     >

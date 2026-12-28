@@ -44,7 +44,7 @@ export function ChatSharedContent({ messages }: { messages: CachedMessage[] }) {
   return (
     <>
       <Tabs defaultValue="media">
-        <TabsList variant="line" className="w-full justify-start gap-6 border-b border-border">
+        <TabsList variant="line" className="w-full justify-start">
           <TabsTrigger value="media">Photos ({media.length})</TabsTrigger>
           <TabsTrigger value="links">Links ({links.length})</TabsTrigger>
         </TabsList>

@@ -18,7 +18,7 @@ export function PostComposerToolbar({
   if (!editor) return null;
 
   return (
-    <div className="flex items-center gap-1 rounded-2xl bg-muted/30 p-1.5 overflow-x-auto no-scrollbar">
+    <div className="flex items-center gap-1 rounded-lg bg-surface-muted p-1.5 overflow-x-auto no-scrollbar">
       <ToolbarChip
         label="Bold"
         active={editor.isActive("bold")}
@@ -124,7 +124,7 @@ function ToolbarChip({
         "flex items-center justify-center rounded-xl p-2 transition-transform cursor-pointer select-none active:scale-95 shrink-0",
         active
           ? "bg-primary text-primary-foreground font-bold shadow-xs"
-          : "text-muted-foreground hover:bg-muted hover:text-foreground"
+          : "text-fg-muted hover:bg-surface-muted hover:text-fg"
       )}
     >
       {children}

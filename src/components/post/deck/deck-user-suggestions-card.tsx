@@ -57,7 +57,7 @@ export function DeckUserSuggestionsCard({ users, institutionName }: DeckUserSugg
             </div>
             <div>
               <h3 className="text-base">People to follow</h3>
-              <p className="text-xs text-muted-foreground">{institutionName || "Students on CampusLoop"}</p>
+              <p className="text-xs text-fg-muted">{institutionName || "Students on CampusLoop"}</p>
             </div>
           </div>
           <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/20">
@@ -75,27 +75,27 @@ export function DeckUserSuggestionsCard({ users, institutionName }: DeckUserSugg
             return (
               <div
                 key={user.id}
-                className="flex items-center justify-between gap-2 p-3 rounded-2xl border border-border bg-muted/20 hover:bg-muted/40 transition-colors"
+                className="flex items-center justify-between gap-2 p-3 rounded-lg border border-border bg-surface-muted hover:bg-surface-muted transition-colors"
               >
                 <Link href={`/@${user.username}`} className="flex items-center gap-3 min-w-0 flex-1 group">
                   <Avatar className="size-11 border border-border shrink-0">
                     <AvatarImage src={avatarUrl} alt={user.displayName} />
-                    <AvatarFallback className="text-xs font-bold bg-muted text-foreground">
+                    <AvatarFallback className="text-xs font-bold bg-surface-muted text-fg">
                       {user.displayName[0] || "U"}
                     </AvatarFallback>
                   </Avatar>
 
                   <div className="min-w-0 flex-1 leading-tight">
-                    <p className="line-clamp-2 break-words font-bold text-sm leading-snug text-foreground group-hover:text-primary transition-colors">
+                    <p className="line-clamp-2 break-words font-bold text-sm leading-snug text-fg group-hover:text-primary transition-colors">
                       {user.displayName}
                       <BadgeCheck
                         className="ml-1 inline size-3.5 align-[-2px] text-verified-text"
                         aria-label="Verified student"
                       />
                     </p>
-                    <p className="text-xs text-muted-foreground truncate">@{user.username}</p>
+                    <p className="text-xs text-fg-muted truncate">@{user.username}</p>
                     {(user.branch || user.year) && (
-                      <p className="text-xs text-muted-foreground/80 mt-0.5 truncate">
+                      <p className="text-xs text-fg-muted mt-0.5 truncate">
                         {[user.branch, user.year ? `Year ${user.year}` : null].filter(Boolean).join(" · ")}
                       </p>
                     )}

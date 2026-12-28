@@ -170,7 +170,7 @@ export function NewPlaylistClient() {
   return (
     <div className="min-h-dvh pb-24 max-w-2xl mx-auto px-4 py-4 space-y-5 select-none">
       {/* ─── Header ─── */}
-      <div className="flex items-center justify-between border-b border-border/40 pb-3">
+      <div className="flex items-center justify-between border-b border-border pb-3">
         <div className="flex items-center gap-2.5">
           <Link
             href="/academics/study-material"
@@ -233,7 +233,7 @@ export function NewPlaylistClient() {
 
           {/* Sleek Circular Color Swatches */}
           <div className="flex items-center gap-2 pt-0.5 overflow-x-auto pb-1">
-            <span className="text-xs font-bold text-muted-foreground mr-1">Theme:</span>
+            <span className="text-xs font-bold text-fg-muted mr-1">Theme:</span>
             {GRADIENTS.map((g) => (
               <button
                 key={g.value}
@@ -258,7 +258,7 @@ export function NewPlaylistClient() {
         {/* ─── Stack Details ─── */}
         <div className="board-sheet p-5 space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-foreground">
+            <label className="text-xs font-bold text-fg">
               Playlist Title <span className="text-danger">*</span>
             </label>
             <input
@@ -267,24 +267,24 @@ export function NewPlaylistClient() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
-              className="w-full px-4 py-2.5 rounded-2xl text-sm bg-background border border-border focus:outline-hidden focus:border-brand font-semibold"
+              className="w-full px-4 py-2.5 rounded-lg text-sm bg-bg border border-border focus:outline-hidden focus:border-brand font-semibold"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-foreground">Tips for your batch (optional)</label>
+            <label className="text-xs font-bold text-fg">Tips for your batch (optional)</label>
             <textarea
               placeholder="Which units to focus on, what usually comes in the exam"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
-              className="w-full px-4 py-2.5 rounded-2xl text-xs bg-background border border-border focus:outline-hidden focus:border-brand font-medium resize-none leading-relaxed"
+              className="w-full px-4 py-2.5 rounded-lg text-xs bg-bg border border-border focus:outline-hidden focus:border-brand font-medium resize-none leading-relaxed"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-foreground">Category</label>
+              <label className="text-xs font-bold text-fg">Category</label>
               <SearchableCombobox
                 options={CATEGORY_OPTIONS}
                 value={category}
@@ -296,7 +296,7 @@ export function NewPlaylistClient() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-foreground">Branch</label>
+              <label className="text-xs font-bold text-fg">Branch</label>
               <SearchableCombobox
                 options={BRANCH_OPTIONS}
                 value={branch}
@@ -308,7 +308,7 @@ export function NewPlaylistClient() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-foreground">Semester</label>
+              <label className="text-xs font-bold text-fg">Semester</label>
               <SearchableCombobox
                 options={SEMESTER_OPTIONS}
                 value={semester}
@@ -325,8 +325,8 @@ export function NewPlaylistClient() {
         <div className="board-sheet p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-bold text-foreground">Assemble Materials</h2>
-              <p className="text-xs text-muted-foreground">Search for notes and PYQs to add</p>
+              <h2 className="text-sm font-bold text-fg">Assemble Materials</h2>
+              <p className="text-xs text-fg-muted">Search for notes and PYQs to add</p>
             </div>
             <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-brand-subtle text-brand-text border border-brand-subtle-border">
               {selectedResources.length} Selected
@@ -335,39 +335,39 @@ export function NewPlaylistClient() {
 
           {/* Search bar */}
           <div className="relative">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-fg-muted" />
             <input
               type="text"
               placeholder="Subject name or code, e.g. CS304"
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-2xl text-xs bg-background border border-border focus:outline-hidden focus:border-brand font-medium"
+              className="w-full pl-10 pr-4 py-2.5 rounded-lg text-xs bg-bg border border-border focus:outline-hidden focus:border-brand font-medium"
             />
             {isSearching && (
-              <Loader2 className="absolute right-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground animate-spin" />
+              <Loader2 className="absolute right-3.5 top-1/2 -translate-y-1/2 size-4 text-fg-muted animate-spin" />
             )}
           </div>
 
           {/* Search Results Dropdown / Picker */}
           {searchResults.length > 0 && (
-            <div className="border border-border/70 rounded-2xl bg-surface-raised divide-y divide-border max-h-56 overflow-y-auto p-1 shadow-lg">
+            <div className="border border-border rounded-lg bg-surface-raised divide-y divide-border max-h-56 overflow-y-auto p-1 shadow-lg">
               {searchResults.map((res) => {
                 const isSelected = selectedResources.some((r) => r.id === res.id);
                 return (
                   <div
                     key={res.id}
-                    className="p-2.5 flex items-center justify-between gap-3 hover:bg-muted/50 rounded-xl transition-colors"
+                    className="p-2.5 flex items-center justify-between gap-3 hover:bg-surface-muted rounded-xl transition-colors"
                   >
                     <div className="min-w-0 pr-2">
                       <div className="flex items-center gap-1.5">
                         <span className="px-1.5 py-0.5 rounded-md bg-brand-subtle text-brand-text font-mono text-xs font-bold">
                           {res.subjectCode}
                         </span>
-                        <span className="text-xs text-muted-foreground">
+                        <span className="text-xs text-fg-muted">
                           {res.resourceType} • Sem {res.semester}
                         </span>
                       </div>
-                      <p className="text-xs font-bold text-foreground truncate mt-0.5">{res.title}</p>
+                      <p className="text-xs font-bold text-fg truncate mt-0.5">{res.title}</p>
                     </div>
 
                     <button
@@ -400,23 +400,23 @@ export function NewPlaylistClient() {
 
           {/* Selected Materials Queue */}
           {selectedResources.length > 0 ? (
-            <div className="space-y-2 pt-2 border-t border-border/40">
-              <p className="text-xs font-bold text-muted-foreground">
+            <div className="space-y-2 pt-2 border-t border-border">
+              <p className="text-xs font-bold text-fg-muted">
                 In this playlist ({selectedResources.length})
               </p>
               <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
                 {selectedResources.map((item, index) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between p-2.5 rounded-xl border border-border/60 bg-muted/20 hover:bg-muted/40 transition-colors"
+                    className="flex items-center justify-between p-2.5 rounded-xl border border-border bg-surface-muted hover:bg-surface-muted transition-colors"
                   >
                     <div className="flex items-center gap-2.5 min-w-0 pr-2">
-                      <span className="size-5 rounded-full bg-card border border-border font-mono text-xs font-bold text-muted-foreground flex items-center justify-center shrink-0">
+                      <span className="size-5 rounded-full bg-surface border border-border font-mono text-xs font-bold text-fg-muted flex items-center justify-center shrink-0">
                         {index + 1}
                       </span>
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-foreground truncate">{item.title}</p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-xs font-bold text-fg truncate">{item.title}</p>
+                        <p className="text-xs text-fg-muted">
                           {item.subjectCode} • {item.resourceType}
                         </p>
                       </div>
@@ -425,7 +425,7 @@ export function NewPlaylistClient() {
                     <button
                       type="button"
                       onClick={() => removeResource(item.id)}
-                      className="p-1 rounded-lg text-muted-foreground hover:text-danger hover:bg-danger-subtle transition-colors cursor-pointer shrink-0"
+                      className="p-1 rounded-lg text-fg-muted hover:text-danger hover:bg-danger-subtle transition-colors cursor-pointer shrink-0"
                       aria-label="Remove from playlist"
                     >
                       <Trash2 className="size-3.5" />
@@ -435,10 +435,10 @@ export function NewPlaylistClient() {
               </div>
             </div>
           ) : (
-            <div className="py-6 text-center space-y-1 border border-dashed border-border/60 rounded-2xl">
-              <FolderPlus className="size-6 text-muted-foreground mx-auto opacity-50" />
-              <p className="text-xs font-bold text-foreground">No materials added yet</p>
-              <p className="text-xs text-muted-foreground">Search above to add notes and PYQs.</p>
+            <div className="py-6 text-center space-y-1 border border-dashed border-border rounded-lg">
+              <FolderPlus className="size-6 text-fg-muted mx-auto opacity-50" />
+              <p className="text-xs font-bold text-fg">No materials added yet</p>
+              <p className="text-xs text-fg-muted">Search above to add notes and PYQs.</p>
             </div>
           )}
         </div>
@@ -447,7 +447,7 @@ export function NewPlaylistClient() {
         <div className="flex items-center justify-between pt-2">
           <Link
             href="/academics/study-material"
-            className="text-xs font-semibold text-muted-foreground hover:text-foreground"
+            className="text-xs font-semibold text-fg-muted hover:text-fg"
           >
             Cancel
           </Link>

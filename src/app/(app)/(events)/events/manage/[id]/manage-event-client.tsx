@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowLeft, Calendar, ExternalLink, Link2, MapPin, Trash2 } from "lucide-react";
+import { Calendar, ExternalLink, Link2, MapPin, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 import { EVENT_STATUS, type EventStatus } from "@/components/events/event-status";
+import { BoardPage } from "@/components/shells/board-page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -100,7 +101,7 @@ export function ManageEventClient({ eventId, initialSlug }: ManageEventClientPro
 
   if (isLoading) {
     return (
-      <div className="mx-auto w-full max-w-3xl space-y-4 py-6" aria-busy="true">
+      <div className="mx-auto w-full max-w-3xl space-y-3 py-6" aria-busy="true">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-36 w-full rounded-lg" />
         <Skeleton className="h-64 w-full rounded-lg" />
@@ -135,19 +136,13 @@ export function ManageEventClient({ eventId, initialSlug }: ManageEventClientPro
   });
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 py-6">
-      <header className="flex items-start gap-2">
-        <Button asChild variant="ghost" size="icon" aria-label="Back to my events">
-          <Link href="/events/dashboard">
-            <ArrowLeft aria-hidden="true" />
-          </Link>
-        </Button>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm text-fg-muted">{event.clubName}</p>
-          <h1 className="text-2xl font-bold text-balance text-fg">{event.title}</h1>
-        </div>
-      </header>
-
+    <BoardPage
+      title={event.title}
+      description={event.clubName}
+      back={{ href: "/events/dashboard", label: "Back to my events" }}
+      className="max-w-3xl"
+    >
+      <div className="board-stack">
       <section
         aria-label="Event summary"
         className="space-y-4 board-sheet p-4 sm:p-5"
@@ -219,7 +214,7 @@ export function ManageEventClient({ eventId, initialSlug }: ManageEventClientPro
       <ManageLinks slug={slug} />
       <LatestRegistrations slug={slug} registrations={event.registrations} />
 
-      <section aria-labelledby="delete-title" className="space-y-3 rounded-lg border border-border p-4">
+      <section aria-labelledby="delete-title" className="space-y-3 board-sheet p-4 sm:p-5">
         <div>
           <h2 id="delete-title" className="font-semibold text-fg">
             Delete event
@@ -233,6 +228,7 @@ export function ManageEventClient({ eventId, initialSlug }: ManageEventClientPro
           Delete event
         </Button>
       </section>
+      </div>
 
       <ConfirmDialog
         isOpen={confirmDelete}
@@ -245,6 +241,6 @@ export function ManageEventClient({ eventId, initialSlug }: ManageEventClientPro
         onConfirm={handleDeleteEvent}
         onClose={() => setConfirmDelete(false)}
       />
-    </div>
+    </BoardPage>
   );
 }

@@ -255,16 +255,16 @@ export function AcademicDetailClient({
   }
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-2 sm:px-4 lg:px-6 pt-1 sm:pt-4 space-y-4 sm:space-y-6 pb-24 text-foreground">
+    <div className="w-full max-w-7xl mx-auto px-2 sm:px-4 lg:px-6 pt-1 sm:pt-4 space-y-4 sm:space-y-6 pb-24 text-fg">
       {/* ─── Breadcrumb Navigation & Share Bar ─── */}
       <div className="flex items-center justify-between gap-2 sm:gap-3 sm:px-1">
-        <div className="flex min-w-0 flex-1 items-center gap-2 text-xs text-muted-foreground">
+        <div className="flex min-w-0 flex-1 items-center gap-2 text-xs text-fg-muted">
           <Link
             href="/academics"
 
-            className="inline-flex items-center gap-1.5 hover:text-foreground font-bold shrink-0 transition-colors group"
+            className="inline-flex items-center gap-1.5 hover:text-fg font-bold shrink-0 transition-colors group"
           >
-            <div className="size-6 rounded-full bg-muted/60 group-hover:bg-muted flex items-center justify-center transition-colors">
+            <div className="size-6 rounded-full bg-surface-muted group-hover:bg-surface-muted flex items-center justify-center transition-colors">
               <ArrowLeft className="size-3" />
             </div>
             <span>Study material</span>
@@ -272,7 +272,7 @@ export function AcademicDetailClient({
           <ChevronRight className="size-3 shrink-0 opacity-40" />
           <span className="truncate font-medium">{resource.branch}</span>
           <ChevronRight className="size-3 shrink-0 opacity-40 hidden sm:inline" />
-          <span className="hidden sm:inline font-semibold text-foreground/80 shrink-0">
+          <span className="hidden sm:inline font-semibold text-fg shrink-0">
             Semester {resource.semester}
           </span>
           <ChevronRight className="size-3 shrink-0 opacity-40" />
@@ -295,7 +295,7 @@ export function AcademicDetailClient({
               "flex size-11 items-center justify-center rounded-full border transition-ui cursor-pointer active:scale-95",
               isSaved
                 ? "bg-brand-subtle text-brand-text border-brand-subtle-border"
-                : "border-border/60 hover:bg-muted text-muted-foreground hover:text-foreground"
+                : "border-border hover:bg-surface-muted text-fg-muted hover:text-fg"
             )}
             title={isSaved ? "Saved" : "Save"}
             aria-label={isSaved ? "Remove from saved" : "Save"}
@@ -312,7 +312,7 @@ export function AcademicDetailClient({
           <button
             type="button"
             onClick={handleShare}
-            className="flex size-11 items-center justify-center rounded-full border border-border hover:bg-muted text-muted-foreground hover:text-foreground transition-ui cursor-pointer active:scale-95"
+            className="flex size-11 items-center justify-center rounded-full border border-border hover:bg-surface-muted text-fg-muted hover:text-fg transition-ui cursor-pointer active:scale-95"
             title="Share"
             aria-label="Share"
           >
@@ -332,7 +332,7 @@ export function AcademicDetailClient({
 
       {/* ─── Resource Hero Header Card ─── */}
       {/* Phones: the summary sits on the page itself, not in a card. */}
-      <div className="relative overflow-hidden sm:rounded-2xl sm:border sm:border-border/40 sm:bg-surface sm:p-7">
+      <div className="relative overflow-hidden sm:rounded-lg sm:border sm:border-border sm:bg-surface sm:p-7">
         {/* Subtle background ambient mesh */}
         <div className="absolute top-0 right-0 hidden w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20 sm:block" />
 
@@ -342,10 +342,10 @@ export function AcademicDetailClient({
             <span className="px-3 py-1 rounded-full bg-primary/15 text-primary text-xs font-mono font-bold border border-primary/30">
               {resource.subjectCode}
             </span>
-            <span className="text-xs font-bold text-foreground/90 bg-muted/60 px-3 py-1 rounded-full border border-border/30">
+            <span className="text-xs font-bold text-fg bg-surface-muted px-3 py-1 rounded-full border border-border">
               {stripEmptyParens(resource.subjectName)}
             </span>
-            <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-muted text-muted-foreground border border-border/40">
+            <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-surface-muted text-fg-muted border border-border">
               {resource.resourceType?.replace("_", " ") || "Notes"}
             </span>
             {helpfulPercent !== null && (
@@ -357,11 +357,11 @@ export function AcademicDetailClient({
 
           {/* Title & Description */}
           <div className="space-y-2">
-            <h1 className="text-xl sm:text-3xl font-bold text-foreground tracking-tight leading-snug">
+            <h1 className="text-xl sm:text-3xl font-bold text-fg tracking-tight leading-snug">
               {stripEmptyParens(resource.title)}
             </h1>
             {resource.description && (
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-4xl">
+              <p className="text-xs sm:text-sm text-fg-muted leading-relaxed max-w-4xl">
                 {resource.description}
               </p>
             )}
@@ -372,7 +372,7 @@ export function AcademicDetailClient({
           </div>
 
           {/* Uploader & Fast Metrics Row */}
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-border/25">
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-border">
             {/* Uploader info */}
             <div className="flex items-center gap-3 min-w-0">
               <Link
@@ -381,9 +381,9 @@ export function AcademicDetailClient({
                 tabIndex={-1}
                 aria-hidden="true"
               >
-                <Avatar className="size-10 rounded-full border border-border/50">
+                <Avatar className="size-10 rounded-full border border-border">
                   <AvatarImage src={uploaderAvatar} />
-                  <AvatarFallback className="text-xs font-bold bg-muted">
+                  <AvatarFallback className="text-xs font-bold bg-surface-muted">
                     {resource.uploader?.displayName?.[0] || "U"}
                   </AvatarFallback>
                 </Avatar>
@@ -392,7 +392,7 @@ export function AcademicDetailClient({
                 <div className="flex items-center gap-1.5 leading-tight">
                   <Link
                     href={`/@${resource.uploader?.username}?tab=academics`}
-                    className="text-xs sm:text-sm font-bold text-foreground hover:underline truncate"
+                    className="text-xs sm:text-sm font-bold text-fg hover:underline truncate"
                   >
                     {resource.uploader?.displayName}
                   </Link>
@@ -400,7 +400,7 @@ export function AcademicDetailClient({
                     <VerifiedSticker size="sm" label="Checked" className="shrink-0 shadow-none" />
                   )}
                 </div>
-                <p className="text-xs text-muted-foreground truncate">
+                <p className="text-xs text-fg-muted truncate">
                   @{resource.uploader?.username} · {resource.institution?.name?.split(",")[0] || "Campus"} ·{" "}
                   {formatTimeAgo(resource.createdAt)}
                 </p>
@@ -408,20 +408,20 @@ export function AcademicDetailClient({
             </div>
 
             {/* Quick Metrics */}
-            <div className="flex items-center gap-4 text-xs text-muted-foreground">
+            <div className="flex items-center gap-4 text-xs text-fg-muted">
               <span className="flex items-center gap-1">
                 <ThumbsUp className="size-3.5 text-primary" />
-                <strong className="text-foreground font-bold tabular-nums">{upvotes}</strong>
+                <strong className="text-fg font-bold tabular-nums">{upvotes}</strong>
                 <span className="hidden sm:inline">Helpful</span>
               </span>
               <span className="flex items-center gap-1">
-                <BookOpen className="size-3.5 text-muted-foreground" />
-                <strong className="text-foreground font-bold tabular-nums">{views}</strong>
+                <BookOpen className="size-3.5 text-fg-muted" />
+                <strong className="text-fg font-bold tabular-nums">{views}</strong>
                 <span className="hidden sm:inline">Views</span>
               </span>
               <span className="flex items-center gap-1">
                 <Download className="size-3.5 text-primary" />
-                <strong className="text-foreground font-bold tabular-nums">{downloads}</strong>
+                <strong className="text-fg font-bold tabular-nums">{downloads}</strong>
                 <span className="hidden sm:inline">Downloads</span>
               </span>
             </div>
@@ -456,11 +456,11 @@ export function AcademicDetailClient({
           {resource.attachments && Array.isArray(resource.attachments) && resource.attachments.length > 1 && (
             <div className="board-sheet p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                <span className="text-xs font-bold text-fg flex items-center gap-1.5">
                   <Layers className="size-3.5 text-primary" />
                   <span>All Included Files &amp; Links ({resource.attachments.length})</span>
                 </span>
-                <span className="text-xs text-muted-foreground font-semibold">
+                <span className="text-xs text-fg-muted font-semibold">
                   Switch in the reader above
                 </span>
               </div>
@@ -468,14 +468,14 @@ export function AcademicDetailClient({
                 {resource.attachments.map((att: any, idx: number) => (
                   <div
                     key={att.id || idx}
-                    className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-background/70 border border-border/30 text-xs"
+                    className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-background/70 border border-border text-xs"
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="text-xs font-mono font-bold text-muted-foreground">#{idx + 1}</span>
-                      <span className="font-semibold text-foreground truncate">
+                      <span className="text-xs font-mono font-bold text-fg-muted">#{idx + 1}</span>
+                      <span className="font-semibold text-fg truncate">
                         {att.title || `Document ${idx + 1}`}
                       </span>
-                      <span className="text-xs px-1.5 py-0.2 rounded bg-muted font-mono font-bold shrink-0">
+                      <span className="text-xs px-1.5 py-0.2 rounded bg-surface-muted font-mono font-bold shrink-0">
                         {att.type || "PDF"}
                       </span>
                     </div>
@@ -519,9 +519,9 @@ export function AcademicDetailClient({
             {/* Inline review form */}
             <form
               onSubmit={handleSubmitComment}
-              className="flex items-start gap-3 py-3 border-y border-border/20"
+              className="flex items-start gap-3 py-3 border-y border-border"
             >
-              <Avatar className="size-9 rounded-full border border-border/40 shrink-0 mt-0.5">
+              <Avatar className="size-9 rounded-full border border-border shrink-0 mt-0.5">
                 {viewerAvatar && <AvatarImage src={viewerAvatar} />}
                 <AvatarFallback className="text-xs font-bold">You</AvatarFallback>
               </Avatar>
@@ -535,7 +535,7 @@ export function AcademicDetailClient({
                       "relative h-9 px-3 rounded-full text-xs font-bold transition-ui cursor-pointer flex items-center gap-1 after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']",
                       isHelpful
                         ? "bg-primary/10 text-primary border border-primary/25"
-                        : "text-muted-foreground hover:text-foreground border border-transparent"
+                        : "text-fg-muted hover:text-fg border border-transparent"
                     )}
                   >
                     <CheckCircle2 className="size-3 text-primary" />
@@ -547,11 +547,11 @@ export function AcademicDetailClient({
                     className={cn(
                       "relative h-9 px-3 rounded-full text-xs font-bold transition-ui cursor-pointer flex items-center gap-1 after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']",
                       !isHelpful
-                        ? "bg-muted text-foreground border border-border/60"
-                        : "text-muted-foreground hover:text-foreground border border-transparent"
+                        ? "bg-surface-muted text-fg border border-border"
+                        : "text-fg-muted hover:text-fg border border-transparent"
                     )}
                   >
-                    <AlertTriangle className="size-3 text-muted-foreground" />
+                    <AlertTriangle className="size-3 text-fg-muted" />
                     <span>Has mistakes</span>
                   </button>
                 </div>
@@ -562,7 +562,7 @@ export function AcademicDetailClient({
                     placeholder="Add a correction or exam tip"
                     value={commentText}
                     onChange={(e) => setCommentText(e.target.value)}
-                    className="h-11 min-w-0 flex-1 bg-muted/30 px-4 rounded-full text-base text-foreground placeholder:text-muted-foreground sm:text-xs border border-border/40 outline-none focus:border-primary transition-colors"
+                    className="h-11 min-w-0 flex-1 bg-surface-muted px-4 rounded-full text-base text-fg placeholder:text-fg-muted sm:text-xs border border-border outline-none focus:border-primary transition-colors"
                   />
                   <button
                     type="submit"
@@ -577,16 +577,16 @@ export function AcademicDetailClient({
 
             {/* Comments list */}
             {comments.length === 0 ? (
-              <div className="py-8 text-center space-y-1 text-muted-foreground">
+              <div className="py-8 text-center space-y-1 text-fg-muted">
                 <p className="text-sm">No reviews yet. Spot a mistake or have a tip? Add it above.</p>
               </div>
             ) : (
-              <div className="divide-y divide-border/20">
+              <div className="divide-y divide-border">
                 {comments.map((c) => {
                   const commentAvatar = getAvatarUrl(c.author?.avatarUrl, c.author?.username);
                   return (
                     <div key={c.id} className="flex items-start gap-3 py-3 group">
-                      <Avatar className="size-8 rounded-full border border-border/40 shrink-0">
+                      <Avatar className="size-8 rounded-full border border-border shrink-0">
                         <AvatarImage src={commentAvatar} />
                         <AvatarFallback className="text-xs font-bold">
                           {c.author?.displayName?.[0] || "U"}
@@ -596,10 +596,10 @@ export function AcademicDetailClient({
                       <div className="flex-1 min-w-0 space-y-1">
                         <div className="flex items-center justify-between gap-2 flex-wrap">
                           <div className="flex items-center gap-1.5 leading-none">
-                            <span className="text-xs font-bold text-foreground">
+                            <span className="text-xs font-bold text-fg">
                               {c.author?.displayName || "Student"}
                             </span>
-                            <span className="text-xs text-muted-foreground">
+                            <span className="text-xs text-fg-muted">
                               @{c.author?.username} · {formatTimeAgo(c.createdAt)}
                             </span>
                           </div>
@@ -609,14 +609,14 @@ export function AcademicDetailClient({
                               "text-xs font-bold px-2 py-0.5 rounded-full border",
                               c.isHelpful
                                 ? "bg-primary/10 text-primary border-primary/25"
-                                : "bg-muted text-muted-foreground border-border/40"
+                                : "bg-surface-muted text-fg-muted border-border"
                             )}
                           >
                             {c.isHelpful ? "VERIFIED ACCURATE" : "ERRATA NOTED"}
                           </span>
                         </div>
 
-                        <p className="text-xs text-foreground/90 leading-relaxed">{c.body}</p>
+                        <p className="text-xs text-fg leading-relaxed">{c.body}</p>
                       </div>
                     </div>
                   );
@@ -670,44 +670,44 @@ export function AcademicDetailClient({
               Details
             </h2>
 
-            <div className="divide-y divide-border/20 text-xs">
+            <div className="divide-y divide-border text-xs">
               <div className="py-2 flex items-center justify-between">
-                <span className="text-muted-foreground">Course code</span>
-                <span className="font-mono font-bold text-foreground">{resource.subjectCode}</span>
+                <span className="text-fg-muted">Course code</span>
+                <span className="font-mono font-bold text-fg">{resource.subjectCode}</span>
               </div>
               <div className="py-2 flex items-center justify-between">
-                <span className="text-muted-foreground">Subject</span>
-                <span className="font-semibold text-foreground truncate max-w-[180px]">
+                <span className="text-fg-muted">Subject</span>
+                <span className="font-semibold text-fg truncate max-w-[180px]">
                   {stripEmptyParens(resource.subjectName)}
                 </span>
               </div>
               <div className="py-2 flex items-center justify-between">
-                <span className="text-muted-foreground">Branch</span>
-                <span className="font-semibold text-foreground truncate max-w-[180px]">
+                <span className="text-fg-muted">Branch</span>
+                <span className="font-semibold text-fg truncate max-w-[180px]">
                   {resource.branch}
                 </span>
               </div>
               <div className="py-2 flex items-center justify-between">
-                <span className="text-muted-foreground">Semester</span>
-                <span className="font-bold text-foreground">Semester {resource.semester}</span>
+                <span className="text-fg-muted">Semester</span>
+                <span className="font-bold text-fg">Semester {resource.semester}</span>
               </div>
               <div className="py-2 flex items-center justify-between">
-                <span className="text-muted-foreground">Type</span>
-                <span className="font-semibold text-foreground capitalize">
+                <span className="text-fg-muted">Type</span>
+                <span className="font-semibold text-fg capitalize">
                   {resource.resourceType?.replace("_", " ")}
                 </span>
               </div>
               <div className="py-2 flex items-center justify-between">
-                <span className="text-muted-foreground">College</span>
+                <span className="text-fg-muted">College</span>
                 {resource.institution?.slug && resource.institution?.name ? (
                   <Link
                     href={`/college/${resource.institution.slug}`}
-                    className="font-semibold text-foreground truncate max-w-[180px] underline-offset-4 hover:underline"
+                    className="font-semibold text-fg truncate max-w-[180px] underline-offset-4 hover:underline"
                   >
                     {resource.institution.name.split(",")[0]}
                   </Link>
                 ) : (
-                  <span className="font-semibold text-foreground truncate max-w-[180px]">
+                  <span className="font-semibold text-fg truncate max-w-[180px]">
                     {resource.institution?.name?.split(",")[0] || "All colleges"}
                   </span>
                 )}

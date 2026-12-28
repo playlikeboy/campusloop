@@ -283,7 +283,12 @@
       max-width: 100%;
     }
     /* An edge to edge sheet is 1px wider than its column on each side, so its hairline stays off screen. */
-    .app-surface .board-bleed .board-sheet {
+    .app-surface :is(.board-bleed, .board-bleed-out) .board-sheet {
+      width: auto;
+      max-width: none;
+    }
+    /* A block that pulls itself out to the screen edge needs its width back, or it ends short on the right. */
+    .app-surface :is(main, article, section, header, form)[class*="-mx-"] {
       width: auto;
       max-width: none;
     }
@@ -311,6 +316,16 @@
 @utility board-bleed {
   --sheet-radius: 0px;
   --sheet-inline: -1px;
+  @media (width >= 40rem) {
+    --sheet-radius: var(--radius-lg);
+    --sheet-inline: 0px;
+  }
+}
+/* For pages that mix sheets with loose content: the content keeps the shell's side gutter, and
+   sheets reach past it to the screen edge on phones. Sheets must sit straight in the column. */
+@utility board-bleed-out {
+  --sheet-radius: 0px;
+  --sheet-inline: calc(-1 * var(--gutter) - 1px);
   @media (width >= 40rem) {
     --sheet-radius: var(--radius-lg);
     --sheet-inline: 0px;

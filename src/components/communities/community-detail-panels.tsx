@@ -88,7 +88,7 @@ export function CommunitySidebar({
     year: "numeric",
   });
   return (
-    <aside className="space-y-4">
+    <aside className="board-stack">
       <section className="board-sheet p-4">
         <h2 className="text-base font-bold text-fg">About</h2>
         <dl className="mt-2 divide-y divide-border text-sm">

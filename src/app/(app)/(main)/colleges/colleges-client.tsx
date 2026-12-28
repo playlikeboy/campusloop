@@ -16,10 +16,11 @@ import {
   CollegeStandingsList,
 } from "@/components/colleges/college-directory-list";
 import type { CollegeItem } from "@/components/colleges/college-hub-row";
+import { BOARD_INSET, BoardPage } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
+import { CaptionTabMark, captionTabClass } from "@/components/ui/caption-tab";
 import { Chip } from "@/components/ui/chip";
 import { fieldClassName, Input } from "@/components/ui/input";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { fetcher } from "@/lib/api";
 import { COLLEGE_DIRECTORY_STATES, COLLEGES_PAGE_SIZE } from "@/lib/colleges/directory-shared";
 import { countryName, inPlace, normalizeCountryCode } from "@/lib/country";
@@ -33,6 +34,11 @@ const CATEGORY_FILTERS = [
   { id: "INDIA", label: "India" },
   { id: "INTL", label: "Outside India" },
 ];
+
+const VIEW_TABS = [
+  { id: "directory", label: "All colleges" },
+  { id: "leaderboard", label: "Most active" },
+] as const;
 
 const STATES = ["ALL", ...COLLEGE_DIRECTORY_STATES];
 
@@ -234,39 +240,38 @@ export default function CollegesClient({
   const searchTrimmed = search.trim();
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-4 pt-4 pb-12">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="font-display text-3xl font-extrabold text-fg">
-            {selectedCountry ? `Colleges in ${inPlace(countryName(selectedCountry))}` : "Colleges"}
-          </h1>
-          <p className="mt-1 text-sm text-fg-muted">
-            {total > 0 ? `${total.toLocaleString("en")} ${total === 1 ? "college" : "colleges"}. ` : ""}Find yours and see what students
-            are posting.
-          </p>
-        </div>
-        <Button variant="outline" size="sm" onClick={() => setShowAddModal(true)}>
+    <BoardPage
+      title={selectedCountry ? `Colleges in ${inPlace(countryName(selectedCountry))}` : "Colleges"}
+      description={`${total > 0 ? `${total.toLocaleString("en")} ${total === 1 ? "college" : "colleges"}. ` : ""}Find yours and see what students are posting.`}
+      className="min-h-dvh max-w-3xl pb-12"
+      actions={
+        <Button variant="outline" size="header" onClick={() => setShowAddModal(true)}>
           <Plus />
-          Add your college
+          <span className="hidden sm:inline">Add your college</span>
+          <span className="sm:hidden">Add yours</span>
         </Button>
-      </header>
+      }
+    >
+      <fieldset className={cn(BOARD_INSET, "flex gap-5")}>
+        <legend className="sr-only">View</legend>
+        {VIEW_TABS.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            aria-pressed={activeTab === tab.id}
+            onClick={() => {
+              setActiveTab(tab.id);
+              setPage(1);
+            }}
+            className={captionTabClass(activeTab === tab.id)}
+          >
+            {tab.label}
+            {activeTab === tab.id && <CaptionTabMark />}
+          </button>
+        ))}
+      </fieldset>
 
-      <SegmentedControl
-        aria-label="View"
-        value={activeTab}
-        onChange={(tab) => {
-          setActiveTab(tab);
-          setPage(1);
-        }}
-        options={[
-          { value: "directory", label: "All colleges" },
-          { value: "leaderboard", label: "Most active" },
-        ]}
-        fullWidth
-        className="sm:w-80"
-      />
-
-      <section aria-label="Search and filters" className="space-y-3">
+      <section aria-label="Search and filters" className={cn(BOARD_INSET, "space-y-3 py-3")}>
         <div className="flex flex-col gap-2 sm:flex-row">
           <div className="relative flex-1">
             <Search
@@ -356,7 +361,7 @@ export default function CollegesClient({
       </section>
 
       {activeTab === "directory" && (
-        <section aria-label="College list" className="flex flex-1 flex-col gap-4">
+        <section aria-label="College list" className="board-stack">
           {page === 1 && !searchTrimmed && !selectedCountry && (
             <AllIndiaCollegePodium
               leaderboard={leaderboard.slice(0, 3)}
@@ -386,7 +391,7 @@ export default function CollegesClient({
       )}
 
       {activeTab === "leaderboard" && (
-        <section aria-label="Most active colleges" className="flex-1">
+        <section aria-label="Most active colleges">
           {leaderboardLoading ? <CollegeListSkeleton /> : <CollegeStandingsList leaderboard={leaderboard} />}
         </section>
       )}
@@ -405,6 +410,6 @@ export default function CollegesClient({
         submitting={submitting}
         onSubmit={handleAddCollege}
       />
-    </div>
+    </BoardPage>
   );
 }

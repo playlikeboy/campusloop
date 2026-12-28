@@ -601,12 +601,12 @@ export function UploadAcademicClient() {
   if (published) {
     return (
       <div className="mx-auto w-full max-w-lg px-4 pt-16 pb-10 text-center space-y-5">
-        <div className="mx-auto flex size-16 items-center justify-center rounded-3xl bg-primary/10 border border-primary/25 text-primary">
+        <div className="mx-auto flex size-16 items-center justify-center rounded-lg bg-primary/10 border border-primary/25 text-primary">
           <PartyPopper className="size-8" />
         </div>
         <div className="space-y-1.5">
           <h1 className="text-2xl text-fg">Your notes are up</h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-fg-muted">
             “{published.title}” is now live. Share it with your class so they can find it.
           </p>
         </div>
@@ -622,7 +622,7 @@ export function UploadAcademicClient() {
           <button
             type="button"
             onClick={handleContinueToResource}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-2xl border border-border/50 hover:bg-muted text-foreground font-bold text-sm transition-colors cursor-pointer"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-lg border border-border hover:bg-surface-muted text-fg font-bold text-sm transition-colors cursor-pointer"
           >
             <span>View resource</span>
           </button>
@@ -634,21 +634,21 @@ export function UploadAcademicClient() {
   return (
     <div className="mx-auto w-full max-w-6xl pb-10 px-3 sm:px-5 lg:px-8 pt-2 sm:pt-4">
       {/* ─── Breadcrumb & Header ─── */}
-      <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/30 pb-5">
+      <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-5">
         <div className="space-y-1.5">
-          <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+          <div className="flex items-center gap-2 text-xs font-semibold text-fg-muted">
             <Link
               href="/academics/study-material"
-              className="flex items-center gap-1 hover:text-foreground transition-colors cursor-pointer"
+              className="flex items-center gap-1 hover:text-fg transition-colors cursor-pointer"
             >
               <ArrowLeft className="size-3.5" />
               <span>Study material</span>
             </Link>
             <span>/</span>
-            <span className="text-foreground">Upload</span>
+            <span className="text-fg">Upload</span>
           </div>
 
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-fg flex items-center gap-2">
             <span>Upload study material</span>
             <span className="flex size-6.5 items-center justify-center rounded-md bg-brand-subtle text-brand-text border border-brand-subtle-border">
               <UploadCloud className="size-3.5" />
@@ -675,7 +675,7 @@ export function UploadAcademicClient() {
           <div className="lg:col-span-8 space-y-6">
             {/* Title */}
             <div className="board-sheet p-5 sm:p-6 space-y-2">
-              <label className="text-xs font-bold text-foreground flex items-center justify-between">
+              <label className="text-xs font-bold text-fg flex items-center justify-between">
                 <span>Title</span>
                 <span className="text-xs text-fg-muted">Required</span>
               </label>
@@ -685,7 +685,7 @@ export function UploadAcademicClient() {
                 placeholder="e.g. CS201 Complete Course Notes, All PYQs & Revision Slides"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="h-11 w-full rounded-2xl border border-border/40 bg-muted/30 px-3.5 text-base sm:text-sm font-bold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary focus:bg-background transition-colors"
+                className="h-11 w-full rounded-lg border border-border bg-surface-muted px-3.5 text-base sm:text-sm font-bold text-fg placeholder:text-fg-muted outline-none focus:border-primary focus:bg-bg transition-colors"
               />
             </div>
 
@@ -698,7 +698,7 @@ export function UploadAcademicClient() {
                   </span>
                   <h2 className="text-sm font-bold text-fg">Materials</h2>
                 </div>
-                <span className="text-xs font-bold text-muted-foreground">
+                <span className="text-xs font-bold text-fg-muted">
                   {readyAttachmentsCount} {readyAttachmentsCount === 1 ? "file" : "files"} ready ·{" "}
                   {modules.length} {modules.length === 1 ? "module" : "modules"}
                 </span>
@@ -734,7 +734,7 @@ export function UploadAcademicClient() {
               <button
                 type="button"
                 onClick={addModule}
-                className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-dashed border-border/60 hover:border-primary/50 hover:bg-primary/5 text-xs font-bold text-muted-foreground hover:text-primary transition-colors cursor-pointer"
+                className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-dashed border-border hover:border-primary/50 hover:bg-primary/5 text-xs font-bold text-fg-muted hover:text-primary transition-colors cursor-pointer"
               >
                 <Plus className="size-3.5" />
                 <span>Add another module</span>
@@ -743,16 +743,16 @@ export function UploadAcademicClient() {
 
             {/* Short description of the whole resource — visible, not hidden */}
             <div className="board-sheet p-5 sm:p-6 space-y-2">
-              <label className="text-xs font-bold text-foreground flex items-center justify-between">
+              <label className="text-xs font-bold text-fg flex items-center justify-between">
                 <span>What's included?</span>
-                <span className="text-xs text-muted-foreground font-normal">Optional</span>
+                <span className="text-xs text-fg-muted font-normal">Optional</span>
               </label>
               <textarea
                 rows={2}
                 placeholder="Topics, chapters, professor, exam year"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full rounded-2xl border border-border/40 bg-muted/30 p-3.5 text-base sm:text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary focus:bg-background transition-colors resize-none"
+                className="w-full rounded-lg border border-border bg-surface-muted p-3.5 text-base sm:text-sm text-fg placeholder:text-fg-muted outline-none focus:border-primary focus:bg-bg transition-colors resize-none"
               />
             </div>
 
@@ -768,20 +768,20 @@ export function UploadAcademicClient() {
               >
                 <div className="text-left">
                   <h2 className="text-sm font-bold text-fg">More details</h2>
-                  <p className="text-xs text-muted-foreground mt-0.5">
+                  <p className="text-xs text-fg-muted mt-0.5">
                     Course, category and tags. All optional.
                   </p>
                 </div>
                 <ChevronDown
                   className={cn(
-                    "size-4 text-muted-foreground transition-transform shrink-0",
+                    "size-4 text-fg-muted transition-transform shrink-0",
                     isAdvancedOpen && "rotate-180"
                   )}
                 />
               </button>
 
               {isAdvancedOpen && (
-                <div className="px-5 sm:px-6 pb-6 space-y-5 border-t border-border/30 pt-5">
+                <div className="px-5 sm:px-6 pb-6 space-y-5 border-t border-border pt-5">
                   {/* What are you uploading? */}
                   <div className="space-y-3">
                     <h3 className="text-xs font-semibold text-fg-muted">What are you uploading?</h3>
@@ -800,7 +800,7 @@ export function UploadAcademicClient() {
                               "flex flex-col text-left p-3 rounded-xl border transition-colors cursor-pointer relative min-h-[88px]",
                               isSelected
                                 ? "bg-primary/10 border-primary shadow-xs ring-1 ring-primary/40"
-                                : "bg-muted/20 border-border/40 hover:bg-muted/40 hover:border-border/80"
+                                : "bg-surface-muted border-border hover:bg-surface-muted hover:border-border"
                             )}
                           >
                             <div className="flex items-center justify-between gap-2 mb-2">
@@ -818,8 +818,8 @@ export function UploadAcademicClient() {
                                 </div>
                               )}
                             </div>
-                            <p className="text-xs font-bold text-foreground">{type.label}</p>
-                            <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5 leading-snug">
+                            <p className="text-xs font-bold text-fg">{type.label}</p>
+                            <p className="text-xs text-fg-muted line-clamp-1 mt-0.5 leading-snug">
                               {type.desc}
                             </p>
                           </button>
@@ -829,7 +829,7 @@ export function UploadAcademicClient() {
                   </div>
 
                   {/* Course details */}
-                  <div className="space-y-3 pt-2 border-t border-border/20">
+                  <div className="space-y-3 pt-2 border-t border-border">
                     <div className="flex items-center justify-between">
                       <h3 className="text-xs font-semibold text-fg-muted">Course details</h3>
                       <button
@@ -842,34 +842,34 @@ export function UploadAcademicClient() {
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-1.5">
-                        <label className="text-xs font-bold text-foreground">Subject Code</label>
+                        <label className="text-xs font-bold text-fg">Subject Code</label>
                         <input
                           type="text"
                           placeholder="e.g. CS201, EC304, MA101"
                           value={subjectCode}
                           onChange={(e) => setSubjectCode(e.target.value.toUpperCase())}
-                          className="h-10 w-full rounded-2xl border border-border/40 bg-muted/30 px-3.5 text-base sm:text-sm font-mono font-bold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary focus:bg-background transition-colors"
+                          className="h-10 w-full rounded-lg border border-border bg-surface-muted px-3.5 text-base sm:text-sm font-mono font-bold text-fg placeholder:text-fg-muted outline-none focus:border-primary focus:bg-bg transition-colors"
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <label className="text-xs font-bold text-foreground">Subject Name</label>
+                        <label className="text-xs font-bold text-fg">Subject Name</label>
                         <input
                           type="text"
                           placeholder="e.g. Data Structures & Algorithms"
                           value={subjectName}
                           onChange={(e) => setSubjectName(e.target.value)}
-                          className="h-10 w-full rounded-2xl border border-border/40 bg-muted/30 px-3.5 text-base sm:text-sm font-semibold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary focus:bg-background transition-colors"
+                          className="h-10 w-full rounded-lg border border-border bg-surface-muted px-3.5 text-base sm:text-sm font-semibold text-fg placeholder:text-fg-muted outline-none focus:border-primary focus:bg-bg transition-colors"
                         />
                       </div>
                     </div>
                   </div>
 
                   {/* Academic details */}
-                  <div className="space-y-3 pt-2 border-t border-border/20">
+                  <div className="space-y-3 pt-2 border-t border-border">
                     <h3 className="text-xs font-semibold text-fg-muted">Academic details</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div className="space-y-1.5 sm:col-span-1">
-                        <label className="text-xs font-bold text-foreground">Target Branch</label>
+                        <label className="text-xs font-bold text-fg">Target Branch</label>
                         <SearchableCombobox
                           options={BRANCH_OPTIONS}
                           value={branch}
@@ -880,7 +880,7 @@ export function UploadAcademicClient() {
                         />
                       </div>
                       <div className="space-y-1.5 sm:col-span-1">
-                        <label className="text-xs font-bold text-foreground">Semester</label>
+                        <label className="text-xs font-bold text-fg">Semester</label>
                         <SearchableCombobox
                           options={SEMESTER_OPTIONS}
                           value={String(semester)}
@@ -891,13 +891,13 @@ export function UploadAcademicClient() {
                         />
                       </div>
                       <div className="space-y-1.5 sm:col-span-1">
-                        <label className="text-xs font-bold text-foreground">Module / Unit</label>
+                        <label className="text-xs font-bold text-fg">Module / Unit</label>
                         <input
                           type="text"
                           placeholder="e.g. Unit 1 to 5, All Modules"
                           value={moduleOrChapter}
                           onChange={(e) => setModuleOrChapter(e.target.value)}
-                          className="h-10 w-full rounded-2xl border border-border/40 bg-muted/30 px-3.5 text-base sm:text-sm font-semibold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary focus:bg-background transition-colors"
+                          className="h-10 w-full rounded-lg border border-border bg-surface-muted px-3.5 text-base sm:text-sm font-semibold text-fg placeholder:text-fg-muted outline-none focus:border-primary focus:bg-bg transition-colors"
                         />
                       </div>
                     </div>
@@ -909,7 +909,7 @@ export function UploadAcademicClient() {
             {/* Tags — always visible, clearly optional */}
             <div className="board-sheet p-5 sm:p-6 space-y-4">
               <div className="flex items-center gap-2">
-                <Tag className="size-3.5 text-muted-foreground" />
+                <Tag className="size-3.5 text-fg-muted" />
                 <h2 className="text-sm font-bold text-fg">
                   Tags <span className="text-fg-muted font-normal">(optional)</span>
                 </h2>
@@ -917,7 +917,7 @@ export function UploadAcademicClient() {
 
               <div className="flex items-center gap-2">
                 <div className="relative flex-1">
-                  <Tag className="absolute left-3.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                  <Tag className="absolute left-3.5 top-1/2 size-3.5 -translate-y-1/2 text-fg-muted" />
                   <input
                     type="text"
                     placeholder="Add a tag, e.g. Endsem2024"
@@ -929,13 +929,13 @@ export function UploadAcademicClient() {
                         handleAddTag(tagInput);
                       }
                     }}
-                    className="h-9.5 w-full rounded-2xl border border-border/40 bg-muted/30 pl-10 pr-3.5 text-base sm:text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary focus:bg-background transition-colors"
+                    className="h-9.5 w-full rounded-lg border border-border bg-surface-muted pl-10 pr-3.5 text-base sm:text-sm text-fg placeholder:text-fg-muted outline-none focus:border-primary focus:bg-bg transition-colors"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => handleAddTag(tagInput)}
-                  className="px-3.5 h-9.5 rounded-2xl bg-muted/60 hover:bg-muted text-xs font-bold text-foreground transition-colors cursor-pointer shrink-0"
+                  className="px-3.5 h-9.5 rounded-lg bg-surface-muted hover:bg-surface-muted text-xs font-bold text-fg transition-colors cursor-pointer shrink-0"
                 >
                   Add
                 </button>
@@ -952,7 +952,7 @@ export function UploadAcademicClient() {
                       type="button"
                       onClick={() => handleRemoveTag(t)}
                       aria-label={`Remove tag ${t}`}
-                      className="cursor-pointer hover:text-foreground ml-0.5"
+                      className="cursor-pointer hover:text-fg ml-0.5"
                     >
                       <X className="size-3" />
                     </button>
@@ -960,15 +960,15 @@ export function UploadAcademicClient() {
                 ))}
               </div>
 
-              <div className="space-y-1.5 pt-2 border-t border-border/20">
-                <span className="text-xs font-semibold text-muted-foreground">Quick suggestions:</span>
+              <div className="space-y-1.5 pt-2 border-t border-border">
+                <span className="text-xs font-semibold text-fg-muted">Quick suggestions:</span>
                 <div className="flex flex-wrap items-center gap-1.5">
                   {COMMON_TAG_SUGGESTIONS.filter((s) => !tags.includes(s)).map((s) => (
                     <button
                       key={s}
                       type="button"
                       onClick={() => handleAddTag(s)}
-                      className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-muted/30 hover:bg-muted/60 text-muted-foreground hover:text-foreground border border-border/40 transition-colors cursor-pointer"
+                      className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-muted hover:bg-surface-muted text-fg-muted hover:text-fg border border-border transition-colors cursor-pointer"
                     >
                       +{s}
                     </button>
@@ -999,20 +999,20 @@ export function UploadAcademicClient() {
                 </div>
 
                 <div>
-                  <h4 className="text-sm font-bold text-foreground line-clamp-2 leading-snug">
+                  <h4 className="text-sm font-bold text-fg line-clamp-2 leading-snug">
                     {title.trim() || "Your title"}
                   </h4>
                   {subjectName.trim() && (
-                    <p className="text-xs text-muted-foreground truncate mt-0.5">{subjectName.trim()}</p>
+                    <p className="text-xs text-fg-muted truncate mt-0.5">{subjectName.trim()}</p>
                   )}
                 </div>
 
-                <p className="text-xs text-muted-foreground/90 line-clamp-2 leading-relaxed">
+                <p className="text-xs text-fg-muted line-clamp-2 leading-relaxed">
                   {description.trim() || "Your description shows here."}
                 </p>
 
                 {modules.some((m) => m.attachments.length > 0) && (
-                  <div className="space-y-1.5 pt-1.5 border-t border-border/30">
+                  <div className="space-y-1.5 pt-1.5 border-t border-border">
                     <span className="text-xs font-semibold text-fg-muted">
                       Modules ({modules.filter((m) => m.attachments.length > 0).length})
                     </span>
@@ -1023,9 +1023,9 @@ export function UploadAcademicClient() {
                         .map((m, i) => (
                           <div
                             key={m.id}
-                            className="flex items-center gap-1.5 text-xs text-foreground font-semibold truncate bg-muted/30 px-2 py-1 rounded-lg"
+                            className="flex items-center gap-1.5 text-xs text-fg font-semibold truncate bg-surface-muted px-2 py-1 rounded-lg"
                           >
-                            <Package className="size-3 text-muted-foreground shrink-0" />
+                            <Package className="size-3 text-fg-muted shrink-0" />
                             <span className="truncate">
                               {m.title.trim() || `Module ${i + 1}`} · {m.attachments.length}{" "}
                               {m.attachments.length === 1 ? "file" : "files"}
@@ -1036,7 +1036,7 @@ export function UploadAcademicClient() {
                   </div>
                 )}
 
-                <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1 border-t border-border/30">
+                <div className="flex items-center gap-2 text-xs text-fg-muted pt-1 border-t border-border">
                   <span>Sem {semester}</span>
                   <span>•</span>
                   <span className="truncate">{branch}</span>
@@ -1050,25 +1050,25 @@ export function UploadAcademicClient() {
                       </span>
                     ))}
                     {tags.length > 3 && (
-                      <span className="text-xs text-muted-foreground">+{tags.length - 3}</span>
+                      <span className="text-xs text-fg-muted">+{tags.length - 3}</span>
                     )}
                   </div>
                 )}
               </div>
 
-              <div className="space-y-2 pt-2 border-t border-border/30 text-xs">
+              <div className="space-y-2 pt-2 border-t border-border text-xs">
                 <span className="text-xs font-semibold text-fg-muted">Readiness Checklist</span>
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2">
                     <div
                       className={cn(
                         "size-4 rounded-full flex items-center justify-center shrink-0 text-xs",
-                        hasTitle ? "bg-success-subtle text-success" : "bg-muted text-muted-foreground"
+                        hasTitle ? "bg-success-subtle text-success" : "bg-surface-muted text-fg-muted"
                       )}
                     >
                       {hasTitle ? <Check className="size-2.5 stroke-[3]" /> : "•"}
                     </div>
-                    <span className={hasTitle ? "text-foreground font-semibold" : "text-muted-foreground"}>
+                    <span className={hasTitle ? "text-fg font-semibold" : "text-fg-muted"}>
                       Title set
                     </span>
                   </div>
@@ -1079,14 +1079,14 @@ export function UploadAcademicClient() {
                         "size-4 rounded-full flex items-center justify-center shrink-0 text-xs",
                         readyAttachmentsCount > 0
                           ? "bg-success-subtle text-success"
-                          : "bg-muted text-muted-foreground"
+                          : "bg-surface-muted text-fg-muted"
                       )}
                     >
                       {readyAttachmentsCount > 0 ? <Check className="size-2.5 stroke-[3]" /> : "•"}
                     </div>
                     <span
                       className={
-                        readyAttachmentsCount > 0 ? "text-foreground font-semibold" : "text-muted-foreground"
+                        readyAttachmentsCount > 0 ? "text-fg font-semibold" : "text-fg-muted"
                       }
                     >
                       {readyAttachmentsCount > 0
@@ -1115,7 +1115,7 @@ export function UploadAcademicClient() {
                 )}
               </button>
 
-              <div className="flex items-start gap-2 text-xs text-muted-foreground/80 leading-snug pt-1">
+              <div className="flex items-start gap-2 text-xs text-fg-muted leading-snug pt-1">
                 <ShieldCheck className="size-4 text-fg-subtle shrink-0 mt-0.5" aria-hidden="true" />
                 <span>Only upload material you are allowed to share.</span>
               </div>
@@ -1171,10 +1171,10 @@ function ModuleEditor({
   const inputId = `module-files-${module.id}`;
 
   return (
-    <div className="rounded-2xl border border-border/40 bg-muted/10 p-4 space-y-3">
+    <div className="rounded-lg border border-border bg-surface-muted p-4 space-y-3">
       {/* Module header */}
       <div className="flex items-center gap-2">
-        <span className="flex size-6 items-center justify-center rounded-full bg-muted text-xs font-bold text-muted-foreground shrink-0">
+        <span className="flex size-6 items-center justify-center rounded-full bg-surface-muted text-xs font-bold text-fg-muted shrink-0">
           {index + 1}
         </span>
         <input
@@ -1186,7 +1186,7 @@ function ModuleEditor({
           }
           value={module.title}
           onChange={(e) => onUpdateField({ title: e.target.value })}
-          className="flex-1 min-w-0 bg-transparent text-base sm:text-sm font-bold text-foreground placeholder:text-muted-foreground/70 placeholder:font-medium outline-none"
+          className="flex-1 min-w-0 bg-transparent text-base sm:text-sm font-bold text-fg placeholder:text-fg-muted placeholder:font-medium outline-none"
         />
         <div className="flex items-center gap-1 shrink-0">
           {totalModules > 1 && (
@@ -1195,7 +1195,7 @@ function ModuleEditor({
                 type="button"
                 onClick={onMoveUp}
                 disabled={index === 0}
-                className="flex size-10 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-20 transition-colors cursor-pointer"
+                className="flex size-10 items-center justify-center rounded-full text-fg-muted hover:text-fg hover:bg-surface-muted disabled:opacity-20 transition-colors cursor-pointer"
                 title="Move module up"
                 aria-label="Move module up"
               >
@@ -1205,7 +1205,7 @@ function ModuleEditor({
                 type="button"
                 onClick={onMoveDown}
                 disabled={index === totalModules - 1}
-                className="flex size-10 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-20 transition-colors cursor-pointer"
+                className="flex size-10 items-center justify-center rounded-full text-fg-muted hover:text-fg hover:bg-surface-muted disabled:opacity-20 transition-colors cursor-pointer"
                 title="Move module down"
                 aria-label="Move module down"
               >
@@ -1214,7 +1214,7 @@ function ModuleEditor({
               <button
                 type="button"
                 onClick={onRemove}
-                className="flex size-10 items-center justify-center rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+                className="flex size-10 items-center justify-center rounded-full text-fg-muted hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
                 title="Remove module"
                 aria-label="Remove module"
               >
@@ -1231,7 +1231,7 @@ function ModuleEditor({
           placeholder="What's in this module? (optional)"
           value={module.description}
           onChange={(e) => onUpdateField({ description: e.target.value })}
-          className="w-full bg-transparent text-base sm:text-xs text-muted-foreground placeholder:text-muted-foreground/60 outline-none border-b border-dashed border-border/30 pb-1.5"
+          className="w-full bg-transparent text-base sm:text-xs text-fg-muted placeholder:text-fg-subtle outline-none border-b border-dashed border-border pb-1.5"
         />
       )}
 
@@ -1239,7 +1239,7 @@ function ModuleEditor({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <label
           htmlFor={inputId}
-          className="flex flex-col items-center justify-center p-4 rounded-xl border-2 border-dashed border-border/60 bg-muted/20 hover:bg-muted/40 hover:border-primary/50 transition-colors cursor-pointer text-center group"
+          className="flex flex-col items-center justify-center p-4 rounded-xl border-2 border-dashed border-border bg-surface-muted hover:bg-surface-muted hover:border-primary/50 transition-colors cursor-pointer text-center group"
         >
           <input
             id={inputId}
@@ -1252,8 +1252,8 @@ function ModuleEditor({
           <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20 group-hover:scale-105 transition-transform mb-1.5">
             <UploadCloud className="size-4" />
           </div>
-          <p className="text-xs font-bold text-foreground">Add files</p>
-          <p className="text-xs text-muted-foreground mt-0.5">PDF, PPT, DOCX, HTML, images</p>
+          <p className="text-xs font-bold text-fg">Add files</p>
+          <p className="text-xs text-fg-muted mt-0.5">PDF, PPT, DOCX, HTML, images</p>
         </label>
 
         <button
@@ -1263,14 +1263,14 @@ function ModuleEditor({
             "flex flex-col items-center justify-center p-4 rounded-xl border-2 border-dashed transition-colors cursor-pointer text-center group",
             linkDraft.isOpen
               ? "border-primary bg-primary/5 shadow-xs"
-              : "border-border/60 bg-muted/20 hover:bg-muted/40 hover:border-primary/50"
+              : "border-border bg-surface-muted hover:bg-surface-muted hover:border-primary/50"
           )}
         >
           <div className="flex size-9 items-center justify-center rounded-md bg-brand-subtle text-brand-text border border-brand-subtle-border group-hover:scale-105 transition-transform mb-1.5">
             <Link2 className="size-4" />
           </div>
-          <p className="text-xs font-bold text-foreground">Add link</p>
-          <p className="text-xs text-muted-foreground mt-0.5">Drive, Web, YouTube — auto preview</p>
+          <p className="text-xs font-bold text-fg">Add link</p>
+          <p className="text-xs text-fg-muted mt-0.5">Drive, Web, YouTube — auto preview</p>
         </button>
       </div>
 
@@ -1282,21 +1282,21 @@ function ModuleEditor({
               placeholder="https://drive.google.com/... or YouTube link"
               value={linkDraft.url}
               onChange={(e) => onLinkUrlChange(e.target.value)}
-              className="h-9 w-full rounded-xl border border-border/40 bg-background px-3 text-base sm:text-xs font-mono text-foreground placeholder:text-muted-foreground outline-none focus:border-primary transition-colors"
+              className="h-9 w-full rounded-xl border border-border bg-bg px-3 text-base sm:text-xs font-mono text-fg placeholder:text-fg-muted outline-none focus:border-primary transition-colors"
             />
             <input
               type="text"
               placeholder="Label (optional)"
               value={linkDraft.title}
               onChange={(e) => onLinkTitleChange(e.target.value)}
-              className="h-9 w-full rounded-xl border border-border/40 bg-background px-3 text-base sm:text-xs font-semibold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary transition-colors"
+              className="h-9 w-full rounded-xl border border-border bg-bg px-3 text-base sm:text-xs font-semibold text-fg placeholder:text-fg-muted outline-none focus:border-primary transition-colors"
             />
           </div>
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={onCancelLink}
-              className="px-3 py-1.5 rounded-xl text-xs font-bold text-muted-foreground hover:bg-muted transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-xl text-xs font-bold text-fg-muted hover:bg-surface-muted transition-colors cursor-pointer"
             >
               Cancel
             </button>
@@ -1329,10 +1329,10 @@ function ModuleEditor({
                     <img
                       src={att.previewImage}
                       alt=""
-                      className="size-9 rounded-lg object-cover border border-border/40 shrink-0"
+                      className="size-9 rounded-lg object-cover border border-border shrink-0"
                     />
                   ) : (
-                    <div className="flex size-9 items-center justify-center rounded-lg bg-muted/60 text-foreground border border-border/40 shrink-0">
+                    <div className="flex size-9 items-center justify-center rounded-lg bg-surface-muted text-fg border border-border shrink-0">
                       <Icon className="size-4" />
                     </div>
                   )}
@@ -1343,9 +1343,9 @@ function ModuleEditor({
                       value={att.title}
                       onChange={(e) => onUpdateAttachment(att.id, { title: e.target.value })}
                       placeholder="File title"
-                      className="w-full bg-transparent text-xs font-bold text-foreground outline-none focus:underline"
+                      className="w-full bg-transparent text-xs font-bold text-fg outline-none focus:underline"
                     />
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
+                    <div className="flex items-center gap-2 text-xs text-fg-muted flex-wrap">
                       <span className="px-1.5 py-0.2 rounded-sm bg-surface-muted font-mono font-bold text-fg">
                         {att.type}
                       </span>
@@ -1374,7 +1374,7 @@ function ModuleEditor({
                       type="button"
                       onClick={() => onMoveAttachment(idx, "up")}
                       disabled={idx === 0}
-                      className="flex size-10 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-20 transition-colors cursor-pointer"
+                      className="flex size-10 items-center justify-center rounded-full text-fg-muted hover:text-fg hover:bg-surface-muted disabled:opacity-20 transition-colors cursor-pointer"
                       title="Move up"
                       aria-label="Move attachment up"
                     >
@@ -1384,7 +1384,7 @@ function ModuleEditor({
                       type="button"
                       onClick={() => onMoveAttachment(idx, "down")}
                       disabled={idx === module.attachments.length - 1}
-                      className="flex size-10 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-20 transition-colors cursor-pointer"
+                      className="flex size-10 items-center justify-center rounded-full text-fg-muted hover:text-fg hover:bg-surface-muted disabled:opacity-20 transition-colors cursor-pointer"
                       title="Move down"
                       aria-label="Move attachment down"
                     >
@@ -1393,7 +1393,7 @@ function ModuleEditor({
                     <button
                       type="button"
                       onClick={() => onRemoveAttachment(att.id)}
-                      className="flex size-10 items-center justify-center rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer ml-1"
+                      className="flex size-10 items-center justify-center rounded-full text-fg-muted hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer ml-1"
                       title="Remove"
                       aria-label="Remove attachment"
                     >
@@ -1409,7 +1409,7 @@ function ModuleEditor({
                       placeholder="Notes for this video (shown under the player)"
                       value={att.notes || ""}
                       onChange={(e) => onUpdateAttachment(att.id, { notes: e.target.value })}
-                      className="w-full bg-muted/30 rounded-lg px-2.5 py-1.5 text-base sm:text-xs text-foreground placeholder:text-muted-foreground outline-none border border-border/30 focus:border-primary transition-colors"
+                      className="w-full bg-surface-muted rounded-lg px-2.5 py-1.5 text-base sm:text-xs text-fg placeholder:text-fg-muted outline-none border border-border focus:border-primary transition-colors"
                     />
                   </div>
                 )}

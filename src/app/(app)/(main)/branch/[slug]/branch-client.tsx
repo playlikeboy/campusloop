@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowLeft, MessageSquare, School, Search, Users, X } from "lucide-react";
+import { MessageSquare, School, Search, Users, X } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import useSWR from "swr";
 import { CollegeScopeControl } from "@/components/ui/college-scope-control";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { BoardPage } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
@@ -46,17 +47,13 @@ export function BranchDirectoryClient() {
   const branchTitle = data?.branch || slug.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
 
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-2xl space-y-4 px-4 pt-3 pb-24">
-      <header className="space-y-1">
-        <Button variant="ghost" size="sm" className="-ml-2" onClick={() => router.back()}>
-          <ArrowLeft />
-          Back
-        </Button>
-        <h1 className="text-2xl font-bold text-fg">{branchTitle}</h1>
-        <p className="text-sm text-fg-muted tabular-nums">
-          {data ? `${data.totalCount.toLocaleString("en-IN")} students` : "Students in this branch"}
-        </p>
-      </header>
+    <BoardPage
+      loose
+      title={branchTitle}
+      description={data ? `${data.totalCount.toLocaleString("en-IN")} students` : "Students in this branch"}
+      back={{ href: "/explore", label: "Back to Explore" }}
+      className="min-h-dvh space-y-4"
+    >
 
       <div className="relative">
         <Search
@@ -183,6 +180,6 @@ export function BranchDirectoryClient() {
           }
         />
       )}
-    </div>
+    </BoardPage>
   );
 }

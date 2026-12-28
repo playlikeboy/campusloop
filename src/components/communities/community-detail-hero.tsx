@@ -39,9 +39,9 @@ export function CommunityDetailHero({
   onShowMembers: () => void;
 }) {
   return (
-    <header className="space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <Button asChild variant="ghost" size="sm" className="-ml-2">
+    <header>
+      <div className="flex items-center justify-between gap-2 px-2 py-2 sm:px-0">
+        <Button asChild variant="ghost" size="sm" className="sm:-ml-2">
           <Link href="/communities">
             <ArrowLeft />
             Communities
@@ -92,7 +92,7 @@ export function CommunityDetailHero({
               </AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1 space-y-1">
-              <h1 className="font-display text-2xl leading-tight font-extrabold text-balance [overflow-wrap:anywhere] text-fg sm:text-3xl">
+              <h1 className="text-3xl text-balance [overflow-wrap:anywhere] text-fg">
                 c/{community.name}
               </h1>
               <p className="flex flex-wrap items-center gap-x-2 text-sm text-fg-muted">

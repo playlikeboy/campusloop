@@ -165,7 +165,7 @@ export function RedditVideo({
     return (
       <div
         ref={containerRef}
-        className={`relative overflow-hidden rounded-2xl border border-border bg-muted/30 p-4 flex flex-col items-center justify-center text-center gap-3 select-none no-card-nav ${className}`}
+        className={`relative overflow-hidden rounded-lg border border-border bg-surface-muted p-4 flex flex-col items-center justify-center text-center gap-3 select-none no-card-nav ${className}`}
         style={{ aspectRatio: isVertical ? "9 / 16" : "16 / 9", maxHeight: "520px" }}
         data-no-nav="true"
         onClick={(e) => e.stopPropagation()}
@@ -181,7 +181,7 @@ export function RedditVideo({
           <div className="size-10 rounded-full bg-warning/10 border border-warning/30 flex items-center justify-center text-warning">
             <AlertCircle className="size-5" />
           </div>
-          <p className="text-xs text-muted-foreground font-medium">This video only plays on Reddit</p>
+          <p className="text-xs text-fg-muted font-medium">This video only plays on Reddit</p>
           <a
             href={externalPost.canonicalUrl}
             target="_blank"
@@ -201,7 +201,7 @@ export function RedditVideo({
     <div
       ref={containerRef}
       onClick={togglePlay}
-      className={`relative overflow-hidden rounded-2xl border border-border bg-black shadow-sm max-w-xl no-card-nav group cursor-pointer select-none ${className}`}
+      className={`relative overflow-hidden rounded-lg border border-border bg-black shadow-sm max-w-xl no-card-nav group cursor-pointer select-none ${className}`}
       style={{
         aspectRatio,
         maxHeight: isVertical ? "520px" : "440px",

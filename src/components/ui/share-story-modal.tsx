@@ -235,14 +235,14 @@ export function ShareStoryModal({ post, isOpen, onClose }: ShareStoryModalProps)
   return (
     <OverlayPortal>
       <div className="fixed inset-0 z-(--z-modal) flex items-center justify-center bg-overlay p-4 animate-in fade-in duration-200">
-        <div className="w-full max-w-lg rounded-2xl border border-border/60 bg-background p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto no-scrollbar">
-          <div className="flex items-center justify-between pb-1 border-b border-border/40">
-            <h3 className="text-sm font-bold text-foreground flex items-center gap-2 tracking-tight">
+        <div className="w-full max-w-lg rounded-lg border border-border bg-bg p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto no-scrollbar">
+          <div className="flex items-center justify-between pb-1 border-b border-border">
+            <h3 className="text-sm font-bold text-fg flex items-center gap-2 tracking-tight">
               <Share2 className="h-4 w-4 text-primary" /> Share & Story Generator
             </h3>
             <button
               onClick={onClose}
-              className="h-7 w-7 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              className="h-7 w-7 rounded-lg hover:bg-surface-muted flex items-center justify-center text-fg-muted hover:text-fg transition-colors cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -250,7 +250,7 @@ export function ShareStoryModal({ post, isOpen, onClose }: ShareStoryModalProps)
 
           {/* Theme Picker */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-muted-foreground">Select Story Aesthetic</label>
+            <label className="text-xs font-semibold text-fg-muted">Select Story Aesthetic</label>
             <div className="grid grid-cols-4 gap-2">
               {THEMES.map((theme) => (
                 <button
@@ -259,7 +259,7 @@ export function ShareStoryModal({ post, isOpen, onClose }: ShareStoryModalProps)
                   className={`py-1.5 px-1 rounded-md text-[11px] font-semibold border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${
                     selectedTheme.id === theme.id
                       ? "border-brand bg-brand-subtle text-brand-text"
-                      : "border-border/50 bg-muted/20 text-muted-foreground hover:text-foreground"
+                      : "border-border bg-surface-muted text-fg-muted hover:text-fg"
                   }`}
                 >
                   {theme.name}
@@ -269,8 +269,8 @@ export function ShareStoryModal({ post, isOpen, onClose }: ShareStoryModalProps)
           </div>
 
           {/* 9:16 Story Card Preview Canvas */}
-          <div className="flex flex-col items-center justify-center rounded-xl border border-border/40 bg-muted/20 p-3 space-y-2">
-            <p className="text-[10px] font-semibold text-muted-foreground">9:16 Instagram Story Card</p>
+          <div className="flex flex-col items-center justify-center rounded-xl border border-border bg-surface-muted p-3 space-y-2">
+            <p className="text-[10px] font-semibold text-fg-muted">9:16 Instagram Story Card</p>
             <canvas
               ref={canvasRef}
               className="w-44 h-76 rounded-md shadow-lg object-contain"

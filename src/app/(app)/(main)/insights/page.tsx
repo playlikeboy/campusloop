@@ -1,7 +1,7 @@
-import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LockedPerk } from "@/components/plans/locked-perk";
+import { BoardPage } from "@/components/shells/board-page";
 import { hasPerk } from "@/lib/plans/catalog";
 import { getProfileInsights } from "@/lib/plans/insights";
 import type { DailyCount } from "@/lib/plans/insights-shape";
@@ -54,26 +54,17 @@ export default async function InsightsPage() {
   const data = unlocked ? await getProfileInsights(profile.id) : null;
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-5 px-[var(--gutter)] py-4 pb-24 sm:py-6">
-      <div className="flex items-center gap-2">
-        <Link
-          href="/profile"
-          aria-label="Back to your profile"
-          className="flex size-11 items-center justify-center rounded-full text-fg-muted hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <ArrowLeft className="size-5" aria-hidden="true" />
-        </Link>
-        <div>
-          <h1 className="font-display text-2xl font-bold text-fg">Insights</h1>
-          <p className="text-sm text-fg-muted">last 30 days. totals only, we never show who looked.</p>
-        </div>
-      </div>
-
+    <BoardPage
+      title="Insights"
+      description="last 30 days. totals only, we never show who looked."
+      back={{ href: "/profile", label: "Back to your profile" }}
+      className="max-w-3xl"
+    >
       {!data ? (
         <LockedPerk perk="profile_insights" />
       ) : (
-        <>
-          <section className="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Totals">
+        <div className="board-stack">
+          <section className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3" aria-label="Totals">
             <Stat label="Reach" value={data.reach} hint="people who saw your posts" />
             <Stat label="Impressions" value={data.impressions} hint="times your posts showed up" />
             <Stat label="Post opens" value={data.postViews} hint="times someone opened a post" />
@@ -114,8 +105,8 @@ export default async function InsightsPage() {
               </ol>
             )}
           </section>
-        </>
+        </div>
       )}
-    </div>
+    </BoardPage>
   );
 }

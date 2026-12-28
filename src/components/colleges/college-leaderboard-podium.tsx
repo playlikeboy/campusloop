@@ -3,12 +3,13 @@
 import { Search, Users, X } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { BOARD_INSET } from "@/components/shells/board-page";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
-import { initialOf } from "@/lib/utils";
+import { cn, initialOf } from "@/lib/utils";
 
 interface StudentItem {
   id: string;
@@ -75,50 +76,52 @@ export function CollegeLeaderboardPodium({ students, collegeName }: CollegeLeade
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-xl font-bold text-fg">Students</h2>
-        <span className="text-sm text-fg-muted tabular-nums">{students.length} joined</span>
-      </div>
+    <div className="board-stack">
+      <div className={cn(BOARD_INSET, "space-y-3 pb-1")}>
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-xl font-bold text-fg">Students</h2>
+          <span className="text-sm text-fg-muted tabular-nums">{students.length} joined</span>
+        </div>
 
-      <div className="relative">
-        <Search
-          className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-fg-subtle"
-          aria-hidden="true"
-        />
-        <Input
-          type="search"
-          aria-label="Search students"
-          placeholder="Name, username or branch"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="pr-11 pl-10"
-        />
-        {searchQuery && (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Clear search"
-            onClick={() => setSearchQuery("")}
-            className="absolute top-1/2 right-1 -translate-y-1/2"
-          >
-            <X />
-          </Button>
-        )}
-      </div>
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-fg-subtle"
+            aria-hidden="true"
+          />
+          <Input
+            type="search"
+            aria-label="Search students"
+            placeholder="Name, username or branch"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pr-11 pl-10"
+          />
+          {searchQuery && (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Clear search"
+              onClick={() => setSearchQuery("")}
+              className="absolute top-1/2 right-1 -translate-y-1/2"
+            >
+              <X />
+            </Button>
+          )}
+        </div>
 
-      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
-        {YEARS.map((yr) => (
-          <Chip key={yr} size="sm" selected={selectedYear === yr} onClick={() => setSelectedYear(yr)}>
-            {yr === "ALL" ? "All years" : `Year ${yr}`}
-          </Chip>
-        ))}
-        {branches.length > 1 &&
-          ["ALL", ...branches].map((b) => (
-            <Chip key={b} size="sm" selected={selectedBranch === b} onClick={() => setSelectedBranch(b)}>
-              {b === "ALL" ? "All branches" : b}
+        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+          {YEARS.map((yr) => (
+            <Chip key={yr} size="sm" selected={selectedYear === yr} onClick={() => setSelectedYear(yr)}>
+              {yr === "ALL" ? "All years" : `Year ${yr}`}
             </Chip>
           ))}
+          {branches.length > 1 &&
+            ["ALL", ...branches].map((b) => (
+              <Chip key={b} size="sm" selected={selectedBranch === b} onClick={() => setSelectedBranch(b)}>
+                {b === "ALL" ? "All branches" : b}
+              </Chip>
+            ))}
+        </div>
       </div>
 
       {filteredStudents.length === 0 ? (

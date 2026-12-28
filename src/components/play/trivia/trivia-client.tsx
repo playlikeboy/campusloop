@@ -104,14 +104,14 @@ export function TriviaClient() {
 
   if (q) {
     return (
-      <div className="mx-auto w-full max-w-2xl space-y-6 pt-4 pb-10">
+      <div className="board-bleed-out mx-auto w-full max-w-2xl space-y-6 pt-4 pb-10">
         <TriviaQuestion q={q} reveal={reveal} submitting={busy} onAnswer={answer} onNext={() => void next()} />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-8 pb-10">
+    <div className="board-bleed-out mx-auto w-full max-w-2xl space-y-6 pb-10">
       <PlayHeader title="Campus Trivia" description="5 questions a day, 20 seconds each. Faster right answers score more." />
 
       {isLoading ? (
@@ -170,7 +170,7 @@ export function TriviaClient() {
               ))}
             </ol>
           ) : (
-            <p className="text-sm text-fg-muted">Nobody has finished today's quiz yet. Be first.</p>
+            <p className="board-sheet p-4 text-sm text-fg-muted">Nobody has finished today's quiz yet. Be first.</p>
           )}
         </PlaySection>
       )}

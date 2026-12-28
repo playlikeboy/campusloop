@@ -33,8 +33,8 @@ interface CollegeAboutSectionProps {
   notes?: NoteLink[];
 }
 
-const linkCard =
-  "block rounded-md border border-border bg-surface px-3 py-2.5 text-sm transition-ui hover:bg-surface-muted";
+const linkRow =
+  "block px-4 py-3 text-sm transition-ui outline-none hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
 
 /**
  * Always-rendered facts, description, FAQ and nearby colleges for a college
@@ -53,12 +53,12 @@ export function CollegeAboutSection({
   const faqs = collegeFaqs(facts);
 
   return (
-    <div className="space-y-8 border-t border-border pt-6">
+    <div className="space-y-6 pt-6">
       <section aria-labelledby="about-college" className="space-y-3">
-        <h2 id="about-college" className="text-xl font-bold text-fg">
+        <h2 id="about-college" className="px-4 text-xl font-bold text-fg sm:px-1">
           About {short}
         </h2>
-        <p className="max-w-prose text-sm leading-relaxed text-fg-muted">
+        <p className="max-w-prose px-4 text-sm leading-relaxed text-fg-muted sm:px-1">
           {description?.trim() || collegeSummary(facts)}
         </p>
         {rows.length > 0 && (
@@ -74,7 +74,7 @@ export function CollegeAboutSection({
       </section>
 
       <section aria-labelledby="college-faq" className="space-y-3">
-        <h2 id="college-faq" className="text-xl font-bold text-fg">
+        <h2 id="college-faq" className="px-4 text-xl font-bold text-fg sm:px-1">
           Questions about {short} on CampusLoop
         </h2>
         <div className="divide-y divide-border board-sheet">
@@ -91,11 +91,11 @@ export function CollegeAboutSection({
 
       {events.length > 0 && (
         <nav aria-label={`Events at ${short}`} className="space-y-3">
-          <h2 className="text-xl font-bold text-fg">Events at {short}</h2>
-          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <h2 className="px-4 text-xl font-bold text-fg sm:px-1">Events at {short}</h2>
+          <ul className="divide-y divide-border overflow-clip board-sheet">
             {events.map((ev) => (
               <li key={ev.id}>
-                <Link href={`/e/${ev.slug || ev.id}`} className={linkCard}>
+                <Link href={`/e/${ev.slug || ev.id}`} className={linkRow}>
                   <span className="block truncate font-semibold text-fg">{ev.title}</span>
                   <span className="block text-fg-muted tabular-nums">
                     <LocalDate value={ev.startDate} year event />
@@ -106,7 +106,7 @@ export function CollegeAboutSection({
             <li>
               <Link
                 href="/events"
-                className="block rounded-md px-3 py-2.5 text-sm font-semibold text-brand-text underline-offset-4 hover:underline"
+                className={`${linkRow} font-semibold text-brand-text`}
               >
                 See all events
               </Link>
@@ -117,11 +117,11 @@ export function CollegeAboutSection({
 
       {notes.length > 0 && (
         <nav aria-label={`Notes and PYQs from ${short}`} className="space-y-3">
-          <h2 className="text-xl font-bold text-fg">Notes and PYQs from {short}</h2>
-          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <h2 className="px-4 text-xl font-bold text-fg sm:px-1">Notes and PYQs from {short}</h2>
+          <ul className="divide-y divide-border overflow-clip board-sheet">
             {notes.map((note) => (
               <li key={note.id}>
-                <Link href={`/academics/study-material/${note.id}`} className={linkCard}>
+                <Link href={`/academics/study-material/${note.id}`} className={linkRow}>
                   <span className="block truncate font-semibold text-fg">{note.title}</span>
                   {note.subjectName && <span className="block truncate text-fg-muted">{stripEmptyParens(note.subjectName)}</span>}
                 </Link>
@@ -130,7 +130,7 @@ export function CollegeAboutSection({
             <li>
               <Link
                 href="/academics"
-                className="block rounded-md px-3 py-2.5 text-sm font-semibold text-brand-text underline-offset-4 hover:underline"
+                className={`${linkRow} font-semibold text-brand-text`}
               >
                 Browse all study material
               </Link>
@@ -141,13 +141,13 @@ export function CollegeAboutSection({
 
       {nearby.length > 0 && (
         <nav aria-label={`More colleges in ${state ?? "this state"}`} className="space-y-3">
-          <h2 className="text-xl font-bold text-fg">More colleges in {state ?? "this state"}</h2>
-          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <h2 className="px-4 text-xl font-bold text-fg sm:px-1">More colleges in {state ?? "this state"}</h2>
+          <ul className="divide-y divide-border overflow-clip board-sheet">
             {nearby.map((c) => (
               <li key={c.id}>
                 <Link
                   href={`/college/${c.slug || c.id}`}
-                  className="block truncate rounded-md border border-border bg-surface px-3 py-2.5 text-sm font-semibold text-fg transition-ui hover:bg-surface-muted"
+                  className={`${linkRow} truncate font-semibold text-fg`}
                 >
                   {c.name}
                 </Link>
@@ -156,7 +156,7 @@ export function CollegeAboutSection({
             <li>
               <Link
                 href="/colleges"
-                className="block rounded-md px-3 py-2.5 text-sm font-semibold text-brand-text underline-offset-4 hover:underline"
+                className={`${linkRow} font-semibold text-brand-text`}
               >
                 See all colleges
               </Link>

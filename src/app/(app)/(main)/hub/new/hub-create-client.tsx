@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import type { DedicatedHubType } from "@/components/communities/hub-types";
+import { BOARD_COLUMN } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { FormField } from "@/components/ui/form-field";
@@ -12,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { haptics } from "@/lib/haptics";
 import { sounds } from "@/lib/sounds";
+import { cn } from "@/lib/utils";
 import {
   HUB_CATEGORIES,
   type HubFormValues,
@@ -146,13 +148,13 @@ export function HubCreateClient({ initialType = "lost_found", currencySymbol }: 
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col bg-bg pb-24 text-fg">
-      <header className="sticky top-(--app-bar-h) z-30 flex items-center justify-between gap-3 border-b border-border bg-bg px-4 py-2">
+    <div className={cn(BOARD_COLUMN, "min-h-dvh max-w-2xl pb-24")}>
+      <header className="sticky top-(--app-bar-h) z-30 flex items-center justify-between gap-3 bg-bg py-2 pr-4 pl-1.5 sm:px-0">
         <div className="flex min-w-0 items-center gap-2">
           <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Back">
             <ArrowLeft />
           </Button>
-          <h1 className="truncate text-lg font-semibold text-fg">New post</h1>
+          <h1 className="truncate text-2xl text-fg">New post</h1>
         </div>
         <Button type="submit" form={FORM_ID} loading={isSubmitting} disabled={!title.trim()}>
           {!isSubmitting && <Send />}
@@ -160,7 +162,7 @@ export function HubCreateClient({ initialType = "lost_found", currencySymbol }: 
         </Button>
       </header>
 
-      <form id={FORM_ID} onSubmit={handleSubmit} className="space-y-5 p-4 sm:p-6">
+      <form id={FORM_ID} onSubmit={handleSubmit} className="space-y-5 board-sheet p-4 sm:p-6">
         <fieldset>
           <legend className="mb-2 text-sm font-semibold text-fg">What are you posting?</legend>
           <div className="flex flex-wrap gap-2">

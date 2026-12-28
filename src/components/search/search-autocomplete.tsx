@@ -268,7 +268,7 @@ export function SearchAutocomplete({
     <div ref={containerRef} className={cn("relative w-full", className)}>
       <form onSubmit={handleFormSubmit} className="relative flex items-center w-full">
         {/* Search Icon */}
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none shrink-0 z-10" />
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-fg-muted pointer-events-none shrink-0 z-10" />
 
         {/* Ghost Autocomplete Overlay Behind Input */}
         {ghostCompletion && isOpen && (
@@ -280,7 +280,7 @@ export function SearchAutocomplete({
             aria-hidden="true"
           >
             <span className="opacity-0 whitespace-pre">{inputValue}</span>
-            <span className="text-muted-foreground/45 whitespace-pre">{ghostCompletion}</span>
+            <span className="text-fg-subtle whitespace-pre">{ghostCompletion}</span>
           </div>
         )}
 
@@ -300,7 +300,7 @@ export function SearchAutocomplete({
           placeholder={placeholder}
           aria-label={placeholder}
           className={cn(
-            "w-full pl-10 pr-9 rounded-full bg-surface border border-border text-foreground placeholder:text-muted-foreground",
+            "w-full pl-10 pr-9 rounded-full bg-surface border border-border text-fg placeholder:text-fg-muted",
             "focus:border-primary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors",
             heightClass,
             inputClassName
@@ -309,7 +309,7 @@ export function SearchAutocomplete({
 
         {/* Right Action Icons: Spinner or Clear */}
         <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
-          {isLoading && <Loader2 className="size-3.5 text-muted-foreground animate-spin" />}
+          {isLoading && <Loader2 className="size-3.5 text-fg-muted animate-spin" />}
 
           {inputValue ? (
             <button
@@ -318,13 +318,13 @@ export function SearchAutocomplete({
                 updateQuery("");
                 inputRef.current?.focus();
               }}
-              className="flex size-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+              className="flex size-9 items-center justify-center rounded-full text-fg-muted hover:bg-surface-muted hover:text-fg cursor-pointer"
               aria-label="Clear search"
             >
               <X className="size-3.5" />
             </button>
           ) : ghostCompletion ? (
-            <span className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-xs font-mono text-muted-foreground bg-muted/60 border border-border select-none">
+            <span className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-xs font-mono text-fg-muted bg-surface-muted border border-border select-none">
               Tab
             </span>
           ) : null}
@@ -338,7 +338,7 @@ export function SearchAutocomplete({
           {trimmed.length >= 2 && suggestions.length > 0 ? (
             <div className="space-y-1">
               <div className="flex items-center justify-between px-2 pt-1 pb-0.5">
-                <span className="text-xs font-bold text-muted-foreground flex items-center gap-1">
+                <span className="text-xs font-bold text-fg-muted flex items-center gap-1">
                   <span>Suggestions</span>
                 </span>
                 <span className="text-xs text-fg-subtle hidden sm:inline">
@@ -388,7 +388,7 @@ export function SearchAutocomplete({
                         );
                       default:
                         return (
-                          <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                          <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-fg-muted">
                             <Search className="size-3.5" />
                           </div>
                         );
@@ -404,7 +404,7 @@ export function SearchAutocomplete({
                         "group flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl transition-colors cursor-pointer select-none",
                         isSelected
                           ? "bg-primary/12 text-primary font-semibold ring-1 ring-ring"
-                          : "hover:bg-muted/60 text-foreground"
+                          : "hover:bg-surface-muted text-fg"
                       )}
                     >
                       <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -413,7 +413,7 @@ export function SearchAutocomplete({
                         <div className="flex flex-col min-w-0">
                           <span className="text-xs font-bold truncate">{item.title || item.text}</span>
                           {item.subtitle && (
-                            <span className="text-xs text-muted-foreground truncate">{item.subtitle}</span>
+                            <span className="text-xs text-fg-muted truncate">{item.subtitle}</span>
                           )}
                         </div>
                       </div>
@@ -426,14 +426,14 @@ export function SearchAutocomplete({
                             e.stopPropagation();
                             handleInsertText(item.text);
                           }}
-                          className="sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
+                          className="sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 flex size-8 items-center justify-center rounded-md text-fg-muted hover:bg-surface-muted hover:text-fg transition-colors cursor-pointer"
                           title="Fill in the search box"
                           aria-label="Fill in the search box"
                         >
                           <ArrowUpLeft className="size-3.5" />
                         </button>
 
-                        <div className="flex size-5 items-center justify-center text-muted-foreground/50">
+                        <div className="flex size-5 items-center justify-center text-fg-subtle">
                           <CornerDownLeft className="size-3" />
                         </div>
                       </div>
@@ -445,8 +445,8 @@ export function SearchAutocomplete({
           ) : trimmed.length >= 2 && !isLoading ? (
             /* No Direct Results: Query Search Fallback */
             <div className="p-3 text-center space-y-2">
-              <p className="text-xs text-muted-foreground">
-                No instant matches for <strong className="text-foreground">&quot;{trimmed}&quot;</strong>
+              <p className="text-xs text-fg-muted">
+                No instant matches for <strong className="text-fg">&quot;{trimmed}&quot;</strong>
               </p>
               <button
                 type="button"
@@ -463,14 +463,14 @@ export function SearchAutocomplete({
           {showRecent && recentSearches.length > 0 && trimmed.length < 2 && (
             <div className="space-y-1.5 px-1">
               <div className="flex items-center justify-between px-1.5">
-                <span className="text-xs font-bold text-muted-foreground flex items-center gap-1">
+                <span className="text-xs font-bold text-fg-muted flex items-center gap-1">
                   <Clock className="size-3" />
                   <span>Recent</span>
                 </span>
                 <button
                   type="button"
                   onClick={clearAllRecent}
-                  className="text-xs text-muted-foreground hover:text-foreground cursor-pointer font-medium"
+                  className="text-xs text-fg-muted hover:text-fg cursor-pointer font-medium"
                 >
                   Clear all
                 </button>
@@ -480,7 +480,7 @@ export function SearchAutocomplete({
                 {recentSearches.map((term) => (
                   <span
                     key={term}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-border bg-muted/40 hover:bg-muted text-xs text-foreground/90 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-border bg-surface-muted hover:bg-surface-muted text-xs text-fg transition-colors cursor-pointer"
                     onClick={() => {
                       updateQuery(term);
                       inputRef.current?.focus();
@@ -493,7 +493,7 @@ export function SearchAutocomplete({
                         e.stopPropagation();
                         removeRecentSearch(term);
                       }}
-                      className="text-muted-foreground hover:text-foreground p-0.5 cursor-pointer"
+                      className="text-fg-muted hover:text-fg p-0.5 cursor-pointer"
                       aria-label={`Remove ${term}`}
                     >
                       <X className="size-2.5" />
@@ -507,7 +507,7 @@ export function SearchAutocomplete({
           {/* ─── Search ideas (shown when empty or short query) ─── */}
           {showTrending && trimmed.length < 2 && (
             <div className="space-y-1.5 px-1 pt-1 border-t border-border">
-              <span className="text-xs font-bold text-muted-foreground flex items-center gap-1 px-1.5">
+              <span className="text-xs font-bold text-fg-muted flex items-center gap-1 px-1.5">
                 <span>Try searching</span>
               </span>
 

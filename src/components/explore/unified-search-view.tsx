@@ -114,7 +114,7 @@ export function UnifiedSearchView({
       )}
 
       {intent?.badge && (
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <div className="flex items-center gap-2 text-xs text-fg-muted">
           <Badge variant="outline" className="text-xs px-2 py-0.5">
             {intent.badge}
           </Badge>
@@ -213,7 +213,7 @@ export function UnifiedSearchView({
       {/* ─── Search Results: Specific Category List View ─── */}
       {!isLoading && !error && activeFilter !== "ALL" && totalResults > 0 && (
         <div className="space-y-2.5">
-          <p className="text-xs text-muted-foreground px-1">
+          <p className="text-xs text-fg-muted px-1">
             Found {totalResults} {totalResults === 1 ? "result" : "results"} for &ldquo;{query}&rdquo;
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">

@@ -6,11 +6,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import useSWRInfinite from "swr/infinite";
 import { type FollowListItem, FollowListRow } from "@/components/profile/follow-list-row";
 import { Button } from "@/components/ui/button";
+import { CaptionTabCount, CaptionTabMark, captionTabClass } from "@/components/ui/caption-tab";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Spinner } from "@/components/ui/spinner";
 import { fetcher } from "@/lib/api";
 import type { FollowDirection } from "@/lib/follows";
-import { cn } from "@/lib/utils";
 
 export interface FollowListPageData {
   items: FollowListItem[];
@@ -110,33 +110,30 @@ export function FollowListClient({
 
   return (
     <div className="flex min-h-dvh w-full flex-col">
-      <header className="sticky top-(--app-bar-h) z-40 border-b border-border bg-bg">
-        <div className="flex items-center gap-2 px-2 py-2">
+      <header className="sticky top-(--app-bar-h) z-40 bg-bg">
+        <div className="flex items-center gap-1 px-1.5 pt-2 sm:px-0">
           <Button asChild variant="ghost" size="icon" aria-label="Back to profile">
             <Link href={`/@${username}`}>
               <ArrowLeft aria-hidden="true" />
             </Link>
           </Button>
           <div className="min-w-0">
-            <h1 className="truncate text-lg text-fg">{displayName}</h1>
+            <h1 className="truncate text-2xl text-fg">{displayName}</h1>
             <p className="text-sm text-fg-muted">@{username}</p>
           </div>
         </div>
 
-        <nav className="grid grid-cols-3" aria-label="Lists">
+        <nav className="no-scrollbar flex gap-5 overflow-x-auto px-4 sm:px-1" aria-label="Lists">
           {tabs.map((tab) => (
             <Link
               key={tab.id}
               href={`/@${username}/${tab.id}`}
               aria-current={tab.id === direction ? "page" : undefined}
-              className={cn(
-                "-mb-px flex h-11 items-center justify-center gap-1 border-b-2 text-sm transition-ui",
-                tab.id === direction
-                  ? "border-brand font-semibold text-fg"
-                  : "border-transparent font-medium text-fg-muted hover:text-fg"
-              )}
+              className={captionTabClass(tab.id === direction)}
             >
-              <span className="tabular-nums">{tab.count}</span> {tab.label}
+              {tab.label}
+              <CaptionTabCount>{tab.count}</CaptionTabCount>
+              {tab.id === direction && <CaptionTabMark />}
             </Link>
           ))}
         </nav>
@@ -145,7 +142,7 @@ export function FollowListClient({
       {users.length === 0 && !isLoadingMore ? (
         <EmptyState icon={Users} title={emptyTitle} description={emptyLine} />
       ) : (
-        <ul className="divide-y divide-border">
+        <ul className="divide-y divide-border overflow-clip board-sheet">
           {users.map((user) => (
             <FollowListRow key={user.id} user={user} showFollowButton={isSignedIn} />
           ))}

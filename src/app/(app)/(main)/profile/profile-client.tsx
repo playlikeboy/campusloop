@@ -197,7 +197,7 @@ export function ProfileClientView({
   ];
 
   return (
-    <div className="min-h-dvh pb-28 text-fg">
+    <div className="board-bleed mx-auto min-h-dvh max-w-3xl pb-28 text-fg max-sm:-mx-[var(--gutter)] sm:pt-4">
       <input
         ref={bannerInputRef}
         type="file"
@@ -213,7 +213,7 @@ export function ProfileClientView({
         onChange={onAvatarFile}
       />
 
-      <div className="mx-auto -mt-4 w-full max-w-5xl sm:-mt-6 lg:mt-0">
+      <div className="board-stack">
         <ProfileIdentity
           displayName={profile.displayName}
           username={profile.username}
@@ -293,7 +293,12 @@ export function ProfileClientView({
 
         <ProfileTabBar tabs={tabs} active={activeTab} onChange={changeTab} />
 
-        <div role="tabpanel" id={`profile-panel-${activeTab}`} aria-labelledby={`profile-tab-${activeTab}`}>
+        <div
+          role="tabpanel"
+          id={`profile-panel-${activeTab}`}
+          aria-labelledby={`profile-tab-${activeTab}`}
+          className="min-w-0"
+        >
           {activeTab === "posts" && (
             <PostsTab
               {...feed}
