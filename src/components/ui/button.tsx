@@ -35,9 +35,9 @@ const buttonVariants = cva(
           "rounded-full bg-surface-muted text-fg-muted hover:text-fg data-[active=true]:bg-surface data-[active=true]:text-fg data-[active=true]:shadow-xs",
         circleIcon:
           "rounded-full border-border bg-surface text-fg-muted hover:bg-surface-muted hover:text-fg",
-        /** White sticker button for use on a violet story field. */
+        /** White button for use on a violet story field. White in both themes, so the main action stays the loudest thing. */
         onField:
-          "bg-sticker text-brand-text shadow-sticker hover:bg-brand-subtle focus-visible:ring-story-field-fg focus-visible:ring-offset-story-field",
+          "bg-story-field-fg text-story-field-action shadow-sticker hover:bg-story-field-muted focus-visible:ring-story-field-fg focus-visible:ring-offset-story-field",
       },
       size: {
         md: "h-11 min-h-11 gap-2 px-4 text-sm",

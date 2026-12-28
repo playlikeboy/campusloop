@@ -167,7 +167,7 @@ export function LandingNav() {
                       ring,
                       onField
                         ? isActive
-                          ? "bg-sticker text-brand-text"
+                          ? "bg-story-field-fg text-story-field-action"
                           : "text-story-field-muted hover:bg-story-field-fg/12 hover:text-story-field-fg"
                         : isActive
                           ? "bg-brand-subtle font-semibold text-brand-text"
@@ -215,7 +215,7 @@ export function LandingNav() {
               "inline-flex h-11 items-center rounded-full px-5 text-sm font-semibold transition-ui active:scale-[0.97]",
               ring,
               onField
-                ? "bg-sticker text-brand-text shadow-sticker hover:bg-brand-subtle"
+                ? "bg-story-field-fg text-story-field-action shadow-sticker hover:bg-story-field-muted"
                 : "bg-brand text-brand-fg hover:bg-brand-hover"
             )}
           >

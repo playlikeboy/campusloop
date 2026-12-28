@@ -63,11 +63,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://campusloop.space"),
   title: {
-    default: "CampusLoop · Verified campus social network for college students",
+    default: "CampusLoop · The social app for your college",
     template: "%s · CampusLoop",
   },
   description:
-    "Join your real campus. Speak freely. Stay safe. CampusLoop is the verified student-only social network gatekept by college email. Share confessions, drop polls, and connect with students at colleges across India and around the world.",
+    "The app for students of your college, open worldwide. Confessions, polls, events, clubs and notes from your own campus. Join free with any email, then verify as a student.",
   applicationName: "CampusLoop",
   authors: [{ name: "CampusLoop Team", url: "https://campusloop.space/about" }],
   generator: "Next.js",

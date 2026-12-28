@@ -403,7 +403,7 @@ description: Add "Login with CampusLoop" (OpenID Connect) to any web or mobile a
 
 # Login with CampusLoop
 
-CampusLoop is a verified-student network for Indian colleges. It is a standard **OpenID Connect provider**:
+CampusLoop is a network for college students worldwide, started in India. It is a standard **OpenID Connect provider**:
 Authorization Code flow with **PKCE (S256)**, ES256-signed tokens, discovery at
 \`${ISSUER}/.well-known/openid-configuration\`. Any OIDC library works.
 Docs for humans: ${ISSUER}/developers

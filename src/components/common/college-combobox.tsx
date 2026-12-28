@@ -125,8 +125,8 @@ export function CollegeCombobox({
       }}
       onSearchAsync={handleSearchAsync}
       placeholder={placeholder}
-      searchPlaceholder="Type college name, state, or city (e.g. BIT, IIT, Bangalore)..."
-      emptyText="No colleges matching this search. Try city or abbreviation."
+      searchPlaceholder="Search by college name or city"
+      emptyText="No college matches this search. Try its city or full name."
       className={className}
       disabled={disabled}
     />

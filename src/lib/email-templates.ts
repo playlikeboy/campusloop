@@ -130,7 +130,7 @@ function baseEmailTemplate({
               ${footerText || "You are receiving this because of activity on your verified CampusLoop account."}
             </p>
             <p style="margin: 0;">
-              &copy; ${currentYear} CampusLoop · The verified student network for higher education in India.
+              &copy; ${currentYear} CampusLoop, the app for students of your college.
               <br/>
               <a href="https://campusloop.space/safety">Safety</a> · <a href="https://campusloop.space/privacy">Privacy</a> · <a href="https://campusloop.space/contact">Contact</a>
               <br/>
@@ -237,7 +237,7 @@ export function buildWelcomeEmail({
     <ul style="padding-left: 20px; margin-bottom: 24px; color: #cbd5e1; line-height: 1.8;">
       <li><strong>Campus Feed:</strong> Participate in college polls, confessions, and discussions.</li>
       <li><strong>Loop Points (LP):</strong> Earn points by posting and helping others. At 150 LP you get the verified badge.</li>
-      <li><strong>Campus Match:</strong> Connect with verified classmates in your college or across India.</li>
+      <li><strong>Campus Match:</strong> Connect with verified students at your college or elsewhere.</li>
       <li><strong>Campus Hubs:</strong> Explore lost &amp; found, peer marketplace, notes, and rideshare.</li>
     </ul>
   `;
@@ -347,7 +347,7 @@ export function buildCampaignEmailHtml({
         <tr>
           <td style="padding:20px 28px 8px 28px;font-family:${font};font-size:12px;line-height:1.6;color:#57526a;">
             <p style="margin:0 0 8px 0;">${unsubscribe}</p>
-            <p style="margin:0;">&copy; ${year} CampusLoop, the student network for Indian colleges. <a href="https://campusloop.space/privacy" style="color:#5a2be0;text-decoration:none;">Privacy</a> &middot; <a href="https://campusloop.space/contact" style="color:#5a2be0;text-decoration:none;">Contact</a></p>
+            <p style="margin:0;">&copy; ${year} CampusLoop, the app for students of your college. <a href="https://campusloop.space/privacy" style="color:#5a2be0;text-decoration:none;">Privacy</a> &middot; <a href="https://campusloop.space/contact" style="color:#5a2be0;text-decoration:none;">Contact</a></p>
             <p style="margin:8px 0 0 0;"><a href="https://t.me/campusloop" style="color:#5a2be0;text-decoration:none;">Join us on Telegram</a> &middot; <a href="https://www.instagram.com/campusloop.space/" style="color:#5a2be0;text-decoration:none;">Instagram @campusloop.space</a></p>
           </td>
         </tr>

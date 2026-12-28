@@ -2,7 +2,6 @@ import { ArrowUpRight, Heart, PlayCircle } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
-  CountdownSticker,
   LoopPointsSticker,
   PollSticker,
   QuestionSticker,
@@ -13,14 +12,8 @@ import type { Course } from "@/db/schema";
 import { formatDuration } from "@/lib/courses/format";
 import type { PublicStats } from "@/lib/public-stats";
 import { cn } from "@/lib/utils";
+import { ExampleCountdown } from "./landing-example-countdown";
 import { LANDING_CONTAINER } from "./landing-hero";
-
-const EVENT_OFFSET_MS = 5 * 24 * 60 * 60 * 1000;
-
-/** Example event start, a few days from the request time. The page renders per request. */
-function exampleEventTarget(): number {
-  return Date.now() + EVENT_OFFSET_MS;
-}
 
 /**
  * The field behind a panel. Ink and deep are story fields; the washes follow the
@@ -161,14 +154,13 @@ function CoursesSticker({ courses }: { courses: Course[] }) {
 
 function notesText(stats: PublicStats): string {
   return stats.resources !== null
-    ? `${stats.resources.toLocaleString("en-IN")} notes and past papers by branch, plus free courses. Exam week, handled.`
+    ? `${stats.resources.toLocaleString("en")} notes and past papers by branch, plus free courses. Exam week, handled.`
     : "Notes and past papers by branch, plus free courses. Exam week, handled.";
 }
 
 /** What you can do here: an uneven wall of story panels, each on its own field and each its own link. */
 export function LandingFeatures({ courses, stats }: { courses: Course[]; stats: PublicStats }) {
   const picks = courses.slice(0, 3);
-  const eventTarget = exampleEventTarget();
 
   return (
     <section
@@ -195,7 +187,7 @@ export function LandingFeatures({ courses, stats }: { courses: Course[]; stats: 
           href="/confessions"
           sticker={
             <QuestionSticker prompt="Confess something">
-              <p>To whoever fills the chai flask outside the library during midsems: thank you.</p>
+              <p>To whoever leaves snacks outside the library in exam week: thank you.</p>
             </QuestionSticker>
           }
         />
@@ -207,11 +199,11 @@ export function LandingFeatures({ courses, stats }: { courses: Course[]; stats: 
           tilt="rotate-2"
           stickerClassName="max-w-sm self-end"
           title="Ask your whole campus"
-          text="Polls on anything: mess food, fest dates, which prof lowkey carries the semester."
+          text="Polls on anything: canteen food, exam dates, which prof lowkey carries the semester."
           href="/feeds"
           sticker={
             <PollSticker
-              question="Fest headliner?"
+              question="Who headlines the spring show?"
               showResults
               options={[
                 { id: "band", label: "A live band", votes: 54 },
@@ -247,10 +239,10 @@ export function LandingFeatures({ courses, stats }: { courses: Course[]; stats: 
           field="muted"
           className="lg:col-span-3"
           tilt="-rotate-3"
-          title="Never miss a fest"
-          text="Fests, talks and club meetups, with a reminder so you actually show up."
+          title="Know what's on"
+          text="Festivals, talks and club meetups, with a reminder so you actually show up."
           href="/events"
-          sticker={<CountdownSticker title="Robotics workshop" target={eventTarget} />}
+          sticker={<ExampleCountdown title="Robotics workshop" />}
         />
         <li className="grid min-w-0 gap-4 sm:gap-5 lg:col-span-4">
           <ul className="contents">
@@ -281,7 +273,7 @@ export function LandingFeatures({ courses, stats }: { courses: Course[]; stats: 
               href="/sign-up"
               sticker={
                 <LoopPointsSticker
-                  points={20}
+                  points={LP_ACTION_REWARDS.REFERRAL_SIGNUP}
                   label="Loop Points for an invite"
                   className="h-12 px-5 text-base"
                 />

@@ -18,7 +18,7 @@ const tag = (path: string, content: string) =>
   `${path}${path.includes("?") ? "&" : "?"}utm_source=instagram&utm_medium=bio&utm_content=${content}`;
 
 const LINKS = [
-  { href: tag("/colleges", "find-college"), icon: School, title: "Find your college", body: "1,400+ Indian colleges" },
+  { href: tag("/colleges", "find-college"), icon: School, title: "Find your college", body: "In 190+ countries" },
   { href: tag("/academics", "notes"), icon: BookOpen, title: "Notes and past papers", body: "Free, by branch" },
   { href: tag("/events", "events"), icon: CalendarDays, title: "Fests and events", body: "With reminders" },
   { href: tag("/courses", "courses"), icon: GraduationCap, title: "Free courses", body: "With a certificate" },
@@ -33,7 +33,7 @@ export default function InstagramLinksPage() {
         <header className="space-y-2 text-center">
           <h1 className="text-3xl font-bold text-balance text-fg">Your campus. Only your campus.</h1>
           <p className="text-fg-muted">
-            Confessions, polls, notes and events from students at your college. Free with a college email.
+            Confessions, polls, notes and events from students at your college. Free to join with any email.
           </p>
         </header>
 

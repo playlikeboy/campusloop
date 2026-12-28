@@ -134,7 +134,9 @@
   /* Full-bleed violet story field (landing / marketing heroes only) */
   --story-field: var(--b-500);
   --story-field-fg: var(--n-0);
-  --story-field-muted: var(--b-100);
+  --story-field-muted: var(--b-50);
+  /* Text on the white button that sits on the field. The button stays white at night: it is the main action. */
+  --story-field-action: var(--b-600);
 
   /* Landing story-frame fields. Each example moment picks one; fixed across themes. */
   --story-ink: var(--n-900);
@@ -289,6 +291,7 @@
   --story-field: var(--b-800);
   --story-field-fg: var(--n-0);
   --story-field-muted: var(--b-200);
+  --story-field-action: var(--b-800);
 
   --sticker-bg: var(--n-850);
   --sticker-fg: var(--n-50);

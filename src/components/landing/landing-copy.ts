@@ -9,7 +9,7 @@ export const HERO = {
   /** The headline is set in two lines; the second sits on a white sticker. */
   titleLead: "Your campus.",
   titleSticker: "Only your campus.",
-  lead: "Confessions, polls, fest plans and notes from people at your college, all in one app. Free with any email. Real students get a verified badge.",
+  lead: "Confessions, polls, event plans and notes from people at your college, all in one app. Free with any email. Real students get a verified badge.",
   cta: "Join free",
 } as const;
 
@@ -17,7 +17,7 @@ export const HERO = {
 export const TAPE_WORDS = [
   { label: "Confessions", href: "/confessions" },
   { label: "Polls", href: "/feeds" },
-  { label: "Fests", href: "/events" },
+  { label: "Events", href: "/events" },
   { label: "Notes", href: "/academics" },
   { label: "Past papers", href: "/academics" },
   { label: "Clubs", href: "/communities" },

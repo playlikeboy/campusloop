@@ -3,6 +3,7 @@ import Link from "next/link";
 import { LocalNumber } from "@/components/common/local-date";
 import { Button } from "@/components/ui/button";
 import { VerifiedSticker } from "@/components/ui/stickers";
+import { FOUNDING_CAMPUS_GOAL } from "@/lib/college-prompt";
 import type { PublicStats } from "@/lib/public-stats";
 import { LandingCollegeSearch } from "./landing-college-search";
 import { FAQS, HERO, SAFETY_COMPLIANCE, SAFETY_POINTS } from "./landing-copy";
@@ -94,6 +95,10 @@ export function LandingClose({ stats }: { stats: PublicStats }) {
           >
             Find your people
           </h2>
+          <p className="mt-6 max-w-[38ch] text-pretty text-[length:var(--text-lead)] leading-snug text-story-field-muted">
+            Nobody from your college yet? Be the first. Join, share your invite link, and get{" "}
+            {FOUNDING_CAMPUS_GOAL} classmates in to start your campus.
+          </p>
           <Button asChild size="lg" variant="onField" className="mt-8">
             <Link href="/sign-up">{HERO.cta}</Link>
           </Button>

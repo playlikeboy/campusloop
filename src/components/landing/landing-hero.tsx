@@ -11,8 +11,8 @@ export const LANDING_CONTAINER = "mx-auto w-full max-w-[var(--container-marketin
 export function collegeCountHint(stats: PublicStats): string | undefined {
   return stats.directoryColleges > 0
     ? stats.directoryCountries > 1
-      ? `${stats.directoryColleges.toLocaleString("en-IN")} colleges in ${stats.directoryCountries} countries`
-      : `${stats.directoryColleges.toLocaleString("en-IN")} colleges listed so far`
+      ? `${stats.directoryColleges.toLocaleString("en")} colleges in ${stats.directoryCountries} countries`
+      : `${stats.directoryColleges.toLocaleString("en")} colleges listed so far`
     : undefined;
 }
 

@@ -22,6 +22,7 @@ import { fieldClassName, Input } from "@/components/ui/input";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { fetcher } from "@/lib/api";
 import { COLLEGE_DIRECTORY_STATES, COLLEGES_PAGE_SIZE } from "@/lib/colleges/directory-shared";
+import { countryName, inPlace, normalizeCountryCode } from "@/lib/country";
 import { cn } from "@/lib/utils";
 
 const CATEGORY_FILTERS = [
@@ -35,8 +36,14 @@ const CATEGORY_FILTERS = [
 
 const STATES = ["ALL", ...COLLEGE_DIRECTORY_STATES];
 
+/** Filters that still mean something once one country is picked. */
+function filtersFor(country: string | null) {
+  if (!country) return CATEGORY_FILTERS;
+  return country === "IN" ? CATEGORY_FILTERS.filter(({ id }) => id !== "INDIA" && id !== "INTL") : [];
+}
+
 interface CollegesClientProps {
-  /** Server-rendered first page (page + state only) so college links exist in the initial HTML. */
+  /** Server-rendered first page (page, state and country only) so college links exist in the initial HTML. */
   initialColleges?: CollegeItem[];
   initialTotal?: number;
   initialTotalPages?: number;
@@ -53,12 +60,15 @@ export default function CollegesClient({
   const initialSearch = searchParams.get("q") || "";
   const initialCategory = searchParams.get("category") || "ALL";
   const initialState = searchParams.get("state") || "ALL";
+  const initialCountry = normalizeCountryCode(searchParams.get("country"));
   const initialPage = parseInt(searchParams.get("page") || "1", 10) || 1;
 
   const [activeTab, setActiveTab] = useState<"directory" | "leaderboard">(initialTab);
   const [search, setSearch] = useState(initialSearch);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [selectedState, setSelectedState] = useState(initialState);
+  /** Set by country links (landing page, "Colleges by country"); cleared with its chip. */
+  const [selectedCountry, setSelectedCountry] = useState(initialCountry);
   const [page, setPage] = useState(initialPage);
   const [limit] = useState(COLLEGES_PAGE_SIZE);
   const [total, setTotal] = useState(initialTotal ?? 0);
@@ -75,6 +85,7 @@ export default function CollegesClient({
     const nextCategory = overrides.category ?? selectedCategory;
     if (nextCategory !== "ALL") params.set("category", nextCategory);
     if (selectedState !== "ALL") params.set("state", selectedState);
+    if (selectedCountry) params.set("country", selectedCountry);
     const nextPage = overrides.page ?? page;
     if (nextPage > 1) params.set("page", String(nextPage));
     const query = params.toString();
@@ -104,6 +115,7 @@ export default function CollegesClient({
     if (search.trim()) params.set("q", search.trim());
     if (selectedCategory !== "ALL") params.set("category", selectedCategory);
     if (selectedState !== "ALL") params.set("state", selectedState);
+    if (selectedCountry) params.set("country", selectedCountry);
     if (page > 1) params.set("page", String(page));
 
     const query = params.toString();
@@ -112,7 +124,7 @@ export default function CollegesClient({
     if (typeof window !== "undefined" && window.location.pathname + window.location.search !== newUrl) {
       window.history.replaceState(null, "", newUrl);
     }
-  }, [activeTab, search, selectedCategory, selectedState, page]);
+  }, [activeTab, search, selectedCategory, selectedState, selectedCountry, page]);
 
   // Fetch Directory Colleges
   useEffect(() => {
@@ -129,6 +141,7 @@ export default function CollegesClient({
         url.searchParams.set("limit", String(limit));
         if (search.trim()) url.searchParams.set("q", search.trim());
         if (selectedState !== "ALL") url.searchParams.set("state", selectedState);
+        if (selectedCountry) url.searchParams.set("country", selectedCountry);
         if (selectedCategory !== "ALL") url.searchParams.set("category", selectedCategory);
 
         const data = await fetcher<{
@@ -154,7 +167,7 @@ export default function CollegesClient({
       ignore = true;
       clearTimeout(timer);
     };
-  }, [search, selectedState, selectedCategory, page, limit]);
+  }, [search, selectedState, selectedCountry, selectedCategory, page, limit]);
 
   // Most active colleges: top 3 on the list view, top 50 on the Most active view
   useEffect(() => {
@@ -224,9 +237,11 @@ export default function CollegesClient({
     <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-4 pt-4 pb-12">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="font-display text-3xl font-extrabold text-fg">Colleges</h1>
+          <h1 className="font-display text-3xl font-extrabold text-fg">
+            {selectedCountry ? `Colleges in ${inPlace(countryName(selectedCountry))}` : "Colleges"}
+          </h1>
           <p className="mt-1 text-sm text-fg-muted">
-            {total > 0 ? `${total.toLocaleString("en-IN")} colleges. ` : ""}Find yours and see what students
+            {total > 0 ? `${total.toLocaleString("en")} ${total === 1 ? "college" : "colleges"}. ` : ""}Find yours and see what students
             are posting.
           </p>
         </div>
@@ -282,32 +297,49 @@ export default function CollegesClient({
             )}
           </div>
 
-          <div className="relative shrink-0 sm:w-52">
-            <select
-              aria-label="State"
-              value={selectedState}
-              onChange={(e) => {
-                setSelectedState(e.target.value);
-                setPage(1);
-              }}
-              className={cn(fieldClassName, "h-11 cursor-pointer appearance-none pr-10")}
-            >
-              {STATES.map((s) => (
-                <option key={s} value={s}>
-                  {s === "ALL" ? "All states" : s}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-fg-subtle"
-              aria-hidden="true"
-            />
-          </div>
+          {/* The states are Indian states. */}
+          {(!selectedCountry || selectedCountry === "IN") && (
+            <div className="relative shrink-0 sm:w-52">
+              <select
+                aria-label="State"
+                value={selectedState}
+                onChange={(e) => {
+                  setSelectedState(e.target.value);
+                  setPage(1);
+                }}
+                className={cn(fieldClassName, "h-11 cursor-pointer appearance-none pr-10")}
+              >
+                {STATES.map((s) => (
+                  <option key={s} value={s}>
+                    {s === "ALL" ? "All states" : s}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-fg-subtle"
+                aria-hidden="true"
+              />
+            </div>
+          )}
         </div>
 
         <fieldset className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           <legend className="sr-only">College type</legend>
-          {CATEGORY_FILTERS.map((cat) => (
+          {selectedCountry && (
+            <Chip
+              size="sm"
+              selected
+              aria-label={`Remove country filter: ${countryName(selectedCountry)}`}
+              onClick={() => {
+                setSelectedCountry(null);
+                setPage(1);
+              }}
+            >
+              {countryName(selectedCountry)}
+              <X className="ml-1 size-3.5" aria-hidden="true" />
+            </Chip>
+          )}
+          {filtersFor(selectedCountry).map((cat) => (
             <Chip
               key={cat.id}
               size="sm"
@@ -325,7 +357,7 @@ export default function CollegesClient({
 
       {activeTab === "directory" && (
         <section aria-label="College list" className="flex flex-1 flex-col gap-4">
-          {page === 1 && !searchTrimmed && (
+          {page === 1 && !searchTrimmed && !selectedCountry && (
             <AllIndiaCollegePodium
               leaderboard={leaderboard.slice(0, 3)}
               loading={leaderboardLoading && leaderboard.length === 0}

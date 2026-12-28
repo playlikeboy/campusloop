@@ -349,8 +349,11 @@ The core vocabulary, from `src/components/ui/stickers`. Each has a `sticker` var
 ### Landing (Persuade only)
 Built in `src/components/landing`. These pieces never appear on Operate screens.
 - **Sticker headline:** The hero headline's second line sits on a white sticker tile with violet text, tilted 2 degrees, with the sticker-lift shadow.
+- **Story frame:** The hero's phone-height story plays example moments from five cities (`landing-places.ts`). It opens on the city nearest the visitor's time zone, shows that city's live clock, and has a chip per city plus a pause button. Every moment carries the Example badge. The page is a static snapshot, so time and region are worked out in the browser.
 - **Tape:** An ink band rotated 1 degree across the seam under the hero, running section names in sticker caption type with small violet tiles between them. One 40s linear loop; reduced motion stops it.
 - **Story panels:** The feature wall is an uneven 12-column grid of 28px-radius panels, each a whole-panel link on its own field: ink, deep violet, Violet Mist, Paper Muted, and the pink and yellow washes for Campus Match and Loop Points only. Caption title on top, a tilted sticker at the bottom that straightens on hover. Panels carry no border and no shadow.
+- **World wall:** An ink band of country names set in sticker caption type. The size of each name follows the number of colleges listed there, and each links to that country's colleges. No flags, no cards.
+- **Field button (`onField`):** White with violet text on the violet field, in light and dark. It uses `--story-field-action` for its text and never turns dark at night, because it is the main action.
 - **Safety field:** The safety section sits on the mint wash, because mint means verified or safe, with one fact per hairline-divided row.
 
 ### Motion

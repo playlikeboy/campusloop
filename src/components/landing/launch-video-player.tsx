@@ -419,15 +419,18 @@ export function LaunchVideoPlayer({ autoplayMuted = true }: { autoplayMuted?: bo
           {posterFailed ? (
             <div aria-hidden="true" className="story-field absolute inset-0" />
           ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={LAUNCH_VIDEO.poster}
-              alt=""
-              decoding="async"
-              loading="lazy"
-              onError={() => setPosterFailed(true)}
-              className="absolute inset-0 size-full object-cover"
-            />
+            <picture>
+              <source media={LAUNCH_VIDEO.verticalQuery} srcSet={LAUNCH_VIDEO.verticalPoster} />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={LAUNCH_VIDEO.poster}
+                alt=""
+                decoding="async"
+                loading="lazy"
+                onError={() => setPosterFailed(true)}
+                className="absolute inset-0 size-full object-cover"
+              />
+            </picture>
           )}
           {failed ? (
             <div className="absolute inset-0 flex items-center justify-center p-6">
@@ -436,10 +439,11 @@ export function LaunchVideoPlayer({ autoplayMuted = true }: { autoplayMuted?: bo
               </p>
             </div>
           ) : (
+            // The label sits below the poster's headline, so the two never cover each other.
             <button
               type="button"
               onClick={start}
-              className="group/play absolute inset-0 flex items-center justify-center outline-none"
+              className="group/play absolute inset-0 flex items-end justify-center pb-[4%] outline-none max-sm:portrait:pb-[36%]"
             >
               <span className="flex h-16 items-center gap-3 rounded-full bg-sticker py-2.5 pr-6 pl-2.5 text-fg shadow-sticker-lift transition-ui group-hover/play:scale-[1.04] group-active/play:scale-[0.97] group-focus-visible/play:ring-4 group-focus-visible/play:ring-ring group-focus-visible/play:ring-offset-2 group-focus-visible/play:ring-offset-bg sm:h-20 sm:pr-8 sm:pl-3">
                 <span className="flex size-11 items-center justify-center rounded-full bg-brand text-brand-fg sm:size-14">

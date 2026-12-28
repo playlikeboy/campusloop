@@ -3,11 +3,14 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
+/** Little words, so "University of Lagos" is UL and not UO like every other "University of". */
+const SKIPPED_WORDS = new Set(["of", "the", "and", "for", "&", "de", "la", "di", "da", "do"]);
+
 export function collegeInitials(name: string) {
   return (
     name
       .split(/\s+/)
-      .filter(Boolean)
+      .filter((word) => word && !SKIPPED_WORDS.has(word.toLowerCase()))
       .slice(0, 2)
       .map((w) => w[0]?.toUpperCase())
       .join("") || "CL"

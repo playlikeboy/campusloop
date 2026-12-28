@@ -8,6 +8,8 @@ import {
   collegesHref,
   getCollegeDirectoryPage,
 } from "@/lib/colleges/directory";
+import { countryName, inPlace, normalizeCountryCode } from "@/lib/country";
+import { getPublicStats } from "@/lib/public-stats";
 import { absoluteUrl, breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { fitDescription } from "@/lib/seo/describe";
 import { JsonLd } from "@/lib/seo/json-ld-script";
@@ -24,35 +26,43 @@ function first(value: string | string[] | undefined): string | undefined {
 function parseDirectoryParams(sp: Record<string, string | string[] | undefined>) {
   const page = Math.max(1, parseInt(first(sp.page) || "1", 10) || 1);
   const state = first(sp.state) || "ALL";
+  const country = normalizeCountryCode(first(sp.country));
   const q = (first(sp.q) || "").trim();
   const category = first(sp.category) || "ALL";
   const tab = first(sp.tab) || "directory";
-  return { page, state, q, category, tab };
+  return { page, state, country, q, category, tab };
 }
 
 const DESCRIPTION =
-  "Find your college on CampusLoop. Search Indian colleges by name or state, then see student posts, events, notes and PYQs from each campus.";
+  "Find your college on CampusLoop. Search colleges worldwide by name, city or country, then see student posts, events, notes and past papers from each campus.";
 
-function directoryTitle(page: number, state: string) {
-  if (state !== "ALL") return page > 1 ? `Colleges in ${state} · Page ${page}` : `Colleges in ${state}`;
-  return page > 1 ? `Colleges · Page ${page}` : "Colleges";
+/** The place the listing is filtered to: a state, else a country, else none. */
+function directoryPlace(state: string, country: string | null): string | null {
+  if (state !== "ALL") return state;
+  return country ? inPlace(countryName(country)) : null;
+}
+
+function directoryTitle(page: number, place: string | null) {
+  const title = place ? `Colleges in ${place}` : "Colleges";
+  return page > 1 ? `${title} · Page ${page}` : title;
 }
 
 export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
-  const { page, state, q } = parseDirectoryParams(await searchParams);
+  const { page, state, country, q } = parseDirectoryParams(await searchParams);
+  const place = directoryPlace(state, country);
   // A page number or state that matches no college (?page=999, ?state=Atlantis) is not indexed.
-  const listing = q ? null : await getCollegeDirectoryPage({ page, state }).catch(() => null);
+  const listing = q ? null : await getCollegeDirectoryPage({ page, state, country }).catch(() => null);
   const isEmpty = !q && listing !== null && listing.colleges.length === 0;
-  // Paginated and state-filtered listings are their own canonical; search results are not indexed.
+  // Paginated, state-filtered and country-filtered listings are their own canonical; search results are not indexed.
   return buildMetadata({
-    title: directoryTitle(page, state),
+    title: directoryTitle(page, place),
     description:
-      state !== "ALL"
-        ? fitDescription(`Colleges in ${state} on CampusLoop. Open a college to see student posts, events, notes and PYQs`, [
+      place
+        ? fitDescription(`Colleges in ${place} on CampusLoop. Open a college to see student posts, events, notes and past papers`, [
             `Search by name or city, then join your campus for free`,
           ])
         : DESCRIPTION,
-    path: collegesHref({ page, state }),
+    path: collegesHref({ page, state, country }),
     keepQuery: true,
     image: { url: "/og-colleges.png", width: 1200, height: 630, alt: "Colleges on CampusLoop" },
     noindex: Boolean(q) || isEmpty,
@@ -60,24 +70,26 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 }
 
 export default async function CollegesPage({ searchParams }: { searchParams: SearchParams }) {
-  const { page, state, q, category, tab } = parseDirectoryParams(await searchParams);
+  const { page, state, country, q, category, tab } = parseDirectoryParams(await searchParams);
 
   // Search, category chips and the leaderboard are interactive-only views; the
-  // crawlable directory is page + state, which is what gets server-rendered.
+  // crawlable directory is page + state + country, which is what gets server-rendered.
   const prerender = !q && category === "ALL" && tab !== "leaderboard";
-  let initial: CollegeDirectoryPage | null = null;
-  if (prerender) {
-    initial = await getCollegeDirectoryPage({ page, state }).catch((error) => {
-      console.error("Failed to prerender college directory:", error);
-      return null;
-    });
-  }
+  const [initial, stats] = await Promise.all([
+    prerender
+      ? getCollegeDirectoryPage({ page, state, country }).catch((error): CollegeDirectoryPage | null => {
+          console.error("Failed to prerender college directory:", error);
+          return null;
+        })
+      : null,
+    getPublicStats(),
+  ]);
 
-  const listPath = collegesHref({ page, state });
+  const listPath = collegesHref({ page, state, country });
   const collection = {
     "@type": "CollectionPage",
     "@id": `${absoluteUrl(listPath)}#page`,
-    name: directoryTitle(page, state),
+    name: directoryTitle(page, directoryPlace(state, country)),
     url: absoluteUrl(listPath),
     description: DESCRIPTION,
     ...(initial
@@ -100,7 +112,9 @@ export default async function CollegesPage({ searchParams }: { searchParams: Sea
     <>
       <JsonLd data={[collection, breadcrumbJsonLd([{ name: "Colleges", path: "/colleges" }])]} />
       <Suspense fallback={<CollegesSkeleton />}>
+        {/* The key restarts the list when a state or country link changes the URL. */}
         <CollegesClient
+          key={`${state}|${country}|${page}`}
           initialColleges={initial?.colleges}
           initialTotal={initial?.total}
           initialTotalPages={initial?.totalPages}
@@ -109,7 +123,7 @@ export default async function CollegesPage({ searchParams }: { searchParams: Sea
       {/* Crawlable state filters: the dropdown above is a <select>, which search engines cannot follow. */}
       <nav
         aria-label="Browse colleges by state"
-        className="mx-auto w-full max-w-3xl pb-28 text-sm text-fg-muted"
+        className="mx-auto w-full max-w-3xl pb-10 text-sm text-fg-muted"
       >
         <h2 className="mb-2 text-base font-bold text-fg">Colleges by state</h2>
         <ul className="flex flex-wrap gap-x-4 gap-y-2">
@@ -130,6 +144,26 @@ export default async function CollegesPage({ searchParams }: { searchParams: Sea
           ))}
         </ul>
       </nav>
+      {stats.topCountries.length > 0 && (
+        <nav
+          aria-label="Browse colleges by country"
+          className="mx-auto w-full max-w-3xl pb-28 text-sm text-fg-muted"
+        >
+          <h2 className="mb-2 text-base font-bold text-fg">Colleges by country</h2>
+          <ul className="flex flex-wrap gap-x-4 gap-y-2">
+            {stats.topCountries.map(({ code }) => (
+              <li key={code}>
+                <Link
+                  href={collegesHref({ country: code })}
+                  className="underline-offset-4 transition-ui hover:text-fg hover:underline"
+                >
+                  {countryName(code)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </>
   );
 }

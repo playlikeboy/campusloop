@@ -140,7 +140,7 @@ export function getHashtagTheme(rawTag: string): HashtagTheme {
     gradient: "from-primary/20 via-primary/10 to-transparent",
     accentColor: "text-primary",
     tagline: `Posts from students tagged #${clean}.`,
-    description: `Posts, questions and stories tagged #${clean} from students at colleges across India.`,
+    description: `Posts, questions and stories tagged #${clean} from college students on CampusLoop.`,
     prompts: [
       `What's happening on your campus with #${clean}?`,
       `Share your take on #${clean}...`,

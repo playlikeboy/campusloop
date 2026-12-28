@@ -10,6 +10,7 @@ export const LAUNCH_VIDEO = {
   src: "/launch/campusloop-launch.mp4",
   verticalSrc: "/launch/campusloop-launch-vertical.mp4",
   poster: "/launch/poster.jpg",
+  verticalPoster: "/launch/poster-vertical.jpg",
   captions: "/launch/campusloop-launch.vtt",
   width: 1920,
   height: 1080,

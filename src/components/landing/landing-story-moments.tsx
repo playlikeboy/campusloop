@@ -3,71 +3,94 @@
 import { Check } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  CountdownSticker,
-  MentionTag,
-  PollSticker,
-  QuestionSticker,
-  Sticker,
-} from "@/components/ui/stickers";
+import { MentionTag, PollSticker, QuestionSticker, Sticker } from "@/components/ui/stickers";
+import { ExampleCountdown } from "./landing-example-countdown";
+import type { StoryPlace } from "./landing-places";
 
-/** Example campus moments shown in the landing story frame. All of them are labelled examples. */
-export interface StoryMoment {
-  id: string;
+interface MomentBase {
+  /** The campus city this example is set in. */
+  place: StoryPlace["id"];
   who: string;
   when: string;
   caption: string;
-  kind: "poll" | "question" | "countdown" | "mention";
   /** Story field behind the moment. Pink is reserved for Campus Match moments. */
   field: "ink" | "deep" | "paper";
 }
 
-export const STORY_MOMENTS: StoryMoment[] = [
+/** Example campus moments shown in the landing story frame. All of them are labelled examples. */
+export type StoryMoment = MomentBase &
+  (
+    | { kind: "poll"; options: ReadonlyArray<{ id: string; label: string; votes: number }> }
+    | { kind: "question"; prompt: string }
+    | { kind: "countdown"; event: string }
+    | { kind: "mention"; plan: string; going: readonly string[] }
+  );
+
+/** One per place, in the order of STORY_PLACES. */
+export const STORY_MOMENTS: readonly StoryMoment[] = [
   {
-    id: "mess",
+    place: "pune",
     who: "Hostel 7",
     when: "2h",
     caption: "What's for dinner tonight?",
-    kind: "poll",
     field: "ink",
+    kind: "poll",
+    options: [
+      { id: "mess", label: "Mess food", votes: 18 },
+      { id: "maggi", label: "Maggi at the gate", votes: 41 },
+      { id: "order", label: "Order in", votes: 27 },
+    ],
   },
   {
-    id: "seniors",
-    who: "CSE seniors",
-    when: "5h",
-    caption: "Ask your seniors anything",
-    kind: "question",
-    field: "deep",
-  },
-  {
-    id: "fest",
-    who: "Cultural club",
-    when: "1d",
-    caption: "Fest night is almost here",
-    kind: "countdown",
+    place: "lagos",
+    who: "Hall 3",
+    when: "35m",
+    caption: "Who makes better jollof?",
     field: "paper",
+    kind: "poll",
+    options: [
+      { id: "nigeria", label: "Nigeria, obviously", votes: 46 },
+      { id: "ghana", label: "Ghana, sorry", votes: 31 },
+      { id: "free", label: "Whoever is sharing", votes: 58 },
+    ],
   },
   {
-    id: "football",
-    who: "Football club",
+    place: "manchester",
+    who: "Second years",
+    when: "5h",
+    caption: "Ask us before you sign a lease",
+    field: "deep",
+    kind: "question",
+    prompt: "Ask me about student houses",
+  },
+  {
+    place: "manila",
+    who: "Basketball club",
     when: "20m",
     caption: "Need 2 players for tonight",
-    kind: "mention",
     field: "ink",
+    kind: "mention",
+    plan: "3-on-3 at 6 on the covered court. Losers buy dinner.",
+    going: ["miggy_r", "bea.santos"],
+  },
+  {
+    place: "austin",
+    who: "Student radio",
+    when: "1d",
+    caption: "Open mic is almost here",
+    field: "paper",
+    kind: "countdown",
+    event: "Open mic night",
   },
 ];
 
-const POLL_OPTIONS = [
-  { id: "mess", label: "Mess food", votes: 18 },
-  { id: "maggi", label: "Maggi at the gate", votes: 41 },
-  { id: "order", label: "Order in", votes: 27 },
-];
+type MomentOf<K extends StoryMoment["kind"]> = Extract<StoryMoment, { kind: K }>;
 
-function PollMoment() {
+function PollMoment({ options }: Pick<MomentOf<"poll">, "options">) {
   const [choice, setChoice] = useState<string | null>(null);
   return (
     <PollSticker
-      options={POLL_OPTIONS.map((o) => ({
+      options={options.map((o) => ({
         ...o,
         votes: o.votes + (choice === o.id ? 1 : 0),
         chosen: choice === o.id,
@@ -79,22 +102,22 @@ function PollMoment() {
   );
 }
 
-function QuestionMoment() {
+function QuestionMoment({ prompt }: Pick<MomentOf<"question">, "prompt">) {
   const [value, setValue] = useState("");
   const [sent, setSent] = useState(false);
   if (sent) {
     return (
-      <QuestionSticker prompt="Ask me about internships">
+      <QuestionSticker prompt={prompt}>
         <p className="flex items-start gap-2 font-semibold">
           <Check className="mt-0.5 size-4.5 shrink-0 text-brand-text" aria-hidden="true" />
-          Sent. Join to ask seniors at your own college.
+          Example sent. Join to ask people at your own college.
         </p>
       </QuestionSticker>
     );
   }
   return (
     <QuestionSticker
-      prompt="Ask me about internships"
+      prompt={prompt}
       value={value}
       onChange={setValue}
       onSubmit={() => setSent(true)}
@@ -104,11 +127,11 @@ function QuestionMoment() {
   );
 }
 
-function CountdownMoment({ target }: { target: number }) {
+function CountdownMoment({ event }: Pick<MomentOf<"countdown">, "event">) {
   const [going, setGoing] = useState(false);
   return (
     <div className="flex flex-col gap-3">
-      <CountdownSticker title="Fest night" target={target} />
+      <ExampleCountdown title={event} />
       <Button
         variant={going ? "primary" : "outline"}
         aria-pressed={going}
@@ -122,13 +145,16 @@ function CountdownMoment({ target }: { target: number }) {
   );
 }
 
-function MentionMoment() {
+function MentionMoment({ plan, going }: Pick<MomentOf<"mention">, "plan" | "going">) {
   const [joined, setJoined] = useState(false);
   return (
     <Sticker className="flex flex-col gap-3 p-4">
-      <p className="text-base">Match at 7 pm on the main ground. Bring your own water.</p>
+      <p className="text-base">{plan}</p>
       <p className="flex flex-wrap items-center gap-2 text-sm text-fg-muted">
-        In so far: <MentionTag username="rahul_k" size="sm" /> <MentionTag username="ananya.s" size="sm" />
+        In so far:
+        {going.map((username) => (
+          <MentionTag key={username} username={username} size="sm" />
+        ))}
         {joined && <MentionTag username="you" size="sm" />}
       </p>
       <Button
@@ -144,21 +170,15 @@ function MentionMoment() {
   );
 }
 
-export function StoryMomentSticker({
-  moment,
-  countdownTarget,
-}: {
-  moment: StoryMoment;
-  countdownTarget: number;
-}) {
+export function StoryMomentSticker({ moment }: { moment: StoryMoment }) {
   switch (moment.kind) {
     case "poll":
-      return <PollMoment />;
+      return <PollMoment options={moment.options} />;
     case "question":
-      return <QuestionMoment />;
+      return <QuestionMoment prompt={moment.prompt} />;
     case "countdown":
-      return <CountdownMoment target={countdownTarget} />;
+      return <CountdownMoment event={moment.event} />;
     case "mention":
-      return <MentionMoment />;
+      return <MentionMoment plan={moment.plan} going={moment.going} />;
   }
 }

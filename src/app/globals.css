@@ -53,6 +53,7 @@
   --color-story-field: var(--story-field);
   --color-story-field-fg: var(--story-field-fg);
   --color-story-field-muted: var(--story-field-muted);
+  --color-story-field-action: var(--story-field-action);
   --color-sticker: var(--sticker-bg);
   --color-sticker-fg: var(--sticker-fg);
   --color-sticker-border: var(--sticker-border);

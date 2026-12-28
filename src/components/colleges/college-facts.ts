@@ -84,7 +84,7 @@ export function collegeFaqs(c: CollegeFactsInput): { q: string; a: string }[] {
 /** One-paragraph summary used when a college has no written description. */
 export function collegeSummary(c: CollegeFactsInput): string {
   const place = placeOf(c);
-  const parts = [`${c.name} is a college${place ? ` in ${inPlace(place)}` : " in India"}`];
+  const parts = [`${c.name} is a college${place ? ` in ${inPlace(place)}` : c.countryCode === "IN" ? " in India" : ""}`];
   if (c.yearOfEstablishment) parts.push(`established in ${c.yearOfEstablishment}`);
   let text = `${parts.join(", ")}.`;
   if (c.nirfRank) text += ` It is ranked #${c.nirfRank} in NIRF.`;

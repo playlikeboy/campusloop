@@ -53,6 +53,13 @@ describe("college facts", () => {
     expect(bare).toEqual([]);
   });
 
+  it("says India only for Indian colleges when the city is unknown", () => {
+    const unknownPlace = { ...base, district: null, state: null };
+    expect(collegeSummary({ ...unknownPlace, countryCode: "IN" })).toContain("is a college in India");
+    expect(collegeSummary({ ...unknownPlace, countryCode: "NG", country: "Nigeria" })).toContain("is a college in Nigeria");
+    expect(collegeSummary({ ...unknownPlace, countryCode: null })).not.toContain("India");
+  });
+
   it("writes FAQ answers from real numbers", () => {
     const faqs = collegeFaqs(base);
     expect(faqs).toHaveLength(4);
