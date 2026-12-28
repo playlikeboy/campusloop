@@ -1,4 +1,3 @@
-import { Server } from "lucide-react";
 import type { Metadata } from "next";
 import { privateMetadata } from "@/lib/seo";
 import { AdminPageHeader } from "../_components/admin-page-header";
@@ -55,7 +54,6 @@ export default async function AdminSystemPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title="System health"
-        icon={Server}
         description="Check the database, Redis and environment settings."
       />
 

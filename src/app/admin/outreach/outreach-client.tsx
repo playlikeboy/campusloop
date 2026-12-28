@@ -15,11 +15,11 @@ import {
   Send,
   Trash2,
   User,
-  Users,
   X,
 } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { AdminStatStrip } from "@/app/admin/_components/admin-stat-strip";
 import { useEscapeKey } from "@/app/admin/_components/use-escape-key";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -333,63 +333,25 @@ export function OutreachClient({ initialContacts, initialMetrics, colleges }: Ou
 
   return (
     <div className="space-y-6">
-      {/* ─── Metric Cards ─── */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-        <div className="rounded-lg border border-border bg-surface p-4 ">
-          <div className="flex items-center gap-2 text-xs font-semibold text-fg-muted">
-            <Users className="size-4 text-brand-text" />
-            Total Leads
-          </div>
-          <p className="mt-2 text-2xl font-bold tracking-tight text-fg">{metrics.total}</p>
-          <span className="text-xs text-fg-muted">Indexed campus contacts</span>
-        </div>
-
-        <div className="rounded-lg border border-border bg-surface p-4 ">
-          <div className="flex items-center gap-2 text-xs font-semibold text-fg-muted">
-            <Clock className="size-4 text-warning" />
-            Pending Outreach
-          </div>
-          <p className="mt-2 text-2xl font-bold tracking-tight text-warning">{metrics.pending}</p>
-          <span className="text-xs text-fg-muted">Ready to email</span>
-        </div>
-
-        <div className="rounded-lg border border-border bg-surface p-4 ">
-          <div className="flex items-center gap-2 text-xs font-semibold text-fg-muted">
-            <Send className="size-4 text-brand-text" />
-            Sent
-          </div>
-          <p className="mt-2 text-2xl font-bold tracking-tight text-fg">{metrics.sent}</p>
-          <span className="text-xs text-fg-muted">Emails sent</span>
-        </div>
-
-        <div className="rounded-lg border border-border bg-surface p-4 ">
-          <div className="flex items-center gap-2 text-xs font-semibold text-fg-muted">
-            <CheckCheck className="size-4 text-brand-text" />
-            Delivered
-          </div>
-          <p className="mt-2 text-2xl font-bold tracking-tight text-fg">{metrics.delivered}</p>
-          <span className="text-xs text-fg-muted">Inbox delivery confirmed</span>
-        </div>
-
-        <div className="col-span-2 rounded-lg border border-border bg-surface p-4  sm:col-span-1">
-          <div className="flex items-center gap-2 text-xs font-semibold text-fg-muted">
-            <MessageSquareText className="size-4 text-success" />
-            Replied ({metrics.replyRate}%)
-          </div>
-          <p className="mt-2 text-2xl font-bold tracking-tight text-success">{metrics.replied}</p>
-          <span className="text-xs text-fg-muted">Responses received</span>
-        </div>
-      </div>
+      <AdminStatStrip
+        items={[
+          { label: "Contacts", value: metrics.total },
+          { label: "Waiting", value: metrics.pending, note: "Not emailed yet" },
+          { label: "Sent", value: metrics.sent },
+          { label: "Delivered", value: metrics.delivered },
+          { label: "Replied", value: metrics.replied, note: `${metrics.replyRate}% of sent` },
+        ]}
+      />
 
       {/* ─── Controls & Actions Bar ─── */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           {/* Status Tabs */}
-          <div className="flex items-center rounded-lg border border-border bg-surface-muted p-1">
+          <div className="flex flex-wrap items-center gap-1.5">
             {(["ALL", "PENDING", "SENT", "REPLIED"] as const).map((tab) => (
               <Chip size="sm" selected={statusFilter === tab} key={tab} onClick={() => setStatusFilter(tab)}>
                 {tab === "ALL" && `All (${metrics.total})`}
-                {tab === "PENDING" && `Pending (${metrics.pending})`}
+                {tab === "PENDING" && `Waiting (${metrics.pending})`}
                 {tab === "SENT" && `Sent (${metrics.sent})`}
                 {tab === "REPLIED" && `Replied (${metrics.replied})`}
               </Chip>
@@ -435,7 +397,7 @@ export function OutreachClient({ initialContacts, initialMetrics, colleges }: Ou
             className={buttonVariants({ variant: "primary", size: "sm" })}
           >
             {isSendingAll ? <Loader2 className="size-3.5 animate-spin" /> : <Send className="size-3.5" />}
-            <span>Send All Pending ({metrics.pending})</span>
+            <span>Send to all waiting ({metrics.pending})</span>
           </button>
 
           <button
@@ -444,13 +406,13 @@ export function OutreachClient({ initialContacts, initialMetrics, colleges }: Ou
             className={buttonVariants({ variant: "outline", size: "sm" })}
           >
             <Plus className="size-3.5" />
-            <span>Add Contact</span>
+            <span>Add contact</span>
           </button>
         </div>
       </div>
 
       {/* ─── Contacts Table ─── */}
-      <div className="rounded-lg border border-border bg-surface  overflow-hidden">
+      <div className="board-sheet overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
@@ -522,22 +484,22 @@ export function OutreachClient({ initialContacts, initialMetrics, colleges }: Ou
                       {/* Status Badge */}
                       <td className="py-3.5 px-4">
                         {c.status === "PENDING" && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-warning-subtle border border-warning/20 px-2.5 py-0.5 text-xs font-bold text-warning">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-warning-subtle px-2.5 py-0.5 text-xs font-semibold text-warning">
                             <Clock className="size-3" /> Pending
                           </span>
                         )}
                         {c.status === "SENT" && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-brand-subtle border border-brand/20 px-2.5 py-0.5 text-xs font-bold text-brand-text">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-brand-subtle px-2.5 py-0.5 text-xs font-semibold text-brand-text">
                             <Send className="size-3" /> Sent
                           </span>
                         )}
                         {c.status === "DELIVERED" && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-brand-subtle border border-brand/20 px-2.5 py-0.5 text-xs font-bold text-brand-text">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-brand-subtle px-2.5 py-0.5 text-xs font-semibold text-brand-text">
                             <CheckCheck className="size-3" /> Delivered
                           </span>
                         )}
                         {c.status === "REPLIED" && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-success-subtle border border-success/20 px-2.5 py-0.5 text-xs font-bold text-success">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-success-subtle px-2.5 py-0.5 text-xs font-semibold text-success">
                             <MessageSquareText className="size-3" /> Replied
                           </span>
                         )}
@@ -639,13 +601,10 @@ export function OutreachClient({ initialContacts, initialMetrics, colleges }: Ou
           <div
             role="dialog"
             aria-modal="true"
-            className="max-h-[90dvh] w-full max-w-lg space-y-4 overflow-y-auto rounded-xl border border-border bg-surface-raised p-6 shadow-lg"
+            className="max-h-[90dvh] w-full max-w-lg space-y-4 overflow-y-auto rounded-xl bg-surface-raised p-6 shadow-lg"
           >
             <div className="flex items-center justify-between border-b border-border pb-3">
-              <h3 className="font-bold text-fg text-base flex items-center gap-2">
-                <Plus className="size-4 text-brand-text" />
-                Add a contact
-              </h3>
+              <h2 className="text-lg text-fg">Add a contact</h2>
               <Button
                 variant="ghost"
                 size="icon-sm"
@@ -796,7 +755,7 @@ export function OutreachClient({ initialContacts, initialMetrics, colleges }: Ou
                   ) : (
                     <Plus className="size-3.5" />
                   )}
-                  <span>Save Contact</span>
+                  <span>Save contact</span>
                 </button>
               </div>
             </form>
@@ -810,14 +769,14 @@ export function OutreachClient({ initialContacts, initialMetrics, colleges }: Ou
           <div
             role="dialog"
             aria-modal="true"
-            className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-border bg-surface-raised shadow-lg"
+            className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-surface-raised shadow-lg"
           >
             <div className="flex items-center justify-between border-b border-border p-4 bg-surface-muted">
               <div className="flex items-center gap-2">
                 <Mail className="size-4 text-brand-text" />
-                <h3 className="font-bold text-fg text-sm">
-                  Outreach Email Preview · {previewContact ? previewContact.name : "Sample Representative"}
-                </h3>
+                <h2 className="text-lg text-fg">
+                  Email preview{previewContact ? `: ${previewContact.name}` : ""}
+                </h2>
               </div>
               <Button
                 variant="ghost"
@@ -830,7 +789,7 @@ export function OutreachClient({ initialContacts, initialMetrics, colleges }: Ou
             </div>
 
             <div className="flex-1 overflow-y-auto p-6 space-y-4 text-xs">
-              <div className="rounded-lg border border-border bg-surface-muted p-3 space-y-1 font-mono text-xs">
+              <div className="rounded-lg bg-surface-muted p-3 space-y-1 font-mono text-xs">
                 <div>
                   <span className="text-fg-muted">To:</span>{" "}
                   <span className="text-fg">

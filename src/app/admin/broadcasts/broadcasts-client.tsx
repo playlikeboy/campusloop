@@ -9,21 +9,17 @@ import {
   CheckCircle2,
   Copy,
   ExternalLink,
-  Eye,
   Globe,
-  Image as ImageIcon,
   Info,
   Link as LinkIcon,
   Megaphone,
   Monitor,
   Radio,
-  RefreshCw,
   School,
   Search,
   Send,
   ShieldAlert,
   Smartphone,
-  Sparkles,
   Trash2,
 } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -193,7 +189,7 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
           scope: data.broadcastPost.scope,
           status: "PUBLISHED",
           createdAt: new Date().toISOString(),
-          institutionName: scope === "CAMPUS" ? selectedInstitutionName : "All Campuses",
+          institutionName: scope === "CAMPUS" ? selectedInstitutionName : "Every college",
         };
         setBroadcastsList((prev) => [newPost, ...prev]);
       }
@@ -268,23 +264,19 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
   }
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-3">
       {/* Composer and preview */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-12">
         {/* Composer */}
-        <div className="lg:col-span-7 p-6 rounded-lg bg-surface border border-border space-y-6">
+        <div className="board-sheet space-y-6 p-4 sm:p-6 lg:col-span-7">
           <div className="border-b border-border pb-4">
-            <h3 className="text-base font-bold text-fg flex items-center gap-2">
-              <Megaphone className="h-4 w-4 text-brand-text" />
-              New broadcast
-            </h3>
-            <p className="text-xs text-fg-muted mt-0.5">Write a notice and choose who sees it.</p>
+            <h2 className="text-lg text-fg">New broadcast</h2>
+            <p className="text-sm text-fg-muted mt-0.5">Write a notice and choose who sees it.</p>
           </div>
 
           {/* Scope Selector */}
           <div className="space-y-2">
-            <label className="text-xs font-bold text-fg-muted flex items-center gap-1.5">
-              <Globe className="size-3.5 text-brand-text" />
+            <label className="text-sm font-medium text-fg flex items-center gap-1.5">
               <span>Who sees it</span>
             </label>
             <div className="grid grid-cols-2 gap-3">
@@ -297,7 +289,7 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
                   "p-3.5 rounded-lg border text-left transition-colors cursor-pointer space-y-1",
                   scope === "INDIA"
                     ? "border-brand bg-brand-subtle text-brand-text ring-1 ring-ring"
-                    : "border-border bg-surface-muted text-fg-muted hover:text-fg hover:bg-surface-muted"
+                    : "border-transparent bg-surface-muted text-fg-muted hover:text-fg"
                 )}
               >
                 <div className="flex items-center justify-between">
@@ -321,7 +313,7 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
                   "p-3.5 rounded-lg border text-left transition-colors cursor-pointer space-y-1",
                   scope === "CAMPUS"
                     ? "border-brand bg-brand-subtle text-brand-text ring-1 ring-ring"
-                    : "border-border bg-surface-muted text-fg-muted hover:text-fg hover:bg-surface-muted"
+                    : "border-transparent bg-surface-muted text-fg-muted hover:text-fg"
                 )}
               >
                 <div className="flex items-center justify-between">
@@ -340,8 +332,7 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
           {scope === "CAMPUS" && (
             <div className="space-y-1.5 animate-in fade-in-50 duration-150">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-fg-muted flex items-center gap-1.5">
-                  <Search className="size-3 text-brand-text" />
+                <label className="text-sm font-medium text-fg flex items-center gap-1.5">
                   <span>College</span>
                 </label>
               </div>
@@ -368,8 +359,7 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
 
           {/* Priority & Style Selector */}
           <div className="space-y-2">
-            <label className="text-xs font-bold text-fg-muted flex items-center gap-1.5">
-              <Sparkles className="size-3.5 text-warning" />
+            <label className="text-sm font-medium text-fg flex items-center gap-1.5">
               <span>Type</span>
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -388,7 +378,7 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
                       "px-3 py-2.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer flex flex-col items-center gap-1 text-center",
                       isSelected
                         ? `${conf.bg} ${conf.border} ${conf.text} ring-1 ring-ring`
-                        : "border-border bg-surface-muted text-fg-muted hover:text-fg hover:bg-surface-muted"
+                        : "border-transparent bg-surface-muted text-fg-muted hover:text-fg"
                     )}
                   >
                     <ItemIcon className="size-3.5" />
@@ -401,7 +391,7 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
 
           {/* Headline */}
           <div className="space-y-1.5">
-            <label htmlFor="broadcasts-c-headline" className="text-xs font-bold text-fg-muted">
+            <label htmlFor="broadcasts-c-headline" className="text-sm font-medium text-fg">
               Headline
             </label>
             <input
@@ -416,7 +406,7 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
 
           {/* Message Body */}
           <div className="space-y-1.5">
-            <label htmlFor="broadcasts-c-message" className="text-xs font-bold text-fg-muted">
+            <label htmlFor="broadcasts-c-message" className="text-sm font-medium text-fg">
               Message
             </label>
             <textarea
@@ -434,9 +424,9 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
             <div className="space-y-1.5">
               <label
                 htmlFor="broadcasts-c-button-label-optional-op"
-                className="text-xs font-bold text-fg-muted flex items-center justify-between"
+                className="text-sm font-medium text-fg flex items-center justify-between"
               >
-                <span>Button label (optional)</span>
+                <span>Button label</span>
                 <span className="text-xs text-fg-muted font-normal">Optional</span>
               </label>
               <input
@@ -450,7 +440,7 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-fg-muted flex items-center justify-between">
+              <label className="text-sm font-medium text-fg flex items-center justify-between">
                 <span>Button link</span>
                 <span className="text-xs text-fg-muted font-normal">Optional</span>
               </label>
@@ -472,11 +462,10 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
           <div className="space-y-1.5">
             <label
               htmlFor="broadcasts-c-image-link-optional-opti"
-              className="text-xs font-bold text-fg-muted flex items-center justify-between"
+              className="text-sm font-medium text-fg flex items-center justify-between"
             >
               <span className="flex items-center gap-1.5">
-                <ImageIcon className="size-3 text-brand-text" />
-                Image link (optional)
+                Image link
               </span>
               <span className="text-xs text-fg-muted font-normal">Optional</span>
             </label>
@@ -491,15 +480,15 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
           </div>
 
           {/* Multi-Channel Distribution Options */}
-          <div className="p-4 rounded-lg bg-surface-muted border border-border space-y-3">
-            <p className="text-xs font-bold text-fg-muted">Also</p>
+          <div className="p-4 rounded-lg bg-surface-muted space-y-3">
+            <p className="text-sm font-medium text-fg">Also</p>
             <div className="space-y-2">
               <label className="flex items-center gap-2.5 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={sendNotification}
                   onChange={(e) => setSendNotification(e.target.checked)}
-                  className="size-4 rounded accent-primary cursor-pointer"
+                  className="size-4 rounded accent-brand cursor-pointer"
                 />
                 <div className="flex items-center gap-2 text-xs font-semibold text-fg">
                   <Bell className="size-3.5 text-brand-text" />
@@ -512,7 +501,7 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
                   type="checkbox"
                   checked={pinToTop}
                   onChange={(e) => setPinToTop(e.target.checked)}
-                  className="size-4 rounded accent-primary cursor-pointer"
+                  className="size-4 rounded accent-brand cursor-pointer"
                 />
                 <div className="flex items-center gap-2 text-xs font-semibold text-fg">
                   <Radio className="size-3.5 text-warning" />
@@ -536,18 +525,15 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
 
         {/* Live Multi-Surface Interactive Simulator (5 cols) */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="p-5 rounded-lg bg-surface border border-border space-y-4">
+          <div className="board-sheet space-y-4 p-4 sm:p-5 lg:sticky lg:top-17">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold text-fg flex items-center gap-2">
-                  <Eye className="h-4 w-4 text-brand-text" />
-                  Preview
-                </h3>
-                <p className="text-xs text-fg-muted mt-0.5">How students will see it</p>
+                <h2 className="text-lg text-fg">Preview</h2>
+                <p className="text-sm text-fg-muted mt-0.5">How students will see it</p>
               </div>
 
               {/* Surface Switcher Pills */}
-              <div className="flex items-center gap-1 rounded-lg bg-surface-muted p-1 border border-border">
+              <div className="flex items-center gap-1 rounded-lg bg-surface-muted p-1">
                 <Button
                   variant="ghost"
                   size="icon-sm"
@@ -589,7 +575,6 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold text-fg-muted px-1">
                   <span>Pinned on desktop feed</span>
-                  <span>100% Student Visibility</span>
                 </div>
                 <div
                   className={cn(
@@ -601,7 +586,7 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className={cn(
-                        "text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1",
+                        "text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1",
                         activeConfig.text,
                         "bg-bg border border-border"
                       )}
@@ -611,12 +596,12 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
                     </span>
 
                     <span className="text-xs font-semibold text-fg-muted truncate">
-                      {scope === "CAMPUS" ? selectedInstitutionName : "All India"}
+                      {scope === "CAMPUS" ? selectedInstitutionName : "Every college"}
                     </span>
                   </div>
 
                   {bannerImageUrl.trim() && (
-                    <div className="w-full h-32 rounded-lg overflow-hidden bg-surface-muted border border-border">
+                    <div className="w-full h-32 rounded-lg overflow-hidden bg-surface-muted">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={bannerImageUrl}
@@ -630,12 +615,11 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
                   )}
 
                   <h4 className="text-sm font-bold text-fg leading-snug">
-                    {title.trim() || "End Semester Exams Schedule Announced (Fall 2026)"}
+                    {title.trim() || "Your headline"}
                   </h4>
 
                   <p className="text-xs text-fg-muted leading-relaxed whitespace-pre-wrap">
-                    {message.trim() ||
-                      "The official examination circular has been published by the academic board. Please review the timetable and report any timetable collisions by Friday."}
+                    {message.trim() || "Your message shows here."}
                   </p>
 
                   {actionLabel.trim() && (
@@ -652,9 +636,9 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
 
             {/* ─── Simulator Surface 2: Mobile Phone Feed Card ─── */}
             {previewSurface === "MOBILE_CARD" && (
-              <div className="mx-auto max-w-[280px] p-3 rounded-xl bg-surface border-4 border-border shadow-lg space-y-3">
+              <div className="mx-auto max-w-[280px] space-y-3 rounded-xl bg-surface-muted p-3">
                 {/* Phone Notch */}
-                <div className="w-20 h-3.5 bg-surface-muted rounded-full mx-auto" />
+                <div className="mx-auto h-1.5 w-20 rounded-full bg-border-strong" />
 
                 <div
                   className={cn(
@@ -666,7 +650,7 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
                   <div className="flex items-center justify-between">
                     <span
                       className={cn(
-                        "text-xs font-bold px-1.5 py-0.5 rounded-full flex items-center gap-1",
+                        "text-xs font-semibold px-1.5 py-0.5 rounded-full flex items-center gap-1",
                         activeConfig.text,
                         "bg-bg"
                       )}
@@ -675,7 +659,7 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
                       {activeConfig.label}
                     </span>
                     <span className="text-xs text-fg-muted truncate max-w-[120px]">
-                      {scope === "CAMPUS" ? selectedInstitutionName.split(",")[0] : "All India"}
+                      {scope === "CAMPUS" ? selectedInstitutionName.split(",")[0] : "Every college"}
                     </span>
                   </div>
 
@@ -691,12 +675,11 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
                   )}
 
                   <h5 className="text-xs font-bold text-fg leading-snug">
-                    {title.trim() || "Announcement Headline"}
+                    {title.trim() || "Your headline"}
                   </h5>
 
                   <p className="text-xs text-fg-muted line-clamp-3 leading-relaxed">
-                    {message.trim() ||
-                      "Broadcast content displayed natively in the mobile campus timeline feed."}
+                    {message.trim() || "Your message shows here."}
                   </p>
 
                   {actionLabel.trim() && (
@@ -710,7 +693,7 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
                 </div>
 
                 {/* Simulated Feed Items below */}
-                <div className="p-2.5 rounded-lg bg-surface border border-border space-y-1 opacity-60">
+                <div className="board-sheet p-2.5 space-y-1 opacity-60">
                   <div className="h-2 w-20 bg-surface-muted rounded-full" />
                   <div className="h-2 w-32 bg-surface-muted rounded-full" />
                 </div>
@@ -724,7 +707,7 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
                   <span>Phone notification</span>
                   <span>now</span>
                 </div>
-                <div className="p-3.5 rounded-lg bg-surface border border-border shadow-lg space-y-2">
+                <div className="rounded-lg bg-surface-muted p-3.5 space-y-2">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
                       <div className="size-5 rounded-lg bg-brand-subtle flex items-center justify-center">
@@ -735,7 +718,7 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
                     </div>
                     <span
                       className={cn(
-                        "text-xs font-bold px-1.5 py-0.5 rounded",
+                        "text-xs font-semibold px-1.5 py-0.5 rounded-full",
                         activeConfig.bg,
                         activeConfig.text
                       )}
@@ -745,11 +728,11 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
                   </div>
 
                   <p className="text-xs font-bold text-fg leading-snug">
-                    {title.trim() || "Announcement Title"}
+                    {title.trim() || "Your headline"}
                   </p>
 
                   <p className="text-xs text-fg-muted line-clamp-2 leading-relaxed">
-                    {message.trim() || "Tap to view circular details on CampusLoop."}
+                    {message.trim() || "Your message shows here."}
                   </p>
                 </div>
               </div>
@@ -759,14 +742,11 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
       </div>
 
       {/* Sent broadcasts */}
-      <section className="p-6 rounded-lg bg-surface border border-border space-y-6">
+      <section className="board-sheet space-y-5 p-4 pb-0 sm:p-6 sm:pb-0">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
           <div>
-            <h3 className="text-base font-bold text-fg flex items-center gap-2">
-              <Radio className="h-4 w-4 text-brand-text" />
-              Sent broadcasts
-            </h3>
-            <p className="text-xs text-fg-muted mt-0.5">
+            <h2 className="text-lg text-fg">Sent broadcasts</h2>
+            <p className="text-sm text-fg-muted mt-0.5">
               Archive a broadcast to take it off the feed, or delete it.
             </p>
           </div>
@@ -808,13 +788,13 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
 
         {/* Broadcast Table / Cards */}
         {filteredBroadcasts.length === 0 ? (
-          <div className="py-12 text-center rounded-lg bg-surface-muted border border-border space-y-2">
+          <div className="py-12 text-center rounded-lg bg-surface-muted space-y-2">
             <Megaphone className="size-8 text-fg-subtle mx-auto" />
             <p className="text-xs font-bold text-fg">No broadcasts match.</p>
             <p className="text-xs text-fg-muted">Try another search or filter.</p>
           </div>
         ) : (
-          <div className="divide-y divide-border rounded-lg border border-border overflow-hidden bg-surface">
+          <div className="-mx-4 divide-y divide-border border-t border-border sm:-mx-6">
             {filteredBroadcasts.map((item) => {
               const isArchived = item.status === "ARCHIVED";
               const isRetracting = isRetractingId === item.id;
@@ -832,21 +812,21 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
                     <div className="flex flex-wrap items-center gap-2">
                       <span
                         className={cn(
-                          "px-2 py-0.5 rounded-full text-xs font-bold",
+                          "px-2 py-0.5 rounded-full text-xs font-semibold",
                           isArchived
                             ? "bg-surface-muted text-fg-muted"
                             : "bg-success-subtle text-success border border-success/30"
                         )}
                       >
-                        {isArchived ? "Archived / Retracted" : "Live Pinned"}
+                        {isArchived ? "Archived" : "On the feed"}
                       </span>
 
-                      <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-brand-subtle text-brand-text border border-brand-subtle-border">
+                      <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-brand-subtle text-brand-text">
                         {item.scope === "INDIA" ? "Every college" : "One college"}
                       </span>
 
                       <span className="text-xs font-semibold text-fg-muted truncate">
-                        {item.institutionName || "All Campuses"}
+                        {item.institutionName || "Every college"}
                       </span>
 
                       {item.createdAt && (
@@ -857,7 +837,7 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
                     </div>
 
                     <h4 className="text-sm font-bold text-fg truncate">
-                      {item.title || "Untitled Announcement"}
+                      {item.title || "No headline"}
                     </h4>
 
                     <p className="text-xs text-fg-muted line-clamp-2 leading-relaxed">
@@ -888,24 +868,15 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
                       <ExternalLink aria-hidden />
                     </a>
 
-                    <button
-                      type="button"
-                      disabled={isRetracting}
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      loading={isRetracting}
                       onClick={() => handleToggleStatus(item)}
-                      className={cn(
-                        "px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 border",
-                        isArchived
-                          ? "border-success/30 bg-success-subtle text-success hover:bg-success-subtle"
-                          : "border-warning/30 bg-warning-subtle text-warning hover:bg-warning-subtle"
-                      )}
                     >
-                      {isRetracting ? (
-                        <RefreshCw className="size-3.5 animate-spin" />
-                      ) : (
-                        <Archive className="size-3.5" />
-                      )}
-                      <span>{isArchived ? "Republish" : "Retract"}</span>
-                    </button>
+                      {!isRetracting && <Archive aria-hidden />}
+                      {isArchived ? "Republish" : "Archive"}
+                    </Button>
 
                     <Button
                       variant="ghost"

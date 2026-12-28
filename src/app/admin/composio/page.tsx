@@ -1,4 +1,3 @@
-import { Zap } from "lucide-react";
 import type { Metadata } from "next";
 import { privateMetadata } from "@/lib/seo";
 import { AdminPageHeader } from "../_components/admin-page-header";
@@ -24,7 +23,6 @@ export default async function AdminComposioPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title="Reddit import"
-        icon={Zap}
         description="Import posts from Indian college subreddits, clear the CDN cache and export data."
       />
 

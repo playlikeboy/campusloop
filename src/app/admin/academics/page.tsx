@@ -1,5 +1,4 @@
 import { desc, eq } from "drizzle-orm";
-import { BookOpen } from "lucide-react";
 import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { academicResources, institutions, userProfiles } from "@/db/schema";
@@ -50,7 +49,6 @@ export default async function AdminAcademicsPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title="Study material"
-        icon={BookOpen}
         description="Check uploaded notes and question papers, and mark the official ones."
         badge={<Badge variant="neutral">{resources.length} resources</Badge>}
       />

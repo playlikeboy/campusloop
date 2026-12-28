@@ -1,4 +1,4 @@
-import { ExternalLink, Flag, ShieldAlert } from "lucide-react";
+import { ExternalLink, Flag } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { privateMetadata } from "@/lib/seo";
@@ -39,10 +39,9 @@ export default async function ModerationPage({ searchParams }: { searchParams: S
     <div className="space-y-5">
       <AdminPageHeader
         title="Moderation"
-        icon={ShieldAlert}
         description="Posts, comments and confessions in one queue. Select items to hide, delete, restore or warn the author."
         actions={
-          <Link href="/admin/reports" className="inline-flex h-10 items-center gap-1.5 rounded-md border border-border px-3 text-sm text-fg hover:bg-surface-muted">
+          <Link href="/admin/reports" className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border px-3 text-sm text-fg hover:bg-surface-muted">
             <Flag className="size-4" aria-hidden /> Reports page
           </Link>
         }
@@ -98,10 +97,8 @@ export default async function ModerationPage({ searchParams }: { searchParams: S
         </div>
 
         <aside className="space-y-4">
-          <section className="rounded-lg border border-border bg-surface p-4" aria-labelledby="mod-top">
-            <h2 id="mod-top" className="mb-1 font-sans text-base font-semibold text-fg">
-              Most reported members
-            </h2>
+          <section className="board-sheet p-4" aria-labelledby="mod-top">
+            <h2 id="mod-top" className="mb-1 text-lg text-fg">Most reported members</h2>
             <p className="mb-3 text-xs text-fg-muted">Reports on their named posts, comments or profile, 90 days.</p>
             {top.authors.length === 0 ? (
               <p className="text-sm text-fg-muted">Nobody has been reported.</p>
@@ -120,10 +117,8 @@ export default async function ModerationPage({ searchParams }: { searchParams: S
               </ol>
             )}
           </section>
-          <section className="rounded-lg border border-border bg-surface p-4 text-sm" aria-labelledby="mod-other">
-            <h2 id="mod-other" className="mb-2 font-sans text-base font-semibold text-fg">
-              Other queues
-            </h2>
+          <section className="board-sheet p-4 text-sm" aria-labelledby="mod-other">
+            <h2 id="mod-other" className="mb-2 text-lg text-fg">Other queues</h2>
             <ul className="space-y-1.5">
               <li className="flex justify-between gap-2">
                 <Link href="/admin/reports" className="text-fg hover:underline">

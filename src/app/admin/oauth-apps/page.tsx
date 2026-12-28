@@ -28,14 +28,13 @@ export default async function AdminOauthAppsPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title="Developer apps"
-        icon={KeyRound}
         description="Apps that use Login with CampusLoop. Suspend any app that misuses student data."
         badge={<Badge variant="neutral">{rows.length} apps</Badge>}
       />
       {rows.length === 0 ? (
         <EmptyState icon={KeyRound} title="No developer apps yet" bordered />
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+        <ul className="board-sheet divide-y divide-border overflow-hidden">
           {rows.map(({ app, owner }) => (
             <li key={app.id} className="p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">

@@ -36,8 +36,8 @@ const timeFmt = new Intl.DateTimeFormat("en-IN", {
 
 function Panel({ title, icon: Icon, note, children }: { title: string; icon?: typeof Activity; note?: ReactNode; children: ReactNode }) {
   return (
-    <section className="min-w-0 rounded-lg border border-border bg-surface p-4 sm:p-5">
-      <h2 className="flex items-center gap-2 font-sans text-base font-semibold text-fg">
+    <section className="board-sheet min-w-0 p-4 sm:p-5">
+      <h2 className="flex items-center gap-2 text-lg text-fg">
         {Icon && <Icon className="size-4 text-fg-muted" aria-hidden />}
         {title}
       </h2>
@@ -73,7 +73,7 @@ function RankList({ rows, unit, empty = "No data yet." }: { rows: { label: strin
 }
 
 function SectionTitle({ children }: { children: ReactNode }) {
-  return <h2 className="pt-2 font-sans text-lg font-semibold text-fg">{children}</h2>;
+  return <h2 className="pt-2 text-xl text-fg">{children}</h2>;
 }
 
 export default async function AdminAnalyticsPage() {
@@ -86,7 +86,6 @@ export default async function AdminAnalyticsPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title="Analytics"
-        icon={Activity}
         description="How CampusLoop is doing: real students only (seed and demo accounts are left out)."
         actions={
           <Link
@@ -185,10 +184,8 @@ export default async function AdminAnalyticsPage() {
       </div>
 
       {/* ── Recent signups ── */}
-      <section className="rounded-lg border border-border bg-surface">
-        <h2 className="flex items-center gap-2 border-b border-border p-4 font-sans text-base font-semibold text-fg">
-          <UserPlus className="size-4 text-fg-muted" aria-hidden /> Latest 50 signups
-        </h2>
+      <section className="board-sheet">
+        <h2 className="border-b border-border p-4 text-lg text-fg">Latest 50 signups</h2>
         {recentSignups.length === 0 ? (
           <EmptyState icon={UserPlus} title="No real signups yet" size="compact" />
         ) : (
@@ -283,9 +280,7 @@ function Ga4Section({
   const header = (
     <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
       <div>
-        <h2 className="flex items-center gap-2 font-sans text-lg font-semibold text-fg">
-          <Globe className="size-4 text-fg-muted" aria-hidden /> Website traffic (Google Analytics)
-        </h2>
+        <h2 className="text-xl text-fg">Website traffic (Google Analytics)</h2>
         <p className="text-sm text-fg-muted">
           {snapshot
             ? `${source === "live" ? "Live from GA4" : "Stored snapshot"} · fetched ${timeFmt.format(new Date(snapshot.fetchedAt))} IST · ${snapshot.range ?? "last 30 days"}`

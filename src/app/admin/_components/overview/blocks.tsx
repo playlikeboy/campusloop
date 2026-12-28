@@ -23,12 +23,10 @@ export function Card({
   id?: string;
 }) {
   return (
-    <section aria-labelledby={id} className={cn("min-w-0 rounded-lg border border-border bg-surface p-4 sm:p-5", className)}>
+    <section aria-labelledby={id} className={cn("board-sheet min-w-0 p-4 sm:p-5", className)}>
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 id={id} className="font-sans text-base font-semibold text-fg">
-            {title}
-          </h2>
+          <h2 id={id} className="text-lg text-fg">{title}</h2>
           {subtitle ? <p className="mt-0.5 text-xs text-fg-muted">{subtitle}</p> : null}
         </div>
         {action}
@@ -231,7 +229,7 @@ export function AttentionPanel({ a }: { a: Attention }) {
   ];
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-      <ul className="divide-y divide-border rounded-md border border-border">
+      <ul className="divide-y divide-border">
         {items.map((it) => (
           <li key={it.label}>
             <Link href={it.href} className="flex min-h-12 items-center justify-between gap-3 px-3 py-2 hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -252,7 +250,7 @@ export function AttentionPanel({ a }: { a: Attention }) {
         ))}
       </ul>
       <div>
-        <ul className="divide-y divide-border rounded-md border border-border">
+        <ul className="divide-y divide-border">
           {a.crons.map((c) => {
             const s = healthStyle[c.health];
             const Icon = s.icon;

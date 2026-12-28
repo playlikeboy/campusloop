@@ -83,7 +83,7 @@ const SAMPLE_FALLBACK: CampaignVariables = { first_name: "Aarav", college: "IIT 
 
 const labelCls = "text-sm font-semibold text-fg";
 const hintCls = "text-xs text-fg-muted";
-const cardCls = "rounded-lg border border-border bg-surface p-4 sm:p-5 space-y-4";
+const cardCls = "board-sheet p-4 sm:p-5 space-y-4";
 
 function Step({ n, title, hint, children }: { n: number; title: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -483,9 +483,7 @@ export function EmailsClient({ templates, campaigns, colleges, branches, adminEm
       </div>
 
       <section className={cardCls} aria-labelledby="email-campaigns-title">
-        <h2 id="email-campaigns-title" className="text-lg text-fg">
-          Campaigns
-        </h2>
+        <h2 id="email-campaigns-title" className="text-lg text-fg">Campaigns</h2>
         {campaigns.length === 0 ? (
           <p className="text-sm text-fg-muted">No campaigns yet.</p>
         ) : (

@@ -13,8 +13,8 @@ export function AdminStatStrip({ items, className }: { items: AdminStat[]; class
   return (
     <ul
       className={cn(
-        "grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border",
-        items.length >= 4 ? "lg:grid-cols-4" : items.length === 3 ? "sm:grid-cols-3" : "",
+        "board-sheet grid grid-cols-2 overflow-hidden",
+        items.length >= 5 ? "lg:grid-cols-5" : items.length === 4 ? "lg:grid-cols-4" : items.length === 3 ? "sm:grid-cols-3" : "",
         className
       )}
     >
@@ -22,14 +22,15 @@ export function AdminStatStrip({ items, className }: { items: AdminStat[]; class
         const body = (
           <>
             <span className="block text-sm text-fg-muted">{item.label}</span>
-            <span className="mt-1 block font-sans text-xl font-semibold tabular-nums text-fg">
+            <span className="sticker-caption mt-1 block text-3xl tabular-nums text-fg">
               {item.value}
             </span>
             {item.note && <span className="block text-xs text-fg-muted">{item.note}</span>}
           </>
         );
         return (
-          <li key={item.label} className="bg-surface">
+          // Dividers sit 1px outside each cell, so the ones on the sheet edge are clipped away.
+          <li key={item.label} className="-mr-px -mb-px border-r border-b border-border">
             {item.href ? (
               <Link
                 href={item.href}

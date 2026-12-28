@@ -141,7 +141,7 @@ export function FeedBoostsClient() {
       </p>
 
       {/* ── Pick a target ── */}
-      <section className="rounded-lg border border-border bg-surface p-5 space-y-4">
+      <section className="board-sheet p-5 space-y-4">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-fg-muted" />
           <input
@@ -177,7 +177,7 @@ export function FeedBoostsClient() {
             <div className="space-y-3">
               {results.profiles.length > 0 && (
                 <div className="space-y-1">
-                  <p className="text-xs font-bold text-fg-muted">Students</p>
+                  <p className="text-sm font-medium text-fg">Students</p>
                   {results.profiles.map((person) => (
                     <button
                       key={person.id}
@@ -199,7 +199,7 @@ export function FeedBoostsClient() {
 
               {results.posts.length > 0 && (
                 <div className="space-y-1">
-                  <p className="text-xs font-bold text-fg-muted">Posts</p>
+                  <p className="text-sm font-medium text-fg">Posts</p>
                   {results.posts.map((post) => (
                     <button
                       key={post.id}
@@ -230,7 +230,7 @@ export function FeedBoostsClient() {
 
       {/* ── Configure and apply ── */}
       {selection && (
-        <section className="rounded-lg border border-border bg-surface p-5 space-y-5">
+        <section className="board-sheet p-5 space-y-5">
           <div>
             <p className="text-xs font-bold text-fg mb-2">How hard</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -307,7 +307,7 @@ export function FeedBoostsClient() {
 
       {/* ── Live boosts ── */}
       <section className="space-y-3">
-        <h2 className="text-sm font-bold text-fg">
+        <h2 className="text-lg text-fg">
           Live boosts {boosts.length > 0 && <span className="text-fg-muted">({boosts.length})</span>}
         </h2>
 
@@ -320,7 +320,7 @@ export function FeedBoostsClient() {
             {boosts.map((boost) => (
               <div
                 key={boost.id}
-                className="flex items-center gap-3 rounded-lg border border-border bg-surface p-3"
+                className="board-sheet flex items-center gap-3 p-3"
               >
                 <span
                   className={cn(

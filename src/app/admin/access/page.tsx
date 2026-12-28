@@ -1,5 +1,4 @@
 import { and, count, eq, sql } from "drizzle-orm";
-import { ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import { userProfiles } from "@/db/schema";
 import { privateMetadata } from "@/lib/seo";
@@ -44,7 +43,6 @@ export default async function AdminAccessPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title="Member access"
-        icon={ShieldCheck}
         description="Decide what students without a verified college email or GitHub Student Pack can do."
       />
 

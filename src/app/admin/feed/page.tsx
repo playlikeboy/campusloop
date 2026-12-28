@@ -1,4 +1,3 @@
-import { TrendingUp } from "lucide-react";
 import type { Metadata } from "next";
 import { privateMetadata } from "@/lib/seo";
 import { AdminPageHeader } from "../_components/admin-page-header";
@@ -16,7 +15,6 @@ export default async function AdminFeedPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title="Feed boosts"
-        icon={TrendingUp}
         description="Pin or boost a post or a student in the feed."
       />
 

@@ -1,4 +1,3 @@
-import { Link2 } from "lucide-react";
 import type { Metadata } from "next";
 import { privateMetadata } from "@/lib/seo";
 import { AdminPageHeader } from "../_components/admin-page-header";
@@ -17,7 +16,6 @@ export default async function AdminLinksPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title="Short links"
-        icon={Link2}
         description="Create campusloop.space/s/ links and see where clicks come from."
       />
 

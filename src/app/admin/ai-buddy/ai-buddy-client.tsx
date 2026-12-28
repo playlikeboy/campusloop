@@ -66,9 +66,9 @@ function Row({
 
 function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-lg border border-border bg-surface">
+    <section className="board-sheet">
       <div className="border-b border-border p-4">
-        <h2 className="font-sans text-base font-semibold text-fg">{title}</h2>
+        <h2 className="text-lg text-fg">{title}</h2>
         {note && <p className="text-sm text-fg-muted">{note}</p>}
       </div>
       {children}

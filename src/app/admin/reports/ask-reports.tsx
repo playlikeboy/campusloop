@@ -39,12 +39,12 @@ export function AskReports({ rows }: { rows: AskReportRow[] }) {
 
   return (
     <section className="space-y-3" aria-labelledby="ask-reports-title">
-      <h2 id="ask-reports-title" className="text-base font-semibold text-fg">
+      <h2 id="ask-reports-title" className="text-lg text-fg">
         Anonymous messages <span className="font-normal text-fg-muted tabular-nums">{rows.length}</span>
       </h2>
       <ul className="space-y-2">
         {rows.map((r) => (
-          <li key={r.id} className="space-y-2 rounded-lg border border-border bg-surface p-4">
+          <li key={r.id} className="board-sheet space-y-2 p-4">
             <p className="text-xs text-fg-muted">
               Sent to @{r.recipientUsername ?? "student"} · risk {r.riskScore} · reported {formatTimeAgo(r.createdAt)} ·{" "}
               {r.reason}

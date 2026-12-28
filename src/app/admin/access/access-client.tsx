@@ -68,7 +68,7 @@ export function AccessClient({ initial }: { initial: MemberAccessSettings }) {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-lg border border-border bg-surface">
+      <section className="board-sheet">
         <ul className="divide-y divide-border">
           <Row
             id="master"
@@ -80,9 +80,9 @@ export function AccessClient({ initial }: { initial: MemberAccessSettings }) {
         </ul>
       </section>
 
-      <section className="rounded-lg border border-border bg-surface">
+      <section className="board-sheet">
         <div className="border-b border-border p-4">
-          <h2 className="font-sans text-base font-semibold text-fg">Allow unverified members to…</h2>
+          <h2 className="text-lg text-fg">Allow unverified members to…</h2>
           <p className="text-sm text-fg-muted">
             A locked action still shows, and tapping it explains how to verify.
           </p>
@@ -102,9 +102,9 @@ export function AccessClient({ initial }: { initial: MemberAccessSettings }) {
         </ul>
       </section>
 
-      <section className="rounded-lg border border-border bg-surface">
+      <section className="board-sheet">
         <div className="border-b border-border p-4">
-          <h2 className="font-sans text-base font-semibold text-fg">Extra limits on members</h2>
+          <h2 className="text-lg text-fg">Extra limits on members</h2>
         </div>
         <ul className="divide-y divide-border">
           <Row

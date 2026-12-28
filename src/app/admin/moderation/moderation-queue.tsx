@@ -59,14 +59,14 @@ export function ModerationQueue({ items, view }: { items: ModItem[]; view: ModVi
 
   if (items.length === 0) {
     return (
-      <p className="rounded-lg border border-border bg-surface px-4 py-14 text-center text-sm text-fg-muted">
+      <p className="board-sheet px-4 py-14 text-center text-sm text-fg-muted">
         {view === "reported" ? "Nothing reported right now." : view === "held" ? "No posts waiting for review." : view === "removed" ? "Nothing hidden or deleted." : "No posts or comments match."}
       </p>
     );
   }
 
   return (
-    <div className="rounded-lg border border-border bg-surface">
+    <div className="board-sheet">
       {/* ds-allow: the admin header is 56px, border included */}
       <div className="sticky top-14 z-10 flex flex-wrap items-center gap-2 border-b border-border bg-surface px-3 py-2">
         <label className="inline-flex min-h-10 items-center gap-2 px-1 text-sm text-fg">
@@ -89,7 +89,7 @@ export function ModerationQueue({ items, view }: { items: ModItem[]; view: ModVi
                 disabled={selected.size === 0}
                 onClick={() => setOp(o)}
                 className={cn(
-                  "inline-flex h-9 items-center gap-1.5 rounded-md border border-border px-3 text-sm font-medium hover:bg-surface-muted disabled:opacity-40",
+                  "inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3 text-sm font-medium hover:bg-surface-muted disabled:opacity-40",
                   o === "delete" ? "text-danger" : "text-fg"
                 )}
               >

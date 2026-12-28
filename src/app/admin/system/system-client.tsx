@@ -60,9 +60,9 @@ export function SystemClient({ envMatrix }: SystemClientProps) {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-lg border border-border bg-surface">
+      <section className="board-sheet">
         <div className="border-b border-border p-4">
-          <h2 className="font-sans text-base font-semibold text-fg">Check a service</h2>
+          <h2 className="text-lg text-fg">Check a service</h2>
           <p className="text-sm text-fg-muted">Send a test request and see how long it takes.</p>
         </div>
         <ul className="divide-y divide-border">
@@ -98,9 +98,9 @@ export function SystemClient({ envMatrix }: SystemClientProps) {
         </ul>
       </section>
 
-      <section className="rounded-lg border border-border bg-surface">
+      <section className="board-sheet">
         <div className="border-b border-border p-4">
-          <h2 className="font-sans text-base font-semibold text-fg">Environment keys</h2>
+          <h2 className="text-lg text-fg">Environment keys</h2>
           <p className="text-sm text-fg-muted">Shows whether each key is set. Values are never shown.</p>
         </div>
         <ul className="divide-y divide-border">

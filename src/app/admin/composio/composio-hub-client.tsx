@@ -3,14 +3,11 @@
 import {
   ArrowUpRight,
   CheckCircle2,
-  Cloud,
   Download,
   ExternalLink,
-  FileSpreadsheet,
   MessageSquare,
   RefreshCw,
   Send,
-  ShieldAlert,
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -201,15 +198,12 @@ export function ComposioHubClient({ institutions }: ComposioHubClientProps) {
   return (
     <div className="space-y-6">
       {/* Reddit import */}
-      <section className="rounded-lg border border-border bg-surface p-4 sm:p-5  space-y-4">
+      <section className="board-sheet p-4 sm:p-5 space-y-4">
         {/* Header & Preset Pills */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-bold text-fg flex items-center gap-2">
-              <MessageSquare className="size-4 text-warning" />
-              Import from Reddit
-            </h2>
-            <p className="text-xs text-fg-muted">
+            <h2 className="text-lg text-fg">Import from Reddit</h2>
+            <p className="text-sm text-fg-muted">
               Load posts from a college subreddit, then import the good ones into a college feed.
             </p>
           </div>
@@ -232,23 +226,23 @@ export function ComposioHubClient({ institutions }: ComposioHubClientProps) {
         {/* Source Inputs Bar (Clean, Compact, Responsive) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
           <div>
-            <label className="text-xs font-bold text-fg-muted block mb-1">Subreddit</label>
-            <div className="flex items-center rounded-lg bg-surface-muted border border-border px-2.5 py-1.5 focus-within:border-brand transition-colors">
+            <label className="text-sm font-medium text-fg block mb-1">Subreddit</label>
+            <div className="flex h-11 items-center rounded-md border border-border-strong bg-surface px-3 focus-within:border-brand">
               <span className="text-sm font-medium text-fg">r/</span>
               <input
                 aria-label="r/"
                 type="text"
                 value={subreddit}
                 onChange={(e) => setSubreddit(e.target.value)}
-                className="w-full bg-transparent text-xs font-semibold text-fg outline-none"
+                className="w-full bg-transparent text-sm text-fg outline-none"
                 placeholder="Btechtards"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="composio-hub-sort-order" className="text-xs font-bold text-fg-muted block mb-1">
-              Sort Order
+            <label htmlFor="composio-hub-sort-order" className="text-sm font-medium text-fg block mb-1">
+              Sort by
             </label>
             <select
               id="composio-hub-sort-order"
@@ -256,16 +250,16 @@ export function ComposioHubClient({ institutions }: ComposioHubClientProps) {
               onChange={(e) => setRedditSort(e.target.value)}
               className={cn(fieldClassName, "w-full h-11")}
             >
-              <option value="hot">Hot posts</option>
-              <option value="new">Newest Posts</option>
-              <option value="top">Top Upvoted</option>
+              <option value="hot">Hot</option>
+              <option value="new">Newest</option>
+              <option value="top">Most upvoted</option>
               <option value="controversial">Controversial</option>
             </select>
           </div>
 
           <div>
-            <label htmlFor="composio-hub-post-limit" className="text-xs font-bold text-fg-muted block mb-1">
-              Post Limit
+            <label htmlFor="composio-hub-post-limit" className="text-sm font-medium text-fg block mb-1">
+              How many
             </label>
             <select
               id="composio-hub-post-limit"
@@ -273,10 +267,10 @@ export function ComposioHubClient({ institutions }: ComposioHubClientProps) {
               onChange={(e) => setRedditLimit(Number(e.target.value))}
               className={cn(fieldClassName, "w-full h-11")}
             >
-              <option value={5}>5 Posts</option>
-              <option value={10}>10 Posts</option>
-              <option value={15}>15 Posts</option>
-              <option value={25}>25 Posts</option>
+              <option value={5}>5 posts</option>
+              <option value={10}>10 posts</option>
+              <option value={15}>15 posts</option>
+              <option value={25}>25 posts</option>
             </select>
           </div>
 
@@ -295,7 +289,7 @@ export function ComposioHubClient({ institutions }: ComposioHubClientProps) {
 
         {/* Target Campus Hub Picker */}
         <div className="space-y-1 pt-1">
-          <label className="text-xs font-bold text-fg-muted block">Import into this college</label>
+          <label className="text-sm font-medium text-fg block">Import into this college</label>
           <div className="max-w-md">
             <CollegeCombobox
               value={targetCollegeId}
@@ -311,16 +305,16 @@ export function ComposioHubClient({ institutions }: ComposioHubClientProps) {
           <div className="space-y-3 pt-3 border-t border-border">
             <div className="flex items-center justify-between text-xs font-bold text-fg-muted">
               <span>
-                Discovered Posts ({redditPosts.length} from r/{subreddit})
+                {redditPosts.length} posts from r/{subreddit}
               </span>
-              <span>Sorted by {redditSort.toUpperCase()}</span>
+              <span>Sorted by {redditSort}</span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {redditPosts.map((post) => (
                 <div
                   key={post.id}
-                  className="p-3.5 rounded-lg bg-surface border border-border hover:border-border transition-colors flex flex-col justify-between gap-3 "
+                  className="flex flex-col justify-between gap-3 rounded-lg bg-surface-muted p-3.5"
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs text-fg-muted">
@@ -336,7 +330,7 @@ export function ComposioHubClient({ institutions }: ComposioHubClientProps) {
                         </span>
                       </div>
                     </div>
-                    <h3 className="text-xs font-bold text-fg leading-snug line-clamp-2">{post.title}</h3>
+                    <h3 className="line-clamp-2 font-sans text-sm leading-snug font-semibold text-fg">{post.title}</h3>
                     {post.selftext && (
                       <p className="text-xs text-fg-muted line-clamp-2 leading-relaxed">{post.selftext}</p>
                     )}
@@ -371,15 +365,12 @@ export function ComposioHubClient({ institutions }: ComposioHubClientProps) {
       </section>
 
       {/* Cloudflare cache and safety alerts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {/* Cloudflare Controller */}
-        <section className="rounded-lg border border-border bg-surface p-4 sm:p-5  space-y-3">
+        <section className="board-sheet p-4 sm:p-5 space-y-3">
           <div>
-            <h2 className="text-sm font-bold text-fg flex items-center gap-2">
-              <Cloud className="size-4 text-warning" />
-              Cloudflare cache
-            </h2>
-            <p className="text-xs text-fg-muted">
+            <h2 className="text-lg text-fg">Cloudflare cache</h2>
+            <p className="text-sm text-fg-muted">
               Clear the cached pages so everyone sees the latest version.
             </p>
           </div>
@@ -403,13 +394,10 @@ export function ComposioHubClient({ institutions }: ComposioHubClientProps) {
         </section>
 
         {/* Discord & Telegram Alert Dispatcher */}
-        <section className="rounded-lg border border-border bg-surface p-4 sm:p-5  space-y-3">
+        <section className="board-sheet p-4 sm:p-5 space-y-3">
           <div>
-            <h2 className="text-sm font-bold text-fg flex items-center gap-2">
-              <ShieldAlert className="size-4 text-danger" />
-              Send a safety alert
-            </h2>
-            <p className="text-xs text-fg-muted">
+            <h2 className="text-lg text-fg">Send a safety alert</h2>
+            <p className="text-sm text-fg-muted">
               Post an urgent moderation alert to the staff Discord or Telegram.
             </p>
           </div>
@@ -459,13 +447,10 @@ export function ComposioHubClient({ institutions }: ComposioHubClientProps) {
       </div>
 
       {/* Data export */}
-      <section className="rounded-lg border border-border bg-surface p-4 sm:p-5  flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <section className="board-sheet p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-bold text-fg flex items-center gap-2">
-            <FileSpreadsheet className="size-4 text-success" />
-            Export data
-          </h2>
-          <p className="text-xs text-fg-muted">Download records as JSON or CSV.</p>
+          <h2 className="text-lg text-fg">Export data</h2>
+          <p className="text-sm text-fg-muted">Download records as JSON or CSV.</p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">

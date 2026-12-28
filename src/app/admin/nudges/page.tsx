@@ -1,5 +1,4 @@
 import { eq, isNotNull, sql } from "drizzle-orm";
-import { BellRing } from "lucide-react";
 import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { institutions, userProfiles } from "@/db/schema";
@@ -73,7 +72,6 @@ export default async function AdminNudgesPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title="Nudges"
-        icon={BellRing}
         description="Re-engagement pushes and emails. The autopilot picks who, what and when from real activity, inside the caps below. You can also send one by hand."
         badge={
           settings.autopilot ? <Badge variant="success">Autopilot on</Badge> : <Badge variant="neutral">Autopilot off</Badge>

@@ -121,8 +121,8 @@ export function ReportsTable({ initialReports }: { initialReports: ReportRow[] }
   return (
     <div className="space-y-4">
       {/* Search & Reason Filter Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-lg bg-surface border border-border ">
-        <div className="flex items-center gap-2 flex-1 max-w-sm bg-surface-muted border border-border rounded-lg px-2.5 py-1.5">
+      <div className="board-sheet flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3">
+        <div className="flex items-center gap-2 flex-1 max-w-sm bg-surface-muted rounded-full h-11 px-4">
           <Search className="size-3.5 text-fg-muted shrink-0" />
           <input
             aria-label="Search reports"
@@ -130,7 +130,7 @@ export function ReportsTable({ initialReports }: { initialReports: ReportRow[] }
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search reason, post or author"
-            className="w-full bg-transparent text-xs text-fg placeholder:text-fg-muted outline-none"
+            className="w-full bg-transparent text-sm text-fg placeholder:text-fg-muted outline-none"
           />
         </div>
 
@@ -151,9 +151,9 @@ export function ReportsTable({ initialReports }: { initialReports: ReportRow[] }
 
       {/* Reports List */}
       {filteredReports.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border bg-surface p-12 text-center space-y-2">
+        <div className="board-sheet p-12 text-center space-y-2">
           <ShieldAlert className="size-8 text-success mx-auto" />
-          <h3 className="text-sm font-bold text-fg">No open reports</h3>
+          <h2 className="text-lg text-fg">No open reports</h2>
           <p className="text-xs text-fg-muted max-w-sm mx-auto">
             {reports.length === 0
               ? "All reports have been triaged. No outstanding user complaints."
@@ -163,7 +163,7 @@ export function ReportsTable({ initialReports }: { initialReports: ReportRow[] }
       ) : (
         <>
           {/* Desktop Table View (Hidden on mobile) */}
-          <div className="hidden md:block rounded-lg border border-border bg-surface overflow-hidden ">
+          <div className="board-sheet hidden md:block overflow-hidden">
             <div className="w-full overflow-x-auto">
               <table className="w-full text-left text-xs text-fg-muted">
                 <thead className="bg-surface-muted text-xs font-bold text-fg border-b border-border">
@@ -179,7 +179,7 @@ export function ReportsTable({ initialReports }: { initialReports: ReportRow[] }
                     <tr key={report.id} className="hover:bg-surface-muted transition-colors">
                       {/* Reason Column */}
                       <td className="px-4 py-3.5 align-top max-w-[200px]">
-                        <span className="font-bold text-fg text-xs px-1.5 py-0.5 rounded bg-danger-subtle text-danger border border-danger/30 inline-block">
+                        <span className="font-semibold text-fg text-xs px-1.5 py-0.5 rounded-full bg-danger-subtle text-danger inline-block">
                           {report.reason}
                         </span>
                         {report.details && (
@@ -298,9 +298,9 @@ export function ReportsTable({ initialReports }: { initialReports: ReportRow[] }
           {/* Mobile Stacked Card View (Clean 100% width on phone screens) */}
           <div className="space-y-3 md:hidden">
             {filteredReports.map((report) => (
-              <div key={report.id} className="rounded-lg border border-border bg-surface p-4  space-y-3">
+              <div key={report.id} className="board-sheet p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold text-fg text-xs px-2 py-0.5 rounded bg-danger-subtle text-danger border border-danger/30">
+                  <span className="font-semibold text-fg text-xs px-2 py-0.5 rounded-full bg-danger-subtle text-danger">
                     {report.reason}
                   </span>
                   <span className="text-xs text-fg-muted">
@@ -313,7 +313,7 @@ export function ReportsTable({ initialReports }: { initialReports: ReportRow[] }
                 </p>
 
                 {report.details && (
-                  <p className="text-xs text-fg-muted bg-surface-muted p-2 rounded-lg border border-border">
+                  <p className="text-xs text-fg-muted bg-surface-muted p-2 rounded-lg">
                     <span className="font-bold text-fg">Note:</span> {report.details}
                   </p>
                 )}

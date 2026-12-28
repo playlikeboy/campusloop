@@ -122,7 +122,7 @@ export function CollegesTable({ initialColleges }: { initialColleges: CollegeRow
         />
       </div>
 
-      <div className="w-full overflow-x-auto border border-border rounded-lg bg-surface">
+      <div className="board-sheet w-full overflow-x-auto">
         <table className="w-full min-w-[680px] text-left text-sm text-fg-muted">
           <thead className="bg-surface-muted text-xs font-bold text-fg border-b border-border">
             <tr>
@@ -138,7 +138,7 @@ export function CollegesTable({ initialColleges }: { initialColleges: CollegeRow
                 <td className="px-6 py-3.5">
                   <div className="flex items-center gap-3">
                     {/* Logo Thumbnail */}
-                    <div className="size-10 rounded-lg bg-surface border border-border  p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                    <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-surface-muted p-1">
                       {college.logoUrl ? (
                         <img
                           src={college.logoUrl}
@@ -154,7 +154,7 @@ export function CollegesTable({ initialColleges }: { initialColleges: CollegeRow
                       <div className="flex items-center gap-1.5">
                         <span className="font-bold text-xs text-fg">{college.name}</span>
                         {college.bannerUrl && (
-                          <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-brand-subtle text-brand-text border border-brand-subtle-border">
+                          <span className="text-xs font-semibold px-1.5 py-0.5 rounded-full bg-brand-subtle text-brand-text">
                             Banner
                           </span>
                         )}
@@ -203,7 +203,7 @@ export function CollegesTable({ initialColleges }: { initialColleges: CollegeRow
                     {college.domains?.map((d) => (
                       <span
                         key={d.id}
-                        className="flex items-center gap-1 rounded-lg bg-surface-muted px-2 py-0.5 text-xs font-medium text-fg border border-border"
+                        className="flex items-center gap-1 rounded-lg bg-surface-muted px-2 py-0.5 text-xs font-medium text-fg"
                       >
                         @{d.domain}
                         <button
@@ -245,7 +245,7 @@ export function CollegesTable({ initialColleges }: { initialColleges: CollegeRow
                         onClick={() => setActiveInstId(college.id)}
                         className={buttonVariants({ variant: "outline", size: "sm" })}
                       >
-                        <PlusIcon className="h-3 w-3" /> Add Domain
+                        <PlusIcon className="h-3 w-3" /> Add domain
                       </button>
                     )}
                   </div>
@@ -259,7 +259,7 @@ export function CollegesTable({ initialColleges }: { initialColleges: CollegeRow
                       title="Edit college"
                     >
                       <Edit3 className="size-3 text-brand-text" />
-                      <span>Edit Media</span>
+                      <span>Edit images</span>
                     </button>
 
                     <Button

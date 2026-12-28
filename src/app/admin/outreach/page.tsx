@@ -1,5 +1,4 @@
 import { desc, sql } from "drizzle-orm";
-import { Mail } from "lucide-react";
 import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { outreachContacts } from "@/db/schema";
@@ -58,7 +57,6 @@ export default async function AdminOutreachPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title="Outreach"
-        icon={Mail}
         description="Send invites to college contacts and track who replied."
         badge={<Badge variant="neutral">{metrics.total} contacts</Badge>}
       />

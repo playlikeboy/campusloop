@@ -108,14 +108,14 @@ export function CommentsTable({ initialComments, page, totalPages }: CommentsTab
       </form>
 
       {/* Table */}
-      <div className="rounded-lg border border-border bg-surface overflow-hidden">
+      <div className="board-sheet overflow-hidden">
         <div className="w-full overflow-x-auto">
           <table className="w-full min-w-[700px] text-left text-sm text-fg-muted">
             <thead className="bg-surface-muted text-xs text-fg">
               <tr>
                 <th className="px-6 py-4">Author</th>
                 <th className="px-6 py-4">Comment</th>
-                <th className="px-6 py-4">Post Context</th>
+                <th className="px-6 py-4">On post</th>
                 <th className="px-6 py-4">Date</th>
                 <th className="px-6 py-4 text-right">Actions</th>
               </tr>

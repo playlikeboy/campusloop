@@ -169,13 +169,13 @@ export function EditCollegeModal({ college, onClose, onSaved }: EditCollegeModal
       <div
         role="dialog"
         aria-modal="true"
-        className="relative max-h-[90dvh] w-full max-w-2xl space-y-6 overflow-y-auto rounded-xl border border-border bg-surface-raised p-6 shadow-lg"
+        className="relative max-h-[90dvh] w-full max-w-2xl space-y-6 overflow-y-auto rounded-xl bg-surface-raised p-6 shadow-lg"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
             <School className="size-5 text-brand-text" />
-            <h3 className="text-base font-bold text-fg">Edit college</h3>
+            <h2 className="text-lg text-fg">Edit college</h2>
           </div>
           <Button variant="ghost" size="icon-sm" aria-label="Close" onClick={onClose}>
             <X aria-hidden />
@@ -200,13 +200,13 @@ export function EditCollegeModal({ college, onClose, onSaved }: EditCollegeModal
 
         <form onSubmit={handleSave} className="space-y-5 text-xs">
           {/* Live Media Previews & Uploads */}
-          <div className="space-y-3 p-4 rounded-lg border border-border bg-surface-muted">
+          <div className="space-y-3 p-4 rounded-lg bg-surface-muted">
             <span className="text-xs font-bold text-fg-muted flex items-center gap-1.5">
               <ImageIcon className="size-3.5 text-brand-text" /> Campus Banner &amp; Official Logo
             </span>
 
             {/* Live Banner Preview Card */}
-            <div className="relative h-32 w-full rounded-lg overflow-hidden border border-border bg-surface-muted flex items-center justify-center group">
+            <div className="relative h-32 w-full rounded-lg overflow-hidden bg-surface-muted flex items-center justify-center group">
               {bannerUrl ? (
                 <img src={bannerUrl} alt="Banner preview" className="w-full h-full object-cover" />
               ) : (
@@ -261,7 +261,7 @@ export function EditCollegeModal({ college, onClose, onSaved }: EditCollegeModal
               <div>
                 <label
                   htmlFor="edit-college-logo-url-direct-image-li"
-                  className="text-xs font-bold text-fg-muted"
+                  className="text-sm font-medium text-fg"
                 >
                   Logo link
                 </label>
@@ -278,7 +278,7 @@ export function EditCollegeModal({ college, onClose, onSaved }: EditCollegeModal
               <div>
                 <label
                   htmlFor="edit-college-banner-image-url-direct-"
-                  className="text-xs font-bold text-fg-muted"
+                  className="text-sm font-medium text-fg"
                 >
                   Banner link
                 </label>
@@ -297,7 +297,7 @@ export function EditCollegeModal({ college, onClose, onSaved }: EditCollegeModal
           {/* College Information Fields */}
           <div className="space-y-3">
             <div>
-              <label htmlFor="edit-college-college-official-name" className="text-xs font-bold text-fg-muted">
+              <label htmlFor="edit-college-college-official-name" className="text-sm font-medium text-fg">
                 Official name *
               </label>
               <input
@@ -312,7 +312,7 @@ export function EditCollegeModal({ college, onClose, onSaved }: EditCollegeModal
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div>
-                <label htmlFor="edit-college-state" className="text-xs font-bold text-fg-muted">
+                <label htmlFor="edit-college-state" className="text-sm font-medium text-fg">
                   State
                 </label>
                 <input
@@ -324,7 +324,7 @@ export function EditCollegeModal({ college, onClose, onSaved }: EditCollegeModal
                 />
               </div>
               <div>
-                <label htmlFor="edit-college-district" className="text-xs font-bold text-fg-muted">
+                <label htmlFor="edit-college-district" className="text-sm font-medium text-fg">
                   District
                 </label>
                 <input
@@ -336,7 +336,7 @@ export function EditCollegeModal({ college, onClose, onSaved }: EditCollegeModal
                 />
               </div>
               <div>
-                <label htmlFor="edit-college-est-year" className="text-xs font-bold text-fg-muted">
+                <label htmlFor="edit-college-est-year" className="text-sm font-medium text-fg">
                   Est. Year
                 </label>
                 <input
@@ -351,7 +351,7 @@ export function EditCollegeModal({ college, onClose, onSaved }: EditCollegeModal
               <div>
                 <label
                   htmlFor="edit-college-nirf-rank"
-                  className="text-xs font-bold text-fg-muted flex items-center gap-1 text-warning"
+                  className="text-sm font-medium text-fg flex items-center gap-1 text-warning"
                 >
                   <Trophy className="size-3" /> NIRF Rank
                 </label>
@@ -369,7 +369,7 @@ export function EditCollegeModal({ college, onClose, onSaved }: EditCollegeModal
             <div>
               <label
                 htmlFor="edit-college-official-website"
-                className="text-xs font-bold text-fg-muted flex items-center gap-1"
+                className="text-sm font-medium text-fg flex items-center gap-1"
               >
                 <Globe className="size-3" /> Official Website
               </label>
@@ -386,7 +386,7 @@ export function EditCollegeModal({ college, onClose, onSaved }: EditCollegeModal
             {/* Description & Auto-Enrich */}
             <div>
               <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-fg-muted">About the college</label>
+                <label className="text-sm font-medium text-fg">About the college</label>
                 <button
                   type="button"
                   disabled={isEnriching}
@@ -423,7 +423,7 @@ export function EditCollegeModal({ college, onClose, onSaved }: EditCollegeModal
               className={buttonVariants({ variant: "primary", size: "sm" })}
             >
               {isSaving ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
-              <span>Save Changes</span>
+              <span>Save changes</span>
             </button>
           </div>
         </form>

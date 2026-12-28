@@ -143,9 +143,9 @@ export function AdminLinksClient() {
       />
 
       {/* Short Links Table */}
-      <div className="rounded-lg border border-border bg-surface overflow-hidden ">
+      <div className="board-sheet overflow-hidden">
         <div className="p-4 border-b border-border flex items-center justify-between">
-          <h2 className="text-sm font-bold text-fg">Short links</h2>
+          <h2 className="text-lg text-fg">Short links</h2>
           <span className="text-xs text-fg-muted">{links.length} links</span>
         </div>
 
@@ -224,9 +224,9 @@ export function AdminLinksClient() {
       </div>
 
       {/* Recent Clicks & Referrals Feed */}
-      <div className="rounded-lg border border-border bg-surface overflow-hidden ">
+      <div className="board-sheet overflow-hidden">
         <div className="p-4 border-b border-border flex items-center justify-between">
-          <h2 className="text-sm font-bold text-fg">Recent clicks</h2>
+          <h2 className="text-lg text-fg">Recent clicks</h2>
           <span className="text-xs text-fg-muted">{clicks.length} recent hits</span>
         </div>
 
@@ -276,9 +276,9 @@ export function AdminLinksClient() {
           <div
             role="dialog"
             aria-modal="true"
-            className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl border border-border bg-surface-raised p-6 shadow-lg"
+            className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl bg-surface-raised p-6 shadow-lg"
           >
-            <h2 className="text-lg font-bold text-fg">New short link</h2>
+            <h2 className="text-lg text-fg">New short link</h2>
             <p className="text-xs text-fg-muted mt-1">
               Links will be accessible at{" "}
               <code className="font-mono text-brand-text font-bold">campusloop.space/s/[slug]</code>
@@ -288,7 +288,7 @@ export function AdminLinksClient() {
               <div>
                 <label
                   htmlFor="links-table-campaign-title-optional"
-                  className="text-xs font-semibold text-fg-muted"
+                  className="text-sm font-medium text-fg"
                 >
                   Name (optional)
                 </label>
@@ -303,8 +303,8 @@ export function AdminLinksClient() {
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-fg-muted">Custom Slug</label>
-                <div className="mt-1 flex items-center rounded-lg border border-input bg-bg px-3 py-2 text-xs">
+                <label className="text-sm font-medium text-fg">Short name</label>
+                <div className="mt-1 flex h-11 items-center rounded-md border border-border-strong bg-surface px-3 text-sm focus-within:border-brand">
                   <span className="text-fg-muted select-none">/s/</span>
                   <input
                     aria-label="Short link name"
@@ -319,8 +319,8 @@ export function AdminLinksClient() {
               </div>
 
               <div>
-                <label htmlFor="links-table-target-url" className="text-xs font-semibold text-fg-muted">
-                  Target URL
+                <label htmlFor="links-table-target-url" className="text-sm font-medium text-fg">
+                  Goes to
                 </label>
                 <input
                   id="links-table-target-url"

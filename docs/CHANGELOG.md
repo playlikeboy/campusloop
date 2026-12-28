@@ -6,6 +6,12 @@ A log of significant product updates, UI decisions, and architectural commits.
 
 ### Recent Updates
 
+- **App board, stage 7: admin (2026-12-29)**:
+  - The staff console sits on the same board as the app: the sidebar is printed on it, the open page is a solid sticker, and tables, charts and forms are sheets.
+  - Every admin page has one title style and one totals strip (`AdminPageHeader`, `AdminStatStrip`).
+  - The broadcast preview no longer fills empty fields with an invented exam notice or claims "100% Student Visibility".
+  - No API route, server action, permission check, data or URL changed.
+
 - **App board, stage 6 (2026-12-29)**:
   - Chat: on wide screens the inbox and the open conversation are two sheets side by side. Received messages are white bubbles on the board, and the inbox filters are caption tabs.
   - Campus Match and Secret Crush use the same title, tabs and sheets as the rest of the app. Pink stays the Campus Match colour.

@@ -1,5 +1,4 @@
 import { desc, eq } from "drizzle-orm";
-import { Ghost } from "lucide-react";
 import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { institutions, posts } from "@/db/schema";
@@ -35,7 +34,6 @@ export default async function AdminConfessionsPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title="Confessions"
-        icon={Ghost}
         description="Recent anonymous confessions. Authors are hidden here."
         badge={<Badge variant="neutral">{confessionRows.length} recent</Badge>}
       />

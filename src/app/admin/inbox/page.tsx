@@ -1,10 +1,11 @@
-import { ArrowRight, CheckCircle2, Flag, KeyRound, School, ShieldAlert, TrendingUp } from "lucide-react";
+import { ArrowRight, CheckCircle2, Flag, KeyRound, School, ShieldAlert } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { privateMetadata } from "@/lib/seo";
 import { ActivityChart } from "../_components/activity-chart";
+import { AdminPageHeader } from "../_components/admin-page-header";
 import { AdminStatStrip } from "../_components/admin-stat-strip";
 import { HubRequestActions } from "../_components/hub-request-actions";
 import { resolveAdminSession } from "../_lib/guard";
@@ -37,9 +38,9 @@ function Queue({
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col rounded-lg border border-border bg-surface p-4 sm:p-5">
+    <section className="board-sheet flex flex-col p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 font-sans text-base font-semibold text-fg">
+        <h2 className="flex items-center gap-2 text-lg text-fg">
           <Icon className="size-4 text-fg-muted" aria-hidden /> {title}
           <Badge variant={count > 0 ? "brand" : "neutral"}>{count}</Badge>
         </h2>
@@ -73,16 +74,14 @@ export default async function AdminInbox() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-5">
-        <div>
-          <h1 className="text-2xl text-fg">Inbox</h1>
-          <p className="mt-1 text-sm text-fg-muted">
-            {counts.total === 0
-              ? "All clear. Nothing is waiting for you."
-              : `${counts.total} item${counts.total === 1 ? "" : "s"} waiting for a decision.`}
-          </p>
-        </div>
-      </header>
+      <AdminPageHeader
+        title="Inbox"
+        description={
+          counts.total === 0
+            ? "All clear. Nothing is waiting for you."
+            : `${counts.total} item${counts.total === 1 ? "" : "s"} waiting for a decision.`
+        }
+      />
 
       <AdminStatStrip
         items={[
@@ -199,10 +198,8 @@ export default async function AdminInbox() {
         </Queue>
       </div>
 
-      <section className="rounded-lg border border-border bg-surface p-4 sm:p-5">
-        <h2 className="flex items-center gap-2 font-sans text-base font-semibold text-fg">
-          <TrendingUp className="size-4 text-fg-muted" aria-hidden /> Last 14 days
-        </h2>
+      <section className="board-sheet p-4 sm:p-5">
+        <h2 className="text-lg text-fg">Last 14 days</h2>
         {activity.length > 0 ? (
           <div className="mt-3">
             <ActivityChart data={activity} />

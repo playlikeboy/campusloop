@@ -55,7 +55,7 @@ interface NudgesClientProps {
 
 const labelCls = "text-sm font-semibold text-fg";
 const hintCls = "text-xs text-fg-muted";
-const cardCls = "rounded-lg border border-border bg-surface p-4 sm:p-5 space-y-4";
+const cardCls = "board-sheet p-4 sm:p-5 space-y-4";
 
 const TRIGGER_LABEL: Record<NudgeTrigger, string> = {
   inactive: "Away",
@@ -81,9 +81,7 @@ function Card({ id, title, hint, actions, children }: { id: string; title: strin
     <section className={cardCls} aria-labelledby={id}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 space-y-0.5">
-          <h2 id={id} className="text-lg text-fg">
-            {title}
-          </h2>
+          <h2 id={id} className="text-lg text-fg">{title}</h2>
           {hint && <p className={hintCls}>{hint}</p>}
         </div>
         {actions}
@@ -108,7 +106,7 @@ function Field({ id, label, hint, children }: { id: string; label: string; hint?
 /** A lock-screen style notification card. */
 function PushCard({ title, body }: { title: string; body: string }) {
   return (
-    <div className="flex gap-3 rounded-xl border border-border bg-surface-raised p-3 shadow-sm">
+    <div className="flex gap-3 rounded-xl bg-surface-raised p-3 shadow-sm">
       <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-brand text-brand-fg">
         <Bell className="size-4" aria-hidden />
       </div>

@@ -13,7 +13,7 @@ export function KpiTile({ kpi }: { kpi: Kpi }) {
   const body = (
     <>
       <p className="truncate text-xs font-medium text-fg-muted">{kpi.label}</p>
-      <p className="mt-1 text-2xl font-semibold leading-none text-fg">{kpi.display ?? compact(kpi.value)}</p>
+      <p className="sticker-caption mt-1.5 text-3xl leading-none text-fg">{kpi.display ?? compact(kpi.value)}</p>
       <div className="mt-2 flex min-h-5 flex-wrap items-center gap-x-1.5 text-xs">
         {kpi.delta ? <DeltaChip kpi={kpi} /> : null}
         {kpi.delta && kpi.deltaLabel ? <span className="text-fg-subtle">{kpi.deltaLabel}</span> : null}
@@ -23,9 +23,9 @@ export function KpiTile({ kpi }: { kpi: Kpi }) {
       {kpi.delta && kpi.note ? <p className="mt-1 line-clamp-2 text-xs text-fg-subtle">{kpi.note}</p> : null}
     </>
   );
-  const cls = "block h-full rounded-lg border border-border bg-surface p-3.5 sm:p-4";
+  const cls = "board-sheet block h-full p-3.5 sm:p-4";
   return kpi.href ? (
-    <Link href={kpi.href} className={cn(cls, "transition-colors hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}>
+    <Link href={kpi.href} className={cn(cls, "transition-ui hover:shadow-sticker focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}>
       {body}
     </Link>
   ) : (

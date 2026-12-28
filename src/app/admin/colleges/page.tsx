@@ -1,5 +1,5 @@
 import { and, count, eq, ne, type SQL, sql } from "drizzle-orm";
-import { Plus, School } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -78,7 +78,6 @@ export default async function CollegesAdminPage({ searchParams }: { searchParams
     <div className="space-y-6">
       <AdminPageHeader
         title="Colleges"
-        icon={School}
         description="Add, edit and verify colleges and the student email domains they use."
         badge={<Badge variant="neutral">{total.toLocaleString()} colleges</Badge>}
         actions={
@@ -126,7 +125,7 @@ export default async function CollegesAdminPage({ searchParams }: { searchParams
         </p>
       ) : null}
 
-      <div className="overflow-hidden rounded-lg border border-border bg-surface ">
+      <div className="board-sheet overflow-hidden">
         <CollegesTable initialColleges={colleges} />
       </div>
     </div>

@@ -1,5 +1,4 @@
 import { desc, eq, isNotNull } from "drizzle-orm";
-import { Megaphone } from "lucide-react";
 import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { institutions, posts } from "@/db/schema";
@@ -48,7 +47,6 @@ export default async function AdminBroadcastsPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title="Broadcasts"
-        icon={Megaphone}
         description="Send notices and alerts to students."
         badge={<Badge variant="neutral">{recentBroadcasts.length} broadcasts</Badge>}
       />

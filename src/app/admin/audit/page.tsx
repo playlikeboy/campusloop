@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, ScrollText } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { type SQL, sql } from "drizzle-orm";
@@ -76,7 +76,6 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Sea
     <div className="space-y-5">
       <AdminPageHeader
         title="Audit log"
-        icon={ScrollText}
         description="Every admin action: who did it, to what, what changed and why. Entries cannot be edited or deleted from the console."
         badge={<Badge variant="neutral">{total.toLocaleString("en-IN")} entries</Badge>}
       />
@@ -139,7 +138,7 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Sea
         </form>
       ) : null}
 
-      <section className="overflow-hidden rounded-lg border border-border bg-surface">
+      <section className="board-sheet overflow-hidden">
         {tab === "admin" ? (
           entries.length === 0 ? (
             <p className="px-4 py-14 text-center text-sm text-fg-muted">No admin actions match. New actions appear here as soon as they happen.</p>
@@ -201,7 +200,7 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Sea
         {pages > 1 ? (
           <nav aria-label="Pages" className="flex items-center justify-between border-t border-border px-4 py-2.5 text-sm">
             {page > 1 ? (
-              <Link href={qs({ page: page - 1 })} className="inline-flex h-9 items-center gap-1 rounded-md border border-border px-3 hover:bg-surface-muted">
+              <Link href={qs({ page: page - 1 })} className="inline-flex h-9 items-center gap-1 rounded-full border border-border px-3 hover:bg-surface-muted">
                 <ChevronLeft className="size-4" aria-hidden /> Newer
               </Link>
             ) : (
@@ -211,7 +210,7 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Sea
               Page {page} of {pages}
             </span>
             {page < pages ? (
-              <Link href={qs({ page: page + 1 })} className="inline-flex h-9 items-center gap-1 rounded-md border border-border px-3 hover:bg-surface-muted">
+              <Link href={qs({ page: page + 1 })} className="inline-flex h-9 items-center gap-1 rounded-full border border-border px-3 hover:bg-surface-muted">
                 Older <ChevronRight className="size-4" aria-hidden />
               </Link>
             ) : (

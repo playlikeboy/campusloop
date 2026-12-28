@@ -137,8 +137,8 @@ export function SettingsControls({
 
 function Panel({ title, desc, children }: { title: string; desc: string; children: ReactNode }) {
   return (
-    <section className="rounded-lg border border-border bg-surface p-4">
-      <h2 className="font-sans text-base font-semibold text-fg">{title}</h2>
+    <section className="board-sheet p-4">
+      <h2 className="text-lg text-fg">{title}</h2>
       <p className="mb-3 text-xs text-fg-muted">{desc}</p>
       {children}
     </section>

@@ -45,7 +45,7 @@ export function ScopeFilter({
 
   return (
     <div className="flex flex-wrap items-center gap-2" aria-busy={pending}>
-      <div role="radiogroup" aria-label="Period" className="inline-flex rounded-md border border-border bg-surface p-0.5">
+      <div role="radiogroup" aria-label="Period" className="inline-flex rounded-full bg-surface p-1 shadow-xs">
         {PERIODS.map((p) => (
           <button
             key={p}
@@ -54,8 +54,8 @@ export function ScopeFilter({
             aria-checked={p === period}
             onClick={() => go({ period: p === "7d" ? null : p })}
             className={cn(
-              "min-h-9 rounded-sm px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              p === period ? "bg-brand-subtle text-brand-text" : "text-fg-muted hover:text-fg"
+              "min-h-9 rounded-full px-3 text-sm font-medium transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              p === period ? "bg-fg text-bg" : "text-fg-muted hover:text-fg"
             )}
           >
             {p}
@@ -69,7 +69,7 @@ export function ScopeFilter({
         id="overview-college"
         value={college ?? ""}
         onChange={(e) => go({ college: e.target.value || null })}
-        className="h-10 max-w-[16rem] rounded-md border border-border bg-surface px-2 text-sm text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="h-11 max-w-[16rem] rounded-full border-0 bg-surface px-3 text-sm shadow-xs text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <option value="">All colleges</option>
         {colleges.map((c) => (
@@ -81,7 +81,7 @@ export function ScopeFilter({
       <Link
         href={`${pathname}?${freshParams.toString()}`}
         prefetch={false}
-        className="inline-flex h-10 items-center gap-1.5 rounded-md px-2 text-xs text-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex h-11 items-center gap-1.5 rounded-full px-2 text-xs text-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         title="Data is cached for 5 minutes. Click to reload now."
       >
         {pending ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <RefreshCw className="size-3.5" aria-hidden />}

@@ -95,11 +95,9 @@ export function SeasonsClient({
 
   return (
     <div className="space-y-6">
-      <section aria-labelledby="season-mode" className="rounded-lg border border-border bg-surface">
+      <section aria-labelledby="season-mode" className="board-sheet">
         <div className="space-y-1 border-b border-border p-4">
-          <h2 id="season-mode" className="font-sans text-base font-semibold text-fg">
-            What everyone sees
-          </h2>
+          <h2 id="season-mode" className="text-lg text-fg">What everyone sees</h2>
           <p className="text-sm text-fg-muted" aria-live="polite">
             {showing}
           </p>
@@ -137,11 +135,9 @@ export function SeasonsClient({
         </section>
       )}
 
-      <section aria-labelledby="season-list" className="rounded-lg border border-border bg-surface">
+      <section aria-labelledby="season-list" className="board-sheet">
         <div className="border-b border-border p-4">
-          <h2 id="season-list" className="font-sans text-base font-semibold text-fg">
-            All seasons
-          </h2>
+          <h2 id="season-list" className="text-lg text-fg">All seasons</h2>
           <p className="text-sm text-fg-muted">
             Force shows one season to everyone until you go back to Auto. Preview shows it only in this browser.
           </p>

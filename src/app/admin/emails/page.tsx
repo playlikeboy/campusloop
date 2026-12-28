@@ -1,5 +1,4 @@
 import { desc, eq, isNotNull, sql } from "drizzle-orm";
-import { Send } from "lucide-react";
 import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { emailCampaigns, emailTemplates, institutions, userProfiles } from "@/db/schema";
@@ -105,7 +104,6 @@ export default async function AdminEmailsPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title="Emails"
-        icon={Send}
         description="Write an email from a template, pick who gets it, preview it and send it in safe batches."
         badge={running > 0 ? <Badge variant="warning">{running} sending</Badge> : undefined}
       />

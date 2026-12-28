@@ -1,5 +1,4 @@
 import { and, desc, eq } from "drizzle-orm";
-import { ShieldAlert } from "lucide-react";
 import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { askMessages, posts, reports, userProfiles } from "@/db/schema";
@@ -56,7 +55,6 @@ export default async function AdminReportsPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title="Reports"
-        icon={ShieldAlert}
         description="Reports from students about posts, comments and people."
         badge={<Badge variant="danger">{openReports.length + askReports.length} open</Badge>}
       />

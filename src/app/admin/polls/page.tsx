@@ -1,4 +1,4 @@
-import { BarChart3, Download } from "lucide-react";
+import { Download } from "lucide-react";
 import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -67,7 +67,6 @@ export default async function AdminPollsPage() {
       <AdminPageHeader
         title="Polls"
         description="Scheduled official polls on Telegram and in the app. Product research first."
-        icon={BarChart3}
         actions={
           <Button asChild variant="outline" size="sm">
             {/* A CSV download from a route handler, not a page. */}
@@ -85,14 +84,14 @@ export default async function AdminPollsPage() {
       )}
       <ul className="space-y-4">
         {rows.map((row) => (
-          <li key={row.poll.id} className="space-y-3 rounded-lg border border-border bg-surface p-4">
+          <li key={row.poll.id} className="board-sheet space-y-3 p-4">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant={row.poll.kind === "research" ? "brand" : "neutral"}>{row.poll.kind}</Badge>
               <span className="text-xs text-fg-muted">
                 {row.poll.id} · {row.poll.topic} · {row.totalVoters} voters total
               </span>
             </div>
-            <h2 className="text-base font-semibold text-fg">{row.poll.question}</h2>
+            <h2 className="text-lg text-fg">{row.poll.question}</h2>
             <div className="grid gap-3 md:grid-cols-2">
               <Results label="Telegram" run={row.telegram} options={row.poll.options} />
               <Results label="App" run={row.app} options={row.poll.options} />

@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Download, Users } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Download } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -46,13 +46,12 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
     <div className="space-y-5">
       <AdminPageHeader
         title="Members"
-        icon={Users}
         description="Search, filter and act on real member accounts. Seeded and AI accounts are hidden."
         badge={<Badge variant="neutral">{summary.total.toLocaleString("en-IN")} members</Badge>}
         actions={
           <a
             href={exportHref}
-            className="inline-flex h-10 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-sm font-medium text-fg hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border bg-surface px-3 text-sm font-medium text-fg hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             title="Download the filtered list as CSV (logged in the audit log)"
           >
             <Download className="size-4" aria-hidden /> Export CSV
@@ -69,7 +68,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
           { label: "Shadow-limited", n: summary.shadow, href: "/admin/users?status=shadow" },
         ].map((s) => (
           <li key={s.label}>
-            <Link href={s.href} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-surface px-3 text-fg-muted hover:text-fg">
+            <Link href={s.href} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-surface px-3 text-fg-muted hover:text-fg shadow-xs">
               {s.label} <span className="font-semibold tabular-nums text-fg">{s.n}</span>
             </Link>
           </li>
@@ -78,7 +77,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
 
       <FilterBar f={f} colleges={colleges} countries={countries} nFilters={nFilters} />
 
-      <section className="overflow-hidden rounded-lg border border-border bg-surface" aria-label="Members">
+      <section className="board-sheet overflow-hidden" aria-label="Members">
         <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2.5 text-sm text-fg-muted">
           <span>
             {total === 0 ? "No members" : `${((f.page - 1) * f.pageSize + 1).toLocaleString("en-IN")}–${Math.min(total, f.page * f.pageSize).toLocaleString("en-IN")} of ${total.toLocaleString("en-IN")}`}
@@ -224,7 +223,7 @@ function SortTh({ f, sort, label, right }: { f: UserFilters; sort: UserSort; lab
 function Pager({ f, pages }: { f: UserFilters; pages: number }) {
   if (pages <= 1) return null;
   const link = (p: number) => `/admin/users${filtersToSearch({ ...f, page: p })}`;
-  const btn = "inline-flex h-9 items-center gap-1 rounded-md border border-border px-3 text-sm";
+  const btn = "inline-flex h-9 items-center gap-1 rounded-full border border-border px-3 text-sm";
   return (
     <nav aria-label="Pages" className="flex items-center justify-between gap-2 border-t border-border px-4 py-2.5 text-sm">
       {f.page > 1 ? (
@@ -279,7 +278,7 @@ function FilterBar({
     </label>
   );
   return (
-    <AutoSubmitForm className="grid grid-cols-2 gap-2 rounded-lg border border-border bg-surface p-3 sm:grid-cols-3 lg:grid-cols-[minmax(14rem,2fr)_repeat(8,minmax(0,1fr))]">
+    <AutoSubmitForm className="board-sheet grid grid-cols-2 gap-2 p-3 sm:grid-cols-3 lg:grid-cols-[minmax(14rem,2fr)_repeat(8,minmax(0,1fr))]">
       <label className="col-span-2 flex flex-col gap-1 text-xs text-fg-muted sm:col-span-3 lg:col-span-1">
         Search
         <input

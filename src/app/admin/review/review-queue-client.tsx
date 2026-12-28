@@ -112,21 +112,21 @@ export function ReviewQueueClient({ initialPosts }: ReviewQueueClientProps) {
   function riskBadge(score: number) {
     if (score >= 70) {
       return (
-        <span className="px-2 py-0.5 rounded text-xs font-bold bg-danger-subtle text-danger border border-danger/30">
-          High Risk · {score}
+        <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-danger-subtle text-danger">
+          High risk · {score}
         </span>
       );
     }
     if (score >= 40) {
       return (
-        <span className="px-2 py-0.5 rounded text-xs font-bold bg-warning-subtle text-warning border border-warning/25">
-          Medium Risk · {score}
+        <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-warning-subtle text-warning">
+          Medium risk · {score}
         </span>
       );
     }
     return (
-      <span className="px-2 py-0.5 rounded text-xs font-bold bg-surface-muted text-fg-muted border border-border">
-        Low Risk · {score}
+      <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-surface-muted text-fg-muted">
+        Low risk · {score}
       </span>
     );
   }
@@ -134,7 +134,7 @@ export function ReviewQueueClient({ initialPosts }: ReviewQueueClientProps) {
   return (
     <div className="space-y-4">
       {/* Filter and Keyboard Help Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-lg bg-surface border border-border ">
+      <div className="board-sheet flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3">
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-xs font-bold text-fg-muted mr-1 flex items-center gap-1">
             <Filter className="size-3" /> Filter:
@@ -164,15 +164,15 @@ export function ReviewQueueClient({ initialPosts }: ReviewQueueClientProps) {
           <span className="px-1.5 py-0.5 bg-surface-muted rounded border border-border text-xs">R</span>
           <span>Hide</span>
           <span className="px-1.5 py-0.5 bg-surface-muted rounded border border-border text-xs">J/K</span>
-          <span>Next/Prev</span>
+          <span>Next, back</span>
         </div>
       </div>
 
       {/* Queue Stream */}
       {filteredPosts.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border bg-surface p-12 text-center space-y-2">
+        <div className="board-sheet p-12 text-center space-y-2">
           <CheckCircle2 className="size-8 text-success mx-auto" />
-          <h3 className="text-sm font-bold text-fg">Nothing to review</h3>
+          <h2 className="text-lg text-fg">Nothing to review</h2>
           <p className="text-xs text-fg-muted max-w-sm mx-auto">No held posts match this filter.</p>
         </div>
       ) : (
@@ -184,31 +184,29 @@ export function ReviewQueueClient({ initialPosts }: ReviewQueueClientProps) {
                 key={post.id}
                 onClick={() => setSelectedIndex(index)}
                 className={cn(
-                  "rounded-lg border p-4 sm:p-5  transition-colors space-y-3 cursor-pointer",
-                  isSelected
-                    ? "bg-surface border-brand ring-1 ring-ring"
-                    : "bg-surface border-border hover:border-border"
+                  "board-sheet cursor-pointer space-y-3 p-4 sm:p-5",
+                  isSelected && "ring-2 ring-ring"
                 )}
               >
                 {/* Meta Row */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 flex-wrap">
                     {riskBadge(post.riskScore)}
-                    <span className="px-2 py-0.5 rounded text-xs font-bold bg-surface-muted text-fg border border-border">
+                    <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-surface-muted text-fg">
                       {post.type}
                     </span>
                     {post.isAnonymous ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold text-fg-muted bg-surface-muted border border-border">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold text-fg-muted bg-surface-muted">
                         <Ghost className="size-3" />
                         <span>{post.pseudonym || "Anonymous"}</span>
                       </span>
                     ) : (
-                      <span className="text-xs font-semibold text-fg-muted">Public Post</span>
+                      <span className="text-xs font-semibold text-fg-muted">With name</span>
                     )}
                   </div>
 
                   <span className="text-xs text-fg-muted font-medium">
-                    {post.institutionName?.split(",")[0] || "Campus Hub"} ·{" "}
+                    {post.institutionName?.split(",")[0] || "No college"} ·{" "}
                     {new Date(post.createdAt).toLocaleString()}
                   </span>
                 </div>

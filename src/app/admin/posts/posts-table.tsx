@@ -228,7 +228,7 @@ export function PostsTable({
     <div className="space-y-4">
       <section
         aria-label="Seeded posts"
-        className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between"
+        className="board-sheet flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
       >
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
@@ -338,7 +338,7 @@ export function PostsTable({
       </div>
 
       {/* ─── Posts Table ─── */}
-      <div className="overflow-hidden rounded-lg border border-border bg-surface">
+      <div className="board-sheet overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[700px] text-left text-sm">
             <thead className="bg-surface-muted border-b border-border text-xs text-fg-muted">

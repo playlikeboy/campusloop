@@ -1,9 +1,9 @@
-import { LayoutDashboard } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { parsePeriod } from "@/lib/admin/metrics";
 import { privateMetadata } from "@/lib/seo";
 import { AttentionPanel, BlockError, Card, EmptyNote, FunnelBars, RankedBars, RetentionHeatmap } from "./_components/overview/blocks";
+import { AdminPageHeader } from "./_components/admin-page-header";
 import { ActivationTable } from "./_components/overview/activation-table";
 import { KpiTile } from "./_components/overview/kpi-tile";
 import { ScopeFilter } from "./_components/overview/scope-filter";
@@ -41,18 +41,12 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
   const anyContent = o.series.some((r) => r.posts + r.comments + r.confessions + r.messages > 0);
 
   return (
-    <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-4">
-        <div className="min-w-0">
-          <h1 className="flex items-center gap-2 text-2xl text-fg">
-            <LayoutDashboard className="size-5 text-fg-muted" aria-hidden /> Overview
-          </h1>
-          <p className="mt-1 text-sm text-fg-muted">
-            {collegeName ? `${collegeName} · ` : ""}Real members only: seeded and AI accounts are left out.
-          </p>
-        </div>
-        <ScopeFilter period={period} college={college} colleges={colleges} generatedAt={o.generatedAt} />
-      </header>
+    <div className="space-y-6">
+      <AdminPageHeader
+        title="Overview"
+        description={`${collegeName ? `${collegeName}. ` : ""}Real members only: seeded and AI accounts are left out.`}
+        actions={<ScopeFilter period={period} college={college} colleges={colleges} generatedAt={o.generatedAt} />}
+      />
 
       <Card
         title="Needs attention"
@@ -69,8 +63,8 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
       {failed.has("members") ? <BlockError what="member numbers" /> : null}
 
       <section aria-label="Growth" className="space-y-2">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">Growth</h2>
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+        <h2 className="px-1 text-lg text-fg">Growth</h2>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
           {tiles(["members", "new_today", "new_7d", "new_30d", "signups", "acting"]).map((k) => (
             <KpiTile key={k.key} kpi={k} />
           ))}
@@ -78,8 +72,8 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
       </section>
 
       <section aria-label="Engagement" className="space-y-2">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">Engagement</h2>
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-7">
+        <h2 className="px-1 text-lg text-fg">Engagement</h2>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-7">
           {tiles(["dau", "wau", "mau", "stickiness", "posts", "comments", "confessions"]).map((k) => (
             <KpiTile key={k.key} kpi={k} />
           ))}
@@ -87,15 +81,15 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
       </section>
 
       <section aria-label="Quality and reach" className="space-y-2">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">Quality and reach</h2>
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+        <h2 className="px-1 text-lg text-fg">Quality and reach</h2>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
           {tiles(["onboarded", "verified", "with_college", "push", "email"]).map((k) => (
             <KpiTile key={k.key} kpi={k} />
           ))}
         </div>
       </section>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         <Card title="Signups" subtitle={`Real members per ${period === "24h" ? "hour" : period === "90d" ? "week" : "day"}, ${period}`} id="ov-signups">
           {failed.has("series") ? <BlockError what="signups" /> : <ColumnSeries data={series} dataKey="signups" name="Signups" />}
         </Card>
@@ -104,7 +98,7 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-5">
         <Card
           className="lg:col-span-2"
           title="Activation funnel"
@@ -158,7 +152,7 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
         )}
       </Card>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
         <Card title="Top colleges by members" subtitle="Real members, viewer hub left out" id="ov-col-members">
           {failed.has("colleges") ? (
             <BlockError what="colleges" />

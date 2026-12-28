@@ -35,7 +35,7 @@ function Verdict({
   const significant = Math.abs(z) >= 1.96;
   const better = lowerIsBetter ? z < 0 : z > 0;
   return (
-    <div className="rounded-lg border border-border bg-surface p-4">
+    <div className="board-sheet p-4">
       <p className="text-xs font-semibold text-fg-muted">{label}</p>
       <p className="mt-1 font-sans text-xl font-semibold tabular-nums text-fg">z = {z.toFixed(2)}</p>
       <p
@@ -113,7 +113,6 @@ export default async function AdminExperimentsPage({
     <div className="space-y-6">
       <AdminPageHeader
         title="Ranking experiments"
-        icon={FlaskConical}
         description={`Experiment "${RANKING_EXPERIMENT.id}": ${RANKING_EXPERIMENT.treatmentPercent}% of students get a personalised For You feed, split evenly between v2 and the v3 value model. Everyone else gets the standard feed.`}
       />
 
@@ -143,7 +142,7 @@ export default async function AdminExperimentsPage({
           Couldn't load experiment data. Check the database on the System health page, then reload.
         </div>
       ) : readout.arms.every((a) => a.impressions === 0) ? (
-        <div className="rounded-lg border border-border bg-surface p-8 text-center">
+        <div className="board-sheet p-8 text-center">
           <FlaskConical className="mx-auto size-8 text-fg-muted" aria-hidden />
           <p className="mt-3 font-semibold text-fg">No impressions yet</p>
           <p className="mt-1 text-sm text-fg-muted">
@@ -163,7 +162,7 @@ export default async function AdminExperimentsPage({
             })}
           </div>
 
-          <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+          <div className="board-sheet overflow-x-auto">
             <table className="w-full min-w-[520px] text-sm">
               <thead>
                 <tr className="text-left text-xs text-fg-muted">

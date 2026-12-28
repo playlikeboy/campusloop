@@ -164,7 +164,7 @@ export function AcademicsAdminClient({ initialResources }: AcademicsAdminClientP
 
       {/* ─── Resources List ─── */}
       {filteredResources.length === 0 ? (
-        <div className="py-16 text-center rounded-lg border border-dashed border-border bg-surface space-y-2">
+        <div className="board-sheet py-16 text-center space-y-2">
           <BookOpen className="h-8 w-8 text-fg-subtle mx-auto" />
           <p className="text-sm font-bold text-fg">No study material matches</p>
           <p className="text-xs text-fg-muted">
@@ -176,7 +176,7 @@ export function AcademicsAdminClient({ initialResources }: AcademicsAdminClientP
           {filteredResources.map((res) => (
             <div
               key={res.id}
-              className="p-4 rounded-lg bg-surface border border-border flex flex-col justify-between gap-3 hover:border-border transition-colors"
+              className="board-sheet p-4 flex flex-col justify-between gap-3 transition-colors"
             >
               <div className="space-y-2">
                 <div className="flex items-start justify-between gap-2">
@@ -189,11 +189,11 @@ export function AcademicsAdminClient({ initialResources }: AcademicsAdminClientP
                         {res.subjectCode} · Sem {res.semester}
                       </span>
                       {res.isVerified ? (
-                        <span className="text-xs font-bold text-success bg-success-subtle px-2 py-0.5 rounded-full flex items-center gap-1">
+                        <span className="text-xs font-semibold text-success bg-success-subtle px-2 py-0.5 rounded-full flex items-center gap-1">
                           <CheckCircle2 className="h-3 w-3" /> Official
                         </span>
                       ) : (
-                        <span className="text-xs font-bold text-warning bg-warning-subtle px-2 py-0.5 rounded-full">
+                        <span className="text-xs font-semibold text-warning bg-warning-subtle px-2 py-0.5 rounded-full">
                           Pending
                         </span>
                       )}
@@ -236,7 +236,7 @@ export function AcademicsAdminClient({ initialResources }: AcademicsAdminClientP
                       className="text-xs font-bold text-brand-text hover:underline flex items-center gap-1"
                     >
                       <ExternalLink className="h-3 w-3" />
-                      <span>Drive Link</span>
+                      <span>Drive link</span>
                     </a>
                   )}
                 </div>

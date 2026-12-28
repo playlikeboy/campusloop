@@ -15,12 +15,9 @@ export function SplitBar({ title, description, icon: Icon, left, right }: SplitB
   const rightPct = total > 0 ? 100 - leftPct : 0;
 
   return (
-    <section className="space-y-3 rounded-lg border border-border bg-surface p-4">
+    <section className="board-sheet space-y-3 p-4">
       <div>
-        <h2 className="flex items-center gap-2 font-sans text-base font-semibold text-fg">
-          <Icon className="size-4 text-fg-muted" aria-hidden />
-          {title}
-        </h2>
+        <h2 className="text-lg text-fg">{title}</h2>
         <p className="text-sm text-fg-muted">{description}</p>
       </div>
       {total === 0 ? (

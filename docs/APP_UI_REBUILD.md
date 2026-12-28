@@ -31,4 +31,4 @@ The app is a pinboard. The page is a tinted ground, and what people post sits on
 | 4 | Communities, campus board, events, play | Done |
 | 5 | Courses, player, study material, articles | Done |
 | 6 | Chat, calls, Campus Match, Secret Crush | Done |
-| 7 | Admin | Next |
+| 7 | Admin | Done |

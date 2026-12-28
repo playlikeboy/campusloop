@@ -130,7 +130,7 @@ export function AdminGlobalSearch({ isOpen, onClose }: AdminGlobalSearchProps) {
         role="dialog"
         aria-modal="true"
         aria-label="Search admin pages"
-        className="flex max-h-[85dvh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-border bg-surface-raised shadow-lg"
+        className="flex max-h-[85dvh] w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-surface-raised shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 border-b border-border px-4 py-2">

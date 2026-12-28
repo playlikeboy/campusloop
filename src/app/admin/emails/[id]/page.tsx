@@ -1,5 +1,5 @@
 import { and, count, desc, eq, sql } from "drizzle-orm";
-import { ArrowLeft, ChevronLeft, ChevronRight, Send } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -110,13 +110,12 @@ export default async function EmailCampaignPage({ params, searchParams }: PagePr
 
       <AdminPageHeader
         title={campaign.name}
-        icon={Send}
         description={`"${campaign.subject}" · ${audience}`}
         badge={<CampaignStatusBadge status={campaign.status} />}
         actions={<CampaignControls id={campaign.id} status={campaign.status} queued={queued} />}
       />
 
-      <section className="space-y-4 rounded-lg border border-border bg-surface p-4 sm:p-5" aria-label="Progress">
+      <section className="board-sheet space-y-4 p-4 sm:p-5" aria-label="Progress">
         <ProgressBar value={processed} max={campaign.totalCount} />
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
           {stats.map((s) => (
@@ -136,9 +135,7 @@ export default async function EmailCampaignPage({ params, searchParams }: PagePr
       </section>
 
       <section className="space-y-3" aria-labelledby="campaign-log-title">
-        <h2 id="campaign-log-title" className="text-lg text-fg">
-          Log
-        </h2>
+        <h2 id="campaign-log-title" className="text-lg text-fg">Log</h2>
         <div className="flex flex-wrap gap-2">
           {STATUSES.map((s) => (
             <Link
@@ -156,7 +153,7 @@ export default async function EmailCampaignPage({ params, searchParams }: PagePr
           ))}
         </div>
 
-        <div className="overflow-hidden rounded-lg border border-border bg-surface">
+        <div className="board-sheet overflow-hidden">
           <div className="w-full overflow-x-auto">
             <table className="w-full min-w-[560px] text-left text-sm">
               <thead className="border-b border-border bg-surface-muted text-xs font-semibold text-fg">

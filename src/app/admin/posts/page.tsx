@@ -1,5 +1,4 @@
 import { and, count, desc, eq, ilike, type SQL } from "drizzle-orm";
-import { FileText } from "lucide-react";
 import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { posts } from "@/db/schema";
@@ -94,7 +93,6 @@ export default async function AdminPostsPage({ searchParams }: PageProps) {
     <div className="space-y-6">
       <AdminPageHeader
         title="Posts"
-        icon={FileText}
         description="Search posts, check risk scores, and unlist or delete posts."
         badge={<Badge variant="neutral">{totalCount.toLocaleString()} posts</Badge>}
       />

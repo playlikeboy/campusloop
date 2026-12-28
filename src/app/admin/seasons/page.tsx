@@ -1,4 +1,3 @@
-import { Snowflake } from "lucide-react";
 import type { Metadata } from "next";
 import { SEASONS } from "@/constants/seasons";
 import { istDate } from "@/lib/ist-date";
@@ -44,7 +43,6 @@ export default async function AdminSeasonsPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title="Seasons"
-        icon={Snowflake}
         description="Each season changes the app's colours, adds a light decoration and a set of challenges. Seasons are defined in src/constants/seasons.ts."
       />
       <SeasonsClient initial={setting} rows={rows} byDateId={byDate?.id ?? null} />

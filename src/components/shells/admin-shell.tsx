@@ -17,7 +17,7 @@ import { AdminGlobalSearch } from "@/app/admin/_components/admin-global-search";
 import { AdminMobileDrawer } from "@/app/admin/_components/admin-mobile-drawer";
 import { ADMIN_NAV_SECTIONS } from "@/constants/navigation";
 import { cn, initialOf } from "@/lib/utils";
-import { formatCount } from "./nav-utils";
+import { formatCount, HERE_STICKER } from "./nav-utils";
 
 export { ADMIN_NAV_SECTIONS };
 
@@ -47,26 +47,26 @@ export function AdminSidebar({ collapsed = false }: { collapsed?: boolean }) {
     <aside
       aria-label="Admin sidebar"
       className={cn(
-        "no-scrollbar sticky top-0 hidden h-dvh shrink-0 flex-col justify-between overflow-y-auto border-r border-border bg-surface md:flex",
-        collapsed ? "w-16 px-2 py-4" : "w-[var(--nav-desktop-w)] px-3 py-4"
+        "no-scrollbar sticky top-0 hidden h-dvh shrink-0 flex-col justify-between overflow-y-auto bg-bg md:flex",
+        collapsed ? "w-16 px-2 py-3" : "w-[var(--nav-desktop-w)] px-3 py-3"
       )}
     >
       <div className="space-y-5">
         <Link
           href="/admin"
           className={cn(
-            "flex min-h-11 items-center gap-2.5 rounded-md px-2 font-semibold text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "flex min-h-11 items-center gap-2.5 rounded-md px-2 text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             collapsed && "justify-center px-0"
           )}
           aria-label={collapsed ? "Admin overview" : undefined}
         >
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-sm bg-surface-muted text-fg">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-fg text-bg">
             <Shield className="size-4" aria-hidden="true" />
           </span>
           {!collapsed && (
             <span className="flex flex-col leading-tight">
-              <span className="text-sm font-semibold">CampusLoop</span>
-              <span className="text-xs font-medium text-fg-muted">Admin</span>
+              <span className="sticker-caption text-lg">Admin</span>
+              <span className="text-xs text-fg-muted">CampusLoop</span>
             </span>
           )}
         </Link>
@@ -75,7 +75,7 @@ export function AdminSidebar({ collapsed = false }: { collapsed?: boolean }) {
           {ADMIN_NAV_SECTIONS.map((section) => (
             <div key={section.title} className="space-y-0.5">
               {!collapsed && (
-                <p className="px-2.5 pb-1 text-xs font-semibold text-fg-subtle">{section.title}</p>
+                <p className="px-3 pb-1 text-xs font-semibold text-fg-subtle">{section.title}</p>
               )}
               {section.items.map((item) => {
                 const Icon = item.icon;
@@ -88,11 +88,11 @@ export function AdminSidebar({ collapsed = false }: { collapsed?: boolean }) {
                     aria-label={collapsed ? item.label : undefined}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex min-h-10 items-center rounded-md text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      collapsed ? "mx-auto size-10 justify-center" : "gap-2.5 px-2.5",
+                      "flex min-h-10 items-center rounded-md text-sm transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      collapsed ? "mx-auto size-10 justify-center" : "gap-2.5 px-3",
                       active
-                        ? "bg-brand-subtle text-brand-text"
-                        : "text-fg-muted hover:bg-surface-muted hover:text-fg"
+                        ? cn(HERE_STICKER, "font-semibold")
+                        : "font-medium text-fg-muted hover:bg-surface-muted hover:text-fg"
                     )}
                   >
                     <Icon className="size-4 shrink-0" aria-hidden="true" />
@@ -105,21 +105,21 @@ export function AdminSidebar({ collapsed = false }: { collapsed?: boolean }) {
         </nav>
       </div>
 
-      <div className="mt-4 space-y-2 border-t border-border pt-3">
+      <div className="mt-4 space-y-2 pt-3">
         <Link
           href="/feeds"
           title={collapsed ? "Back to CampusLoop" : undefined}
           aria-label={collapsed ? "Back to CampusLoop" : undefined}
           className={cn(
             "flex min-h-10 items-center rounded-md text-sm font-medium text-fg-muted hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            collapsed ? "mx-auto size-10 justify-center" : "gap-2 px-2.5"
+            collapsed ? "mx-auto size-10 justify-center" : "gap-2.5 px-3"
           )}
         >
           <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
           {!collapsed && <span>Back to CampusLoop</span>}
         </Link>
         {!collapsed && (
-          <p className="flex items-center gap-1.5 px-2 text-xs leading-tight text-fg-subtle">
+          <p className="flex items-center gap-1.5 px-3 text-xs leading-tight text-fg-subtle">
             <Ghost className="size-3 shrink-0" aria-hidden="true" />
             <span>Identity reveals are audit-logged</span>
           </p>
@@ -162,16 +162,16 @@ export function AdminHeader({
   }, []);
 
   const iconButton =
-    "flex size-10 shrink-0 items-center justify-center rounded-md text-fg-muted hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+    "flex size-11 shrink-0 items-center justify-center rounded-full text-fg-muted transition-ui hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <>
-      <header className="sticky top-0 z-[var(--z-sticky-nav)] flex h-14 items-center justify-between gap-3 border-b border-border bg-surface px-[var(--gutter)]">
+      <header className="sticky top-0 z-[var(--z-sticky-nav)] flex h-14 items-center justify-between gap-3 bg-bg px-[var(--gutter)]">
         <div className="flex min-w-0 items-center gap-2">
           <button
             type="button"
             onClick={onOpenMobileDrawer}
-            className={cn(iconButton, "-ml-2 md:hidden")}
+            className={cn(iconButton, "-ml-2.5 md:hidden")}
             aria-label="Open admin menu"
           >
             <Menu className="size-5" />
@@ -179,7 +179,7 @@ export function AdminHeader({
           <button
             type="button"
             onClick={onToggleSidebar}
-            className={cn(iconButton, "hidden md:flex")}
+            className={cn(iconButton, "-ml-2.5 hidden md:flex")}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             aria-expanded={!collapsed}
           >
@@ -187,7 +187,7 @@ export function AdminHeader({
           </button>
           <Link
             href="/admin"
-            className="truncate text-sm font-semibold text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="sticker-caption truncate text-lg text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
           >
             Admin
           </Link>
@@ -206,25 +206,25 @@ export function AdminHeader({
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="flex h-10 items-center gap-2 rounded-md border border-border bg-surface-muted px-3 text-sm text-fg-muted hover:border-border-strong hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm text-fg-subtle shadow-xs transition-ui hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label="Search the admin console"
           >
             <Search className="size-4" aria-hidden="true" />
             <span className="hidden sm:inline">Search</span>
-            <kbd className="hidden rounded-sm border border-border bg-surface px-1.5 py-0.5 font-mono text-xs text-fg-subtle md:inline">
+            <kbd className="hidden rounded-sm bg-surface-muted px-1.5 py-0.5 font-mono text-xs text-fg-subtle md:inline">
               Ctrl K
             </kbd>
           </button>
 
           <Link
             href="/admin/inbox"
-            className={cn(iconButton, "relative")}
+            className={cn(iconButton, "relative hover:bg-surface")}
             aria-label={pendingReviewCount > 0 ? `Inbox, ${pendingReviewCount} waiting` : "Inbox"}
           >
             <ShieldAlert className="size-4" aria-hidden="true" />
             {pendingReviewCount > 0 && (
               <span
-                className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[0.625rem] font-semibold tabular-nums leading-none text-danger-fg"
+                className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[0.625rem] font-semibold tabular-nums leading-none text-danger-fg"
                 aria-hidden="true"
               >
                 {formatCount(pendingReviewCount)}
@@ -232,8 +232,8 @@ export function AdminHeader({
             )}
           </Link>
 
-          <div className="flex items-center gap-2 border-l border-border pl-2">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-muted text-xs font-semibold text-fg">
+          <div className="flex items-center gap-2">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface text-xs font-semibold text-fg shadow-xs">
               {initialOf(adminProfile?.displayName, "A")}
             </span>
             <span className="hidden flex-col leading-tight lg:flex">
@@ -270,7 +270,7 @@ export function AdminShell({ children, adminProfile, pendingReviewCount = 0 }: A
   }, []);
 
   return (
-    <div className="flex min-h-dvh bg-bg text-fg">
+    <div className="app-surface isolate flex min-h-dvh bg-bg text-fg">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[var(--z-toast)] focus:rounded-md focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-fg"
@@ -287,7 +287,7 @@ export function AdminShell({ children, adminProfile, pendingReviewCount = 0 }: A
           adminProfile={adminProfile}
           pendingReviewCount={pendingReviewCount}
         />
-        <main id="main" className="mx-auto w-full max-w-[var(--container)] flex-1 px-[var(--gutter)] py-6">
+        <main id="main" className="mx-auto w-full max-w-[var(--container)] flex-1 px-[var(--gutter)] pt-3 pb-16">
           {children}
         </main>
       </div>

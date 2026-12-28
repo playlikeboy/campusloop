@@ -1,5 +1,4 @@
 import { desc, ilike, sql } from "drizzle-orm";
-import { MessageSquare } from "lucide-react";
 import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { comments } from "@/db/schema";
@@ -50,7 +49,6 @@ export default async function AdminCommentsPage({ searchParams }: PageProps) {
     <div className="space-y-6">
       <AdminPageHeader
         title="Comments"
-        icon={MessageSquare}
         description="Read comment threads and remove harmful replies."
         badge={<Badge variant="neutral">{totalCount.toLocaleString()} comments</Badge>}
       />

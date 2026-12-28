@@ -124,10 +124,8 @@ export function UserActions({ user }: { user: U }) {
   const suspended = user.status === "SUSPENDED";
 
   return (
-    <section className="rounded-lg border border-border bg-surface p-4" aria-labelledby="u-actions">
-      <h2 id="u-actions" className="mb-1 font-sans text-base font-semibold text-fg">
-        Actions
-      </h2>
+    <section className="board-sheet p-4" aria-labelledby="u-actions">
+      <h2 id="u-actions" className="mb-1 text-lg text-fg">Actions</h2>
       <p className="mb-3 text-xs text-fg-muted">Each action asks first and is written to the audit log.</p>
 
       <Group title="Standing">

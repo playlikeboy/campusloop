@@ -17,7 +17,7 @@ export default function AdminError({
   }, [error]);
 
   return (
-    <div className="mx-auto mt-16 max-w-md rounded-lg border border-border bg-surface p-8 text-center">
+    <div className="board-sheet mx-auto mt-16 max-w-md p-8 text-center">
       <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-danger-subtle text-danger">
         <TriangleAlert className="size-6" aria-hidden />
       </div>

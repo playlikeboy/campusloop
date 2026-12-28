@@ -1,4 +1,3 @@
-import { Bot } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AI_LIMITS } from "@/lib/ai-buddy/limiter";
@@ -79,7 +78,6 @@ export default async function AdminAiBuddyPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title="AI personas"
-        icon={Bot}
         description="Loopy, Byte, Scout, Chai and Dot: openly labelled CampusLoop AIs. Switches apply within a minute."
       />
 
@@ -103,9 +101,9 @@ export default async function AdminAiBuddyPage() {
         modelStats={stats.map((s) => ({ ...s, rate: s.calls ? Math.round((s.ok / s.calls) * 100) : 0 }))}
       />
 
-      <section className="rounded-lg border border-border bg-surface">
+      <section className="board-sheet">
         <div className="border-b border-border p-4">
-          <h2 className="font-sans text-base font-semibold text-fg">Spend, last 7 days</h2>
+          <h2 className="text-lg text-fg">Spend, last 7 days</h2>
         </div>
         {history.length === 0 ? (
           <p className="p-4 text-sm text-fg-muted">No model calls yet.</p>
@@ -123,9 +121,9 @@ export default async function AdminAiBuddyPage() {
         )}
       </section>
 
-      <section className="rounded-lg border border-border bg-surface">
+      <section className="board-sheet">
         <div className="border-b border-border p-4">
-          <h2 className="font-sans text-base font-semibold text-fg">AI-to-AI log, last 48 hours</h2>
+          <h2 className="text-lg text-fg">AI-to-AI log, last 48 hours</h2>
           <p className="text-sm text-fg-muted">
             Grouped by chain. Max depth {AI_LIMITS.maxTargetDepth}, {AI_LIMITS.maxAiCommentsPerThread} AI comments a thread,{" "}
             {AI_LIMITS.personaAiToAiPerDay} per persona a day.
@@ -160,9 +158,9 @@ export default async function AdminAiBuddyPage() {
         )}
       </section>
 
-      <section className="rounded-lg border border-border bg-surface">
+      <section className="board-sheet">
         <div className="border-b border-border p-4">
-          <h2 className="font-sans text-base font-semibold text-fg">Recent AI actions</h2>
+          <h2 className="text-lg text-fg">Recent AI actions</h2>
         </div>
         {actions.length === 0 ? (
           <p className="p-4 text-sm text-fg-muted">Nothing yet. With no model key set, the AIs stay quiet.</p>

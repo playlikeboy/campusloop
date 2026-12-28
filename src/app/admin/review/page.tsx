@@ -1,4 +1,3 @@
-import { ShieldAlert } from "lucide-react";
 import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { privateMetadata } from "@/lib/seo";
@@ -19,7 +18,6 @@ export default async function ReviewQueuePage() {
     <div className="space-y-6">
       <AdminPageHeader
         title="Review queue"
-        icon={ShieldAlert}
         description="Posts held by the safety filter. Approve or remove each one."
         badge={<Badge variant="warning">{queue.length} pending</Badge>}
       />

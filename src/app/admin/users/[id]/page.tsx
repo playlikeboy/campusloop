@@ -6,7 +6,6 @@ import {
   FileText,
   Flag,
   Gift,
-  LogIn,
   type LucideIcon,
   MessageSquare,
   ScrollText,
@@ -82,7 +81,7 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
         <ArrowLeft className="size-4" aria-hidden /> Members
       </Link>
 
-      <header className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-start sm:justify-between">
+      <header className="board-sheet flex flex-col gap-4 p-4 sm:flex-row sm:p-5 sm:items-start sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
           {u.avatarUrl ? (
             // biome-ignore lint/performance/noImgElement: avatar from many hosts
@@ -93,7 +92,7 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
             </span>
           )}
           <div className="min-w-0">
-            <h1 className="truncate text-2xl text-fg">{u.displayName}</h1>
+            <h1 className="truncate text-3xl text-fg">{u.displayName}</h1>
             <p className="truncate text-sm text-fg-muted">
               @{u.username}
               {u.email ? ` · ${u.email}` : " · no email"}
@@ -120,27 +119,25 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
           href={`/${u.username}`}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex h-10 shrink-0 items-center gap-1.5 self-start rounded-md border border-border px-3 text-sm text-fg hover:bg-surface-muted"
+          className="inline-flex h-10 shrink-0 items-center gap-1.5 self-start rounded-full border border-border px-3 text-sm text-fg hover:bg-surface-muted"
         >
           Public profile <ExternalLink className="size-3.5" aria-hidden />
         </a>
       </header>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="min-w-0 space-y-5">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="min-w-0 space-y-3">
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5" aria-label="Numbers">
             {stats.map(([k, v]) => (
-              <li key={k} className="rounded-lg border border-border bg-surface p-2.5">
+              <li key={k} className="board-sheet p-3">
                 <p className="truncate text-xs text-fg-muted">{k}</p>
-                <p className="text-lg font-semibold text-fg">{v.toLocaleString("en-IN")}</p>
+                <p className="sticker-caption mt-1 text-2xl text-fg">{v.toLocaleString("en-IN")}</p>
               </li>
             ))}
           </ul>
 
-          <section className="rounded-lg border border-border bg-surface p-4" aria-labelledby="u-profile">
-            <h2 id="u-profile" className="mb-3 font-sans text-base font-semibold text-fg">
-              Profile
-            </h2>
+          <section className="board-sheet p-4" aria-labelledby="u-profile">
+            <h2 id="u-profile" className="mb-3 text-lg text-fg">Profile</h2>
             <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
               {facts.map(([k, v]) => (
                 <div key={k} className="flex min-w-0 justify-between gap-3 border-b border-border pb-1.5">
@@ -154,10 +151,8 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
             {u.bio ? <p className="mt-3 text-sm text-fg-muted">{u.bio}</p> : null}
           </section>
 
-          <section className="rounded-lg border border-border bg-surface p-4" aria-labelledby="u-timeline">
-            <h2 id="u-timeline" className="mb-3 font-sans text-base font-semibold text-fg">
-              Activity timeline
-            </h2>
+          <section className="board-sheet p-4" aria-labelledby="u-timeline">
+            <h2 id="u-timeline" className="mb-3 text-lg text-fg">Activity timeline</h2>
             {timeline === null ? (
               <p className="text-sm text-danger">Could not load the timeline. Reload to try again.</p>
             ) : timeline.length === 0 ? (
@@ -213,10 +208,8 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
             }}
           />
 
-          <section className="rounded-lg border border-border bg-surface p-4" aria-labelledby="u-reach">
-            <h2 id="u-reach" className="mb-3 font-sans text-base font-semibold text-fg">
-              Devices and email
-            </h2>
+          <section className="board-sheet p-4" aria-labelledby="u-reach">
+            <h2 id="u-reach" className="mb-3 text-lg text-fg">Devices and email</h2>
             <dl className="space-y-1.5 text-sm">
               <Row k="Web push" v={u.devices.webPush ? `${u.devices.webPush} browser${u.devices.webPush === 1 ? "" : "s"}${u.devices.webPushFailing ? `, ${u.devices.webPushFailing} failing` : ""}` : "off"} />
               <Row k="Android app" v={u.devices.expo ? `${u.devices.expo} install${u.devices.expo === 1 ? "" : "s"} · ${d(u.devices.lastExpoSeen)}` : "not installed"} />
@@ -227,10 +220,8 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
             </dl>
           </section>
 
-          <section className="rounded-lg border border-border bg-surface p-4" aria-labelledby="u-events">
-            <h2 id="u-events" className="mb-1 flex items-center gap-2 font-sans text-base font-semibold text-fg">
-              <LogIn className="size-4 text-fg-muted" aria-hidden /> Sessions, 30 days
-            </h2>
+          <section className="board-sheet p-4" aria-labelledby="u-events">
+            <h2 id="u-events" className="mb-1 text-lg text-fg">Sessions, 30 days</h2>
             <p className="mb-2 text-xs text-fg-muted">Sign-ins are not stored; these are tracked app events. Last seen {d(u.lastSeenAt)}.</p>
             {events.length === 0 ? (
               <p className="text-sm text-fg-muted">No tracked events.</p>

@@ -95,8 +95,8 @@ export function ConfessionsTable({ initialConfessions }: { initialConfessions: C
   return (
     <div className="space-y-4">
       {/* Search and Status Filters */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-lg bg-surface border border-border ">
-        <div className="flex items-center gap-2 flex-1 max-w-sm bg-surface-muted border border-border rounded-lg px-2.5 py-1.5">
+      <div className="board-sheet flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3">
+        <div className="flex items-center gap-2 flex-1 max-w-sm bg-surface-muted rounded-full h-11 px-4">
           <Search className="size-3.5 text-fg-muted shrink-0" />
           <input
             aria-label="Search confessions"
@@ -104,7 +104,7 @@ export function ConfessionsTable({ initialConfessions }: { initialConfessions: C
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search text, college or nickname"
-            className="w-full bg-transparent text-xs text-fg placeholder:text-fg-muted outline-none"
+            className="w-full bg-transparent text-sm text-fg placeholder:text-fg-muted outline-none"
           />
         </div>
 
@@ -128,9 +128,9 @@ export function ConfessionsTable({ initialConfessions }: { initialConfessions: C
 
       {/* Confessions Stream */}
       {filtered.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border bg-surface p-12 text-center space-y-2">
+        <div className="board-sheet p-12 text-center space-y-2">
           <Ghost className="size-8 text-brand-text mx-auto opacity-70" />
-          <h3 className="text-sm font-bold text-fg">No confessions match</h3>
+          <h2 className="text-lg text-fg">No confessions match</h2>
           <p className="text-xs text-fg-muted max-w-sm mx-auto">Try another search or filter.</p>
         </div>
       ) : (
@@ -138,19 +138,19 @@ export function ConfessionsTable({ initialConfessions }: { initialConfessions: C
           {filtered.map((item) => (
             <div
               key={item.id}
-              className="rounded-lg border border-border bg-surface p-4  flex flex-col justify-between gap-3 hover:border-border transition-colors"
+              className="board-sheet p-4 flex flex-col justify-between gap-3 transition-colors"
             >
               <div className="space-y-2">
                 {/* Header Row */}
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-1.5 font-bold">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-brand-subtle text-brand-text border border-brand-subtle-border">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-subtle text-brand-text">
                       <Ghost className="size-3" />
                       <span>{item.pseudonym || "Anonymous"}</span>
                     </span>
                     <span
                       className={cn(
-                        "px-1.5 py-0.5 rounded font-bold",
+                        "px-2 py-0.5 rounded-full font-semibold",
                         item.status === "PUBLISHED"
                           ? "bg-success-subtle text-success border border-success/20"
                           : item.status === "PENDING_REVIEW"
