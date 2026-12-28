@@ -104,6 +104,7 @@ export async function POST(req: NextRequest) {
             institutionId: targetInstId,
             body: postBody,
             type: "NORMAL",
+            scope: "GLOBAL",
             isAnonymous: false,
             status: "PUBLISHED",
           })

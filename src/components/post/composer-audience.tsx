@@ -130,7 +130,7 @@ export function ComposerAudience({
             {(
               [
                 { id: "GLOBAL", icon: Globe, label: "Everyone", desc: "Students from every college" },
-                { id: "CAMPUS", icon: School, label: campusLabel, desc: "Only students at your college" },
+                { id: "CAMPUS", icon: School, label: campusLabel, desc: "Shows only to your college. Anyone with the link can open it." },
               ] as const
             ).map((opt) => {
               const on = scope === opt.id;

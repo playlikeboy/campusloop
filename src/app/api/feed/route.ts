@@ -1,10 +1,11 @@
-import { communityPostVisibleSql } from "@/lib/post-visibility";
+import { campusOnlyVisibleSql, communityPostVisibleSql } from "@/lib/post-visibility";
 import { notAiAuthor } from "@/lib/ai-buddy/sql";
 import { and, eq, gte, inArray, isNull, lt, ne, or, type SQL, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { posts, userProfiles } from "@/db/schema";
 import { formatApiFeedPosts, normalizeApiFeedSort, resolveFeedPage } from "@/lib/feed";
+import { authorWeeklyCapSql } from "@/lib/feed-author-cap";
 import { getSeededMixConfig, getShowSeededPosts } from "@/lib/platform-config";
 import { interleaveSeeded, seededPageSplit } from "@/lib/seeded-mix";
 import { getRankingVariant } from "@/lib/recommendations/experiments";
@@ -183,7 +184,12 @@ export async function GET(req: Request) {
     }
     mark("context", tCtx);
     // Private and unlisted community posts only reach members (anonymous viewers get public ones only).
-    const conditions: SQL[] = [eq(posts.status, "PUBLISHED"), communityPostVisibleSql(profileId)];
+    // Posts shared with one college only reach that college.
+    const conditions: SQL[] = [
+      eq(posts.status, "PUBLISHED"),
+      communityPostVisibleSql(profileId),
+      campusOnlyVisibleSql(profileId),
+    ];
 
     // Blocks are a visibility rule, not a ranking signal: either direction removes the author.
     if (affinity.blockedUserIds.length > 0) {
@@ -204,12 +210,9 @@ export async function GET(req: Request) {
       conditions.push(notAiAuthor(posts.authorId));
     }
 
-    if (beforeParam) {
-      const beforeDate = new Date(beforeParam);
-      if (!Number.isNaN(beforeDate.getTime())) {
-        conditions.push(lt(posts.createdAt, beforeDate));
-      }
-    }
+    const parsedBefore = beforeParam ? new Date(beforeParam) : null;
+    const before = parsedBefore && !Number.isNaN(parsedBefore.getTime()) ? parsedBefore : null;
+    if (before) conditions.push(lt(posts.createdAt, before));
 
     if (scope === "CAMPUS") {
       if (isViewer && targetInstitutionIds.length > 0) {
@@ -218,6 +221,10 @@ export async function GET(req: Request) {
         conditions.push(eq(posts.institutionId, institutionId));
       }
     }
+
+    // A college page lists that college's posts, whoever is looking.
+    const collegeId = searchParams.get("institutionId");
+    if (collegeId) conditions.push(eq(posts.institutionId, collegeId));
 
     const excludeIdsParam = searchParams.get("excludeIds");
     const seenIdsParam = searchParams.get("seenIds") || req.headers.get("x-seen-ids");
@@ -325,6 +332,11 @@ export async function GET(req: Request) {
         conditions.push(eq(posts.isAnonymous, false));
         conditions.push(ne(posts.type, "CONFESSION"));
       }
+    }
+
+    // One account can't fill the page. A profile and a hashtag page list everything.
+    if (!authorFeed && !hashtag) {
+      conditions.push(authorWeeklyCapSql({ perCampus: scope === "CAMPUS" || Boolean(collegeId), before }));
     }
 
     // Seeded posts: a person's own posts list is left alone. Everywhere else

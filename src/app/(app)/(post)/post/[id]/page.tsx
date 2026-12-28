@@ -12,7 +12,7 @@ import { hidesAuthor } from "@/lib/confession-privacy";
 import { formatApiFeedPosts, resolveFeedPage } from "@/lib/feed";
 import { loadFollowedPostActivity } from "@/lib/feed-social-context";
 import { getRecommendedUsers } from "@/lib/recommendations/recommended-users";
-import { communityPostVisibleSql, viewerCanReadPost } from "@/lib/post-visibility";
+import { campusOnlyVisibleSql, communityPostVisibleSql, isCampusOnlyPost, viewerCanReadPost } from "@/lib/post-visibility";
 import { getRelatedPosts } from "@/lib/recommendations/related-posts";
 import { richTextToPlain } from "@/lib/rich-text-blocks";
 import {
@@ -77,8 +77,8 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
     path: `/post/${id}`,
     type: "article",
     publishedTime: new Date(post.createdAt).toISOString(),
-    // Anonymous posts and confessions stay out of search engines regardless of status.
-    noindex: isPrivate || isThin,
+    // Anonymous posts, confessions and posts for one college stay out of search engines regardless of status.
+    noindex: isPrivate || isThin || isCampusOnlyPost(post),
   });
 }
 
@@ -144,7 +144,12 @@ export default async function PostDetailPage({ params }: PostPageProps) {
       : Promise.resolve(new Map()),
     getRelatedPosts(id, { limit: 6, currentUserId: profile?.id }).catch(() => []),
     resolveFeedPage({
-      conditions: [eq(posts.status, "PUBLISHED"), eq(posts.isSeeded, false), communityPostVisibleSql(profile?.id)],
+      conditions: [
+        eq(posts.status, "PUBLISHED"),
+        eq(posts.isSeeded, false),
+        communityPostVisibleSql(profile?.id),
+        campusOnlyVisibleSql(profile?.id),
+      ],
       sort: "for_you",
       limit: 12,
       offset: 0,

@@ -41,6 +41,35 @@ export function communityPostVisibleSql(
   ))`;
 }
 
+/**
+ * SQL guard for posts shared with "Only students at your college" (scope CAMPUS).
+ * Every list of posts that people from other colleges can see must include it:
+ * feeds, search, trends, related posts, sitemaps and RSS.
+ *
+ * A campus post passes for students of that college, for Campus Preview accounts
+ * that follow the college, and for its own author. Two kinds always pass:
+ * - community posts, because the community decides who reads them;
+ * - starter posts, because nobody chose an audience for them.
+ *
+ * Opening a post by its direct link is not affected, so shared links keep working.
+ * Pass `null` for signed-out and public surfaces.
+ */
+export function campusOnlyVisibleSql(viewerProfileId: string | null | undefined): SQL {
+  const viewer = viewerProfileId ?? null;
+  // The viewer lookups do not depend on the row, so Postgres runs each of them once.
+  const viewerAccess = viewer
+    ? sql` or ${posts.authorId} = ${viewer}
+      or ${posts.institutionId} = (select vis_u.institution_id from user_profiles vis_u where vis_u.id = ${viewer})
+      or (select vis_t.target_institution_ids from user_profiles vis_t where vis_t.id = ${viewer}) @> to_jsonb(${posts.institutionId}::text)`
+    : sql``;
+  return sql`(${posts.scope} <> 'CAMPUS' or ${posts.communityId} is not null or ${posts.isSeeded} = true${viewerAccess})`;
+}
+
+/** The same rule for one loaded post: is it limited to its author's college? */
+export function isCampusOnlyPost(post: { scope: string; communityId: string | null; isSeeded: boolean }): boolean {
+  return post.scope === "CAMPUS" && !post.communityId && !post.isSeeded;
+}
+
 /** In-memory twin of `communityPostVisibleSql` for a single row already loaded. */
 export function canViewCommunityPost(input: {
   community: { privacy: string; creatorId?: string | null } | null | undefined;

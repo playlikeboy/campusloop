@@ -1,4 +1,4 @@
-import { communityPostVisibleSql } from "@/lib/post-visibility";
+import { campusOnlyVisibleSql, communityPostVisibleSql } from "@/lib/post-visibility";
 import { notAiAuthor } from "@/lib/ai-buddy/sql";
 import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
 import { and, desc, eq, sql } from "drizzle-orm";
@@ -66,6 +66,8 @@ export async function GET(req: Request) {
     ];
     if (requestedScope === "CAMPUS" && userInstitutionId) {
       conditions.push(eq(posts.institutionId, userInstitutionId));
+    } else {
+      conditions.push(campusOnlyVisibleSql(null));
     }
 
     // Query published posts (up to 300 to aggregate full trends)
@@ -81,7 +83,7 @@ export async function GET(req: Request) {
       },
     });
 
-    // 1. Extract and aggregate hashtags using high-performance PostgreSQL regexp_matches
+    // 1. Hashtags. A tag needs two different people, so one account repeating itself never trends.
     const tagSql =
       requestedScope === "CAMPUS" && userInstitutionId
         ? sql`
@@ -91,7 +93,8 @@ export async function GET(req: Request) {
           FROM posts
           WHERE status = 'PUBLISHED' AND is_seeded = false AND institution_id = ${userInstitutionId}
           GROUP BY 1
-          ORDER BY count DESC
+          HAVING count(DISTINCT coalesce(author_id, id)) >= 2
+          ORDER BY count(DISTINCT coalesce(author_id, id)) DESC, count DESC
           LIMIT 12;
         `
         : sql`
@@ -99,9 +102,10 @@ export async function GET(req: Request) {
             LOWER((regexp_matches(body, '#[a-zA-Z0-9_]+', 'g'))[1]) as tag,
             count(*)::int as count
           FROM posts
-          WHERE status = 'PUBLISHED' AND is_seeded = false
+          WHERE status = 'PUBLISHED' AND is_seeded = false AND (scope <> 'CAMPUS' OR community_id IS NOT NULL)
           GROUP BY 1
-          ORDER BY count DESC
+          HAVING count(DISTINCT coalesce(author_id, id)) >= 2
+          ORDER BY count(DISTINCT coalesce(author_id, id)) DESC, count DESC
           LIMIT 12;
         `;
 
@@ -115,9 +119,10 @@ export async function GET(req: Request) {
           LOWER((regexp_matches(body, '#[a-zA-Z0-9_]+', 'g'))[1]) as tag,
           count(*)::int as count
         FROM posts
-        WHERE status = 'PUBLISHED' AND is_seeded = false
+        WHERE status = 'PUBLISHED' AND is_seeded = false AND (scope <> 'CAMPUS' OR community_id IS NOT NULL)
         GROUP BY 1
-        ORDER BY count DESC
+        HAVING count(DISTINCT coalesce(author_id, id)) >= 2
+        ORDER BY count(DISTINCT coalesce(author_id, id)) DESC, count DESC
         LIMIT 10;
       `);
       const existingTags = new Set(rows.map((r) => r.tag.toLowerCase()));
@@ -129,7 +134,7 @@ export async function GET(req: Request) {
       }
     }
 
-    const categoryPrefix = requestedScope === "CAMPUS" ? `Trending in ${collegeName}` : "Trending on CampusLoop";
+    const categoryPrefix = requestedScope === "CAMPUS" && userInstitutionId ? `Trending in ${collegeName}` : "Trending on CampusLoop";
 
     function formatDisplayTag(rawTag: string): string {
       const clean = rawTag.replace(/^#/, "");
@@ -150,7 +155,7 @@ export async function GET(req: Request) {
       recentPosts.length > 0
         ? recentPosts
         : await db.query.posts.findMany({
-            where: and(eq(posts.status, "PUBLISHED"), communityPostVisibleSql(null)),
+            where: and(eq(posts.status, "PUBLISHED"), communityPostVisibleSql(null), campusOnlyVisibleSql(null)),
             orderBy: [desc(posts.createdAt)],
             limit: 50,
             with: { author: { columns: PUBLIC_PROFILE_COLUMNS }, institution: true, votes: true, comments: true },

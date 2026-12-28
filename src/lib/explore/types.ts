@@ -31,6 +31,9 @@ export interface ExploreEvent {
   mode: string;
   venue: string | null;
   startDate: string;
+  endDate: string;
+  /** When the list was made, so the server and the browser agree on what has started. */
+  listedAt: string;
   bannerUrl: string | null;
   entryFee: string | null;
   atYourCollege: boolean;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { branchKey, countHashtags, plural, rankByTrend, rankStudyMaterial, shortAgo, trendScore } from "./ranking";
+import { branchKey, countHashtags, onePerAuthor, plural, rankByTrend, rankStudyMaterial, shortAgo, trendScore } from "./ranking";
 
 const now = new Date("2026-12-06T12:00:00Z");
 const hoursAgo = (h: number) => new Date(now.getTime() - h * 3_600_000);
@@ -41,8 +41,12 @@ describe("rankByTrend", () => {
 });
 
 describe("countHashtags", () => {
+  /** One post per body, each by a different person. */
+  const byDifferentPeople = (...bodies: Array<string | null | undefined>) =>
+    bodies.map((body, i) => ({ body, who: `person-${i}` }));
+
   it("counts each tag once per post, case-insensitively", () => {
-    const tags = countHashtags(["#Fest #fest #FEST tonight", "#fest and #hackathon", "#Hackathon"], 5);
+    const tags = countHashtags(byDifferentPeople("#Fest #fest #FEST tonight", "#fest and #hackathon", "#Hackathon"), 5);
     expect(tags).toEqual([
       { tag: "fest", count: 2 },
       { tag: "hackathon", count: 2 },
@@ -50,12 +54,36 @@ describe("countHashtags", () => {
   });
 
   it("skips numbers and one-letter tags, keeps Devanagari", () => {
-    const tags = countHashtags(["#1 #2024 #a #होली", null, undefined, "#होली"], 5);
+    const tags = countHashtags(byDifferentPeople("#1 #2024 #a #होली", null, undefined, "#1 #2024 #a #होली"), 5);
     expect(tags).toEqual([{ tag: "होली", count: 2 }]);
   });
 
+  it("never lists a tag that only one person uses, however often", () => {
+    const spam = Array.from({ length: 20 }, () => ({ body: "#payroll", who: "spammer" }));
+    expect(countHashtags([...spam, ...byDifferentPeople("#fest", "#fest")], 5)).toEqual([{ tag: "fest", count: 2 }]);
+  });
+
+  it("ranks tags by people before posts", () => {
+    const loud = [1, 2, 3, 4].map(() => ({ body: "#loud", who: "a" }));
+    const posts = [...loud, { body: "#loud", who: "b" }, ...byDifferentPeople("#wide", "#wide", "#wide")];
+    expect(countHashtags(posts, 5).map((t) => t.tag)).toEqual(["wide", "loud"]);
+  });
+
   it("respects the limit", () => {
-    expect(countHashtags(["#aa #bb #cc"], 2)).toHaveLength(2);
+    expect(countHashtags(byDifferentPeople("#aa #bb #cc", "#aa #bb #cc"), 2)).toHaveLength(2);
+  });
+});
+
+describe("onePerAuthor", () => {
+  it("keeps the first post of each named author and every anonymous post", () => {
+    const rows = [
+      { id: 1, isAnonymous: false, authorUsername: "a" },
+      { id: 2, isAnonymous: false, authorUsername: "a" },
+      { id: 3, isAnonymous: true, authorUsername: "a" },
+      { id: 4, isAnonymous: true, authorUsername: null },
+      { id: 5, isAnonymous: false, authorUsername: "b" },
+    ];
+    expect(onePerAuthor(rows).map((r) => r.id)).toEqual([1, 3, 4, 5]);
   });
 });
 

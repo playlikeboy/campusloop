@@ -96,7 +96,7 @@ export default async function VanityProfilePage({ params, searchParams }: Vanity
   if (viewer && viewer.id === row.id) redirect("/profile");
 
   const profile = toProfileView(row);
-  const postRows = await loadAuthorPosts(row, showSeeded);
+  const postRows = await loadAuthorPosts(row, showSeeded, viewer?.id ?? null);
 
   if (viewer) {
     const [external, college, followState] = await Promise.all([

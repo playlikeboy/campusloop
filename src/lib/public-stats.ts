@@ -1,10 +1,14 @@
 import "server-only";
 
-import { and, countDistinct, count, eq, ne, notLike, sql } from "drizzle-orm";
+import { and, count, countDistinct, desc, eq, ne, notLike, sql } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import { getDb } from "@/db";
 import { academicResources, institutions, userProfiles } from "@/db/schema";
+import { normalizeCountryCode } from "@/lib/country";
 import { VIEWER_INSTITUTION_SLUG } from "@/lib/viewer";
+
+/** A country and how many of its colleges are in the directory. */
+export type CountryCount = { code: string; colleges: number };
 
 export type PublicStats = {
   /** Verified, non-seeded student accounts, or null below the publish threshold. */
@@ -17,11 +21,14 @@ export type PublicStats = {
   directoryColleges: number;
   /** Countries those colleges are in. */
   directoryCountries: number;
+  /** Countries with the most colleges in the directory, largest first. */
+  topCountries: CountryCount[];
 };
 
 const SEED_ID_PREFIX = "seed_202609_%";
 const THRESHOLDS = { students: 1000, resources: 1000, activeColleges: 25 } as const;
 const REVALIDATE_SECONDS = 60 * 60;
+const TOP_COUNTRIES = 28;
 
 function aboveThreshold(value: number, min: number): number | null {
   return value >= min ? value : null;
@@ -52,9 +59,30 @@ async function countDirectoryColleges(): Promise<{ colleges: number; countries: 
   }
 }
 
+async function listTopCountries(): Promise<CountryCount[]> {
+  try {
+    const colleges = count();
+    const rows = await getDb()
+      .select({ code: institutions.countryCode, colleges })
+      .from(institutions)
+      .where(ne(institutions.slug, VIEWER_INSTITUTION_SLUG))
+      .groupBy(institutions.countryCode)
+      .orderBy(desc(colleges), institutions.countryCode)
+      .limit(TOP_COUNTRIES);
+    return rows.flatMap((row) => {
+      const code = normalizeCountryCode(row.code);
+      return code ? [{ code, colleges: Number(row.colleges) }] : [];
+    });
+  } catch (error) {
+    console.error("listTopCountries failed:", error);
+    return [];
+  }
+}
+
 async function computePublicStats(): Promise<PublicStats> {
-  // countDirectoryColleges never rejects, so it can run alongside the other two.
+  // These two never reject, so they can run alongside the others.
   const directoryCollegesPromise = countDirectoryColleges();
+  const topCountriesPromise = listTopCountries();
   try {
     const db = getDb();
 
@@ -84,6 +112,7 @@ async function computePublicStats(): Promise<PublicStats> {
       activeColleges: aboveThreshold(Number(studentRow?.colleges ?? 0), THRESHOLDS.activeColleges),
       directoryColleges: directory.colleges,
       directoryCountries: directory.countries,
+      topCountries: await topCountriesPromise,
     };
   } catch (error) {
     console.error("getPublicStats failed:", error);
@@ -93,11 +122,12 @@ async function computePublicStats(): Promise<PublicStats> {
       activeColleges: null,
       directoryColleges: (await directoryCollegesPromise).colleges,
       directoryCountries: (await directoryCollegesPromise).countries,
+      topCountries: await topCountriesPromise,
     };
   }
 }
 
-const cachedPublicStats = unstable_cache(computePublicStats, ["public-stats-v2"], {
+const cachedPublicStats = unstable_cache(computePublicStats, ["public-stats-v3"], {
   revalidate: REVALIDATE_SECONDS,
   tags: ["public-stats"],
 });
@@ -110,6 +140,13 @@ export async function getPublicStats(): Promise<PublicStats> {
   try {
     return await cachedPublicStats();
   } catch {
-    return { students: null, resources: null, activeColleges: null, directoryColleges: 0, directoryCountries: 0 };
+    return {
+      students: null,
+      resources: null,
+      activeColleges: null,
+      directoryColleges: 0,
+      directoryCountries: 0,
+      topCountries: [],
+    };
   }
 }

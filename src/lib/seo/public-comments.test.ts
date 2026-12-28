@@ -3,7 +3,7 @@ import { INDEXABLE_COMMENT_MIN_CHARS, isCommentIndexable } from "./public-commen
 
 const long = "x".repeat(INDEXABLE_COMMENT_MIN_CHARS);
 const comment = { body: long, isAnonymous: false, status: "PUBLISHED" };
-const post = { body: "A post", isAnonymous: false, isSeeded: false, type: "NORMAL", status: "PUBLISHED", communityId: null };
+const post = { body: "A post", isAnonymous: false, isSeeded: false, type: "NORMAL", status: "PUBLISHED", communityId: null, scope: "GLOBAL" };
 
 describe("isCommentIndexable", () => {
   it("allows a long named comment on a public named post", () => {
@@ -16,7 +16,8 @@ describe("isCommentIndexable", () => {
     expect(isCommentIndexable({ ...comment, status: "PENDING_REVIEW" }, post)).toBe(false);
   });
 
-  it("blocks comments on confessions, anonymous, seeded, held or community posts", () => {
+  it("blocks comments on confessions, anonymous, seeded, held, community or campus-only posts", () => {
+    expect(isCommentIndexable(comment, { ...post, scope: "CAMPUS" })).toBe(false);
     expect(isCommentIndexable(comment, { ...post, type: "CONFESSION" })).toBe(false);
     expect(isCommentIndexable(comment, { ...post, isAnonymous: true })).toBe(false);
     expect(isCommentIndexable(comment, { ...post, isSeeded: true })).toBe(false);

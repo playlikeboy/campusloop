@@ -3,6 +3,7 @@ import { and, desc, eq, inArray, ne, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { externalPosts, posts } from "@/db/schema";
 import type { ExternalPostInfo, FeedPost } from "@/hooks/use-feed";
+import { campusOnlyVisibleSql, communityPostVisibleSql } from "@/lib/post-visibility";
 
 /** Media and Reddit mirror info for a set of posts. Failures return an empty map. */
 export async function loadExternalPosts(postIds: string[]) {
@@ -47,10 +48,14 @@ export async function loadExternalPosts(postIds: string[]) {
   return map;
 }
 
-/** Raw published, named posts by a profile (anonymous posts never show on a profile). */
+/**
+ * Raw published, named posts by a profile (anonymous posts never show on a profile).
+ * `viewerProfileId` is who is looking: null when signed out.
+ */
 export async function loadAuthorPosts(
   profile: { id: string; userId?: string | null },
-  includeSeeded: boolean
+  includeSeeded: boolean,
+  viewerProfileId: string | null
 ) {
   return getDb().query.posts.findMany({
     where: and(
@@ -58,6 +63,8 @@ export async function loadAuthorPosts(
         ? or(eq(posts.authorId, profile.id), eq(posts.authorId, profile.userId))
         : eq(posts.authorId, profile.id),
       eq(posts.status, "PUBLISHED"),
+      communityPostVisibleSql(viewerProfileId),
+      campusOnlyVisibleSql(viewerProfileId),
       includeSeeded ? undefined : eq(posts.isSeeded, false),
       eq(posts.isAnonymous, false),
       // Confessions (including named reposts of one) never list under a person.

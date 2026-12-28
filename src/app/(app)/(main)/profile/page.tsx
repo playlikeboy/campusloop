@@ -35,7 +35,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   });
   if (!profile) redirect("/onboarding");
 
-  const rows = await loadAuthorPosts({ id: profile.id }, true);
+  const rows = await loadAuthorPosts({ id: profile.id }, true, profile.id);
   const [external, followCounts] = await Promise.all([
     loadExternalPosts(rows.map((p) => p.id)),
     getFollowCounts(profile.id),

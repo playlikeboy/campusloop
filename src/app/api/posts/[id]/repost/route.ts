@@ -1,4 +1,4 @@
-import { viewerCanReadPost } from "@/lib/post-visibility";
+import { isCampusOnlyPost, viewerCanReadPost } from "@/lib/post-visibility";
 import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
@@ -46,6 +46,12 @@ export async function POST(req: Request, { params }: RouteParams) {
       return NextResponse.json({ error: "This post can't be reposted" }, { status: 403 });
     }
 
+    // A post for one college stays there: only its own students can repost it, to the same audience.
+    const campusOnly = isCampusOnlyPost(originalPost);
+    if (campusOnly && profile.institutionId !== originalPost.institutionId) {
+      return NextResponse.json({ error: "Only students at that college can repost this" }, { status: 403 });
+    }
+
     // Insert new post into DB with repostOfId DB flag
     const [repostedPost] = await db
       .insert(posts)
@@ -54,6 +60,7 @@ export async function POST(req: Request, { params }: RouteParams) {
         institutionId: profile.institutionId || originalPost.institutionId,
         body: commentary && commentary.trim().length > 0 ? commentary.trim() : originalPost.body,
         type: originalPost.type,
+        scope: campusOnly ? "CAMPUS" : "GLOBAL",
         repostOfId: originalPost.id,
         repostComment: commentary && commentary.trim().length > 0 ? commentary.trim() : null,
         isAnonymous: false,

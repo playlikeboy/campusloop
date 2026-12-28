@@ -41,6 +41,8 @@ export function rankByTrend<T extends EngagementCounts & { createdAt: Date | str
     .map((x) => x.row);
 }
 
+/** One person repeating a tag is not a trend. */
+const MIN_PEOPLE_PER_TAG = 2;
 // Latin letters, digits, underscore and Devanagari, so Hindi tags count too.
 const HASHTAG_RE = /#([a-zA-Z0-9_ऀ-ॿ]{2,40})/g;
 
@@ -48,23 +50,42 @@ const HASHTAG_RE = /#([a-zA-Z0-9_ऀ-ॿ]{2,40})/g;
  * Counts hashtags across post bodies. A tag counts once per post, so one post
  * that repeats `#fest` five times cannot push it to the top. Pure numbers
  * (`#1`, `#2024`) are skipped: they are list markers, not topics.
+ *
+ * A tag needs two different people, so one account repeating itself never
+ * trends. Tags used by more people rank higher.
  */
-export function countHashtags(bodies: Array<string | null | undefined>, limit: number): Array<{ tag: string; count: number }> {
-  const counts = new Map<string, number>();
-  for (const body of bodies) {
+export function countHashtags(
+  posts: Array<{ body: string | null | undefined; who: string }>,
+  limit: number
+): Array<{ tag: string; count: number }> {
+  const counts = new Map<string, { count: number; people: Set<string> }>();
+  for (const { body, who } of posts) {
     if (!body) continue;
     const seen = new Set<string>();
     for (const match of body.matchAll(HASHTAG_RE)) {
       const tag = match[1].toLowerCase();
       if (/^\d+$/.test(tag) || seen.has(tag)) continue;
       seen.add(tag);
-      counts.set(tag, (counts.get(tag) ?? 0) + 1);
+      const entry = counts.get(tag);
+      counts.set(tag, { count: (entry?.count ?? 0) + 1, people: new Set(entry?.people).add(who) });
     }
   }
   return [...counts.entries()]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .filter(([, { people }]) => people.size >= MIN_PEOPLE_PER_TAG)
+    .sort(([a, x], [b, y]) => y.people.size - x.people.size || y.count - x.count || a.localeCompare(b))
     .slice(0, limit)
-    .map(([tag, count]) => ({ tag, count }));
+    .map(([tag, { count }]) => ({ tag, count }));
+}
+
+/** Keeps the first row of each named author, so one person can't take the whole list. */
+export function onePerAuthor<T extends { isAnonymous: boolean; authorUsername: string | null }>(rows: T[]): T[] {
+  const seen = new Set<string>();
+  return rows.filter((row) => {
+    if (row.isAnonymous || !row.authorUsername) return true;
+    if (seen.has(row.authorUsername)) return false;
+    seen.add(row.authorUsername);
+    return true;
+  });
 }
 
 const BRANCH_KEYS: Array<[RegExp, string]> = [

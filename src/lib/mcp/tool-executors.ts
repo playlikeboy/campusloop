@@ -26,7 +26,7 @@ import { rewardAcademicUpload } from "@/lib/academics/upload-reward";
 import { deriveAnonHandle, sealIdentity } from "@/lib/anonymity";
 import { publicAuthorFields, publicAuthorLabel, publicCommentAuthorLabel } from "@/lib/confession-privacy";
 import { runSafetyCheck } from "@/lib/moderation/rules";
-import { communityPostVisibleSql } from "@/lib/post-visibility";
+import { campusOnlyVisibleSql, communityPostVisibleSql } from "@/lib/post-visibility";
 import { getUserStreakState, recordStreakActivity } from "@/lib/streaks/streak-service";
 import { pingArticleIndexNow } from "@/lib/articles/indexnow";
 import type { McpContext } from "./types";
@@ -69,7 +69,7 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
       conditions.push(eq(posts.type, "MEME"));
     }
 
-    conditions.push(eq(posts.status, "PUBLISHED"));
+    conditions.push(eq(posts.status, "PUBLISHED"), campusOnlyVisibleSql(context.userId));
 
     // Check user's active memberships to respect private community boundaries
     const myMemberships = await db.query.communityMembers.findMany({
@@ -164,6 +164,7 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
     const conditions = [
       or(ilike(posts.body, `%${query}%`), ilike(posts.title, `%${query}%`)),
       eq(posts.status, "PUBLISHED"),
+      campusOnlyVisibleSql(context.userId),
     ];
 
     if (scope === "CAMPUS" && context.institutionId) {
@@ -1102,7 +1103,7 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
     if (!college) throw new Error("College not found");
 
     const topPosts = await db.query.posts.findMany({
-      where: and(eq(posts.institutionId, college.id), eq(posts.status, "PUBLISHED"), communityPostVisibleSql(context.userId)),
+      where: and(eq(posts.institutionId, college.id), eq(posts.status, "PUBLISHED"), communityPostVisibleSql(context.userId), campusOnlyVisibleSql(context.userId)),
       orderBy: [desc(posts.createdAt)],
       limit: 5,
     });
@@ -1268,7 +1269,12 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
     const since = new Date(Date.now() - 48 * 60 * 60 * 1000);
     const scope = args.scope === "GLOBAL" ? "GLOBAL" : "CAMPUS";
 
-    const conditions = [eq(posts.status, "PUBLISHED"), sql`${posts.createdAt} > ${since}`];
+    const conditions = [
+      eq(posts.status, "PUBLISHED"),
+      sql`${posts.createdAt} > ${since}`,
+      communityPostVisibleSql(context.userId),
+      campusOnlyVisibleSql(context.userId),
+    ];
 
     if (scope === "CAMPUS" && context.institutionId) {
       conditions.push(eq(posts.institutionId, context.institutionId));

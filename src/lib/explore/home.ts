@@ -3,7 +3,7 @@ import { getDb } from "@/db";
 import { academicResources, communities, communityMembers, events, institutions, posts, userProfiles } from "@/db/schema";
 import { notAiAuthor } from "@/lib/ai-buddy/sql";
 import { publicAuthorLabel, stripHiddenAuthor } from "@/lib/confession-privacy";
-import { countHashtags, rankByTrend, rankStudyMaterial } from "@/lib/explore/ranking";
+import { countHashtags, onePerAuthor, rankByTrend, rankStudyMaterial } from "@/lib/explore/ranking";
 import type { ExploreHome, ExploreScope } from "@/lib/explore/types";
 import { featuredGames } from "@/lib/games/catalog";
 import { getCampusStats } from "@/lib/growth/campus-stats";
@@ -139,7 +139,8 @@ export async function loadExploreHome(
       .catch(() => []),
 
     db
-      .select({ body: posts.body })
+      // Who wrote it is only counted here; it never leaves the server.
+      .select({ body: posts.body, who: sql<string>`coalesce(${posts.authorId}, ${posts.id})` })
       .from(posts)
       .where(and(...realPost, inScope, visible, gte(posts.createdAt, twoWeeksAgo)))
       .orderBy(desc(posts.createdAt))
@@ -178,6 +179,7 @@ export async function loadExploreHome(
         mode: events.mode,
         venue: events.venue,
         startDate: events.startDate,
+        endDate: events.endDate,
         bannerUrl: events.bannerUrl,
         entryFee: events.entryFee,
         institutionId: events.institutionId,
@@ -307,14 +309,16 @@ export async function loadExploreHome(
       upcomingEvents: upcomingCount,
     },
     tags: countHashtags(
-      tagRows.map((r) => r.body),
+      tagRows,
       10
     ),
-    hotPosts: rankByTrend(
-      hotRows.map((r) => ({ ...r, votes: Number(r.votes), comments: Number(r.comments) })),
-      5,
-      now
-    ).map((r) => {
+    hotPosts: onePerAuthor(
+      rankByTrend(
+        hotRows.map((r) => ({ ...r, votes: Number(r.votes), comments: Number(r.comments) })),
+        hotRows.length,
+        now
+      )
+    ).slice(0, 5).map((r) => {
       const safe = stripHiddenAuthor({
         ...r,
         author: r.authorUsername ? { username: r.authorUsername, displayName: r.authorDisplayName, avatarUrl: r.authorAvatarUrl } : null,
@@ -351,6 +355,8 @@ export async function loadExploreHome(
       mode: e.mode,
       venue: e.venue,
       startDate: e.startDate.toISOString(),
+      endDate: e.endDate.toISOString(),
+      listedAt: now.toISOString(),
       bannerUrl: e.bannerUrl,
       entryFee: e.entryFee,
       atYourCollege: Boolean(institutionId && e.institutionId === institutionId),

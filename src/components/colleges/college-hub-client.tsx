@@ -93,7 +93,9 @@ export function CollegeHubClient({
   const [activeTab, setActiveTab] = useState<TabType>("feed");
 
   const [posts, setPosts] = useState<FeedPost[]>(initialPosts);
-  const [page, setPage] = useState(1);
+  // 0: the server list and the feed API order posts differently, so scrolling
+  // starts at the API's first page and the merge below drops duplicates.
+  const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(initialPosts.length >= PAGE_SIZE);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [sentinelNode, setSentinelNode] = useState<HTMLDivElement | null>(null);

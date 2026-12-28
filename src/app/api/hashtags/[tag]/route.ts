@@ -30,6 +30,7 @@ export async function GET(req: Request, { params }: RouteParams) {
       FROM posts
       WHERE status = 'PUBLISHED'
         AND is_seeded = FALSE
+        AND (scope <> 'CAMPUS' OR community_id IS NOT NULL)
         AND body ILIKE ${likePattern};
     `);
     const postsCountRows = getRows<{ count: number }>(postsCountRes);
@@ -40,6 +41,7 @@ export async function GET(req: Request, { params }: RouteParams) {
       FROM posts
       WHERE status = 'PUBLISHED'
         AND is_seeded = FALSE
+        AND (scope <> 'CAMPUS' OR community_id IS NOT NULL)
         AND body ILIKE ${likePattern};
     `);
     const collegesCountRows = getRows<{ count: number }>(collegesCountRes);
@@ -60,6 +62,7 @@ export async function GET(req: Request, { params }: RouteParams) {
       JOIN institutions i ON p.institution_id = i.id
       WHERE p.status = 'PUBLISHED'
         AND p.is_seeded = FALSE
+        AND (p.scope <> 'CAMPUS' OR p.community_id IS NOT NULL)
         AND p.body ILIKE ${likePattern}
       GROUP BY i.id, i.name, i.short_name
       ORDER BY count DESC
@@ -78,6 +81,7 @@ export async function GET(req: Request, { params }: RouteParams) {
       FROM posts
       WHERE status = 'PUBLISHED'
         AND is_seeded = FALSE
+        AND (scope <> 'CAMPUS' OR community_id IS NOT NULL)
         AND body ILIKE ${likePattern}
         AND (body ILIKE '%![%http%' OR body ILIKE '%.jpg%' OR body ILIKE '%.png%' OR body ILIKE '%.webp%');
     `);

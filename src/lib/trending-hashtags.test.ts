@@ -2,15 +2,17 @@ import { describe, expect, it } from "vitest";
 import { getTrendingHashtags } from "./trending-hashtags";
 
 describe("trending-hashtags engine", () => {
-  it("returns curated and database trending hashtags", async () => {
+  it("returns suggestions without inventing a post count for them", async () => {
     const list = await getTrendingHashtags({ limit: 8 });
     expect(list.length).toBeGreaterThan(0);
     expect(list.length).toBeLessThanOrEqual(8);
 
     const first = list[0];
     expect(first.tag.startsWith("#")).toBe(true);
-    expect(first.count).toBeGreaterThan(0);
-    expect(first.formattedCount).toBeDefined();
+    for (const item of list.filter((t) => t.source === "social")) {
+      expect(item.count).toBe(0);
+      expect(item.formattedCount).toBe("Suggested");
+    }
     expect(first.category).toBeDefined();
   });
 

@@ -8,9 +8,11 @@ import {
   articles,
   communities,
   events,
+  externalPosts,
   institutions,
   posts,
 } from "@/db/schema";
+import { indexablePostsWhere } from "@/lib/seo/public-posts";
 
 export const dynamic = "force-dynamic";
 
@@ -112,13 +114,14 @@ export async function GET(req: NextRequest) {
       urls.push(`https://${HOST}/e/${e.slug || e.id}`);
     }
 
-    // 5. Posts (Public Non-Anonymous Posts)
-    const postList = await db.query.posts.findMany({
-      columns: { id: true },
-      where: eq(posts.status, "PUBLISHED"),
-      orderBy: [desc(posts.createdAt)],
-      limit: 1000,
-    });
+    // 5. Posts: the same set as the posts sitemap, so nothing anonymous or members-only is submitted.
+    const postList = await db
+      .select({ id: posts.id })
+      .from(posts)
+      .leftJoin(externalPosts, eq(externalPosts.postId, posts.id))
+      .where(indexablePostsWhere())
+      .orderBy(desc(posts.createdAt))
+      .limit(1000);
     for (const p of postList) {
       urls.push(`https://${HOST}/post/${p.id}`);
     }

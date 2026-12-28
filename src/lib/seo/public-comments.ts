@@ -14,6 +14,7 @@ type PostLike = {
   type: string;
   status: string;
   communityId?: string | null;
+  scope: string;
 };
 
 /**
@@ -31,6 +32,8 @@ export function isCommentIndexable(comment: CommentLike, post: PostLike | null |
     !post.isAnonymous &&
     !post.isSeeded &&
     !post.communityId &&
+    // Shared with one college only.
+    post.scope !== "CAMPUS" &&
     post.type !== "CONFESSION" &&
     post.type !== "ANONYMOUS"
   );

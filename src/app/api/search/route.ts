@@ -1,4 +1,4 @@
-import { communityPostVisibleSql } from "@/lib/post-visibility";
+import { campusOnlyVisibleSql, communityPostVisibleSql } from "@/lib/post-visibility";
 import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
 import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
@@ -140,6 +140,7 @@ export async function GET(request: Request) {
             where: and(
               eq(posts.status, "PUBLISHED"),
               communityPostVisibleSql(viewerProfileId),
+              campusOnlyVisibleSql(viewerProfileId),
               showSeeded ? undefined : eq(posts.isSeeded, false),
               scope === "CAMPUS" && userInstitutionId ? eq(posts.institutionId, userInstitutionId) : undefined,
               or(ilike(posts.body, searchPattern), ilike(posts.title, searchPattern))

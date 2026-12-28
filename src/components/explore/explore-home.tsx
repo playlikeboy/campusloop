@@ -187,8 +187,11 @@ function HotPosts({ data }: { data: ExploreHomeData }) {
 
 function EventCard({ event }: { event: ExploreEvent }) {
   const start = new Date(event.startDate);
+  const end = new Date(event.endDate);
   const viewer = useViewerLocale();
-  const tile = dateTileParts(start, eventLocale(start, viewer));
+  // A contest that began weeks ago is still open: show the day it ends, not a date in the past.
+  const isUnderway = start.getTime() < Date.parse(event.listedAt);
+  const tile = dateTileParts(isUnderway ? end : start, eventLocale(isUnderway ? end : start, viewer));
   return (
     <Link
       href={`/events/${event.slug || event.id}`}
@@ -207,6 +210,7 @@ function EventCard({ event }: { event: ExploreEvent }) {
           </span>
         )}
         <span className="absolute top-2 left-2 flex min-w-12 flex-col items-center rounded-md bg-surface px-2 py-1 leading-none shadow-sm">
+          {isUnderway && <span className="text-[0.6875rem] font-semibold text-fg-muted">Ends</span>}
           <span className="text-[0.6875rem] font-semibold text-fg-muted uppercase">{tile?.month}</span>
           <span className="font-display text-lg font-extrabold tabular-nums text-fg">{tile?.day}</span>
         </span>
@@ -221,7 +225,7 @@ function EventCard({ event }: { event: ExploreEvent }) {
             <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
           )}
           <span className="truncate">{event.mode === "ONLINE" ? "Online" : event.venue || "Venue soon"}</span>
-          <span className="ml-auto shrink-0 tabular-nums">{eventWhen(start, viewer)}</span>
+          <span className="ml-auto shrink-0 tabular-nums">{isUnderway ? "On now" : eventWhen(start, viewer)}</span>
         </span>
         {event.atYourCollege && (
           <span className="mt-1 inline-flex w-fit items-center rounded-full bg-surface-muted px-2 py-0.5 text-[0.6875rem] font-semibold text-fg-muted">

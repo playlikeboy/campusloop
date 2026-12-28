@@ -1,4 +1,4 @@
-import { communityPostVisibleSql } from "@/lib/post-visibility";
+import { campusOnlyVisibleSql, communityPostVisibleSql } from "@/lib/post-visibility";
 import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
 import { and, desc, eq, inArray, ne, notInArray, or, sql } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -73,6 +73,7 @@ export async function getRelatedPosts(
           inArray(posts.id, pointIds),
           eq(posts.status, "PUBLISHED"),
           communityPostVisibleSql(options.currentUserId),
+      campusOnlyVisibleSql(options.currentUserId),
           showSeeded ? undefined : eq(posts.isSeeded, false),
           basePost.authorId ? ne(posts.authorId, basePost.authorId) : undefined
         ),
@@ -143,6 +144,7 @@ export async function getRelatedPosts(
       ne(posts.id, targetPostId),
       eq(posts.status, "PUBLISHED"),
       communityPostVisibleSql(options.currentUserId),
+      campusOnlyVisibleSql(options.currentUserId),
       showSeeded ? undefined : eq(posts.isSeeded, false),
       basePost.authorId ? ne(posts.authorId, basePost.authorId) : undefined,
     ].filter(Boolean);

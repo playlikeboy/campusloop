@@ -477,7 +477,7 @@ export function PostEditClient({ post, currentUserId }: PostEditClientProps) {
               <div className="min-w-0">
                 <div className="font-bold text-xs text-foreground">My college only</div>
                 <div className="text-xs text-muted-foreground truncate">
-                  Visible to {collegeName || "your college"} students
+                  Shows only to {collegeName || "your college"} students
                 </div>
               </div>
             </button>

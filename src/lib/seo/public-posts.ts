@@ -1,14 +1,15 @@
 import { and, eq, isNull, notInArray, notLike, sql } from "drizzle-orm";
 import { externalPosts, posts } from "@/db/schema";
-import { communityPostVisibleSql } from "@/lib/post-visibility";
+import { campusOnlyVisibleSql, communityPostVisibleSql } from "@/lib/post-visibility";
 
 /**
  * WHERE clause for posts that may be shown to search engines and RSS readers.
  * Use with `.leftJoin(externalPosts, eq(externalPosts.postId, posts.id))`.
  *
  * Excludes anonymous posts and confessions (hidden from public profiles),
- * seeded demo posts, imported Reddit/RSS mirrors (not canonical here), and
- * posts in private or unlisted communities (members-only content).
+ * seeded demo posts, imported Reddit/RSS mirrors (not canonical here), posts in
+ * private or unlisted communities (members-only content), and posts shared with
+ * one college only.
  */
 export function indexablePostsWhere() {
   return and(
@@ -17,6 +18,7 @@ export function indexablePostsWhere() {
     notInArray(posts.type, ["ANONYMOUS", "CONFESSION"]),
     eq(posts.isSeeded, false),
     communityPostVisibleSql(null),
+    campusOnlyVisibleSql(null),
     // Matches the post page: one-word posts ("Hello", "Test") are noindex there.
     sql`char_length(${posts.body}) >= 40`,
     notLike(posts.id, "seed\\_202609\\_%"),

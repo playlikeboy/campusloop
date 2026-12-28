@@ -13,6 +13,7 @@ import {
 import { CollegeHubClient } from "@/components/colleges/college-hub-client";
 import { getDb } from "@/db";
 import { academicResources, events, institutions, posts } from "@/db/schema";
+import { campusOnlyVisibleSql, communityPostVisibleSql } from "@/lib/post-visibility";
 import type { FeedPost } from "@/hooks/use-feed";
 import { sanitizeAnonRow } from "@/lib/anonymity";
 import { getShowSeededPosts } from "@/lib/platform-config";
@@ -122,15 +123,13 @@ export default async function MainCollegePage({ params }: PageProps) {
   const publishedPosts = and(
     eq(posts.institutionId, college.id),
     eq(posts.status, "PUBLISHED"),
+    communityPostVisibleSql(profile?.id),
+    campusOnlyVisibleSql(profile?.id),
     showSeeded ? undefined : eq(posts.isSeeded, false)
   );
   const [collegePosts, rawRelatedColleges, collegeAcademics, [postTotal], [noteTotal], collegeEvents] = await Promise.all([
     db.query.posts.findMany({
-      where: and(
-        eq(posts.institutionId, college.id),
-        eq(posts.status, "PUBLISHED"),
-        showSeeded ? undefined : eq(posts.isSeeded, false)
-      ),
+      where: publishedPosts,
       orderBy: [desc(posts.createdAt)],
       limit: 30,
       with: {
