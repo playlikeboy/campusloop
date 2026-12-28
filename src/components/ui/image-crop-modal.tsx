@@ -293,7 +293,7 @@ export function ImageCropModal({ isOpen, onClose, imageUrl, mode, onCropComplete
           {/* Header */}
           <div className="flex items-center justify-between border-b border-border pb-3">
             <div className="flex items-center gap-2">
-              <Move className="size-4 text-primary" />
+              <Move className="size-4 text-brand-text" />
               <h3 className="text-sm font-bold text-fg">
                 {mode === "avatar" ? "Position your photo" : "Position your cover"}
               </h3>
@@ -321,7 +321,7 @@ export function ImageCropModal({ isOpen, onClose, imageUrl, mode, onCropComplete
               onTouchEnd={handleTouchEnd}
               onWheel={handleWheel}
               className={cn(
-                "relative touch-none overflow-hidden border-2 border-primary/60 shadow-lg",
+                "relative touch-none overflow-hidden border-2 border-brand-subtle-border shadow-lg",
                 isDragging ? "cursor-grabbing" : "cursor-grab",
                 mode === "avatar" ? "size-64 rounded-full sm:size-72" : "aspect-3/1 w-full rounded-lg"
               )}

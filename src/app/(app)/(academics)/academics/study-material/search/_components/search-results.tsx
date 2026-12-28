@@ -25,7 +25,7 @@ interface SearchResultsProps {
 function LoadingGrid({ list }: { list?: boolean }) {
   return (
     <div
-      className={list ? "space-y-3" : "grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"}
+      className={list ? "space-y-3" : "grid grid-cols-1 gap-2 sm:gap-3 md:grid-cols-2 xl:grid-cols-3"}
       role="status"
     >
       <span className="sr-only">Loading results</span>
@@ -73,7 +73,7 @@ export function SearchResults({
       );
     }
     return (
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2 sm:gap-3 md:grid-cols-2 lg:grid-cols-3">
         {playlists.map((playlist) => (
           <AcademicCard key={playlist.id} item={playlist} currentUserId={userId} variant="grid" />
         ))}
@@ -113,7 +113,7 @@ export function SearchResults({
   return (
     <>
       {viewMode === "grid" ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2 sm:gap-3 md:grid-cols-2 xl:grid-cols-3">
           {items.map((item) => (
             <AcademicCard key={item.id} item={item} currentUserId={userId} variant="grid" />
           ))}

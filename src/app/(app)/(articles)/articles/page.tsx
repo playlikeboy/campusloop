@@ -3,7 +3,8 @@ import { desc, eq, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { ArticleRowsSkeleton } from "@/components/articles/article-rows-skeleton";
+import { BoardPage } from "@/components/shells/board-page";
 import { getDb } from "@/db";
 import { articles, userProfiles } from "@/db/schema";
 import { getCategoryMeta } from "@/constants/articles";
@@ -95,22 +96,19 @@ export default async function ArticlesPage() {
       <JsonLd data={[breadcrumbJsonLd([{ name: "Articles", path: "/articles" }]), listJsonLd]} />
       <Suspense
         fallback={
-          <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-            <Skeleton className="mb-6 h-10 max-w-md rounded-full" />
-            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-              <div className="space-y-4 lg:col-span-8">
-                <Skeleton className="h-44 rounded-lg" />
-                <Skeleton className="h-44 rounded-lg" />
-              </div>
-              <Skeleton className="h-96 rounded-lg lg:col-span-4" />
-            </div>
-          </div>
+          <BoardPage
+            title="Articles"
+            description="Placement stories, study guides and campus life, written by students."
+            className="max-w-5xl"
+          >
+            <ArticleRowsSkeleton />
+          </BoardPage>
         }
       >
         <ArticlesHubClient initialArticles={initialArticles} initialProfile={currentProfile} />
       </Suspense>
       {topics.length > 0 && (
-        <nav aria-labelledby="browse-topics" className="mx-auto max-w-7xl space-y-3 px-4 pb-32 pt-4 sm:px-6">
+        <nav aria-labelledby="browse-topics" className="mx-auto max-w-5xl space-y-3 pt-4 pb-32 sm:px-1">
           <h2 id="browse-topics" className="text-xl text-fg">
             Browse articles by topic
           </h2>
@@ -121,7 +119,7 @@ export default async function ArticlesPage() {
                 <li key={t.category}>
                   <Link
                     href={categoryPagePath(meta.slug)}
-                    className="inline-flex h-11 items-center gap-2 rounded-full bg-surface-muted px-4 text-sm font-medium text-fg-muted transition-ui hover:bg-surface-sunken hover:text-fg"
+                    className="inline-flex h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm font-medium text-fg-muted transition-ui hover:bg-surface-muted hover:text-fg"
                   >
                     {meta.label}
                     <span className="text-xs tabular-nums">{t.n}</span>

@@ -1,7 +1,10 @@
 "use client";
 
 import { Search, X } from "lucide-react";
+import { BOARD_INSET } from "@/components/shells/board-page";
+import { CaptionTabMark, captionTabClass } from "@/components/ui/caption-tab";
 import { Chip } from "@/components/ui/chip";
+import { Input } from "@/components/ui/input";
 import {
   ARTICLE_CATEGORY_GROUPS,
   ARTICLE_CATEGORY_LIST,
@@ -48,22 +51,22 @@ export function ArticlesHubFilters({
   const showCategories = selectedGroup !== "ALL" || selectedCategory !== "ALL";
 
   return (
-    <div className="space-y-4">
+    <div className={cn(BOARD_INSET, "space-y-2")}>
       <div className="relative">
         <label htmlFor="articles-search" className="sr-only">
           Search articles
         </label>
         <Search
           aria-hidden
-          className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-fg-subtle"
+          className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-fg-subtle"
         />
-        <input
+        <Input
           id="articles-search"
           type="search"
           placeholder="Search articles, writers or topics"
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="h-11 w-full rounded-full border border-border bg-surface pr-11 pl-11 text-base text-fg sm:text-sm outline-none transition-ui placeholder:text-fg-subtle focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring"
+          className="pr-11 pl-10"
         />
         {searchQuery && (
           <button
@@ -89,11 +92,10 @@ export function ArticlesHubFilters({
       <div
         role="tablist"
         aria-label="Article feed"
-        className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto border-b border-border px-4 sm:mx-0 sm:px-0"
+        className="no-scrollbar -mx-4 flex gap-5 overflow-x-auto px-4 sm:mx-0 sm:px-0"
       >
         {ARTICLE_FEED_TABS.map((tab) => {
           if (tab.authRequired && !signedIn) return null;
-          const Icon = tab.icon;
           const isActive = activeTab === tab.id;
           return (
             <button
@@ -102,13 +104,10 @@ export function ArticlesHubFilters({
               role="tab"
               aria-selected={isActive}
               onClick={() => onTabChange(tab.id)}
-              className={cn(
-                "-mb-px flex h-11 shrink-0 cursor-pointer items-center gap-2 border-b-2 px-3 text-sm font-semibold whitespace-nowrap transition-ui",
-                isActive ? "border-brand text-fg" : "border-transparent text-fg-muted hover:text-fg"
-              )}
+              className={captionTabClass(isActive)}
             >
-              <Icon aria-hidden className={cn("size-4", isActive ? "text-brand-text" : "text-fg-subtle")} />
               {tab.label}
+              {isActive && <CaptionTabMark />}
             </button>
           );
         })}

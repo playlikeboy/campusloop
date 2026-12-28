@@ -177,7 +177,7 @@ export function SearchableCombobox({
             )}
           </span>
           {selected?.badge && (
-            <span className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold bg-primary/10 text-primary border border-primary/20">
+            <span className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold bg-brand-subtle text-brand-text border border-brand-subtle-border">
               {selected.badge}
             </span>
           )}
@@ -223,7 +223,7 @@ export function SearchableCombobox({
           <div ref={listRef} className="max-h-60 overflow-y-auto p-1.5 space-y-0.5">
             {isLoadingAsync ? (
               <div className="flex items-center justify-center gap-2 py-6 text-xs text-fg-muted font-medium">
-                <Loader2 className="size-4 animate-spin text-primary" />
+                <Loader2 className="size-4 animate-spin text-brand-text" />
                 <span>Searching colleges...</span>
               </div>
             ) : filteredOptions.length === 0 ? (
@@ -245,13 +245,13 @@ export function SearchableCombobox({
                     className={cn(
                       "flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs transition-colors",
                       isActive ? "bg-surface-muted text-fg" : "text-fg-muted hover:text-fg",
-                      isSelected && "font-bold text-primary bg-primary/10"
+                      isSelected && "font-bold text-brand-text bg-brand-subtle"
                     )}
                   >
                     <div className="flex min-w-0 items-center gap-2">
                       {opt.icon && <span className="shrink-0">{opt.icon}</span>}
                       <div className="min-w-0">
-                        <p className={cn("truncate font-medium text-fg", isSelected && "font-bold text-primary")}>
+                        <p className={cn("truncate font-medium text-fg", isSelected && "font-bold text-brand-text")}>
                           {opt.label}
                         </p>
                         {opt.subtitle && (
@@ -271,7 +271,7 @@ export function SearchableCombobox({
                       {opt.hint && (
                         <span className="text-[10px] text-fg-muted">{opt.hint}</span>
                       )}
-                      {isSelected && <Check className="size-3.5 text-primary shrink-0" />}
+                      {isSelected && <Check className="size-3.5 text-brand-text shrink-0" />}
                     </div>
                   </button>
                 );

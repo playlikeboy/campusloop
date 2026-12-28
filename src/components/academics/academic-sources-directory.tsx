@@ -1,15 +1,13 @@
 "use client";
 
-import { ExternalLink, FileText, Search, UploadCloud } from "lucide-react";
+import { ExternalLink, FileText, Search } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
-import { gtagEvent, trackAcademicSourceClick } from "@/lib/analytics/ga4";
+import { trackAcademicSourceClick } from "@/lib/analytics/ga4";
 import {
   type AcademicSource,
   type AcademicSourceCategory,
@@ -28,11 +26,7 @@ const CATEGORY_FILTERS: { id: "all" | AcademicSourceCategory; label: string }[] 
   { id: "National Repository", label: "National" },
 ];
 
-interface AcademicSourcesDirectoryProps {
-  onOpenUploadModal?: () => void;
-}
-
-export function AcademicSourcesDirectory({ onOpenUploadModal }: AcademicSourcesDirectoryProps) {
+export function AcademicSourcesDirectory() {
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [search, setSearch] = useState("");
 
@@ -48,29 +42,8 @@ export function AcademicSourcesDirectory({ onOpenUploadModal }: AcademicSourcesD
   });
 
   return (
-    <div className="space-y-6 pt-2">
-      <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div className="max-w-2xl space-y-1.5">
-          <h1 className="text-2xl text-fg sm:text-3xl">Websites for notes and PYQs</h1>
-          <p className="text-sm text-fg-muted">
-            Free college and student sites we link to. They are run by others, so check each one.
-          </p>
-        </div>
-        {onOpenUploadModal && (
-          <Button
-            onClick={() => {
-              gtagEvent("academic_source_submit_clicked", { source: "banner" });
-              onOpenUploadModal();
-            }}
-          >
-            <UploadCloud className="size-4" aria-hidden="true" />
-            Upload notes
-            <Badge variant="reward">+20 points</Badge>
-          </Button>
-        )}
-      </header>
-
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-3">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:px-0">
           {CATEGORY_FILTERS.map((cat) => (
             <Chip
@@ -103,6 +76,7 @@ export function AcademicSourcesDirectory({ onOpenUploadModal }: AcademicSourcesD
 
       {filteredSources.length === 0 ? (
         <EmptyState
+          bordered
           icon={Search}
           title="No websites match"
           description="Try another college or subject name."
@@ -119,11 +93,9 @@ export function AcademicSourcesDirectory({ onOpenUploadModal }: AcademicSourcesD
           }
         />
       ) : (
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <ul className="divide-y divide-border board-sheet">
           {filteredSources.map((source) => (
-            <li key={source.id}>
-              <SourceCard source={source} />
-            </li>
+            <SourceRow key={source.id} source={source} />
           ))}
         </ul>
       )}
@@ -131,27 +103,28 @@ export function AcademicSourcesDirectory({ onOpenUploadModal }: AcademicSourcesD
   );
 }
 
-function SourceCard({ source }: { source: AcademicSource }) {
+function SourceRow({ source }: { source: AcademicSource }) {
   const track = (action: "browse_internal" | "visit_external") =>
     trackAcademicSourceClick({ id: source.id, name: source.name, university: source.university, action });
 
   return (
-    <Card className="h-full">
-      <CardHeader>
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="neutral">{SOURCE_CATEGORY_LABELS[source.category]}</Badge>
-          <Badge variant="outline">{source.offers}</Badge>
-        </div>
-        <CardTitle className="text-lg">{source.name}</CardTitle>
-        <CardDescription>{source.university}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex-1 space-y-2 text-sm">
+    <li className="space-y-3 p-4 sm:p-5">
+      <div>
+        <h2 className="text-xl text-fg">{source.name}</h2>
+        <p className="text-sm text-fg-muted">
+          {source.university} · {SOURCE_CATEGORY_LABELS[source.category]}
+        </p>
+      </div>
+      <div className="space-y-1.5 text-sm">
         <p className="text-fg">{source.description}</p>
         <p className="text-fg-muted">
           <span className="font-semibold text-fg">Covers:</span> {source.coverage}
         </p>
-      </CardContent>
-      <CardFooter className="justify-between gap-2">
+        <p className="text-fg-muted">
+          <span className="font-semibold text-fg">Has:</span> {source.offers}
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
         <Button asChild size="sm">
           <Link href={source.campusLoopFilterUrl} onClick={() => track("browse_internal")}>
             <FileText className="size-4" aria-hidden="true" />
@@ -170,7 +143,7 @@ function SourceCard({ source }: { source: AcademicSource }) {
             <span className="sr-only">(opens in a new tab)</span>
           </a>
         </Button>
-      </CardFooter>
-    </Card>
+      </div>
+    </li>
   );
 }

@@ -58,7 +58,7 @@ export function PlaylistImporterCard({ onImport, disabled }: PlaylistImporterCar
   }
 
   return (
-    <section aria-labelledby="import-playlist" className="board-sheet p-5">
+    <section aria-labelledby="import-playlist" className="board-sheet p-4 sm:p-5">
       <h2 id="import-playlist" className="text-lg text-fg">
         Import a playlist
       </h2>

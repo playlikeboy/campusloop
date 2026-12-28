@@ -71,7 +71,7 @@ export async function CategoryHub({ slug, page }: { slug: string; page: number }
           }),
         ]}
       />
-      <div className="mx-auto max-w-3xl space-y-8 pb-32 pt-4 sm:pt-6">
+      <div className="board-bleed-out mx-auto w-full max-w-3xl space-y-6 pt-3 pb-32">
         <nav aria-label="Breadcrumb" className="text-sm text-fg-muted">
           <Link href="/articles" className="hover:underline">
             Articles
@@ -79,7 +79,7 @@ export async function CategoryHub({ slug, page }: { slug: string; page: number }
           <span aria-hidden> / </span>
           <span>{meta.label}</span>
         </nav>
-        <header className="space-y-3">
+        <header className="space-y-2">
           <h1 className="text-[2rem] leading-[1.1] text-fg text-balance sm:text-4xl">{title}</h1>
           {page === 1 ? (
             <p className="max-w-[68ch] text-base text-fg-muted">{intro}</p>
@@ -94,12 +94,12 @@ export async function CategoryHub({ slug, page }: { slug: string; page: number }
         </header>
 
         <section aria-label={`${meta.label} articles`}>
-          <ArticleLinkList items={rows} showCategory={false} />
+          <ArticleLinkList items={rows} showCategory={false} className="board-sheet px-4" />
           <PageLinks page={page} totalPages={totalPages} hrefFor={(n) => categoryPagePath(meta.slug, n)} />
         </section>
 
         {others.length > 0 && (
-          <section aria-labelledby="more-topics" className="space-y-3 border-t border-border pt-8">
+          <section aria-labelledby="more-topics" className="space-y-3">
             <h2 id="more-topics" className="text-xl text-fg">
               More topics
             </h2>
@@ -108,7 +108,7 @@ export async function CategoryHub({ slug, page }: { slug: string; page: number }
                 <li key={c.key}>
                   <Link
                     href={categoryPagePath(c.slug)}
-                    className="inline-flex h-11 items-center rounded-full bg-surface-muted px-4 text-sm font-medium text-fg-muted transition-ui hover:bg-surface-sunken hover:text-fg"
+                    className="inline-flex h-11 items-center rounded-full bg-surface px-4 text-sm font-medium text-fg-muted transition-ui hover:bg-surface-muted hover:text-fg"
                   >
                     {c.label}
                   </Link>

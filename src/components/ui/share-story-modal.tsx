@@ -238,7 +238,7 @@ export function ShareStoryModal({ post, isOpen, onClose }: ShareStoryModalProps)
         <div className="w-full max-w-lg rounded-lg border border-border bg-bg p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto no-scrollbar">
           <div className="flex items-center justify-between pb-1 border-b border-border">
             <h3 className="text-sm font-bold text-fg flex items-center gap-2 tracking-tight">
-              <Share2 className="h-4 w-4 text-primary" /> Share & Story Generator
+              <Share2 className="h-4 w-4 text-brand-text" /> Share & Story Generator
             </h3>
             <button
               onClick={onClose}

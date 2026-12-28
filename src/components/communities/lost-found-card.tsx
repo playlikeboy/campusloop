@@ -148,7 +148,7 @@ export function LostFoundCard({ item, currentUserId, variant = "card" }: LostFou
         {/* Content Body */}
         <div className="flex flex-1 flex-col justify-between p-4 space-y-3">
           <div className="space-y-1.5">
-            <Link href={detailHref} className="block group-hover:text-primary transition-colors">
+            <Link href={detailHref} className="block group-hover:text-brand-text transition-colors">
               <h3 className="text-sm font-bold text-fg leading-snug line-clamp-2">{item.title}</h3>
             </Link>
 

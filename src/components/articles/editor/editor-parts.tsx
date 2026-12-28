@@ -101,10 +101,8 @@ export function ArticlePreview({
 }) {
   const name = author?.displayName || `@${author?.username || "you"}`;
   return (
-    <div className="mx-auto max-w-3xl space-y-6 pt-2">
-      <p className="rounded-md bg-surface-muted px-4 py-3 text-sm text-fg-muted">
-        This is how your article will look once it's published.
-      </p>
+    <div className="space-y-6 board-sheet px-4 py-5 sm:p-8">
+      <p className="text-sm text-fg-muted">This is how your article will look once it's published.</p>
       <div className="space-y-4">
         <Badge variant="neutral">{getCategoryMeta(category).label}</Badge>
         <h1 className="text-4xl leading-[1.05] text-fg text-balance sm:text-5xl">

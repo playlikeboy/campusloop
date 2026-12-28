@@ -6,6 +6,14 @@ A log of significant product updates, UI decisions, and architectural commits.
 
 ### Recent Updates
 
+- **App board, stage 5 (2026-12-29)**:
+  - Rebuilt on the board: articles (hub, topic pages, reader, editor, my articles), study material (library, search, note page, playlists, saved, upload, sources) and courses (catalogue, course page, my learning, course builder).
+  - The file viewer is a quarter of its old size and has one toolbar: zoom, rotate, dark page, full screen, download.
+  - Fixed: the bookmark on a note page only changed colour. It now saves the note.
+  - Fixed: Download in the file viewer opened the file twice and skipped the guest download limit. Downloads also keep the file's own extension.
+  - Removed the "verified lecture slides" and "no sign-in required" lines from the viewer, because they were not always true.
+  - No API route, data or URL changed.
+
 - **App board, stages 3 and 4 (2026-12-29)**:
   - Rebuilt on the board: profile, edit profile, settings, plan, verification, insights, invites, streaks, follow lists, ask and onboarding; communities, colleges, events and hosting, play, campus board, birthdays and developer apps.
   - `BoardPage` gives these screens one title row and one column. On phones their sheets run edge to edge.

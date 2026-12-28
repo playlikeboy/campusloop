@@ -204,7 +204,7 @@ export function CommunityFeedSelector({
   // If community is locked (e.g. posting inside c/xyz community page modal)
   if (lockedCommunityName) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-subtle-border bg-brand-subtle px-3 py-1 text-xs font-bold text-brand-text">
         <Hash className="size-3.5" />
         <span>c/{lockedCommunityName}</span>
       </span>
@@ -232,7 +232,7 @@ export function CommunityFeedSelector({
           disabled && "opacity-50 cursor-not-allowed",
           isMainFeed
             ? "border border-border bg-surface-muted text-fg hover:bg-surface-muted hover:border-border"
-            : "border border-primary/30 bg-primary/10 text-primary hover:bg-primary/15"
+            : "border border-brand-subtle-border bg-brand-subtle text-brand-text hover:bg-brand-subtle"
         )}
       >
         {isMainFeed ? (
@@ -249,20 +249,20 @@ export function CommunityFeedSelector({
           </>
         ) : (
           <>
-            <Hash className="size-3.5 text-primary" />
+            <Hash className="size-3.5 text-brand-text" />
             <span className="font-mono tracking-tight font-bold truncate max-w-[150px]">c/{currentSlug}</span>
             <button
               type="button"
               onClick={handleClear}
               title="Post to the main feed"
               aria-label="Post to the main feed"
-              className="ml-0.5 rounded-full p-0.5 text-primary/70 hover:bg-primary/20 hover:text-primary transition-colors cursor-pointer"
+              className="ml-0.5 rounded-full p-0.5 text-brand-text hover:bg-brand-subtle hover:text-brand-text transition-colors cursor-pointer"
             >
               <X className="size-3" />
             </button>
             <ChevronDown
               className={cn(
-                "size-3 text-primary/70 transition-transform duration-200",
+                "size-3 text-brand-text transition-transform duration-200",
                 isOpen && "rotate-180"
               )}
             />
@@ -311,7 +311,7 @@ export function CommunityFeedSelector({
                   "w-full h-8.5 rounded-xl pl-8.5 pr-8 text-xs font-medium",
                   "bg-bg border border-border text-fg",
                   "placeholder:text-fg-muted",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-primary/40",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-brand-subtle-border",
                   "transition-ui"
                 )}
               />
@@ -348,7 +348,7 @@ export function CommunityFeedSelector({
               className={cn(
                 "w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors cursor-pointer",
                 isMainFeed
-                  ? "bg-primary/10 text-primary"
+                  ? "bg-brand-subtle text-brand-text"
                   : activeIndex === 0
                     ? "bg-surface-muted text-fg"
                     : "hover:bg-surface-muted text-fg"
@@ -357,7 +357,7 @@ export function CommunityFeedSelector({
               <div
                 className={cn(
                   "size-8 rounded-xl flex items-center justify-center shrink-0 transition-colors",
-                  isMainFeed ? "bg-primary text-primary-foreground" : "bg-surface-muted text-fg-muted"
+                  isMainFeed ? "bg-brand text-brand-fg" : "bg-surface-muted text-fg-muted"
                 )}
               >
                 <Globe className="size-4" />
@@ -375,7 +375,7 @@ export function CommunityFeedSelector({
                 </p>
               </div>
 
-              {isMainFeed && <Check className="size-4 text-primary shrink-0 ml-1" />}
+              {isMainFeed && <Check className="size-4 text-brand-text shrink-0 ml-1" />}
             </button>
 
             {/* Separator / Communities Heading */}
@@ -404,7 +404,7 @@ export function CommunityFeedSelector({
                     className={cn(
                       "w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors cursor-pointer",
                       isSelected
-                        ? "bg-primary/10 text-primary"
+                        ? "bg-brand-subtle text-brand-text"
                         : isFocused
                           ? "bg-surface-muted text-fg"
                           : "hover:bg-surface-muted text-fg"
@@ -424,7 +424,7 @@ export function CommunityFeedSelector({
                       </div>
 
                       <div className="flex items-center gap-1.5 text-xs text-fg-muted">
-                        <span className="font-mono font-semibold text-primary/80">c/{slug}</span>
+                        <span className="font-mono font-semibold text-brand-text">c/{slug}</span>
                         <span>•</span>
                         <span>
                           {comm.memberCount || comm.membersCount || 0}{" "}
@@ -439,7 +439,7 @@ export function CommunityFeedSelector({
                       </div>
                     </div>
 
-                    {isSelected && <Check className="size-4 text-primary shrink-0 ml-1" />}
+                    {isSelected && <Check className="size-4 text-brand-text shrink-0 ml-1" />}
                   </button>
                 );
               })
@@ -457,7 +457,7 @@ export function CommunityFeedSelector({
                 <button
                   type="button"
                   onClick={handleSelectMainFeed}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition-ui cursor-pointer shadow-xs"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-xs font-bold text-brand-fg hover:bg-brand-hover transition-ui cursor-pointer shadow-xs"
                 >
                   <Globe className="size-3" />
                   Post to Main Feed

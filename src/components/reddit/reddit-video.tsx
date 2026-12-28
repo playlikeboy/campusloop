@@ -265,7 +265,7 @@ export function RedditVideo({
       {!hasError && isPlaying && (
         <div className="absolute bottom-0 inset-x-0 h-1 bg-white/20 overflow-hidden z-20 pointer-events-none">
           <div
-            className="h-full bg-primary transition-colors duration-100 ease-linear"
+            className="h-full bg-brand transition-colors duration-100 ease-linear"
             style={{ width: `${progress}%` }}
           />
         </div>

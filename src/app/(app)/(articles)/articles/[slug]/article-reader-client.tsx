@@ -21,11 +21,13 @@ import { ArticleToc } from "@/components/articles/article-toc";
 import { ReadingProgress } from "@/components/articles/reading-progress";
 import { useArticleEngagement } from "@/components/articles/use-article-engagement";
 import { MarkdownContent } from "@/components/common/markdown-content";
+import { BOARD_COLUMN, BOARD_INSET } from "@/components/shells/board-page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getCategoryMeta } from "@/constants/articles";
 import { type Byline, EDITORIAL_BIO } from "@/lib/articles/byline";
 import { splitAfterSecondSection, stripLeadingTitle } from "@/lib/articles/seo";
+import { cn } from "@/lib/utils";
 
 export type { InBodyLink };
 
@@ -152,17 +154,28 @@ export function ArticleReaderClient({
   }, [article.slug]);
 
   return (
-    <div className="relative min-h-dvh bg-bg pb-32">
+    <div className={cn(BOARD_COLUMN, "board-stack min-h-dvh max-w-3xl pt-2 pb-32")}>
       <ReadingProgress />
 
-      <article className="mx-auto max-w-3xl space-y-8 px-1 pt-4 sm:px-6 sm:pt-6">
-        <div className="flex items-center justify-between gap-3">
-          <Button variant="ghost" size="sm" asChild className="-ml-3">
-            <Link href="/articles">
-              <ArrowLeft className="size-4" />
-              Articles
+      <div className="flex items-center justify-between gap-3 pr-4 pl-1.5 sm:px-0">
+        <Button variant="ghost" size="sm" asChild>
+          <Link href="/articles">
+            <ArrowLeft className="size-4" />
+            Articles
+          </Link>
+        </Button>
+        {isOwner && (
+          <Button variant="outline" size="sm" asChild>
+            <Link href={`/articles/${article.slug}/edit`}>
+              <Edit3 className="size-4" />
+              Edit
             </Link>
           </Button>
+        )}
+      </div>
+
+      <article className="space-y-6 board-sheet px-4 py-5 sm:space-y-8 sm:p-8">
+        <header className="space-y-4">
           <div className="flex items-center gap-2">
             {categoryHref ? (
               <Link href={categoryHref} className="rounded-full">
@@ -174,18 +187,7 @@ export function ArticleReaderClient({
             {article.status && article.status !== "PUBLISHED" && (
               <Badge variant="warning">{article.status === "DRAFT" ? "Draft" : "Archived"}</Badge>
             )}
-            {isOwner && (
-              <Button variant="outline" size="sm" asChild>
-                <Link href={`/articles/${article.slug}/edit`}>
-                  <Edit3 className="size-4" />
-                  Edit
-                </Link>
-              </Button>
-            )}
           </div>
-        </div>
-
-        <header className="space-y-4">
           <h1 className="text-[2rem] leading-[1.1] text-fg text-balance sm:text-5xl sm:leading-[1.05]">{article.title}</h1>
           {article.subtitle && (
             <p className="text-lg text-fg-muted text-pretty sm:text-xl">{article.subtitle}</p>
@@ -245,22 +247,23 @@ export function ArticleReaderClient({
 
         <ArticleSources sources={sources} />
         <ArticleEngagementBar engagement={engagement} />
-        <ArticleAuthorCard author={author} />
-        <ArticleCommentsSection articleSlug={article.slug} currentProfile={currentProfile} />
-
-        {relatedArticles.length > 0 && (
-          <section aria-labelledby="related-reads" className="space-y-2 border-t border-border pt-10">
-            <h2 id="related-reads" className="text-2xl text-fg">
-              Read next
-            </h2>
-            <div className="divide-y divide-border">
-              {relatedArticles.map((rel) => (
-                <ArticleCard key={rel.id} article={rel} />
-              ))}
-            </div>
-          </section>
-        )}
       </article>
+
+      <ArticleAuthorCard author={author} />
+      <ArticleCommentsSection articleSlug={article.slug} currentProfile={currentProfile} />
+
+      {relatedArticles.length > 0 && (
+        <section aria-labelledby="related-reads" className="space-y-2 pt-4">
+          <h2 id="related-reads" className={cn(BOARD_INSET, "text-2xl text-fg")}>
+            Read next
+          </h2>
+          <div className="divide-y divide-border board-sheet">
+            {relatedArticles.map((rel) => (
+              <ArticleCard key={rel.id} article={rel} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

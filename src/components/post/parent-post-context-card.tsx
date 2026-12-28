@@ -49,7 +49,7 @@ export function ParentPostContextCard({ post }: { post: ParentPostContextProps }
       {/* Context Badge Row */}
       <div className="flex items-center justify-between gap-2 border-b border-border pb-2.5">
         <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-fg-muted">
-          <MessageCircle className="size-3.5 text-primary" />
+          <MessageCircle className="size-3.5 text-brand-text" />
           <span>Original post</span>
         </div>
 
@@ -109,7 +109,7 @@ export function ParentPostContextCard({ post }: { post: ParentPostContextProps }
       <div className="pt-1 flex items-center justify-between">
         <Link
           href={`/post/${post.id}`}
-          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-2xs group"
+          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand text-brand-fg hover:bg-brand-hover transition-colors shadow-2xs group"
         >
           <span>View full discussion ({commentsCount} comments)</span>
           <ArrowRight className="size-3.5 group-hover:translate-x-0.5 transition-transform" />

@@ -12,7 +12,7 @@ export function ContinueLearning() {
   const items = (data?.learning ?? []).filter((l) => !l.completedAt).slice(0, 8);
   if (items.length === 0) return null;
   return (
-    <section className="mb-6 sm:mb-10" aria-labelledby="continue-learning">
+    <section className="mb-6 sm:mb-8" aria-labelledby="continue-learning">
       <div className="mb-1 flex items-center justify-between gap-3 sm:mb-3">
         <h2 id="continue-learning" className="min-w-0 truncate text-lg text-fg sm:text-xl">
           Pick up where you left off
@@ -24,7 +24,7 @@ export function ContinueLearning() {
           My learning
         </Link>
       </div>
-      <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:scroll-px-0 sm:px-0">
+      <ul className="no-scrollbar -mx-[var(--gutter)] flex snap-x snap-mandatory scroll-px-[var(--gutter)] gap-3 overflow-x-auto px-[var(--gutter)] pb-2 [--sheet-inline:0px] [--sheet-radius:var(--radius-lg)] sm:mx-0 sm:scroll-px-0 sm:px-0">
         {items.map((l) => {
           const pct = l.course.lecturesCount
             ? Math.round((l.completedLectures / l.course.lecturesCount) * 100)

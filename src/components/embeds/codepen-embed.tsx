@@ -17,7 +17,7 @@ export function CodePenEmbed({ embedUrl, penId, author, rawUrl }: CodePenEmbedPr
     >
       <div className="flex items-center justify-between border-b border-border bg-surface-muted px-3.5 py-1.5">
         <div className="flex items-center gap-1.5 text-xs font-bold text-fg">
-          <Code2 className="size-3.5 text-primary" />
+          <Code2 className="size-3.5 text-brand-text" />
           <span>CodePen</span>
           {author && <span className="text-xs font-normal text-fg-muted">by @{author}</span>}
         </div>

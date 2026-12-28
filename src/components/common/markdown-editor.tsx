@@ -238,7 +238,7 @@ export function MarkdownEditor({
               aria-label="Upload image"
               disabled={isUploading}
               onClick={() => fileInputRef.current?.click()}
-              className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-bold text-primary transition-colors hover:bg-primary/10 active:scale-95 disabled:opacity-60"
+              className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-bold text-brand-text transition-colors hover:bg-brand-subtle active:scale-95 disabled:opacity-60"
             >
               {isUploading ? <Loader2 className="size-4 animate-spin" /> : <ImageIcon className="size-4" />}
               <span className="hidden sm:inline">{isUploading ? "Uploading" : "Image"}</span>
@@ -267,7 +267,7 @@ export function MarkdownEditor({
             onDrop={handleDrop}
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
-            className="w-full resize-y rounded-lg border border-border bg-surface-muted p-4 font-mono text-[13px] leading-relaxed text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-primary focus:bg-bg"
+            className="w-full resize-y rounded-lg border border-border bg-surface-muted p-4 font-mono text-[13px] leading-relaxed text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-brand focus:bg-bg"
           />
 
           <p className="px-1 text-xs text-fg-muted">

@@ -6,12 +6,13 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 import { ArticleCard } from "@/components/articles/article-card";
+import { ArticleRowsSkeleton } from "@/components/articles/article-rows-skeleton";
 import { ArticlesHubFilters } from "@/components/articles/articles-hub-filters";
 import { ArticlesRightSidebar } from "@/components/articles/articles-right-sidebar";
+import { BOARD_INSET, BoardPage } from "@/components/shells/board-page";
 import { CollegeScopeControl } from "@/components/ui/college-scope-control";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Skeleton } from "@/components/ui/skeleton";
 import type { ArticleCategoryGroupKey, ArticleFeedTab } from "@/constants/articles";
 import { fetcher } from "@/lib/api";
 import { haptics } from "@/lib/haptics";
@@ -238,24 +239,12 @@ export function ArticlesHubClient({ initialArticles = [], initialProfile = null 
           : { title: "No articles yet", description: "Write the first one for your campus." };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-      <header className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-3xl text-fg sm:text-4xl">Articles</h1>
-          <p className="mt-1 text-sm text-fg-muted">
-            Placement stories, study guides and campus life, written by students.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {initialProfile?.institutionId && (
-            <CollegeScopeControl
-              className="w-64"
-              value={scope}
-              onChange={handleScopeChange}
-              values={{ campus: "CAMPUS", all: "GLOBAL" }}
-            />
-          )}
+    <BoardPage
+      title="Articles"
+      description="Placement stories, study guides and campus life, written by students."
+      className="max-w-5xl pb-6"
+      actions={
+        <>
           <Button
             variant="outline"
             size="icon"
@@ -271,11 +260,21 @@ export function ArticlesHubClient({ initialArticles = [], initialProfile = null 
               Write
             </Link>
           </Button>
-        </div>
-      </header>
-
-      <div className="grid grid-cols-1 items-start gap-8 pt-6 lg:grid-cols-12">
-        <div className="min-w-0 space-y-6 lg:col-span-8">
+        </>
+      }
+    >
+      <div className="grid grid-cols-1 items-start gap-2 sm:gap-3 lg:grid-cols-12 lg:gap-6">
+        <div className="board-stack min-w-0 lg:col-span-8">
+          {initialProfile?.institutionId && (
+            <div className={BOARD_INSET}>
+              <CollegeScopeControl
+                className="sm:max-w-64"
+                value={scope}
+                onChange={handleScopeChange}
+                values={{ campus: "CAMPUS", all: "GLOBAL" }}
+              />
+            </div>
+          )}
           <ArticlesHubFilters
             signedIn={Boolean(initialProfile)}
             activeTab={activeTab}
@@ -301,11 +300,7 @@ export function ArticlesHubClient({ initialArticles = [], initialProfile = null 
               bordered
             />
           ) : isLoading && displayArticles.length === 0 ? (
-            <div className="space-y-4 py-2" aria-busy="true" aria-label="Loading articles">
-              <Skeleton className="h-40 rounded-lg" />
-              <Skeleton className="h-28 rounded-lg" />
-              <Skeleton className="h-28 rounded-lg" />
-            </div>
+            <ArticleRowsSkeleton />
           ) : displayArticles.length === 0 ? (
             <EmptyState
               icon={BookOpen}
@@ -322,14 +317,16 @@ export function ArticlesHubClient({ initialArticles = [], initialProfile = null 
               bordered
             />
           ) : (
-            <div className="space-y-4">
+            <>
               {featuredArticle && <ArticleCard article={featuredArticle} featured={true} />}
 
-              <div className="divide-y divide-border">
-                {listArticles.map((art) => (
-                  <ArticleCard key={art.id} article={art} />
-                ))}
-              </div>
+              {listArticles.length > 0 && (
+                <div className="divide-y divide-border board-sheet">
+                  {listArticles.map((art) => (
+                    <ArticleCard key={art.id} article={art} />
+                  ))}
+                </div>
+              )}
 
               <div ref={observerTargetRef} className="py-6 text-center">
                 {isLoadingMore && (
@@ -342,7 +339,7 @@ export function ArticlesHubClient({ initialArticles = [], initialProfile = null 
                   <p className="text-sm text-fg-subtle">That's all for now.</p>
                 )}
               </div>
-            </div>
+            </>
           )}
         </div>
 
@@ -350,6 +347,6 @@ export function ArticlesHubClient({ initialArticles = [], initialProfile = null 
           <ArticlesRightSidebar />
         </aside>
       </div>
-    </div>
+    </BoardPage>
   );
 }

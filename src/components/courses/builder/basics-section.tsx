@@ -11,7 +11,7 @@ type Basics = Pick<
 >;
 
 const label = "block text-sm font-semibold text-fg";
-export const builderCard = "space-y-4 board-sheet p-5";
+export const builderCard = "space-y-4 board-sheet p-4 sm:p-5";
 
 /** Title, subtitle, topic, level, teacher, cover and description fields. */
 export function BasicsSection({

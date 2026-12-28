@@ -23,7 +23,7 @@ export function CourseListItem({ course: c }: { course: Course }) {
   return (
     <Link
       href={`/courses/${c.slug}`}
-      className="group flex gap-3 rounded-lg py-2.5 transition-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-5 sm:p-3"
+      className="group flex gap-3 p-4 transition-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:gap-5"
     >
       <div className="relative aspect-video w-32 shrink-0 self-start overflow-hidden rounded-md bg-surface-muted sm:w-60">
         {c.thumbnailUrl ? (

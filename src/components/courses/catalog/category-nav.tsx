@@ -13,7 +13,7 @@ export function CategoryNav({
   return (
     <nav
       aria-label="Course topics"
-      className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0"
+      className="no-scrollbar -mx-[var(--gutter)] flex gap-2 overflow-x-auto px-[var(--gutter)] sm:mx-0 sm:px-0"
     >
       <Link href="/courses" aria-current={!active ? "page" : undefined} className={chip(!active)}>
         All

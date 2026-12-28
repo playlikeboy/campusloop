@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, Globe, Scale, Signal } from "lucide-react";
+import { Check, Globe, Scale, Signal } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,7 +9,9 @@ import { CourseReviews } from "@/components/courses/course-reviews";
 import { CourseViewBeacon } from "@/components/courses/course-view-beacon";
 import { EnrollPanel } from "@/components/courses/enroll-panel";
 import { LearningWithYou } from "@/components/courses/learning-with-you";
+import { lectureCount } from "@/components/courses/lecture-kind";
 import { RatingStars } from "@/components/courses/rating-stars";
+import { BoardPage } from "@/components/shells/board-page";
 import { categorySlug } from "@/lib/courses/catalog-params";
 import { attributionNote, formatDuration, LEVEL_LABEL } from "@/lib/courses/format";
 import { shareCardTitle } from "@/lib/courses/share-card";
@@ -116,85 +118,65 @@ export default async function CourseLandingPage({ params }: Props) {
         }}
       />
       {c.status === "PUBLISHED" && <CourseViewBeacon slug={c.slug} />}
-      <div className="pb-20">
-        <nav
-          aria-label="Course navigation"
-          className="mb-2 flex min-w-0 items-center gap-1 text-xs font-semibold text-fg-muted sm:mb-6"
-        >
-          <Link
-            href="/courses"
-            className="-ml-2 inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-2 text-xs font-bold text-fg transition-ui hover:bg-surface-muted hover:text-primary cursor-pointer sm:ml-0 sm:h-auto sm:bg-surface-muted sm:px-3.5 sm:py-1.5"
-          >
-            <ArrowLeft className="size-3.5" aria-hidden />
-            <span>Courses</span>
-          </Link>
-          <span className="text-fg-subtle">/</span>
-          <Link
-            href={`/courses/category/${categorySlug(c.category)}`}
-            className="inline-flex h-11 min-w-0 items-center truncate rounded-full px-2 text-xs hover:bg-surface-muted hover:text-fg transition-colors sm:h-auto sm:py-1"
-          >
-            {c.category}
-          </Link>
-          <span className="hidden text-fg-subtle sm:inline">/</span>
-          <span className="hidden max-w-md truncate font-medium text-fg sm:inline">{c.title}</span>
-        </nav>
-        <div className="grid gap-6 lg:grid-cols-[1fr_340px] lg:gap-8">
-          <div className="min-w-0">
-            {/* Phones already show the category in the breadcrumb right above. */}
-            <p className="text-sm font-semibold text-primary max-sm:hidden">{c.category}</p>
-            <h1 className="text-2xl sm:mt-1 font-extrabold leading-tight tracking-tight text-fg sm:text-4xl">
-              {c.title}
-            </h1>
-            {c.subtitle && <p className="mt-1.5 text-base text-fg-muted sm:mt-2 sm:text-lg">{c.subtitle}</p>}
-            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-fg-muted">
-              {c.ratingCount > 0 && <RatingStars value={c.ratingAvg} count={c.ratingCount} />}
-              <span>{c.enrollCount.toLocaleString("en-IN")} learners</span>
-              <span className="inline-flex items-center gap-1">
-                <Signal className="size-4" aria-hidden />
-                {LEVEL_LABEL[c.level]}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <Globe className="size-4" aria-hidden />
-                {c.language}
-              </span>
-            </div>
-            <p className="mt-2 text-sm text-fg">
-              Created by <span className="font-semibold">{d.creator?.displayName ?? c.instructorName}</span>
-              {c.sourceUrl && c.source !== "COMMUNITY" && (
-                <>
-                  {" · "}
-                  <a
-                    href={c.sourceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-primary hover:underline"
-                  >
-                    {c.source === "CS50" ? "Course site" : "Original playlist"}
-                  </a>
-                </>
-              )}
-            </p>
-            {canEditCourse(c, profile) && <CourseListingStatus course={c} />}
-            {c.status === "PUBLISHED" && <LearningWithYou slug={c.slug} className="mt-4" />}
+      <BoardPage
+        title={c.title}
+        description={c.subtitle || undefined}
+        back={{ href: "/courses", label: "Back to all courses" }}
+        className="max-w-5xl"
+      >
+        <div className="grid gap-2 sm:gap-3 lg:grid-cols-[1fr_340px]">
+          <div className="min-w-0 board-stack">
+            <section aria-label="About this course" className="board-sheet space-y-2 px-4 py-3 text-sm sm:px-5">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-fg-muted">
+                <Link
+                  href={`/courses/category/${categorySlug(c.category)}`}
+                  className="inline-flex min-h-11 items-center font-semibold text-brand-text hover:underline"
+                >
+                  {c.category}
+                </Link>
+                {c.ratingCount > 0 && <RatingStars value={c.ratingAvg} count={c.ratingCount} />}
+                <span>{c.enrollCount.toLocaleString("en-IN")} learners</span>
+                <span className="inline-flex items-center gap-1">
+                  <Signal className="size-4" aria-hidden />
+                  {LEVEL_LABEL[c.level]}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Globe className="size-4" aria-hidden />
+                  {c.language}
+                </span>
+              </div>
+              <p className="text-fg">
+                Created by <span className="font-semibold">{d.creator?.displayName ?? c.instructorName}</span>
+                {c.sourceUrl && c.source !== "COMMUNITY" && (
+                  <>
+                    {". "}
+                    <a
+                      href={c.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-brand-text hover:underline"
+                    >
+                      {c.source === "CS50" ? "Course site" : "Original playlist"}
+                    </a>
+                  </>
+                )}
+              </p>
+            </section>
 
-            {c.thumbnailUrl && (
-              <img
-                src={c.thumbnailUrl}
-                alt=""
-                className="mt-4 aspect-video w-full rounded-lg object-cover lg:hidden"
-              />
-            )}
-            <div className="mt-4 lg:hidden">
-              <EnrollPanel slug={c.slug} stickyBar />
+            <div className="lg:hidden">
+              <EnrollPanel slug={c.slug} cover={c.thumbnailUrl} stickyBar />
             </div>
+
+            {canEditCourse(c, profile) && <CourseListingStatus course={c} />}
+            {c.status === "PUBLISHED" && <LearningWithYou slug={c.slug} />}
 
             {c.outcomes.length > 0 && (
-              <section className="mt-8 rounded-lg bg-surface-muted p-4 sm:mt-10 sm:p-5">
-                <h2 className="text-xl font-bold text-fg">What you'll learn</h2>
+              <section className="board-sheet p-4 sm:p-5">
+                <h2 className="text-lg text-fg">What you'll learn</h2>
                 <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                   {c.outcomes.map((o) => (
                     <li key={o} className="flex gap-2 text-sm text-fg">
-                      <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                      <Check className="mt-0.5 size-4 shrink-0 text-brand-text" aria-hidden />
                       {o}
                     </li>
                   ))}
@@ -202,25 +184,17 @@ export default async function CourseLandingPage({ params }: Props) {
               </section>
             )}
 
-            <section className="mt-8 sm:mt-10">
-              <h2 className="text-xl font-bold text-fg">Course content</h2>
-              <p className="mt-1 text-sm text-fg-muted">
-                {sections.length} section{sections.length === 1 ? "" : "s"} · {c.lecturesCount} lectures ·{" "}
-                {formatDuration(c.durationSec)} total
-              </p>
-              <div className="mt-3">
-                <CourseCurriculum
-                  slug={c.slug}
-                  sections={sections}
-                  completedIds={viewer.completedIds}
-                  enrolled={viewer.enrolled}
-                />
-              </div>
-            </section>
+            <CourseCurriculum
+              slug={c.slug}
+              sections={sections}
+              completedIds={viewer.completedIds}
+              enrolled={viewer.enrolled}
+              summary={`${sections.length} section${sections.length === 1 ? "" : "s"}, ${lectureCount(c.lecturesCount)}, ${formatDuration(c.durationSec)}`}
+            />
 
             {c.requirements.length > 0 && (
-              <section className="mt-8 sm:mt-10">
-                <h2 className="text-xl font-bold text-fg">Requirements</h2>
+              <section className="board-sheet p-4 sm:p-5">
+                <h2 className="text-lg text-fg">Requirements</h2>
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-fg marker:text-fg-muted">
                   {c.requirements.map((r) => (
                     <li key={r}>{r}</li>
@@ -230,22 +204,22 @@ export default async function CourseLandingPage({ params }: Props) {
             )}
 
             {c.description && (
-              <section className="mt-8 sm:mt-10">
-                <h2 className="text-xl font-bold text-fg">Description</h2>
+              <section className="board-sheet p-4 sm:p-5">
+                <h2 className="text-lg text-fg">Description</h2>
                 <div className="mt-2">
                   <MarkdownContent content={c.description} />
                 </div>
               </section>
             )}
 
-            <section className="mt-8 sm:mt-10">
-              <h2 className="text-xl font-bold text-fg">Instructor</h2>
+            <section className="board-sheet p-4 sm:p-5">
+              <h2 className="text-lg text-fg">Instructor</h2>
               <p className="mt-2 font-semibold text-fg">{c.instructorName}</p>
               {c.instructorBio && (
                 <p className="mt-1 text-sm leading-relaxed text-fg-muted">{c.instructorBio}</p>
               )}
               {attributionNote(c) && (
-                <p className="mt-3 flex gap-2 rounded-xl bg-surface-muted p-3 text-xs leading-relaxed text-fg-muted">
+                <p className="mt-3 flex gap-2 rounded-md bg-surface-muted p-3 text-xs leading-relaxed text-fg-muted">
                   <Scale className="mt-0.5 size-4 shrink-0" aria-hidden />
                   <span>
                     {attributionNote(c)}
@@ -266,8 +240,8 @@ export default async function CourseLandingPage({ params }: Props) {
               )}
             </section>
 
-            <section className="mt-8 sm:mt-10">
-              <h2 className="text-xl font-bold text-fg">Reviews</h2>
+            <section className="board-sheet p-4 sm:p-5">
+              <h2 className="text-lg text-fg">Reviews</h2>
               <div className="mt-3">
                 <CourseReviews slug={c.slug} />
               </div>
@@ -275,22 +249,12 @@ export default async function CourseLandingPage({ params }: Props) {
           </div>
 
           <aside className="hidden lg:block">
-            <div className="sticky top-[calc(var(--app-bar-h)+1rem)] space-y-4">
-              {c.thumbnailUrl && (
-                <img
-                  src={c.thumbnailUrl}
-                  alt=""
-                  width={480}
-                  height={270}
-                  loading="lazy"
-                  className="aspect-video w-full rounded-lg bg-surface-muted object-cover"
-                />
-              )}
-              <EnrollPanel slug={c.slug} />
+            <div className="sticky top-[calc(var(--app-bar-h)+1rem)]">
+              <EnrollPanel slug={c.slug} cover={c.thumbnailUrl} />
             </div>
           </aside>
         </div>
-      </div>
+      </BoardPage>
     </>
   );
 }

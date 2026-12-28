@@ -171,7 +171,7 @@ export function ArticleEmbed({ slug }: ArticleEmbedProps) {
             <span>{currentVotes}</span>
           </Button>
 
-          <span className="inline-flex items-center gap-1 text-xs font-bold text-primary group-hover:translate-x-0.5 transition-transform">
+          <span className="inline-flex items-center gap-1 text-xs font-bold text-brand-text group-hover:translate-x-0.5 transition-transform">
             <span>Read article</span>
             <ArrowRight className="size-3.5" />
           </span>

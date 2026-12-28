@@ -189,12 +189,12 @@ export function PullToRefresh({ onRefresh, children, disabled = false }: PullToR
       >
         <div className="flex size-10 items-center justify-center rounded-full bg-surface text-fg border border-border shadow-lg">
           {isRefreshing ? (
-            <Loader2 className="size-5 animate-spin text-primary" />
+            <Loader2 className="size-5 animate-spin text-brand-text" />
           ) : (
             <ArrowDown
               className={cn(
                 "size-5 text-fg-muted transition-transform duration-200",
-                isReadyToRelease ? "rotate-180 text-primary" : ""
+                isReadyToRelease ? "rotate-180 text-brand-text" : ""
               )}
               style={{
                 transform: isReadyToRelease ? "rotate(180deg)" : `rotate(${progress * 180}deg)`,

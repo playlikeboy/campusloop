@@ -3,11 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { BOARD_INSET, BoardPage } from "@/components/shells/board-page";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { courseAction } from "@/hooks/use-courses";
 import { parseVideoUrl, videoThumbnail } from "@/lib/courses/format";
 import type { ImportedPlaylistResult } from "@/lib/courses/playlist-importer";
 import { type CourseInput, validateCourse } from "@/lib/courses/validate";
+import { cn } from "@/lib/utils";
 import { BasicsSection, builderCard as card } from "./basics-section";
 import { CurriculumEditor, type EditableSection, key } from "./curriculum-editor";
 import { ListInput } from "./list-input";
@@ -152,12 +154,17 @@ export function CourseBuilder({ initial, slug }: { initial?: CourseInput; slug?:
   }
 
   return (
-    <div className="px-4 pb-20 sm:px-0">
-      <h1 className="text-3xl text-fg">{editing ? "Edit course" : "Make a course"}</h1>
-      <p className="mt-1 text-fg-muted">Add your videos, notes and links, sorted into sections.</p>
-
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]">
-        <div className="min-w-0 space-y-8">
+    <BoardPage
+      title={editing ? "Edit course" : "Make a course"}
+      description="Add your videos, notes and links, sorted into sections."
+      back={{
+        href: slug ? `/courses/${slug}` : "/courses",
+        label: slug ? "Back to the course" : "Back to all courses",
+      }}
+      className="max-w-5xl"
+    >
+      <div className="grid gap-2 sm:gap-3 lg:grid-cols-[1fr_320px]">
+        <div className="min-w-0 board-stack">
           <PlaylistImporterCard onImport={handleImportedCourse} disabled={busy !== null} />
 
           <BasicsSection value={s} set={(k, v) => set(k, v as unknown as State[typeof k])} />
@@ -192,7 +199,7 @@ export function CourseBuilder({ initial, slug }: { initial?: CourseInput; slug?:
           </section>
 
           <section aria-labelledby="curriculum">
-            <h2 id="curriculum" className="mb-3 text-lg text-fg">
+            <h2 id="curriculum" className={cn("mt-4 mb-2 text-lg text-fg", BOARD_INSET)}>
               Lectures
             </h2>
             <CurriculumEditor sections={s.sections} onChange={(v) => set("sections", v)} />
@@ -232,6 +239,6 @@ export function CourseBuilder({ initial, slug }: { initial?: CourseInput; slug?:
         onConfirm={remove}
         onClose={() => setConfirmDelete(false)}
       />
-    </div>
+    </BoardPage>
   );
 }

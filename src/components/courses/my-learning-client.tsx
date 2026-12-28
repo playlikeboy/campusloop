@@ -3,11 +3,14 @@
 import { Award, Bookmark, BookOpen, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { BOARD_INSET, BoardPage } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
+import { CaptionTabCount } from "@/components/ui/caption-tab";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useMyLearning } from "@/hooks/use-courses";
+import { cn } from "@/lib/utils";
 import { CourseCard } from "./course-card";
 
 type Tab = "learning" | "wishlist" | "certificates";
@@ -60,6 +63,7 @@ export function MyLearningClient() {
   if (error) {
     body = (
       <EmptyState
+        bordered
         icon={BookOpen}
         title="Couldn't load your courses"
         description="Check your connection and try again."
@@ -79,14 +83,17 @@ export function MyLearningClient() {
   }
 
   return (
-    <div className="pb-16">
-      <h1 className="text-2xl text-fg sm:text-3xl">My learning</h1>
-      <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="mt-3 gap-4 sm:mt-5 sm:gap-6">
-        <TabsList aria-label="My learning sections" className="no-scrollbar max-w-full overflow-x-auto">
+    <BoardPage title="My learning" back={{ href: "/courses", label: "Back to all courses" }} className="max-w-5xl">
+      <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="gap-3">
+        <TabsList
+          variant="line"
+          aria-label="My learning sections"
+          className={cn("no-scrollbar max-w-full overflow-x-auto", BOARD_INSET)}
+        >
           {tabs.map((t) => (
-            <TabsTrigger key={t.id} value={t.id} className="min-h-11 flex-none">
+            <TabsTrigger key={t.id} value={t.id}>
               {t.label}
-              <span className="text-xs tabular-nums text-fg-subtle">{t.n}</span>
+              <CaptionTabCount>{t.n}</CaptionTabCount>
             </TabsTrigger>
           ))}
         </TabsList>
@@ -96,16 +103,17 @@ export function MyLearningClient() {
             <TabsContent value="learning">
               {learning.length === 0 ? (
                 <EmptyState
+                  bordered
                   icon={BookOpen}
                   title="No courses yet"
                   description="Every course is free. Pick one to start."
                   action={browse}
                 />
               ) : (
-                <div className="space-y-8 sm:space-y-10">
+                <div className="space-y-6">
                   {inProgress.length > 0 && (
                     <section aria-labelledby="in-progress">
-                      <h2 id="in-progress" className="mb-3 text-lg text-fg">
+                      <h2 id="in-progress" className={cn("mb-2 text-lg text-fg", BOARD_INSET)}>
                         In progress
                       </h2>
                       {progressGrid(inProgress)}
@@ -113,7 +121,7 @@ export function MyLearningClient() {
                   )}
                   {done.length > 0 && (
                     <section aria-labelledby="finished">
-                      <h2 id="finished" className="mb-3 text-lg text-fg">
+                      <h2 id="finished" className={cn("mb-2 text-lg text-fg", BOARD_INSET)}>
                         Finished
                       </h2>
                       {progressGrid(done)}
@@ -125,6 +133,7 @@ export function MyLearningClient() {
             <TabsContent value="wishlist">
               {wishlist.length === 0 ? (
                 <EmptyState
+                  bordered
                   icon={Bookmark}
                   title="Nothing saved yet"
                   description="Tap Save on a course to keep it here."
@@ -143,6 +152,7 @@ export function MyLearningClient() {
             <TabsContent value="certificates">
               {certificates.length === 0 ? (
                 <EmptyState
+                  bordered
                   icon={Award}
                   title="No certificates yet"
                   description="Finish every lecture in a course to get one."
@@ -180,6 +190,6 @@ export function MyLearningClient() {
           </>
         )}
       </Tabs>
-    </div>
+    </BoardPage>
   );
 }

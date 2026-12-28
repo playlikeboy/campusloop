@@ -118,7 +118,7 @@ export function EventEmbed({ eventId }: EventEmbedProps) {
             <span className="rounded-md bg-black/75 px-2 py-0.5 text-xs font-semibold text-white">
               {event.eventType}
             </span>
-            <span className="rounded-md bg-primary/90 px-2 py-0.5 text-xs font-bold text-primary-foreground">
+            <span className="rounded-md bg-brand px-2 py-0.5 text-xs font-bold text-brand-fg">
               {event.mode}
             </span>
           </div>
@@ -127,7 +127,7 @@ export function EventEmbed({ eventId }: EventEmbedProps) {
 
       <div className="p-3.5 space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-bold text-primary">{event.clubName}</span>
+          <span className="text-xs font-bold text-brand-text">{event.clubName}</span>
           <div className="flex items-center gap-1 text-xs font-bold text-fg-muted">
             <Calendar className="size-3.5 text-fg-muted" />
             <span>{dateStr}</span>
@@ -178,7 +178,7 @@ export function EventEmbed({ eventId }: EventEmbedProps) {
               className={`h-8 px-3.5 text-xs font-bold rounded-full shrink-0 transition-colors cursor-pointer ${
                 userRegistered
                   ? "bg-success/15 text-success border border-success/30"
-                  : "bg-primary text-primary-foreground hover:opacity-90 shadow-2xs"
+                  : "bg-brand text-brand-fg hover:opacity-90 shadow-2xs"
               }`}
             >
               {userRegistered ? (

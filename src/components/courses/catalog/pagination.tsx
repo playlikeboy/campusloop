@@ -15,7 +15,7 @@ export function CatalogPagination({ params, pages }: { params: CatalogParams; pa
   );
   const dead = cn(step, "text-fg-subtle");
   return (
-    <nav aria-label="Pages" className="mt-10 flex items-center justify-center gap-1.5">
+    <nav aria-label="Pages" className="mt-4 flex items-center justify-center gap-1.5">
       {page > 1 ? (
         <Link href={href(page - 1)} rel="prev" className={live}>
           <ChevronLeft className="size-4" aria-hidden />

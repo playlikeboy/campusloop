@@ -1,6 +1,6 @@
 "use client";
 
-import { Chip } from "@/components/ui/chip";
+import { CaptionTabCount, CaptionTabMark, captionTabClass } from "@/components/ui/caption-tab";
 import { cn } from "@/lib/utils";
 
 export interface AcademicTabItem {
@@ -29,7 +29,7 @@ export function AcademicNavTabs({ activeTab, onTabChange, savedCount, className 
   return (
     <fieldset
       className={cn(
-        "-mx-4 m-0 flex min-w-0 gap-2 overflow-x-auto border-0 px-4 pb-1 no-scrollbar sm:mx-0 sm:px-0",
+        "-mx-4 flex min-w-0 gap-5 overflow-x-auto border-0 px-4 no-scrollbar sm:mx-0 sm:px-0",
         className
       )}
     >
@@ -38,17 +38,20 @@ export function AcademicNavTabs({ activeTab, onTabChange, savedCount, className 
         const selected = activeTab === tab.id;
         const count = tab.id === "SAVED" && savedCount ? savedCount : undefined;
         return (
-          <Chip
+          <button
             key={tab.id}
-            selected={selected}
-            count={count}
+            type="button"
+            aria-pressed={selected}
             onClick={() => {
               if (selected) return;
               onTabChange(tab.id);
             }}
+            className={captionTabClass(selected)}
           >
             {tab.label}
-          </Chip>
+            {count !== undefined && <CaptionTabCount>{count}</CaptionTabCount>}
+            {selected && <CaptionTabMark />}
+          </button>
         );
       })}
     </fieldset>

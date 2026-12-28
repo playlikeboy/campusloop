@@ -93,7 +93,7 @@ export function PostComposerToolbar({
             onClick={onOpenGifPicker}
             aria-label="Add GIF"
             title="Add GIF"
-            className="flex items-center justify-center rounded-xl px-2.5 py-1 text-xs font-bold tracking-wider bg-primary/10 text-primary hover:bg-primary/20 transition-transform cursor-pointer select-none active:scale-95 shrink-0"
+            className="flex items-center justify-center rounded-xl px-2.5 py-1 text-xs font-bold tracking-wider bg-brand-subtle text-brand-text hover:bg-brand-subtle transition-transform cursor-pointer select-none active:scale-95 shrink-0"
           >
             GIF
           </button>
@@ -123,7 +123,7 @@ function ToolbarChip({
       className={cn(
         "flex items-center justify-center rounded-xl p-2 transition-transform cursor-pointer select-none active:scale-95 shrink-0",
         active
-          ? "bg-primary text-primary-foreground font-bold shadow-xs"
+          ? "bg-brand text-brand-fg font-bold shadow-xs"
           : "text-fg-muted hover:bg-surface-muted hover:text-fg"
       )}
     >

@@ -1,91 +1,42 @@
 "use client";
 
 import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowUp,
   Bookmark,
   BookOpen,
-  Check,
   ChevronDown,
-  FileCode,
-  FileCode2,
+  Circle,
+  CircleCheck,
   FileQuestion,
-  FileSpreadsheet,
-  FileText,
   FlaskConical,
-  FolderOpen,
-  Globe,
   Layers,
-  Link2,
-  Loader2,
-  Package,
-  PartyPopper,
   Plus,
-  Presentation,
-  Rocket,
   Share2,
-  ShieldCheck,
-  Tag,
-  Trash2,
-  UploadCloud,
-  Video,
-  X,
   Zap,
 } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
+import type * as React from "react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { BOARD_COLUMN, BoardPage } from "@/components/shells/board-page";
+import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { type ComboboxOption, SearchableCombobox } from "@/components/ui/searchable-combobox";
+import { Textarea } from "@/components/ui/textarea";
 import { ACADEMIC_UPLOAD_DAILY_REWARD_CAP, ACADEMIC_UPLOAD_REWARD } from "@/lib/academics/upload-reward-limits";
 import { getYoutubeEmbedInfo, isYoutubeUrl } from "@/lib/academics/youtube";
 import { haptics } from "@/lib/haptics";
 import { sounds } from "@/lib/sounds";
 import { uploadMediaFile } from "@/lib/upload";
 import { cn } from "@/lib/utils";
-
-export type AttachmentType =
-  | "PDF"
-  | "PPT"
-  | "DOCX"
-  | "IMAGE"
-  | "DRIVE"
-  | "LINK"
-  | "VIDEO"
-  | "HTML"
-  | "CODE"
-  | "OTHER";
-
-export interface UploadAttachmentItem {
-  id: string;
-  title: string;
-  url: string;
-  type: AttachmentType;
-  sizeBytes?: number;
-  fileName?: string;
-  status: "ready" | "uploading" | "error";
-  uploadProgress?: number;
-  error?: string;
-  /** Shown under the video in the Udemy-style course player. */
-  notes?: string;
-  previewImage?: string;
-  previewSiteName?: string;
-}
-
-export interface UploadModuleItem {
-  id: string;
-  title: string;
-  description: string;
-  attachments: UploadAttachmentItem[];
-}
-
-interface LinkDraft {
-  isOpen: boolean;
-  url: string;
-  title: string;
-  isFetchingPreview: boolean;
-}
+import { ModuleEditor } from "./_components/module-editor";
+import type {
+  AttachmentType,
+  LinkDraft,
+  UploadAttachmentItem,
+  UploadModuleItem,
+} from "./_components/upload-types";
 
 const RESOURCE_TYPES = [
   {
@@ -93,42 +44,36 @@ const RESOURCE_TYPES = [
     label: "Lecture Notes",
     desc: "Class notes, slides or handwritten notes",
     icon: BookOpen,
-    badgeColor: "bg-brand-subtle text-brand-text border-brand-subtle-border",
   },
   {
     id: "PYQ",
     label: "PYQs & Solutions",
     desc: "Past midsem and endsem papers, with answers if you have them",
     icon: FileQuestion,
-    badgeColor: "bg-brand-subtle text-brand-text border-brand-subtle-border",
   },
   {
     id: "CHEAT_SHEET",
     label: "Formula Cheat Sheet",
     desc: "Short revision sheets with formulas and key ideas",
     icon: Zap,
-    badgeColor: "bg-brand-subtle text-brand-text border-brand-subtle-border",
   },
   {
     id: "LAB_MANUAL",
     label: "Lab Manual & Code",
     desc: "Experiments, diagrams, viva questions and code",
     icon: FlaskConical,
-    badgeColor: "bg-brand-subtle text-brand-text border-brand-subtle-border",
   },
   {
     id: "MODULE",
     label: "Unit / Module Pack",
     desc: "Notes for one unit or chapter",
     icon: Layers,
-    badgeColor: "bg-brand-subtle text-brand-text border-brand-subtle-border",
   },
   {
     id: "BOOK",
     label: "Reference Solutions",
     desc: "Solutions to textbook problems",
     icon: Bookmark,
-    badgeColor: "bg-brand-subtle text-brand-text border-brand-subtle-border",
   },
 ] as const;
 
@@ -197,29 +142,6 @@ function inferAttachmentType(filenameOrUrl: string): AttachmentType {
     return "CODE";
   if (lower.startsWith("http://") || lower.startsWith("https://")) return "LINK";
   return "OTHER";
-}
-
-function getAttachmentIcon(type: string) {
-  switch (type) {
-    case "PDF":
-      return FileText;
-    case "PPT":
-      return Presentation;
-    case "DOCX":
-      return FileText;
-    case "IMAGE":
-      return FileSpreadsheet;
-    case "DRIVE":
-      return FolderOpen;
-    case "VIDEO":
-      return Video;
-    case "HTML":
-      return FileCode2;
-    case "CODE":
-      return FileCode;
-    default:
-      return Globe;
-  }
 }
 
 async function fetchLinkPreview(
@@ -596,115 +518,86 @@ export function UploadAcademicClient() {
   }
 
   const currentType = RESOURCE_TYPES.find((r) => r.id === resourceType) || RESOURCE_TYPES[0];
+  const filledModules = modules.filter((m) => m.attachments.length > 0);
 
   // ─── Post-publish growth panel ───
   if (published) {
     return (
-      <div className="mx-auto w-full max-w-lg px-4 pt-16 pb-10 text-center space-y-5">
-        <div className="mx-auto flex size-16 items-center justify-center rounded-lg bg-primary/10 border border-primary/25 text-primary">
-          <PartyPopper className="size-8" />
-        </div>
-        <div className="space-y-1.5">
-          <h1 className="text-2xl text-fg">Your notes are up</h1>
-          <p className="text-sm text-fg-muted">
-            “{published.title}” is now live. Share it with your class so they can find it.
-          </p>
-        </div>
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-2">
-          <button
-            type="button"
-            onClick={handleShareAndContinue}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-brand hover:bg-brand-hover text-brand-fg font-bold text-sm shadow-xs transition-colors active:scale-95 cursor-pointer"
-          >
-            <Share2 className="size-4" />
-            <span>Share with my batch</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleContinueToResource}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-lg border border-border hover:bg-surface-muted text-fg font-bold text-sm transition-colors cursor-pointer"
-          >
-            <span>View resource</span>
-          </button>
-        </div>
+      <div className={cn(BOARD_COLUMN, "max-w-lg pt-6 pb-28")}>
+        <section className="space-y-5 board-sheet px-4 py-8 text-center sm:p-8">
+          <div className="space-y-1.5">
+            <h1 className="text-3xl text-fg">Your notes are up</h1>
+            <p className="text-base text-fg-muted">
+              “{published.title}” is now live. Share it with your class so they can find it.
+            </p>
+          </div>
+          <div className="flex flex-col justify-center gap-2 sm:flex-row">
+            <Button type="button" onClick={handleShareAndContinue}>
+              <Share2 aria-hidden="true" />
+              Share with my batch
+            </Button>
+            <Button type="button" variant="outline" onClick={handleContinueToResource}>
+              Open it
+            </Button>
+          </div>
+        </section>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl pb-10 px-3 sm:px-5 lg:px-8 pt-2 sm:pt-4">
-      {/* ─── Breadcrumb & Header ─── */}
-      <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-5">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2 text-xs font-semibold text-fg-muted">
-            <Link
-              href="/academics/study-material"
-              className="flex items-center gap-1 hover:text-fg transition-colors cursor-pointer"
-            >
-              <ArrowLeft className="size-3.5" />
-              <span>Study material</span>
-            </Link>
-            <span>/</span>
-            <span className="text-fg">Upload</span>
-          </div>
-
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-fg flex items-center gap-2">
-            <span>Upload study material</span>
-            <span className="flex size-6.5 items-center justify-center rounded-md bg-brand-subtle text-brand-text border border-brand-subtle-border">
-              <UploadCloud className="size-3.5" />
-            </span>
-          </h1>
-        </div>
-
-        <div className="flex items-center gap-3 shrink-0 self-start md:self-auto">
-          <div className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-reward-subtle border border-reward/30 text-reward-text">
-            <Zap className="size-4 text-reward fill-reward shrink-0" />
-            <div className="text-left">
-              <p className="text-xs font-bold">+{ACADEMIC_UPLOAD_REWARD} Loop Points</p>
-              <p className="text-xs text-fg-muted">
-                Each upload, up to {ACADEMIC_UPLOAD_DAILY_REWARD_CAP} a day
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
+    <BoardPage
+      title="Upload study material"
+      back={{ href: "/academics/study-material", label: "Study material" }}
+      className="max-w-5xl"
+      description={
+        <>
+          You earn {ACADEMIC_UPLOAD_REWARD} Loop Points for each upload, up to{" "}
+          {ACADEMIC_UPLOAD_DAILY_REWARD_CAP} a day.
+        </>
+      }
+    >
       <form onSubmit={handleSubmit}>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* ─── LEFT COLUMN ─── */}
-          <div className="lg:col-span-8 space-y-6">
-            {/* Title */}
-            <div className="board-sheet p-5 sm:p-6 space-y-2">
-              <label className="text-xs font-bold text-fg flex items-center justify-between">
-                <span>Title</span>
-                <span className="text-xs text-fg-muted">Required</span>
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="e.g. CS201 Complete Course Notes, All PYQs & Revision Slides"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                className="h-11 w-full rounded-lg border border-border bg-surface-muted px-3.5 text-base sm:text-sm font-bold text-fg placeholder:text-fg-muted outline-none focus:border-primary focus:bg-bg transition-colors"
-              />
-            </div>
+        <div className="grid grid-cols-1 items-start gap-2 sm:gap-3 lg:grid-cols-12 lg:gap-6">
+          <div className="board-stack min-w-0 lg:col-span-8">
+            <section className="space-y-4 board-sheet p-4 sm:p-5" aria-label="Title and summary">
+              <div className="space-y-1.5">
+                <Label htmlFor="upload-title" required>
+                  Title
+                </Label>
+                <Input
+                  id="upload-title"
+                  type="text"
+                  required
+                  placeholder="e.g. CS201 course notes and all PYQs"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="upload-description">What's included? (optional)</Label>
+                <Textarea
+                  id="upload-description"
+                  rows={2}
+                  placeholder="Topics, chapters, professor, exam year"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                />
+              </div>
+            </section>
 
-            {/* Materials — modules, on top, where it belongs */}
-            <div className="board-sheet p-5 sm:p-6 space-y-4">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="flex size-6 items-center justify-center rounded-full bg-primary/15 text-primary">
-                    <Package className="size-3.5" />
-                  </span>
-                  <h2 className="text-sm font-bold text-fg">Materials</h2>
-                </div>
-                <span className="text-xs font-bold text-fg-muted">
+            <section className="space-y-4 board-sheet p-4 sm:p-5" aria-labelledby="upload-files">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 id="upload-files" className="text-lg text-fg">
+                  Files
+                </h2>
+                <span className="text-sm text-fg-muted tabular-nums">
                   {readyAttachmentsCount} {readyAttachmentsCount === 1 ? "file" : "files"} ready ·{" "}
                   {modules.length} {modules.length === 1 ? "module" : "modules"}
                 </span>
               </div>
 
-              <div className="space-y-4">
+              <div className="divide-y divide-border">
                 {modules.map((module, idx) => (
                   <ModuleEditor
                     key={module.id}
@@ -731,693 +624,222 @@ export function UploadAcademicClient() {
                 ))}
               </div>
 
-              <button
-                type="button"
-                onClick={addModule}
-                className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-dashed border-border hover:border-primary/50 hover:bg-primary/5 text-xs font-bold text-fg-muted hover:text-primary transition-colors cursor-pointer"
-              >
-                <Plus className="size-3.5" />
-                <span>Add another module</span>
-              </button>
-            </div>
+              <Button type="button" variant="secondary" className="w-full" onClick={addModule}>
+                <Plus aria-hidden="true" />
+                Add another module
+              </Button>
+            </section>
 
-            {/* Short description of the whole resource — visible, not hidden */}
-            <div className="board-sheet p-5 sm:p-6 space-y-2">
-              <label className="text-xs font-bold text-fg flex items-center justify-between">
-                <span>What's included?</span>
-                <span className="text-xs text-fg-muted font-normal">Optional</span>
-              </label>
-              <textarea
-                rows={2}
-                placeholder="Topics, chapters, professor, exam year"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                className="w-full rounded-lg border border-border bg-surface-muted p-3.5 text-base sm:text-sm text-fg placeholder:text-fg-muted outline-none focus:border-primary focus:bg-bg transition-colors resize-none"
-              />
-            </div>
-
-            {/* Advanced details accordion — course/academic metadata, all optional */}
-            <div className="board-sheet overflow-hidden">
+            <section className="board-sheet">
               <button
                 type="button"
                 onClick={() => {
                   setIsAdvancedOpen((v) => !v);
                 }}
                 aria-expanded={isAdvancedOpen}
-                className="w-full flex items-center justify-between gap-2 p-5 sm:p-6 cursor-pointer"
+                className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg p-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:p-5"
               >
-                <div className="text-left">
-                  <h2 className="text-sm font-bold text-fg">More details</h2>
-                  <p className="text-xs text-fg-muted mt-0.5">
-                    Course, category and tags. All optional.
-                  </p>
-                </div>
+                <span>
+                  <span className="block text-lg font-bold text-fg">More details</span>
+                  <span className="block text-sm text-fg-muted">Type, course and semester. All optional.</span>
+                </span>
                 <ChevronDown
-                  className={cn(
-                    "size-4 text-fg-muted transition-transform shrink-0",
-                    isAdvancedOpen && "rotate-180"
-                  )}
+                  className={cn("size-5 shrink-0 text-fg-muted transition-ui", isAdvancedOpen && "rotate-180")}
+                  aria-hidden="true"
                 />
               </button>
 
               {isAdvancedOpen && (
-                <div className="px-5 sm:px-6 pb-6 space-y-5 border-t border-border pt-5">
-                  {/* What are you uploading? */}
-                  <div className="space-y-3">
-                    <h3 className="text-xs font-semibold text-fg-muted">What are you uploading?</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div className="space-y-5 px-4 pb-5 sm:px-5">
+                  <fieldset className="space-y-2">
+                    <legend className="text-sm font-semibold text-fg">What are you uploading?</legend>
+                    <div className="flex flex-wrap gap-2 pt-1">
                       {RESOURCE_TYPES.map((type) => {
                         const Icon = type.icon;
-                        const isSelected = resourceType === type.id;
                         return (
-                          <button
+                          <Chip
                             key={type.id}
-                            type="button"
+                            selected={resourceType === type.id}
+                            icon={<Icon />}
+                            title={type.desc}
                             onClick={() => {
                               setResourceType(type.id);
                             }}
-                            className={cn(
-                              "flex flex-col text-left p-3 rounded-xl border transition-colors cursor-pointer relative min-h-[88px]",
-                              isSelected
-                                ? "bg-primary/10 border-primary shadow-xs ring-1 ring-primary/40"
-                                : "bg-surface-muted border-border hover:bg-surface-muted hover:border-border"
-                            )}
                           >
-                            <div className="flex items-center justify-between gap-2 mb-2">
-                              <div
-                                className={cn(
-                                  "flex size-8 items-center justify-center rounded-xl border",
-                                  type.badgeColor
-                                )}
-                              >
-                                <Icon className="size-4" />
-                              </div>
-                              {isSelected && (
-                                <div className="size-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
-                                  <Check className="size-3 stroke-[3]" />
-                                </div>
-                              )}
-                            </div>
-                            <p className="text-xs font-bold text-fg">{type.label}</p>
-                            <p className="text-xs text-fg-muted line-clamp-1 mt-0.5 leading-snug">
-                              {type.desc}
-                            </p>
-                          </button>
+                            {type.label}
+                          </Chip>
                         );
                       })}
                     </div>
-                  </div>
+                    <p className="text-sm text-fg-muted">{currentType.desc}.</p>
+                  </fieldset>
 
-                  {/* Course details */}
-                  <div className="space-y-3 pt-2 border-t border-border">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-xs font-semibold text-fg-muted">Course details</h3>
-                      <button
-                        type="button"
-                        onClick={handleGenerateTitle}
-                        className="flex min-h-10 items-center gap-1 text-sm font-semibold text-brand-text hover:underline cursor-pointer"
-                      >
-                        <span>Use as title</span>
-                      </button>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="upload-subject-code">Subject code</Label>
+                      <Input
+                        id="upload-subject-code"
+                        type="text"
+                        placeholder="e.g. CS201, EC304, MA101"
+                        value={subjectCode}
+                        onChange={(e) => setSubjectCode(e.target.value.toUpperCase())}
+                      />
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-1.5">
-                        <label className="text-xs font-bold text-fg">Subject Code</label>
-                        <input
-                          type="text"
-                          placeholder="e.g. CS201, EC304, MA101"
-                          value={subjectCode}
-                          onChange={(e) => setSubjectCode(e.target.value.toUpperCase())}
-                          className="h-10 w-full rounded-lg border border-border bg-surface-muted px-3.5 text-base sm:text-sm font-mono font-bold text-fg placeholder:text-fg-muted outline-none focus:border-primary focus:bg-bg transition-colors"
-                        />
-                      </div>
-                      <div className="space-y-1.5">
-                        <label className="text-xs font-bold text-fg">Subject Name</label>
-                        <input
-                          type="text"
-                          placeholder="e.g. Data Structures & Algorithms"
-                          value={subjectName}
-                          onChange={(e) => setSubjectName(e.target.value)}
-                          className="h-10 w-full rounded-lg border border-border bg-surface-muted px-3.5 text-base sm:text-sm font-semibold text-fg placeholder:text-fg-muted outline-none focus:border-primary focus:bg-bg transition-colors"
-                        />
-                      </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="upload-subject-name">Subject name</Label>
+                      <Input
+                        id="upload-subject-name"
+                        type="text"
+                        placeholder="e.g. Data Structures and Algorithms"
+                        value={subjectName}
+                        onChange={(e) => setSubjectName(e.target.value)}
+                      />
                     </div>
                   </div>
+                  <Button type="button" variant="ghost" size="sm" className="-ml-3" onClick={handleGenerateTitle}>
+                    Use the subject as the title
+                  </Button>
 
-                  {/* Academic details */}
-                  <div className="space-y-3 pt-2 border-t border-border">
-                    <h3 className="text-xs font-semibold text-fg-muted">Academic details</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                      <div className="space-y-1.5 sm:col-span-1">
-                        <label className="text-xs font-bold text-fg">Target Branch</label>
-                        <SearchableCombobox
-                          options={BRANCH_OPTIONS}
-                          value={branch}
-                          onChange={(val) => setBranch(val)}
-                          placeholder="Select branch..."
-                          searchPlaceholder="Search branch, e.g. CSE"
-                          clearable={false}
-                        />
-                      </div>
-                      <div className="space-y-1.5 sm:col-span-1">
-                        <label className="text-xs font-bold text-fg">Semester</label>
-                        <SearchableCombobox
-                          options={SEMESTER_OPTIONS}
-                          value={String(semester)}
-                          onChange={(val) => setSemester(parseInt(val, 10) || 1)}
-                          placeholder="Select semester..."
-                          searchPlaceholder="Search semester (1–8)..."
-                          clearable={false}
-                        />
-                      </div>
-                      <div className="space-y-1.5 sm:col-span-1">
-                        <label className="text-xs font-bold text-fg">Module / Unit</label>
-                        <input
-                          type="text"
-                          placeholder="e.g. Unit 1 to 5, All Modules"
-                          value={moduleOrChapter}
-                          onChange={(e) => setModuleOrChapter(e.target.value)}
-                          className="h-10 w-full rounded-lg border border-border bg-surface-muted px-3.5 text-base sm:text-sm font-semibold text-fg placeholder:text-fg-muted outline-none focus:border-primary focus:bg-bg transition-colors"
-                        />
-                      </div>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <div className="space-y-1.5">
+                      <Label>Branch</Label>
+                      <SearchableCombobox
+                        options={BRANCH_OPTIONS}
+                        value={branch}
+                        onChange={(val) => setBranch(val)}
+                        placeholder="Select branch..."
+                        searchPlaceholder="Search branch, e.g. CSE"
+                        clearable={false}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>Semester</Label>
+                      <SearchableCombobox
+                        options={SEMESTER_OPTIONS}
+                        value={String(semester)}
+                        onChange={(val) => setSemester(parseInt(val, 10) || 1)}
+                        placeholder="Select semester..."
+                        searchPlaceholder="Search semester (1–8)..."
+                        clearable={false}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="upload-unit">Module or unit</Label>
+                      <Input
+                        id="upload-unit"
+                        type="text"
+                        placeholder="e.g. Unit 1 to 5"
+                        value={moduleOrChapter}
+                        onChange={(e) => setModuleOrChapter(e.target.value)}
+                      />
                     </div>
                   </div>
                 </div>
               )}
-            </div>
+            </section>
 
-            {/* Tags — always visible, clearly optional */}
-            <div className="board-sheet p-5 sm:p-6 space-y-4">
+            <section className="space-y-3 board-sheet p-4 sm:p-5" aria-labelledby="upload-tags">
+              <h2 id="upload-tags" className="text-lg text-fg">
+                Tags <span className="text-base font-normal text-fg-muted">(optional)</span>
+              </h2>
               <div className="flex items-center gap-2">
-                <Tag className="size-3.5 text-fg-muted" />
-                <h2 className="text-sm font-bold text-fg">
-                  Tags <span className="text-fg-muted font-normal">(optional)</span>
-                </h2>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <div className="relative flex-1">
-                  <Tag className="absolute left-3.5 top-1/2 size-3.5 -translate-y-1/2 text-fg-muted" />
-                  <input
-                    type="text"
-                    placeholder="Add a tag, e.g. Endsem2024"
-                    value={tagInput}
-                    onChange={(e) => setTagInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        handleAddTag(tagInput);
-                      }
-                    }}
-                    className="h-9.5 w-full rounded-lg border border-border bg-surface-muted pl-10 pr-3.5 text-base sm:text-sm text-fg placeholder:text-fg-muted outline-none focus:border-primary focus:bg-bg transition-colors"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleAddTag(tagInput)}
-                  className="px-3.5 h-9.5 rounded-lg bg-surface-muted hover:bg-surface-muted text-xs font-bold text-fg transition-colors cursor-pointer shrink-0"
-                >
+                <Input
+                  type="text"
+                  aria-label="Add a tag"
+                  placeholder="e.g. Endsem2024"
+                  value={tagInput}
+                  onChange={(e) => setTagInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleAddTag(tagInput);
+                    }
+                  }}
+                  className="min-w-0 flex-1"
+                />
+                <Button type="button" variant="secondary" onClick={() => handleAddTag(tagInput)}>
                   Add
-                </button>
+                </Button>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5">
-                {tags.map((t) => (
-                  <span
-                    key={t}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary border border-primary/20"
-                  >
-                    <span>#{t}</span>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveTag(t)}
-                      aria-label={`Remove tag ${t}`}
-                      className="cursor-pointer hover:text-fg ml-0.5"
-                    >
-                      <X className="size-3" />
-                    </button>
-                  </span>
-                ))}
-              </div>
-
-              <div className="space-y-1.5 pt-2 border-t border-border">
-                <span className="text-xs font-semibold text-fg-muted">Quick suggestions:</span>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {COMMON_TAG_SUGGESTIONS.filter((s) => !tags.includes(s)).map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => handleAddTag(s)}
-                      className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-muted hover:bg-surface-muted text-fg-muted hover:text-fg border border-border transition-colors cursor-pointer"
-                    >
-                      +{s}
-                    </button>
+              {tags.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {tags.map((t) => (
+                    <Chip key={t} size="sm" selected onRemove={() => handleRemoveTag(t)}>
+                      #{t}
+                    </Chip>
                   ))}
                 </div>
-              </div>
-            </div>
+              )}
+
+              <fieldset className="flex flex-wrap gap-2">
+                <legend className="pb-1 text-sm text-fg-muted">Common tags</legend>
+                {COMMON_TAG_SUGGESTIONS.filter((t) => !tags.includes(t)).map((t) => (
+                  <Chip key={t} size="sm" onClick={() => handleAddTag(t)}>
+                    {t}
+                  </Chip>
+                ))}
+              </fieldset>
+            </section>
           </div>
 
-          {/* ─── RIGHT COLUMN: Live Preview & Publish ─── */}
-          <div className="lg:col-span-4 space-y-5 lg:sticky lg:top-20">
-            <div className="board-sheet p-5 space-y-4">
-              <h2 className="font-sans text-sm font-semibold text-fg-muted">Preview</h2>
+          <aside className="lg:sticky lg:top-[calc(var(--app-bar-h)+1rem)] lg:col-span-4" aria-label="Preview and publish">
+            <div className="space-y-4 board-sheet p-4 sm:p-5">
+              <h2 className="text-lg text-fg">Preview</h2>
 
-              <div className="rounded-lg border border-border bg-bg p-4 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="px-2 py-0.5 rounded-md bg-brand-subtle text-brand-text font-mono text-xs font-bold">
-                    {subjectCode.trim() || "General"}
-                  </span>
-                  <span
-                    className={cn(
-                      "px-2 py-0.5 rounded-md text-xs font-semibold border",
-                      currentType.badgeColor
-                    )}
-                  >
-                    {currentType.label}
-                  </span>
-                </div>
-
-                <div>
-                  <h4 className="text-sm font-bold text-fg line-clamp-2 leading-snug">
-                    {title.trim() || "Your title"}
-                  </h4>
-                  {subjectName.trim() && (
-                    <p className="text-xs text-fg-muted truncate mt-0.5">{subjectName.trim()}</p>
-                  )}
-                </div>
-
-                <p className="text-xs text-fg-muted line-clamp-2 leading-relaxed">
+              <div className="space-y-2 rounded-md bg-surface-muted p-4">
+                <p className="text-xs text-fg-muted">
+                  {subjectCode.trim() || "General"} · {currentType.label} · Sem {semester}
+                </p>
+                <p className="line-clamp-2 text-base font-semibold text-fg">{title.trim() || "Your title"}</p>
+                {subjectName.trim() && <p className="truncate text-sm text-fg-muted">{subjectName.trim()}</p>}
+                <p className="line-clamp-2 text-sm text-fg-muted">
                   {description.trim() || "Your description shows here."}
                 </p>
-
-                {modules.some((m) => m.attachments.length > 0) && (
-                  <div className="space-y-1.5 pt-1.5 border-t border-border">
-                    <span className="text-xs font-semibold text-fg-muted">
-                      Modules ({modules.filter((m) => m.attachments.length > 0).length})
-                    </span>
-                    <div className="space-y-1">
-                      {modules
-                        .filter((m) => m.attachments.length > 0)
-                        .slice(0, 3)
-                        .map((m, i) => (
-                          <div
-                            key={m.id}
-                            className="flex items-center gap-1.5 text-xs text-fg font-semibold truncate bg-surface-muted px-2 py-1 rounded-lg"
-                          >
-                            <Package className="size-3 text-fg-muted shrink-0" />
-                            <span className="truncate">
-                              {m.title.trim() || `Module ${i + 1}`} · {m.attachments.length}{" "}
-                              {m.attachments.length === 1 ? "file" : "files"}
-                            </span>
-                          </div>
-                        ))}
-                    </div>
-                  </div>
-                )}
-
-                <div className="flex items-center gap-2 text-xs text-fg-muted pt-1 border-t border-border">
-                  <span>Sem {semester}</span>
-                  <span>•</span>
-                  <span className="truncate">{branch}</span>
-                </div>
-
-                {tags.length > 0 && (
-                  <div className="flex flex-wrap gap-1 pt-1">
-                    {tags.slice(0, 3).map((t) => (
-                      <span key={t} className="text-xs font-mono text-primary">
-                        #{t}
-                      </span>
+                {filledModules.length > 0 && (
+                  <ul className="space-y-1 border-t border-border pt-2 text-sm text-fg">
+                    {filledModules.slice(0, 3).map((m, i) => (
+                      <li key={m.id} className="truncate">
+                        {m.title.trim() || `Module ${i + 1}`}{" "}
+                        <span className="text-fg-muted">
+                          · {m.attachments.length} {m.attachments.length === 1 ? "file" : "files"}
+                        </span>
+                      </li>
                     ))}
-                    {tags.length > 3 && (
-                      <span className="text-xs text-fg-muted">+{tags.length - 3}</span>
-                    )}
-                  </div>
+                  </ul>
                 )}
               </div>
 
-              <div className="space-y-2 pt-2 border-t border-border text-xs">
-                <span className="text-xs font-semibold text-fg-muted">Readiness Checklist</span>
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <div
-                      className={cn(
-                        "size-4 rounded-full flex items-center justify-center shrink-0 text-xs",
-                        hasTitle ? "bg-success-subtle text-success" : "bg-surface-muted text-fg-muted"
-                      )}
-                    >
-                      {hasTitle ? <Check className="size-2.5 stroke-[3]" /> : "•"}
-                    </div>
-                    <span className={hasTitle ? "text-fg font-semibold" : "text-fg-muted"}>
-                      Title set
-                    </span>
-                  </div>
+              <ul className="space-y-2 text-sm">
+                <ReadyItem done={hasTitle}>{hasTitle ? "Title added" : "Add a title"}</ReadyItem>
+                <ReadyItem done={readyAttachmentsCount > 0}>
+                  {readyAttachmentsCount > 0
+                    ? `${readyAttachmentsCount} ${readyAttachmentsCount === 1 ? "file" : "files"} added`
+                    : "Add at least one file or link"}
+                </ReadyItem>
+              </ul>
 
-                  <div className="flex items-center gap-2">
-                    <div
-                      className={cn(
-                        "size-4 rounded-full flex items-center justify-center shrink-0 text-xs",
-                        readyAttachmentsCount > 0
-                          ? "bg-success-subtle text-success"
-                          : "bg-surface-muted text-fg-muted"
-                      )}
-                    >
-                      {readyAttachmentsCount > 0 ? <Check className="size-2.5 stroke-[3]" /> : "•"}
-                    </div>
-                    <span
-                      className={
-                        readyAttachmentsCount > 0 ? "text-fg font-semibold" : "text-fg-muted"
-                      }
-                    >
-                      {readyAttachmentsCount > 0
-                        ? `${readyAttachmentsCount} file${readyAttachmentsCount > 1 ? "s" : ""} attached`
-                        : "Attach at least 1 file or link"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={isSubmitting || !isFormValid}
-                className="w-full flex items-center justify-center gap-2 h-11 rounded-lg bg-brand hover:bg-brand-hover text-brand-fg font-bold text-xs shadow-xs transition-colors active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="size-4 animate-spin" />
-                    <span>Publishing…</span>
-                  </>
-                ) : (
-                  <>
-                    <Rocket className="size-4" />
-                    <span>Publish</span>
-                  </>
-                )}
-              </button>
-
-              <div className="flex items-start gap-2 text-xs text-fg-muted leading-snug pt-1">
-                <ShieldCheck className="size-4 text-fg-subtle shrink-0 mt-0.5" aria-hidden="true" />
-                <span>Only upload material you are allowed to share.</span>
-              </div>
+              <Button type="submit" className="w-full" disabled={!isFormValid} loading={isSubmitting}>
+                Publish
+              </Button>
+              <p className="text-sm text-fg-muted">Only upload material you are allowed to share.</p>
             </div>
-          </div>
+          </aside>
         </div>
       </form>
-    </div>
+    </BoardPage>
   );
 }
 
-// ─── Module Editor (one card per module; progressive disclosure for titles/descriptions) ───
-
-interface ModuleEditorProps {
-  module: UploadModuleItem;
-  index: number;
-  totalModules: number;
-  linkDraft: LinkDraft;
-  onUpdateField: (patch: Partial<UploadModuleItem>) => void;
-  onRemove: () => void;
-  onMoveUp: () => void;
-  onMoveDown: () => void;
-  onFilesUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  onToggleLinkPanel: () => void;
-  onLinkUrlChange: (url: string) => void;
-  onLinkTitleChange: (title: string) => void;
-  onAddLink: () => void;
-  onCancelLink: () => void;
-  onRemoveAttachment: (attId: string) => void;
-  onMoveAttachment: (idx: number, dir: "up" | "down") => void;
-  onUpdateAttachment: (attId: string, patch: Partial<UploadAttachmentItem>) => void;
-}
-
-function ModuleEditor({
-  module,
-  index,
-  totalModules,
-  linkDraft,
-  onUpdateField,
-  onRemove,
-  onMoveUp,
-  onMoveDown,
-  onFilesUpload,
-  onToggleLinkPanel,
-  onLinkUrlChange,
-  onLinkTitleChange,
-  onAddLink,
-  onCancelLink,
-  onRemoveAttachment,
-  onMoveAttachment,
-  onUpdateAttachment,
-}: ModuleEditorProps) {
-  const inputId = `module-files-${module.id}`;
-
+function ReadyItem({ done, children }: { done: boolean; children: React.ReactNode }) {
   return (
-    <div className="rounded-lg border border-border bg-surface-muted p-4 space-y-3">
-      {/* Module header */}
-      <div className="flex items-center gap-2">
-        <span className="flex size-6 items-center justify-center rounded-full bg-surface-muted text-xs font-bold text-fg-muted shrink-0">
-          {index + 1}
-        </span>
-        <input
-          type="text"
-          placeholder={
-            totalModules > 1
-              ? `Module ${index + 1} title (optional) e.g. Unit 1 — Arrays`
-              : "Module title (optional)"
-          }
-          value={module.title}
-          onChange={(e) => onUpdateField({ title: e.target.value })}
-          className="flex-1 min-w-0 bg-transparent text-base sm:text-sm font-bold text-fg placeholder:text-fg-muted placeholder:font-medium outline-none"
-        />
-        <div className="flex items-center gap-1 shrink-0">
-          {totalModules > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={onMoveUp}
-                disabled={index === 0}
-                className="flex size-10 items-center justify-center rounded-full text-fg-muted hover:text-fg hover:bg-surface-muted disabled:opacity-20 transition-colors cursor-pointer"
-                title="Move module up"
-                aria-label="Move module up"
-              >
-                <ArrowUp className="size-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={onMoveDown}
-                disabled={index === totalModules - 1}
-                className="flex size-10 items-center justify-center rounded-full text-fg-muted hover:text-fg hover:bg-surface-muted disabled:opacity-20 transition-colors cursor-pointer"
-                title="Move module down"
-                aria-label="Move module down"
-              >
-                <ArrowDown className="size-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={onRemove}
-                className="flex size-10 items-center justify-center rounded-full text-fg-muted hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
-                title="Remove module"
-                aria-label="Remove module"
-              >
-                <Trash2 className="size-3.5" />
-              </button>
-            </>
-          )}
-        </div>
-      </div>
-
-      {(totalModules > 1 || module.description) && (
-        <input
-          type="text"
-          placeholder="What's in this module? (optional)"
-          value={module.description}
-          onChange={(e) => onUpdateField({ description: e.target.value })}
-          className="w-full bg-transparent text-base sm:text-xs text-fg-muted placeholder:text-fg-subtle outline-none border-b border-dashed border-border pb-1.5"
-        />
+    <li className={cn("flex items-center gap-2", done ? "text-fg" : "text-fg-muted")}>
+      {done ? (
+        <CircleCheck className="size-4 shrink-0 text-success" aria-hidden="true" />
+      ) : (
+        <Circle className="size-4 shrink-0 text-fg-subtle" aria-hidden="true" />
       )}
-
-      {/* Dropzone & link controls */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <label
-          htmlFor={inputId}
-          className="flex flex-col items-center justify-center p-4 rounded-xl border-2 border-dashed border-border bg-surface-muted hover:bg-surface-muted hover:border-primary/50 transition-colors cursor-pointer text-center group"
-        >
-          <input
-            id={inputId}
-            type="file"
-            multiple
-            accept=".pdf,.doc,.docx,.ppt,.pptx,.zip,.png,.jpg,.jpeg,.txt,.html,.htm"
-            onChange={onFilesUpload}
-            className="hidden"
-          />
-          <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20 group-hover:scale-105 transition-transform mb-1.5">
-            <UploadCloud className="size-4" />
-          </div>
-          <p className="text-xs font-bold text-fg">Add files</p>
-          <p className="text-xs text-fg-muted mt-0.5">PDF, PPT, DOCX, HTML, images</p>
-        </label>
-
-        <button
-          type="button"
-          onClick={onToggleLinkPanel}
-          className={cn(
-            "flex flex-col items-center justify-center p-4 rounded-xl border-2 border-dashed transition-colors cursor-pointer text-center group",
-            linkDraft.isOpen
-              ? "border-primary bg-primary/5 shadow-xs"
-              : "border-border bg-surface-muted hover:bg-surface-muted hover:border-primary/50"
-          )}
-        >
-          <div className="flex size-9 items-center justify-center rounded-md bg-brand-subtle text-brand-text border border-brand-subtle-border group-hover:scale-105 transition-transform mb-1.5">
-            <Link2 className="size-4" />
-          </div>
-          <p className="text-xs font-bold text-fg">Add link</p>
-          <p className="text-xs text-fg-muted mt-0.5">Drive, Web, YouTube — auto preview</p>
-        </button>
-      </div>
-
-      {linkDraft.isOpen && (
-        <div className="rounded-xl border border-primary/30 bg-primary/5 p-3 space-y-2.5 animate-in fade-in slide-in-from-top-2 duration-200">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <input
-              type="url"
-              placeholder="https://drive.google.com/... or YouTube link"
-              value={linkDraft.url}
-              onChange={(e) => onLinkUrlChange(e.target.value)}
-              className="h-9 w-full rounded-xl border border-border bg-bg px-3 text-base sm:text-xs font-mono text-fg placeholder:text-fg-muted outline-none focus:border-primary transition-colors"
-            />
-            <input
-              type="text"
-              placeholder="Label (optional)"
-              value={linkDraft.title}
-              onChange={(e) => onLinkTitleChange(e.target.value)}
-              className="h-9 w-full rounded-xl border border-border bg-bg px-3 text-base sm:text-xs font-semibold text-fg placeholder:text-fg-muted outline-none focus:border-primary transition-colors"
-            />
-          </div>
-          <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={onCancelLink}
-              className="px-3 py-1.5 rounded-xl text-xs font-bold text-fg-muted hover:bg-surface-muted transition-colors cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={onAddLink}
-              className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-bold bg-primary text-primary-foreground hover:opacity-90 shadow-xs transition-colors cursor-pointer"
-            >
-              <Plus className="size-3.5" />
-              <span>Attach Link</span>
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Attachment list */}
-      {module.attachments.length > 0 && (
-        <div className="space-y-1.5 pt-1">
-          {module.attachments.map((att, idx) => {
-            const Icon = getAttachmentIcon(att.type);
-            const isVideo = att.type === "VIDEO";
-            return (
-              <div
-                key={att.id}
-                className="rounded-lg border border-border bg-bg transition-colors overflow-hidden"
-              >
-                <div className="flex items-center gap-2.5 p-2.5">
-                  {att.previewImage ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={att.previewImage}
-                      alt=""
-                      className="size-9 rounded-lg object-cover border border-border shrink-0"
-                    />
-                  ) : (
-                    <div className="flex size-9 items-center justify-center rounded-lg bg-surface-muted text-fg border border-border shrink-0">
-                      <Icon className="size-4" />
-                    </div>
-                  )}
-
-                  <div className="flex-1 min-w-0 space-y-0.5">
-                    <input
-                      type="text"
-                      value={att.title}
-                      onChange={(e) => onUpdateAttachment(att.id, { title: e.target.value })}
-                      placeholder="File title"
-                      className="w-full bg-transparent text-xs font-bold text-fg outline-none focus:underline"
-                    />
-                    <div className="flex items-center gap-2 text-xs text-fg-muted flex-wrap">
-                      <span className="px-1.5 py-0.2 rounded-sm bg-surface-muted font-mono font-bold text-fg">
-                        {att.type}
-                      </span>
-                      {att.previewSiteName && <span className="truncate">{att.previewSiteName}</span>}
-                      {att.sizeBytes && <span>{(att.sizeBytes / (1024 * 1024)).toFixed(2)} MB</span>}
-                      {att.status === "uploading" && (
-                        <span className="text-primary font-bold flex items-center gap-1">
-                          <Loader2 className="size-2.5 animate-spin" />
-                          <span>Uploading {att.uploadProgress ?? 0}%</span>
-                        </span>
-                      )}
-                      {att.status === "error" && (
-                        <span className="text-destructive font-bold">{att.error || "Upload error"}</span>
-                      )}
-                      {att.status === "ready" && (
-                        <span className="text-success font-bold flex items-center gap-0.5">
-                          <Check className="size-2.5" />
-                          <span>Ready</span>
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => onMoveAttachment(idx, "up")}
-                      disabled={idx === 0}
-                      className="flex size-10 items-center justify-center rounded-full text-fg-muted hover:text-fg hover:bg-surface-muted disabled:opacity-20 transition-colors cursor-pointer"
-                      title="Move up"
-                      aria-label="Move attachment up"
-                    >
-                      <ArrowUp className="size-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onMoveAttachment(idx, "down")}
-                      disabled={idx === module.attachments.length - 1}
-                      className="flex size-10 items-center justify-center rounded-full text-fg-muted hover:text-fg hover:bg-surface-muted disabled:opacity-20 transition-colors cursor-pointer"
-                      title="Move down"
-                      aria-label="Move attachment down"
-                    >
-                      <ArrowDown className="size-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onRemoveAttachment(att.id)}
-                      className="flex size-10 items-center justify-center rounded-full text-fg-muted hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer ml-1"
-                      title="Remove"
-                      aria-label="Remove attachment"
-                    >
-                      <Trash2 className="size-3.5" />
-                    </button>
-                  </div>
-                </div>
-
-                {isVideo && (
-                  <div className="px-2.5 pb-2.5 -mt-1">
-                    <input
-                      type="text"
-                      placeholder="Notes for this video (shown under the player)"
-                      value={att.notes || ""}
-                      onChange={(e) => onUpdateAttachment(att.id, { notes: e.target.value })}
-                      className="w-full bg-surface-muted rounded-lg px-2.5 py-1.5 text-base sm:text-xs text-fg placeholder:text-fg-muted outline-none border border-border focus:border-primary transition-colors"
-                    />
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
+      {children}
+    </li>
   );
 }

@@ -5,11 +5,10 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  Eye,
   FolderPlus,
   Layers,
   Lightbulb,
-  ListOrdered,
+  Link2,
   Loader2,
   Share2,
   Star,
@@ -19,6 +18,8 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AcademicPdfViewer } from "@/components/academics/academic-pdf-viewer";
 import { playlistCoverClass } from "@/components/academics/playlist-cover";
+import { BOARD_COLUMN } from "@/components/shells/board-page";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { haptics } from "@/lib/haptics";
@@ -227,303 +228,172 @@ export function PlaylistDetailClient({ slugOrId }: { slugOrId: string }) {
 
   const currentItem = items[activeIndex];
 
+  const facts = [
+    playlist.branch,
+    playlist.semester ? `Sem ${playlist.semester}` : null,
+    playlist.institution?.name ? playlist.institution.shortName || playlist.institution.name.split(",")[0] : null,
+    `${items.length} ${items.length === 1 ? "file" : "files"}`,
+    `${playlist.viewsCount} views`,
+  ].filter(Boolean);
+
   return (
-    <div className="min-h-dvh pb-20 max-w-7xl mx-auto px-2 sm:px-4 pt-1 sm:pt-4 space-y-4">
-      {/* ─── Top Navigation & Meta Banner ─── */}
-      <div
-        className={cn(
-          "w-full rounded-xl p-4 sm:p-5 relative overflow-hidden space-y-3",
-          playlistCoverClass(playlist.coverGradient)
-        )}
-      >
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <Link
-            href="/academics/study-material"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-bg/15 hover:bg-bg/25 border border-current/20 transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="size-3.5" />
-            <span>Study material</span>
+    <div className={cn(BOARD_COLUMN, "board-stack min-h-dvh max-w-6xl pt-2 pb-24")}>
+      <div className="flex items-center justify-between gap-2 pr-4 pl-1.5 sm:px-0">
+        <Button asChild variant="ghost" size="sm">
+          <Link href="/academics/study-material">
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            Study material
           </Link>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleStar}
-              disabled={isStarring}
-              className={cn(
-                "flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer active:scale-95",
-                playlist.isStarred ? "bg-bg text-fg" : "bg-bg/15 hover:bg-bg/25 border border-current/20"
-              )}
-            >
-              <Star className={cn("size-3.5", playlist.isStarred && "fill-current")} />
-              <span>{playlist.isStarred ? "Saved" : "Save"}</span>
-              <span className="text-xs opacity-90 tabular-nums">({playlist.starsCount})</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleShareWhatsApp}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-bold bg-bg/15 hover:bg-bg/25 border border-current/20 transition-colors cursor-pointer"
-              aria-label="Share on WhatsApp"
-            >
-              <Share2 className="size-3.5" />
-              <span className="hidden sm:inline">Share</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleCopyLink}
-              className="flex size-10 items-center justify-center rounded-full bg-bg/15 hover:bg-bg/25 border border-current/20 transition-colors cursor-pointer"
-              title="Copy link"
-              aria-label="Copy link"
-            >
-              <ExternalLink className="size-3.5" />
-            </button>
-          </div>
-        </div>
-
-        {/* Stack Title & Info */}
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="px-2 py-0.5 rounded-md bg-bg/15 text-xs font-bold border border-current/20">
-              {playlist.category}
-            </span>
-            <span className="px-2 py-0.5 rounded-md bg-bg/15 text-xs font-bold">{playlist.branch}</span>
-            {playlist.semester && (
-              <span className="px-2 py-0.5 rounded-md bg-bg/15 text-xs font-bold">
-                Semester {playlist.semester}
-              </span>
-            )}
-            {playlist.institution?.name && (
-              <span className="px-2 py-0.5 rounded-md bg-bg/15 text-xs font-bold">
-                {playlist.institution.shortName || playlist.institution.name.split(",")[0]}
-              </span>
-            )}
-          </div>
-
-          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight max-w-3xl">
-            {playlist.title}
-          </h1>
-
-          {playlist.description && (
-            <p className="text-xs sm:text-sm opacity-85 leading-relaxed max-w-2xl pt-0.5 line-clamp-3">
-              {playlist.description}
-            </p>
-          )}
-        </div>
-
-        {/* Curator Pill */}
-        <div className="pt-2 border-t border-current/20 flex items-center justify-between text-xs opacity-80">
-          <div className="flex items-center gap-2">
-            <span className="font-medium opacity-70">By</span>
-            <Link
-              href={`/@${playlist.creator.username}?tab=academics`}
-              className="flex items-center gap-1.5 font-bold hover:underline"
-            >
-              {playlist.creator.avatarUrl ? (
-                <img
-                  src={playlist.creator.avatarUrl}
-                  alt={playlist.creator.displayName}
-                  className="size-4 rounded-full object-cover"
-                />
-              ) : (
-                <span className="size-4 rounded-full bg-bg/20 text-xs flex items-center justify-center font-bold">
-                  {initialOf(playlist.creator.displayName)}
-                </span>
-              )}
-              <span>@{playlist.creator.username}</span>
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-3 text-xs font-medium">
-            <span className="flex items-center gap-1">
-              <FolderPlus className="size-3" />
-              <span>{items.length} files</span>
-            </span>
-            <span className="flex items-center gap-1">
-              <Eye className="size-3" />
-              <span>{playlist.viewsCount} views</span>
-            </span>
-          </div>
+        </Button>
+        <div className="flex items-center gap-1">
+          <Button variant="ghost" size="icon" onClick={handleShareWhatsApp} aria-label="Share on WhatsApp">
+            <Share2 className="size-5" aria-hidden="true" />
+          </Button>
+          <Button variant="ghost" size="icon" onClick={handleCopyLink} aria-label="Copy link">
+            <Link2 className="size-5" aria-hidden="true" />
+          </Button>
         </div>
       </div>
 
-      {/* ─── Main Study Session Workspace ─── */}
-      {items.length > 0 ? (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          {/* Left Column: Playlist Queue (4 cols on lg) */}
-          <div
-            className={cn(
-              // Phones: the queue is a plain list on the page, not a card around cards.
-              "lg:col-span-4 space-y-2 transition-colors lg:space-y-2.5 lg:rounded-xl lg:border lg:border-border lg:bg-surface lg:p-3",
-              !isQueueOpen && "lg:col-span-1"
+      <header className="overflow-hidden board-sheet">
+        <div className={cn("h-3", playlistCoverClass(playlist.coverGradient))} aria-hidden="true" />
+        <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:justify-between sm:p-6">
+          <div className="min-w-0 space-y-2">
+            <h1 className="text-3xl leading-tight text-fg text-balance">{playlist.title}</h1>
+            {playlist.description && (
+              <p className="line-clamp-3 max-w-[68ch] text-base text-fg-muted">{playlist.description}</p>
             )}
+            <p className="text-sm text-fg-muted tabular-nums">{facts.join(" · ")}</p>
+            <Link
+              href={`/@${playlist.creator.username}?tab=academics`}
+              className="inline-flex min-h-9 items-center gap-2 text-sm font-semibold text-fg hover:underline"
+            >
+              <Avatar className="size-6">
+                <AvatarImage src={playlist.creator.avatarUrl || ""} alt="" />
+                <AvatarFallback className="bg-surface-muted text-xs font-semibold">
+                  {initialOf(playlist.creator.displayName)}
+                </AvatarFallback>
+              </Avatar>
+              @{playlist.creator.username}
+            </Link>
+          </div>
+          <Button
+            variant={playlist.isStarred ? "secondary" : "primary"}
+            onClick={handleStar}
+            disabled={isStarring}
+            aria-pressed={playlist.isStarred}
+            className="shrink-0 self-start"
           >
-            <div className="flex items-center justify-between px-1">
-              <div className="flex items-center gap-2">
-                <ListOrdered className="size-4 text-brand-text" />
-                <h2 className="text-xs font-bold tracking-tight text-fg">{items.length} files</h2>
-                <span className="px-1.5 py-0.5 rounded-md bg-brand-subtle text-brand-text text-xs font-bold">
-                  {items.length}
-                </span>
-              </div>
+            <Star className={cn("size-4", playlist.isStarred && "fill-current")} aria-hidden="true" />
+            {playlist.isStarred ? "Saved" : "Save"}
+            <span className="tabular-nums">{playlist.starsCount}</span>
+          </Button>
+        </div>
+      </header>
 
-              <button
-                type="button"
+      {items.length > 0 ? (
+        <div className="grid grid-cols-1 items-start gap-2 sm:gap-3 lg:grid-cols-12 lg:gap-6">
+          <section
+            className={cn("board-sheet", isQueueOpen ? "lg:col-span-4" : "lg:col-span-1")}
+            aria-label="Files in this playlist"
+          >
+            <div className="flex items-center justify-between gap-2 p-4 pb-2">
+              <h2 className={cn("text-lg text-fg", !isQueueOpen && "lg:sr-only")}>Files</h2>
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => setIsQueueOpen(!isQueueOpen)}
-                className="hidden lg:flex p-1 rounded-lg text-fg-muted hover:text-fg hover:bg-surface-muted text-xs font-bold cursor-pointer"
-                title={isQueueOpen ? "Collapse queue" : "Expand queue"}
+                aria-expanded={isQueueOpen}
+                className="-my-2 -mr-2 hidden lg:inline-flex"
               >
                 {isQueueOpen ? "Hide" : "Show"}
-              </button>
+              </Button>
             </div>
 
-            <div className="space-y-1 max-h-[45dvh] overflow-y-auto overscroll-contain lg:max-h-[560px] lg:pr-1">
+            <ol className="max-h-[45dvh] divide-y divide-border overflow-y-auto overscroll-contain lg:max-h-[560px]">
               {items.map((item, idx) => {
                 const isActive = idx === activeIndex;
                 return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => {
-                      setActiveIndex(idx);
-                    }}
-                    className={cn(
-                      "w-full flex items-start gap-2.5 p-2.5 rounded-lg text-left transition-colors cursor-pointer",
-                      isActive
-                        ? "bg-brand text-brand-fg"
-                        : "border border-border hover:bg-surface-muted text-fg-muted hover:text-fg"
-                    )}
-                  >
-                    <span
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveIndex(idx);
+                      }}
+                      aria-current={isActive ? "true" : undefined}
+                      aria-label={isQueueOpen ? undefined : item.resource.title}
                       className={cn(
-                        "size-5 rounded-full font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5",
-                        isActive ? "bg-brand-fg text-brand-text" : "bg-surface-muted text-fg-muted"
+                        "flex min-h-14 w-full cursor-pointer items-start gap-3 px-4 py-3 text-left transition-ui outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                        isActive ? "bg-brand-subtle" : "hover:bg-surface-muted"
                       )}
                     >
-                      {idx + 1}
-                    </span>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className={cn(
-                            "px-1.5 py-0.5 rounded-md font-mono text-xs font-bold",
-                            isActive ? "bg-brand-fg/20 text-brand-fg" : "bg-brand-subtle text-brand-text"
-                          )}
-                        >
-                          {item.resource.subjectCode}
-                        </span>
-                        <span
-                          className={cn(
-                            "text-xs font-semibold",
-                            isActive ? "text-brand-fg/80" : "text-fg-muted"
-                          )}
-                        >
-                          {item.resource.resourceType}
-                        </span>
-                      </div>
-
-                      <p
+                      <span
                         className={cn(
-                          "text-xs font-bold truncate mt-1",
-                          isActive ? "text-brand-fg" : "text-fg"
+                          "w-5 shrink-0 text-center text-sm font-semibold tabular-nums",
+                          isActive ? "text-brand-text" : "text-fg-muted"
                         )}
                       >
-                        {item.resource.title}
-                      </p>
-
-                      {item.curatorNote && (
-                        <p
-                          className={cn(
-                            "text-xs line-clamp-1 mt-0.5 italic flex items-center gap-1",
-                            isActive ? "text-brand-fg/80" : "text-brand-text"
-                          )}
-                        >
-                          <Lightbulb className="size-2.5 shrink-0" />
-                          <span>{item.curatorNote}</span>
-                        </p>
-                      )}
-                    </div>
-                  </button>
+                        {idx + 1}
+                      </span>
+                      <span className={cn("min-w-0 flex-1", !isQueueOpen && "lg:hidden")}>
+                        <span className="line-clamp-2 text-sm font-semibold text-fg">{item.resource.title}</span>
+                        <span className="block text-xs text-fg-muted">
+                          {item.resource.subjectCode} · {item.resource.resourceType}
+                        </span>
+                        {item.curatorNote && (
+                          <span className="mt-1 flex items-start gap-1 text-xs text-fg-muted">
+                            <Lightbulb className="mt-0.5 size-3 shrink-0" aria-hidden="true" />
+                            <span className="line-clamp-2">{item.curatorNote}</span>
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  </li>
                 );
               })}
-            </div>
-          </div>
+            </ol>
+          </section>
 
-          {/* Right Column: Interactive Document Stage (8 cols on lg) */}
-          <div className="lg:col-span-8 space-y-3">
-            {currentItem && (
-              <div className="space-y-3">
-                {/* Active Document Header Card */}
-                <div className="flex items-center justify-between gap-3 p-3 sm:p-4 board-sheet">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-md bg-brand-subtle text-brand-text font-mono text-xs font-bold">
-                        {currentItem.resource.subjectCode}
-                      </span>
-                      <span className="text-xs font-bold text-fg-muted">
-                        {stripEmptyParens(currentItem.resource.subjectName)}
-                      </span>
-                    </div>
-                    <h2 className="text-sm sm:text-base font-bold text-fg truncate mt-1">
-                      {currentItem.resource.title}
-                    </h2>
-                  </div>
-
-                  <Link
-                    href={`/academics/study-material/${currentItem.resource.id}`}
-                    target="_blank"
-                    className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-surface-muted hover:bg-surface-muted text-fg border border-border transition-colors shrink-0"
-                    title="Open full page"
-                  >
-                    <span>Inspect</span>
-                    <ExternalLink className="size-3" />
+          {currentItem && (
+            <div className={cn("board-stack min-w-0", isQueueOpen ? "lg:col-span-8" : "lg:col-span-11")}>
+              <div className="flex items-center justify-between gap-3 board-sheet p-4">
+                <div className="min-w-0">
+                  <h2 className="line-clamp-2 text-xl text-fg">{currentItem.resource.title}</h2>
+                  <p className="truncate text-sm text-fg-muted">
+                    {currentItem.resource.subjectCode} · {stripEmptyParens(currentItem.resource.subjectName)}
+                  </p>
+                </div>
+                <Button asChild variant="outline" size="sm" className="shrink-0">
+                  <Link href={`/academics/study-material/${currentItem.resource.id}`} target="_blank">
+                    Full page
+                    <ExternalLink className="size-3.5" aria-hidden="true" />
                   </Link>
-                </div>
-
-                {/* PDF Viewer Canvas */}
-                <AcademicPdfViewer
-                  fileUrl={currentItem.resource.fileUrl}
-                  driveUrl={currentItem.resource.driveUrl}
-                  title={currentItem.resource.title}
-                  subjectCode={currentItem.resource.subjectCode}
-                  resourceType={currentItem.resource.resourceType}
-                  pageUrl={`https://campusloop.space/academics/study-material/${(currentItem.resource as any).slug || currentItem.resource.id}`}
-                />
-
-                {/* Bottom Navigation Player Controls */}
-                <div className="flex items-center justify-between p-3 board-sheet">
-                  <button
-                    type="button"
-                    onClick={prevItem}
-                    disabled={activeIndex <= 0}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold border border-border hover:bg-surface-muted disabled:opacity-30 transition-colors cursor-pointer"
-                  >
-                    <ChevronLeft className="size-4" />
-                    <span className="hidden sm:inline">Previous Material</span>
-                    <span className="sm:hidden">Prev</span>
-                  </button>
-
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-fg">
-                    <span className="tabular-nums">Material {activeIndex + 1}</span>
-                    <span className="text-fg-muted font-normal">of {items.length}</span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={nextItem}
-                    disabled={activeIndex >= items.length - 1}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-brand hover:bg-brand-hover text-brand-fg disabled:opacity-30 shadow-xs transition-colors cursor-pointer"
-                  >
-                    <span className="hidden sm:inline">Next Material</span>
-                    <span className="sm:hidden">Next</span>
-                    <ChevronRight className="size-4" />
-                  </button>
-                </div>
+                </Button>
               </div>
-            )}
-          </div>
+
+              <AcademicPdfViewer
+                fileUrl={currentItem.resource.fileUrl}
+                driveUrl={currentItem.resource.driveUrl}
+                title={currentItem.resource.title}
+                subjectCode={currentItem.resource.subjectCode}
+                pageUrl={`https://campusloop.space/academics/study-material/${(currentItem.resource as any).slug || currentItem.resource.id}`}
+              />
+
+              <nav aria-label="Files" className="flex items-center justify-between gap-2 board-sheet p-3">
+                <Button variant="outline" size="sm" onClick={prevItem} disabled={activeIndex <= 0}>
+                  <ChevronLeft className="size-4" aria-hidden="true" />
+                  Previous
+                </Button>
+                <span className="text-sm text-fg-muted tabular-nums">
+                  {activeIndex + 1} of {items.length}
+                </span>
+                <Button size="sm" onClick={nextItem} disabled={activeIndex >= items.length - 1}>
+                  Next
+                  <ChevronRight className="size-4" aria-hidden="true" />
+                </Button>
+              </nav>
+            </div>
+          )}
         </div>
       ) : (
         <EmptyState

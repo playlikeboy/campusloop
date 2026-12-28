@@ -272,13 +272,13 @@ export function PostLikesModal({ postId, isOpen, onClose, currentUserId }: PostL
                     >
                       <Avatar className="size-10 shrink-0 border border-border transition-transform shadow-2xs">
                         <AvatarImage src={user.avatarUrl || ""} />
-                        <AvatarFallback className="text-xs font-bold bg-primary/10 text-primary">
+                        <AvatarFallback className="text-xs font-bold bg-brand-subtle text-brand-text">
                           {initialOf(user.displayName, "S")}
                         </AvatarFallback>
                       </Avatar>
 
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-bold text-fg group-hover:text-primary transition-colors flex items-start gap-1">
+                        <p className="text-sm font-bold text-fg group-hover:text-brand-text transition-colors flex items-start gap-1">
                           <span className="line-clamp-2 min-w-0 break-words">{user.displayName}</span>
                           {user.isVerified && (
                             <BadgeCheck
@@ -317,7 +317,7 @@ export function PostLikesModal({ postId, isOpen, onClose, currentUserId }: PostL
               {/* Loading More Spinner */}
               {isLoadingMore && (
                 <div className="flex items-center justify-center py-4 gap-2 text-fg-muted">
-                  <Loader2 className="size-4 animate-spin text-primary" />
+                  <Loader2 className="size-4 animate-spin text-brand-text" />
                   <span className="text-xs font-semibold">Loading more…</span>
                 </div>
               )}

@@ -1,5 +1,6 @@
 import { SearchX, X } from "lucide-react";
 import Link from "next/link";
+import { BoardPage } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { Course } from "@/db/schema";
@@ -48,22 +49,25 @@ export function CatalogResults({ params, result, categories }: Props) {
   const from = (params.page - 1) * CATALOG_PAGE_SIZE + 1;
 
   return (
-    <div className="pb-20">
-      <div className="space-y-3 sm:space-y-4 sm:pt-2">
+    <BoardPage
+      loose
+      className="max-w-6xl"
+      title={heading}
+      description={
+        <span className="tabular-nums" aria-live="polite">
+          {result.courses.length === 0
+            ? "No courses found"
+            : `${from}–${from + result.courses.length - 1} of ${result.total.toLocaleString("en-IN")} course${result.total === 1 ? "" : "s"}`}
+        </span>
+      }
+      back={{ href: "/courses", label: "Back to all courses" }}
+    >
+      <div className="space-y-3">
         <CatalogSearchBar initial={params.q} />
         <CategoryNav categories={categories} active={params.category} />
       </div>
 
-      <div className="mt-4 sm:mt-6">
-        <h1 className="text-xl text-fg sm:text-3xl">{heading}</h1>
-        <p className="mt-1 text-sm tabular-nums text-fg-muted" aria-live="polite">
-          {result.courses.length === 0
-            ? "No courses found"
-            : `${from}–${from + result.courses.length - 1} of ${result.total.toLocaleString("en-IN")} course${result.total === 1 ? "" : "s"}`}
-        </p>
-      </div>
-
-      <div className="mt-2 flex items-center gap-2 py-1 sm:mt-4 sm:py-2">
+      <div className="flex items-center gap-2 py-3">
         <FilterSheet active={chips.length + (params.category && !params.q ? 1 : 0)} total={result.total}>
           <FilterPanel params={params} categories={categories} />
         </FilterSheet>
@@ -95,15 +99,16 @@ export function CatalogResults({ params, result, categories }: Props) {
         </div>
       </div>
 
-      <div className="mt-2 grid gap-8 lg:grid-cols-[240px_1fr]">
+      <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
         <aside className="hidden lg:block" aria-label="Filters">
-          <div className="sticky top-[calc(var(--app-bar-h)+1rem)]">
+          <div className="sticky top-[calc(var(--app-bar-h)+1rem)] max-h-[calc(100dvh-var(--app-bar-h)-2rem)] overflow-y-auto overscroll-contain board-sheet p-4">
             <FilterPanel params={params} categories={categories} />
           </div>
         </aside>
         <div className="min-w-0">
           {result.courses.length === 0 ? (
             <EmptyState
+              bordered
               icon={SearchX}
               title="No courses match that"
               description="Try another word or remove a filter."
@@ -114,9 +119,9 @@ export function CatalogResults({ params, result, categories }: Props) {
               }
             />
           ) : (
-            <ul className="divide-y divide-border">
+            <ul className="divide-y divide-border overflow-hidden board-sheet">
               {result.courses.map((c) => (
-                <li key={c.id} className="sm:py-1">
+                <li key={c.id}>
                   <CourseListItem course={c} />
                 </li>
               ))}
@@ -125,6 +130,6 @@ export function CatalogResults({ params, result, categories }: Props) {
           <CatalogPagination params={params} pages={result.pages} />
         </div>
       </div>
-    </div>
+    </BoardPage>
   );
 }

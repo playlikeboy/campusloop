@@ -54,7 +54,7 @@ export function ArticlesTab({ articles, isLoading, isOwnProfile, username }: Art
           </Button>
         </div>
       )}
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
+      <div className="divide-y divide-border board-sheet">
         {articles.map((article) => (
           <ArticleCard key={article.id} article={article} />
         ))}

@@ -348,7 +348,7 @@ export function CommentPermalinkView({
                 )}
 
                 {isPostAuthor && (
-                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary border border-primary/20">
+                  <span className="rounded-full bg-brand-subtle px-2 py-0.5 text-xs font-bold text-brand-text border border-brand-subtle-border">
                     Author
                   </span>
                 )}
@@ -471,7 +471,7 @@ export function CommentPermalinkView({
       <section className="space-y-3 pt-2">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-fg inline-flex items-center gap-2">
-            <MessageCircle className="size-4 text-primary" />
+            <MessageCircle className="size-4 text-brand-text" />
             <span>Direct Replies ({replies.length})</span>
           </h3>
         </div>

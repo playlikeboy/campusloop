@@ -1,5 +1,6 @@
 import { ArrowUpRight, BookMarked, Plus } from "lucide-react";
 import Link from "next/link";
+import { BoardPage } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
 import type { Course } from "@/db/schema";
 import { type CatalogParams, categorySlug } from "@/lib/courses/catalog-params";
@@ -30,34 +31,30 @@ const ROW_HREF: Record<string, string> = {
 /** /courses home: search, topics, continue, curated rows, then the full paginated list. */
 export function CatalogBrowse({ params, rows, categories, all }: Props) {
   return (
-    <div className="pb-20">
-      <header className="sm:pt-4">
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="text-2xl text-fg sm:text-4xl">Free courses</h1>
-            <p className="mt-1 hidden max-w-xl text-fg-muted sm:block">
-              Video courses from universities and YouTube teachers. Track your progress and get a certificate
-              when you finish.
-            </p>
-          </div>
-          <div className="flex shrink-0 gap-2">
-            <Button asChild variant="secondary" className="max-sm:w-11 max-sm:px-0">
-              <Link href="/courses/my" aria-label="My learning">
-                <BookMarked aria-hidden /> <span className="max-sm:hidden">My learning</span>
-              </Link>
-            </Button>
-            <Button asChild>
-              <Link href="/courses/new">
-                <Plus aria-hidden /> Create
-              </Link>
-            </Button>
-          </div>
-        </div>
-        <div className="mt-3 space-y-3 sm:mt-5 sm:space-y-4">
-          <CatalogSearchBar />
-          <CategoryNav categories={categories} active={null} />
-        </div>
-      </header>
+    <BoardPage
+      loose
+      className="max-w-6xl"
+      title="Free courses"
+      description="Video courses from universities and YouTube teachers. Track your progress and get a certificate when you finish."
+      actions={
+        <>
+          <Button asChild variant="secondary" className="max-sm:w-11 max-sm:px-0">
+            <Link href="/courses/my" aria-label="My learning">
+              <BookMarked aria-hidden /> <span className="max-sm:hidden">My learning</span>
+            </Link>
+          </Button>
+          <Button asChild>
+            <Link href="/courses/new">
+              <Plus aria-hidden /> Create
+            </Link>
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-3">
+        <CatalogSearchBar />
+        <CategoryNav categories={categories} active={null} />
+      </div>
 
       <div className="mt-6 sm:mt-8">
         <ContinueLearning />
@@ -73,7 +70,7 @@ export function CatalogBrowse({ params, rows, categories, all }: Props) {
 
       <section
         aria-labelledby="teach"
-        className="mt-8 flex flex-col gap-3 board-sheet p-4 sm:mt-12 sm:flex-row sm:items-center sm:gap-4 sm:p-6"
+        className="mt-8 flex flex-col gap-3 board-sheet p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5"
       >
         <div className="min-w-0 flex-1">
           <h2 id="teach" className="text-lg text-fg">
@@ -89,7 +86,24 @@ export function CatalogBrowse({ params, rows, categories, all }: Props) {
         </Button>
       </section>
 
-      <p className="mt-4 text-sm text-fg-muted sm:mt-6">
+      <section className="mt-8" aria-labelledby="all-courses">
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <h2 id="all-courses" className="text-xl text-fg">
+            All courses
+          </h2>
+          <p className="text-sm tabular-nums text-fg-muted">{all.total.toLocaleString("en-IN")} courses</p>
+        </div>
+        <ul className="divide-y divide-border overflow-hidden board-sheet">
+          {all.courses.map((c) => (
+            <li key={c.id}>
+              <CourseListItem course={c} />
+            </li>
+          ))}
+        </ul>
+        <CatalogPagination params={params} pages={all.pages} />
+      </section>
+
+      <p className="mt-8 text-sm text-fg-muted">
         Practising for placements?{" "}
         <a
           href="https://dsaloop.campusloop.space"
@@ -100,23 +114,6 @@ export function CatalogBrowse({ params, rows, categories, all }: Props) {
           Try DSALoop <ArrowUpRight className="size-3.5" aria-hidden />
         </a>
       </p>
-
-      <section className="mt-8 sm:mt-12" aria-labelledby="all-courses">
-        <div className="flex items-end justify-between">
-          <h2 id="all-courses" className="text-xl text-fg">
-            All courses
-          </h2>
-          <p className="text-sm tabular-nums text-fg-muted">{all.total.toLocaleString("en-IN")} courses</p>
-        </div>
-        <ul className="mt-1 divide-y divide-border sm:mt-2">
-          {all.courses.map((c) => (
-            <li key={c.id} className="sm:py-1">
-              <CourseListItem course={c} />
-            </li>
-          ))}
-        </ul>
-        <CatalogPagination params={params} pages={all.pages} />
-      </section>
-    </div>
+    </BoardPage>
   );
 }

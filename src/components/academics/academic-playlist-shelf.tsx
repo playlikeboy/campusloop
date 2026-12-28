@@ -52,7 +52,7 @@ export function AcademicPlaylistShelf({
           </Button>
         </div>
       ) : (
-        <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 no-scrollbar sm:mx-0 sm:px-0">
+        <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 no-scrollbar [--sheet-inline:0px] [--sheet-radius:var(--radius-lg)] sm:mx-0 sm:scroll-px-0 sm:px-0">
           {playlists.slice(0, 3).map((playlist) => (
             <AcademicPlaylistCard key={playlist.id} playlist={playlist} variant="compact" />
           ))}

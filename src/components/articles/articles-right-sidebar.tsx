@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Hash, PenTool, Users } from "lucide-react";
+import { ChevronRight, PenTool } from "lucide-react";
 import Link from "next/link";
 import useSWR from "swr";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -49,7 +49,7 @@ export function ArticlesRightSidebar() {
   return (
     <div
       ref={scrollRef}
-      className="no-scrollbar w-full shrink-0 space-y-6 pb-16 lg:sticky lg:top-[calc(var(--app-bar-h)+1rem)] lg:max-h-[calc(100dvh-var(--app-bar-h)-2rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1"
+      className="no-scrollbar w-full board-stack shrink-0 pb-6 lg:sticky lg:pb-16 lg:top-[calc(var(--app-bar-h)+1rem)] lg:max-h-[calc(100dvh-var(--app-bar-h)-2rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1"
     >
       <QuestionSticker prompt="Got a story worth telling?" variant="flat">
         <p className="text-sm text-fg-muted">
@@ -63,9 +63,8 @@ export function ArticlesRightSidebar() {
         </Button>
       </QuestionSticker>
 
-      <section aria-labelledby="articles-topics" className="space-y-3">
-        <h2 id="articles-topics" className="flex items-center gap-2 text-base text-fg">
-          <Hash aria-hidden className="size-4 text-fg-subtle" />
+      <section aria-labelledby="articles-topics" className="space-y-3 board-sheet p-4">
+        <h2 id="articles-topics" className="text-lg text-fg">
           Popular tags
         </h2>
         <div className="flex flex-wrap gap-2">
@@ -73,7 +72,7 @@ export function ArticlesRightSidebar() {
             <Link
               key={t.tag}
               href={`/articles?tag=${encodeURIComponent(t.tag)}`}
-              className="inline-flex h-8 items-center rounded-full bg-surface-muted px-3 text-xs font-medium text-fg-muted transition-ui hover:bg-surface-sunken hover:text-fg"
+              className="inline-flex h-9 items-center rounded-full bg-surface-muted px-3 text-xs font-medium text-fg-muted transition-ui hover:bg-surface-sunken hover:text-fg"
             >
               #{t.tag}
             </Link>
@@ -82,9 +81,8 @@ export function ArticlesRightSidebar() {
       </section>
 
       {topAuthors.length > 0 && (
-        <section aria-labelledby="articles-writers" className="space-y-2">
-          <h2 id="articles-writers" className="flex items-center gap-2 text-base text-fg">
-            <Users aria-hidden className="size-4 text-fg-subtle" />
+        <section aria-labelledby="articles-writers" className="space-y-1 board-sheet p-4">
+          <h2 id="articles-writers" className="text-lg text-fg">
             Writers to follow
           </h2>
           <ul className="divide-y divide-border">
@@ -120,7 +118,7 @@ export function ArticlesRightSidebar() {
         </section>
       )}
 
-      <nav aria-label="Article links" className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-fg-muted">
+      <nav aria-label="Article links" className="flex flex-wrap gap-x-4 gap-y-2 px-4 py-2 text-sm text-fg-muted sm:px-1">
         <Link href="/articles/dashboard" className="inline-flex min-h-6 items-center hover:text-fg hover:underline">
           My articles
         </Link>

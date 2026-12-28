@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { getCategoryMeta } from "@/constants/articles";
+import { cn } from "@/lib/utils";
 
 export interface ArticleLinkItem {
   slug: string;
@@ -13,9 +14,17 @@ export interface ArticleLinkItem {
 }
 
 /** Plain, crawlable list of articles for hub pages (category and author pages). */
-export function ArticleLinkList({ items, showCategory = true }: { items: ArticleLinkItem[]; showCategory?: boolean }) {
+export function ArticleLinkList({
+  items,
+  showCategory = true,
+  className,
+}: {
+  items: ArticleLinkItem[];
+  showCategory?: boolean;
+  className?: string;
+}) {
   return (
-    <ul className="divide-y divide-border">
+    <ul className={cn("divide-y divide-border", className)}>
       {items.map((item) => {
         const date = item.publishedAt ? new Date(item.publishedAt) : null;
         const blurb = item.subtitle || item.excerpt;

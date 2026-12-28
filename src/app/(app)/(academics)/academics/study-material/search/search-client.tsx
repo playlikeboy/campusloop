@@ -280,8 +280,8 @@ export function AcademicsSearchClient({
   const typeLabel = RESOURCE_TYPES.find((t) => t.id === selectedType)?.label;
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col bg-bg px-4 pb-28 sm:px-6 lg:px-8">
-      <header className="sticky top-(--app-bar-h) z-30 -mx-4 flex flex-col gap-3 border-b border-border bg-bg px-4 pt-3 pb-2 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+    <div className="board-bleed-out mx-auto flex min-h-dvh w-full max-w-5xl flex-col pb-28">
+      <header className="sticky top-(--app-bar-h) z-30 -mx-[var(--gutter)] flex flex-col gap-3 bg-bg px-[var(--gutter)] pt-3 pb-2">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-1">
             <Button asChild variant="ghost" size="icon" className="-ml-2 shrink-0">
@@ -293,7 +293,7 @@ export function AcademicsSearchClient({
                 <ArrowLeft className="size-5" aria-hidden="true" />
               </Link>
             </Button>
-            <h1 className="truncate text-xl text-fg sm:text-2xl">Search notes</h1>
+            <h1 className="truncate text-3xl text-fg">Search notes</h1>
           </div>
 
           <div className="flex shrink-0 items-center gap-2">

@@ -116,7 +116,7 @@ export function RedditGallery({ mediaList, externalPost, className = "", onImage
               className={`size-1.5 rounded-full transition-colors cursor-pointer ${
                 idx === currentIndex
                   ? "w-4 bg-warning"
-                  : "bg-muted-foreground/30 hover:bg-muted-foreground/60"
+                  : "bg-fg-subtle/30 hover:bg-fg-subtle/60"
               }`}
               aria-label={`Go to slide ${idx + 1}`}
             />

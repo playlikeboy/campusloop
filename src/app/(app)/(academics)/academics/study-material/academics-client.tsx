@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Plus, Upload } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -14,18 +14,20 @@ import { AcademicContextRail } from "@/components/academics/academic-context-rai
 import { AcademicCourseModal } from "@/components/academics/academic-course-modal";
 import { AcademicEmptyState } from "@/components/academics/academic-empty-state";
 import { AcademicFilterBar } from "@/components/academics/academic-filter-bar";
-import { AcademicHeader } from "@/components/academics/academic-header";
 import { AcademicNavTabs } from "@/components/academics/academic-nav-tabs";
 import { AcademicPlaylistCard } from "@/components/academics/academic-playlist-card";
 import { AcademicPlaylistShelf } from "@/components/academics/academic-playlist-shelf";
 import { AcademicSearchBar } from "@/components/academics/academic-search-bar";
 import { AcademicCard } from "@/components/communities/academic-card";
+import { BoardPage } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
+import { CollegeScopeControl } from "@/components/ui/college-scope-control";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { trackAcademicSearch } from "@/lib/analytics/ga4";
 import { fetcher } from "@/lib/api";
+import { haptics } from "@/lib/haptics";
 
 interface AcademicsClientProps {
   profileId: string | null;
@@ -229,7 +231,7 @@ export function AcademicsClient({
     Boolean(searchQuery.trim());
 
   const playlistGrid = (list: any[]) => (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
       {list.map((playlist: any) => (
         <AcademicPlaylistCard key={playlist.id} playlist={playlist} />
       ))}
@@ -237,7 +239,7 @@ export function AcademicsClient({
   );
 
   const playlistSkeleton = (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="status" aria-label="Loading playlists">
+    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3" role="status" aria-label="Loading playlists">
       {[1, 2, 3, 4].map((i) => (
         <Skeleton key={i} className="h-36 rounded-lg" />
       ))}
@@ -245,15 +247,37 @@ export function AcademicsClient({
   );
 
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-6xl px-4 pb-20 lg:px-6">
-      <AcademicHeader
-        scope={scope}
-        onScopeChange={setScope}
-        campusName={collegeName}
-        totalCount={totalCount}
-      />
-
-      <div className="space-y-3">
+    <BoardPage
+      title="Study material"
+      description={
+        <>
+          Notes and past papers (PYQs) for your branch and semester.
+          {typeof totalCount === "number" && totalCount > 0 && (
+            <span className="tabular-nums"> {totalCount.toLocaleString("en-IN")} files.</span>
+          )}
+        </>
+      }
+      className="min-h-dvh max-w-5xl"
+      loose
+      actions={
+        <Button asChild>
+          <Link href="/academics/study-material/upload" onClick={() => haptics.success()}>
+            <Upload aria-hidden="true" />
+            <span>
+              Upload<span className="hidden sm:inline"> notes</span>
+            </span>
+          </Link>
+        </Button>
+      }
+    >
+      <div className="space-y-2">
+        <CollegeScopeControl
+          className="sm:max-w-72"
+          collegeName={collegeName}
+          value={scope}
+          onChange={setScope}
+          values={{ campus: "campus", all: "global" }}
+        />
         <AcademicSearchBar value={searchQuery} onChange={setSearchQuery} onSubmit={handleSearchSubmit} />
         <AcademicNavTabs
           activeTab={activeTab}
@@ -297,13 +321,13 @@ export function AcademicsClient({
       )}
 
       {!profileId && (
-        <div className="pt-4">
+        <div className="pt-3">
           <AcademicAuthBenefitsCard returnTo="/academics/study-material" dismissible />
         </div>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-8 pt-5 xl:grid-cols-[1fr_288px]">
-        <div className="w-full min-w-0 space-y-5">
+      <div className="grid grid-cols-1 items-start gap-6 pt-3 xl:grid-cols-[minmax(0,1fr)_288px]">
+        <div className="w-full min-w-0 space-y-4">
           {profileId && activeTab === "for_you" && !hasActiveFilters && (
             <p className="text-sm text-fg-muted">
               Picked for Sem {userSemester}, {userBranch}
@@ -479,6 +503,6 @@ export function AcademicsClient({
           void mutate();
         }}
       />
-    </div>
+    </BoardPage>
   );
 }

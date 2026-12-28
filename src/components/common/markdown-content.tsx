@@ -462,7 +462,7 @@ export function MarkdownContent({
         index++;
       }
       blocks.push(
-        <ul key={key++} className="list-disc space-y-1.5 pl-5 marker:text-primary">
+        <ul key={key++} className="list-disc space-y-1.5 pl-5 marker:text-brand-text">
           {items.map((item, i) => (
             <li key={i}>{parseInline(item, `ul${key}-${i}`)}</li>
           ))}
@@ -481,7 +481,7 @@ export function MarkdownContent({
       blocks.push(
         <ol
           key={key++}
-          className="list-decimal space-y-1.5 pl-5 font-medium marker:font-bold marker:text-primary"
+          className="list-decimal space-y-1.5 pl-5 font-medium marker:font-bold marker:text-brand-text"
         >
           {items.map((item, i) => (
             <li key={i}>{parseInline(item, `ol${key}-${i}`)}</li>

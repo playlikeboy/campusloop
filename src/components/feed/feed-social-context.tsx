@@ -47,7 +47,7 @@ function getContextIcon(actors: FeedSocialActor[]) {
   if (commentCount > 0) {
     return <MessageCircle className="size-3 text-brand-text shrink-0" />;
   }
-  return <Users className="size-3 text-primary shrink-0" />;
+  return <Users className="size-3 text-brand-text shrink-0" />;
 }
 
 export function FeedSocialContextBar({ socialContext, className }: FeedSocialContextProps) {
@@ -99,7 +99,7 @@ export function FeedSocialContextBar({ socialContext, className }: FeedSocialCon
             <Link
               href={`/@${actors[0].username}`}
               onClick={(e) => e.stopPropagation()}
-              className="font-semibold text-fg hover:underline hover:text-primary transition-colors"
+              className="font-semibold text-fg hover:underline hover:text-brand-text transition-colors"
             >
               {actors[0].displayName || `@${actors[0].username}`}
             </Link>{" "}
@@ -112,7 +112,7 @@ export function FeedSocialContextBar({ socialContext, className }: FeedSocialCon
             <Link
               href={`/@${actors[0].username}`}
               onClick={(e) => e.stopPropagation()}
-              className="font-semibold text-fg hover:underline hover:text-primary transition-colors"
+              className="font-semibold text-fg hover:underline hover:text-brand-text transition-colors"
             >
               {actors[0].displayName?.split(" ")[0] || `@${actors[0].username}`}
             </Link>{" "}
@@ -120,7 +120,7 @@ export function FeedSocialContextBar({ socialContext, className }: FeedSocialCon
             <Link
               href={`/@${actors[1].username}`}
               onClick={(e) => e.stopPropagation()}
-              className="font-semibold text-fg hover:underline hover:text-primary transition-colors"
+              className="font-semibold text-fg hover:underline hover:text-brand-text transition-colors"
             >
               {actors[1].displayName?.split(" ")[0] || `@${actors[1].username}`}
             </Link>{" "}
@@ -139,7 +139,7 @@ export function FeedSocialContextBar({ socialContext, className }: FeedSocialCon
             <Link
               href={`/@${actors[0].username}`}
               onClick={(e) => e.stopPropagation()}
-              className="font-semibold text-fg hover:underline hover:text-primary transition-colors"
+              className="font-semibold text-fg hover:underline hover:text-brand-text transition-colors"
             >
               {actors[0].displayName?.split(" ")[0] || `@${actors[0].username}`}
             </Link>
@@ -147,7 +147,7 @@ export function FeedSocialContextBar({ socialContext, className }: FeedSocialCon
             <Link
               href={`/@${actors[1].username}`}
               onClick={(e) => e.stopPropagation()}
-              className="font-semibold text-fg hover:underline hover:text-primary transition-colors"
+              className="font-semibold text-fg hover:underline hover:text-brand-text transition-colors"
             >
               {actors[1].displayName?.split(" ")[0] || `@${actors[1].username}`}
             </Link>{" "}

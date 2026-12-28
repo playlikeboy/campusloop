@@ -187,7 +187,7 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
         >
           <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3.5 sm:px-5">
             <div className="flex min-w-0 items-center gap-2.5">
-              <div className="grid size-9 shrink-0 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+              <div className="grid size-9 shrink-0 place-items-center rounded-xl border border-brand-subtle-border bg-brand-subtle text-brand-text">
                 <Zap className="size-4.5" />
               </div>
               <div className="min-w-0">
@@ -235,7 +235,7 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
 
               {showRefreshIndicator ? (
                 <Loader2
-                  className="absolute right-3.5 top-1/2 size-4.5 -translate-y-1/2 animate-spin text-primary"
+                  className="absolute right-3.5 top-1/2 size-4.5 -translate-y-1/2 animate-spin text-brand-text"
                   aria-hidden="true"
                 />
               ) : searchQuery ? (
@@ -266,7 +266,7 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
                     className={cn(
                       "shrink-0 cursor-pointer rounded-full px-3.5 py-2 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg active:scale-[0.98]",
                       selectedTag === tag.id
-                        ? "bg-primary text-primary-foreground shadow-sm"
+                        ? "bg-brand text-brand-fg shadow-sm"
                         : "border border-border bg-surface-muted text-fg-muted hover:bg-surface-muted hover:text-fg"
                     )}
                   >
@@ -307,7 +307,7 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
                 <button
                   type="button"
                   onClick={handleRetry}
-                  className="mt-4 inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-primary px-4 text-xs font-bold text-primary-foreground shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
+                  className="mt-4 inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-brand px-4 text-xs font-bold text-brand-fg shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
                 >
                   <RefreshCw className="size-3.5" />
                   Try again
@@ -331,7 +331,7 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
                     role="status"
                     aria-live="polite"
                   >
-                    <Loader2 className="size-3.5 animate-spin text-primary" />
+                    <Loader2 className="size-3.5 animate-spin text-brand-text" />
                     Updating GIFs…
                   </div>
                 )}
@@ -382,7 +382,7 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
               </>
             ) : (
               <div className="flex min-h-[55vh] flex-col items-center justify-center text-center text-fg-muted">
-                <Loader2 className="size-7 animate-spin text-primary" aria-hidden="true" />
+                <Loader2 className="size-7 animate-spin text-brand-text" aria-hidden="true" />
                 <p className="mt-3 text-xs font-bold">Finding reactions…</p>
               </div>
             )}

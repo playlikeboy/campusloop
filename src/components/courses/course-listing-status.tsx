@@ -15,7 +15,7 @@ export function CourseListingStatus({ course }: { course: Course }) {
   }
   const steps = promotionProgress(course);
   return (
-    <section className="mt-4 board-sheet p-4" aria-labelledby="listing-status">
+    <section className="board-sheet p-4 sm:p-5" aria-labelledby="listing-status">
       <h2 id="listing-status" className="flex items-center gap-2 font-sans text-sm font-bold text-fg">
         <EyeOff className="size-4" aria-hidden /> Not in the catalog yet
       </h2>

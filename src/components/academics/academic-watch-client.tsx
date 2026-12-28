@@ -4,6 +4,7 @@ import { ArrowLeft, Check, ExternalLink, FileText, Play } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { BOARD_COLUMN } from "@/components/shells/board-page";
 import type { AcademicModule } from "@/db/schema/academic-resources";
 import { flattenModules } from "@/lib/academics/modules";
 import { VideoPlayer } from "@/components/video-player/video-player";
@@ -75,10 +76,9 @@ export function AcademicWatchClient({
   const completedCount = flat.filter((f) => watched.has(f.attachment.id)).length;
 
   return (
-    <div className="min-h-dvh bg-bg max-sm:-mx-4">
-      {/* Top bar */}
-      <div className="border-b border-border bg-surface sticky top-(--app-bar-h) z-20">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-2 sm:px-5">
+    <div className={cn(BOARD_COLUMN, "min-h-dvh max-w-6xl pb-24")}>
+      <div className="sticky top-(--app-bar-h) z-20 bg-bg">
+        <div className="flex h-14 items-center justify-between gap-3 pr-4 pl-1.5 sm:px-0">
           <div className="flex items-center gap-3 min-w-0">
             <Link
               href={`/academics/study-material/${resourceId}`}
@@ -89,22 +89,22 @@ export function AcademicWatchClient({
               <ArrowLeft className="size-5" aria-hidden />
             </Link>
             <div className="min-w-0">
-              <p className="text-xs font-mono font-bold text-primary">{subjectCode}</p>
-              <h1 className="text-sm font-bold text-fg truncate">{title}</h1>
+              <p className="text-xs text-fg-muted">{subjectCode}</p>
+              <h1 className="truncate text-lg text-fg">{title}</h1>
             </div>
           </div>
           {flat.length > 0 && (
-            <span className="text-xs font-bold text-fg-muted shrink-0 tabular-nums">
+            <span className="shrink-0 text-sm text-fg-muted tabular-nums">
               {completedCount}/{flat.length} viewed
             </span>
           )}
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-start lg:grid-cols-12 lg:gap-5 lg:px-5 lg:py-5">
+      <div className="grid grid-cols-1 items-start gap-2 sm:gap-3 lg:grid-cols-12 lg:gap-6">
         {/* Main stage: player + notes. Phones: the player runs edge to edge and stays pinned. */}
-        <div className="lg:col-span-8">
-          <div className="sticky top-[calc(var(--app-bar-h)+3.5rem)] z-10 overflow-hidden bg-black lg:static lg:rounded-lg">
+        <div className="board-sheet lg:col-span-8">
+          <div className="sticky top-[calc(var(--app-bar-h)+3.5rem)] z-10 overflow-hidden bg-black sm:rounded-t-lg lg:static">
             {isActiveVideo && (ytInfo.videoId || ytInfo.playlistId) ? (
               <VideoPlayer
                 key={active?.attachment.id}
@@ -135,9 +135,9 @@ export function AcademicWatchClient({
             )}
           </div>
 
-          <div className="space-y-1 border-b border-border px-4 py-3 lg:border-0 lg:px-0">
-            <h2 className="text-base font-bold text-fg">{active?.attachment.title || title}</h2>
-            <p className="text-xs font-semibold text-fg-muted">{active?.moduleTitle}</p>
+          <div className="space-y-1 p-4 sm:p-5">
+            <h2 className="text-xl text-fg">{active?.attachment.title || title}</h2>
+            <p className="text-sm text-fg-muted">{active?.moduleTitle}</p>
             {active?.attachment.description ? (
               <p className="whitespace-pre-line pt-1 text-sm leading-relaxed text-fg">
                 {active.attachment.description}
@@ -148,17 +148,17 @@ export function AcademicWatchClient({
 
         {/* Sidebar: course content / curriculum */}
         {flat.length > 0 && (
-        <aside className="overflow-hidden lg:col-span-4 lg:rounded-lg lg:border lg:border-border lg:bg-surface">
+        <aside className="overflow-hidden board-sheet lg:col-span-4" aria-label="Files">
           <div className="border-b border-border px-4 py-3">
-            <h3 className="text-xs font-bold text-fg">Course Content</h3>
-            <p className="text-xs text-fg-muted">
+            <h2 className="text-lg text-fg">In this pack</h2>
+            <p className="text-sm text-fg-muted">
               {modules.length} {modules.length === 1 ? "module" : "modules"} · {flat.length} items
             </p>
           </div>
           <div className="lg:max-h-[70vh] lg:overflow-y-auto">
             {modules.map((mod, mIdx) => (
               <div key={mod.id} className="border-b border-border last:border-b-0">
-                <div className="px-4 py-2 bg-surface-muted text-xs font-bold text-fg">
+                <div className="px-4 pt-3 pb-1 text-sm font-semibold text-fg-muted">
                   {mod.title?.trim() || `Module ${mIdx + 1}`}
                 </div>
                 {mod.attachments.map((att) => {
@@ -174,7 +174,7 @@ export function AcademicWatchClient({
                       }}
                       className={cn(
                         "flex min-h-11 w-full cursor-pointer items-center gap-2.5 px-4 py-2.5 text-left transition-colors",
-                        isActive ? "bg-primary/10" : "hover:bg-surface-muted"
+                        isActive ? "bg-brand-subtle" : "hover:bg-surface-muted"
                       )}
                     >
                       <span
@@ -196,7 +196,7 @@ export function AcademicWatchClient({
                       <span
                         className={cn(
                           "line-clamp-2 flex-1 text-sm",
-                          isActive ? "font-bold text-primary" : "font-semibold text-fg"
+                          isActive ? "font-bold text-brand-text" : "font-semibold text-fg"
                         )}
                       >
                         {att.title}

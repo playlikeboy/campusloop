@@ -1,10 +1,8 @@
 "use client";
 
 import {
-  ArrowLeft,
   Bookmark,
   BookOpen,
-  ChevronRight,
   FileQuestion,
   FlaskConical,
   Search,
@@ -12,19 +10,17 @@ import {
   Zap,
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 import { AcademicAiStudyBar } from "@/components/academics/academic-ai-study-bar";
+import { BoardPage } from "@/components/shells/board-page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useProfile } from "@/hooks/use-profile";
 import { fetcher } from "@/lib/api";
 import { haptics } from "@/lib/haptics";
 import { sounds } from "@/lib/sounds";
@@ -62,8 +58,6 @@ const MATERIAL_TYPES = [
 ] as const;
 
 export function SavedMaterialsClient() {
-  const router = useRouter();
-  const { profile } = useProfile();
   const [selectedSemester, setSelectedSemester] = useState<number | "ALL">("ALL");
   const [selectedType, setSelectedType] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
@@ -77,7 +71,6 @@ export function SavedMaterialsClient() {
   }>("/api/academics/saved", fetcher);
 
   const savedItems = data?.items || [];
-  const availableSemesters = data?.availableSemesters || [1, 2, 3, 4, 5, 6, 7, 8];
 
   // Auto-organize filtered items by subject
   const filteredItems = useMemo(() => {
@@ -172,28 +165,19 @@ export function SavedMaterialsClient() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-3 pt-2 pb-28 sm:px-6 sm:pt-4 lg:px-8">
-      <header className="space-y-1">
-        <Link
-          href="/academics/study-material"
-          className="-ml-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-sm text-fg-muted transition-ui hover:text-fg"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          Study material
-        </Link>
-        <h1 className="text-2xl text-fg sm:text-3xl">Saved</h1>
-        <p className="text-sm text-fg-muted">
-          {savedItems.length === 1 ? "1 file" : `${savedItems.length} files`} you bookmarked, sorted by
-          semester.
-        </p>
-      </header>
-
+    <BoardPage
+      title="Saved notes"
+      back={{ href: "/academics/study-material", label: "Study material" }}
+      className="board-stack max-w-3xl"
+      loose
+      description={`${savedItems.length === 1 ? "1 file" : `${savedItems.length} files`} you bookmarked, sorted by semester.`}
+    >
       <section
         className="space-y-3 board-sheet p-4 sm:p-5"
         aria-labelledby="sem-pack-title"
       >
         <div className="space-y-1">
-          <h2 id="sem-pack-title" className="text-base text-fg">
+          <h2 id="sem-pack-title" className="text-lg text-fg">
             Save a whole semester
           </h2>
           <p className="text-sm text-fg-muted">
@@ -217,9 +201,9 @@ export function SavedMaterialsClient() {
         </div>
       </section>
 
-      <div className="space-y-3">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 no-scrollbar sm:mx-0 sm:px-0">
+      <div className="space-y-2 py-1">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 no-scrollbar sm:mx-0 sm:px-0">
             {(["ALL", 1, 2, 3, 4, 5, 6, 7, 8] as const).map((sem) => (
               <Chip
                 key={sem}
@@ -248,7 +232,7 @@ export function SavedMaterialsClient() {
             />
           </div>
         </div>
-        <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 no-scrollbar sm:mx-0 sm:px-0">
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 no-scrollbar sm:mx-0 sm:px-0">
           {MATERIAL_TYPES.map((type) => (
             <Chip
               key={type.id}
@@ -265,18 +249,21 @@ export function SavedMaterialsClient() {
       </div>
 
       {isLoading ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2" role="status">
+        <div className="divide-y divide-border board-sheet" role="status">
           <span className="sr-only">Loading saved files</span>
           {[1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} className="h-36 rounded-lg" />
+            <div key={i} className="space-y-2 p-4">
+              <Skeleton className="h-5 w-20 rounded-full" />
+              <Skeleton className="h-5 w-3/4 rounded-sm" />
+            </div>
           ))}
         </div>
       ) : groupedBySubject.length > 0 ? (
-        <div className="space-y-8">
+        <div className="space-y-6">
           {groupedBySubject.map((group) => (
-            <section key={group.code} className="space-y-3" aria-label={group.name}>
+            <section key={group.code} className="space-y-2" aria-label={group.name}>
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                <h2 className="flex items-center gap-2 text-base text-fg sm:text-lg">
+                <h2 className="flex items-center gap-2 text-lg text-fg">
                   <Badge variant="outline">{group.code}</Badge>
                   {group.name}
                 </h2>
@@ -284,47 +271,42 @@ export function SavedMaterialsClient() {
                   Sem {group.semester} · {group.items.length} {group.items.length === 1 ? "file" : "files"}
                 </span>
               </div>
-              <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <ul className="divide-y divide-border board-sheet">
                 {group.items.map((item) => (
-                  <li key={item.id}>
-                    <Card size="sm" className="h-full">
-                      <CardContent className="flex flex-1 flex-col gap-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <Badge variant="neutral">{item.resourceType}</Badge>
-                          <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            onClick={() => handleRemove(item.id)}
-                            aria-label={`Remove ${item.title} from saved`}
-                          >
-                            <Trash2 className="size-4" aria-hidden="true" />
-                          </Button>
-                        </div>
-                        <h3 className="line-clamp-2 font-sans text-sm font-semibold text-fg">{item.title}</h3>
-                        {item.moduleOrChapter && (
-                          <p className="text-sm text-fg-muted">{item.moduleOrChapter}</p>
-                        )}
-                      </CardContent>
-                      <CardFooter className="justify-between gap-2">
-                        <AcademicAiStudyBar
-                          title={item.title}
-                          subjectCode={item.subjectCode}
-                          materialUrl={
-                            item.fileUrl ||
-                            item.driveUrl ||
-                            `https://campusloop.space/academics/study-material/${item.id}`
-                          }
-                          pageUrl={`https://campusloop.space/academics/study-material/${item.id}`}
-                          compact={true}
-                        />
-                        <Button asChild size="sm">
-                          <Link href={`/academics/study-material/${item.id}`}>
-                            Open
-                            <ChevronRight className="size-4" aria-hidden="true" />
-                          </Link>
-                        </Button>
-                      </CardFooter>
-                    </Card>
+                  <li key={item.id} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:gap-4">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <Badge variant="neutral">{item.resourceType}</Badge>
+                      <h3 className="line-clamp-2 font-sans text-base font-semibold text-fg">
+                        <Link
+                          href={`/academics/study-material/${item.id}`}
+                          className="rounded-xs hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          {item.title}
+                        </Link>
+                      </h3>
+                      {item.moduleOrChapter && <p className="text-sm text-fg-muted">{item.moduleOrChapter}</p>}
+                    </div>
+                    <div className="flex items-center justify-between gap-1">
+                      <AcademicAiStudyBar
+                        title={item.title}
+                        subjectCode={item.subjectCode}
+                        materialUrl={
+                          item.fileUrl ||
+                          item.driveUrl ||
+                          `https://campusloop.space/academics/study-material/${item.id}`
+                        }
+                        pageUrl={`https://campusloop.space/academics/study-material/${item.id}`}
+                        compact={true}
+                      />
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleRemove(item.id)}
+                        aria-label={`Remove ${item.title} from saved`}
+                      >
+                        <Trash2 className="size-4" aria-hidden="true" />
+                      </Button>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -333,6 +315,7 @@ export function SavedMaterialsClient() {
         </div>
       ) : error ? (
         <EmptyState
+          bordered
           icon={Bookmark}
           title="Couldn't load your saved files"
           description="Check your connection and try again."
@@ -344,6 +327,7 @@ export function SavedMaterialsClient() {
         />
       ) : savedItems.length > 0 ? (
         <EmptyState
+          bordered
           icon={Search}
           title="Nothing matches"
           description="Try another semester, type or search."
@@ -362,6 +346,7 @@ export function SavedMaterialsClient() {
         />
       ) : (
         <EmptyState
+          bordered
           icon={Bookmark}
           title="Nothing saved yet"
           description="Tap the bookmark on any note or PYQ to keep it here."
@@ -372,6 +357,6 @@ export function SavedMaterialsClient() {
           }
         />
       )}
-    </div>
+    </BoardPage>
   );
 }

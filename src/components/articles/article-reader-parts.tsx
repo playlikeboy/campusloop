@@ -36,7 +36,7 @@ export function ArticleByline({
 }) {
   const profileHref = author.href ?? `/@${author.handle}`;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 border-y border-border py-4">
+    <div className="flex items-center justify-between gap-3 border-y border-border py-4">
       <div className="flex min-w-0 items-center gap-3">
         <Link href={profileHref} aria-label={`${author.name}'s profile`}>
           <Avatar className="size-11">
@@ -62,16 +62,15 @@ export function ArticleByline({
               </Button>
             )}
           </div>
+          {author.college && <p className="truncate text-xs text-fg-muted">{author.college}</p>}
           <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-fg-muted">
-            {author.college && <span>{author.college}</span>}
-            {author.college && <span aria-hidden>·</span>}
             <span>{readingMinutes} min read</span>
             <span aria-hidden>·</span>
             <time dateTime={dateIso}>{dateLabel}</time>
           </p>
         </div>
       </div>
-      <div className="flex items-center gap-1">
+      <div className="flex shrink-0 items-center gap-1">
         <SaveButton engagement={engagement} iconOnly />
         <ShareButton engagement={engagement} iconOnly />
       </div>
@@ -113,7 +112,7 @@ function ShareButton({ engagement, iconOnly }: { engagement: ArticleEngagement; 
 export function ArticleEngagementBar({ engagement }: { engagement: ArticleEngagement }) {
   const voted = engagement.userVote === 1;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-y border-border py-3">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
       <div className="flex items-center gap-2">
         <Button
           variant={voted ? "primary" : "secondary"}
@@ -146,9 +145,8 @@ export function ArticleAuthorCard({ author }: { author: ArticleAuthor }) {
   return (
     <section
       aria-labelledby="about-the-author"
-      className="flex flex-col items-start justify-between gap-4 board-sheet p-5 sm:flex-row sm:items-center"
+      className="flex flex-col items-start justify-between gap-4 board-sheet p-4 sm:flex-row sm:items-center sm:p-5"
     >
-
       <div className="flex min-w-0 items-center gap-4">
         <Avatar className="size-14 shrink-0">
           <AvatarImage src={author.avatarUrl || ""} alt="" />

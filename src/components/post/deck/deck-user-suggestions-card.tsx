@@ -60,7 +60,7 @@ export function DeckUserSuggestionsCard({ users, institutionName }: DeckUserSugg
               <p className="text-xs text-fg-muted">{institutionName || "Students on CampusLoop"}</p>
             </div>
           </div>
-          <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/20">
+          <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-brand-subtle text-brand-text border border-brand-subtle-border">
             Suggested
           </span>
         </div>
@@ -86,7 +86,7 @@ export function DeckUserSuggestionsCard({ users, institutionName }: DeckUserSugg
                   </Avatar>
 
                   <div className="min-w-0 flex-1 leading-tight">
-                    <p className="line-clamp-2 break-words font-bold text-sm leading-snug text-fg group-hover:text-primary transition-colors">
+                    <p className="line-clamp-2 break-words font-bold text-sm leading-snug text-fg group-hover:text-brand-text transition-colors">
                       {user.displayName}
                       <BadgeCheck
                         className="ml-1 inline size-3.5 align-[-2px] text-verified-text"

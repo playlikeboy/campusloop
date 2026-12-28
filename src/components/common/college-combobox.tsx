@@ -36,13 +36,13 @@ export function CollegeCombobox({
       label: inst.name,
       subtitle: [inst.district, inst.state].filter(Boolean).join(", "),
       badge: inst.nirfRank ? `NIRF #${inst.nirfRank}` : inst.state || undefined,
-      icon: <School className="size-3.5 text-primary shrink-0" />,
+      icon: <School className="size-3.5 text-brand-text shrink-0" />,
     }));
     if (value && initialInstitutionName && !list.some((o) => o.value === value)) {
       list.unshift({
         value,
         label: initialInstitutionName,
-        icon: <School className="size-3.5 text-primary shrink-0" />,
+        icon: <School className="size-3.5 text-brand-text shrink-0" />,
       });
     }
     return list;
@@ -56,7 +56,7 @@ export function CollegeCombobox({
         map.set(value, {
           value,
           label: initialInstitutionName,
-          icon: <School className="size-3.5 text-primary shrink-0" />,
+          icon: <School className="size-3.5 text-brand-text shrink-0" />,
         });
       }
       for (const inst of initialInstitutions) {
@@ -66,7 +66,7 @@ export function CollegeCombobox({
             label: inst.name,
             subtitle: [inst.district, inst.state].filter(Boolean).join(", "),
             badge: inst.nirfRank ? `NIRF #${inst.nirfRank}` : inst.state || undefined,
-            icon: <School className="size-3.5 text-primary shrink-0" />,
+            icon: <School className="size-3.5 text-brand-text shrink-0" />,
           });
         }
       }
@@ -107,7 +107,7 @@ export function CollegeCombobox({
           : isForeignCountry(c.countryCode)
             ? `${countryFlag(c.countryCode)} ${countryName(c.countryCode, c.country)}`
             : c.state || undefined,
-        icon: <Building2 className="size-3.5 text-primary shrink-0" />,
+        icon: <Building2 className="size-3.5 text-brand-text shrink-0" />,
       }));
     } catch (err) {
       console.error("College search failed:", err);

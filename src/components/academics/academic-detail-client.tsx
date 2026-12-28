@@ -1,6 +1,7 @@
 "use client";
 
 import { StudyTools } from "@/components/plans/study-tools";
+import { describeDocument, downloadName, startDownload } from "@/lib/academics/document-source";
 import { MIN_STUDY_TEXT } from "@/lib/plans/study";
 import {
   AlertTriangle,
@@ -8,31 +9,31 @@ import {
   ArrowLeft,
   ArrowUp,
   Bookmark,
-  BookOpen,
   CheckCircle2,
-  ChevronRight,
   Download,
   ExternalLink,
   FolderPlus,
-  Layers,
   Share2,
-  ThumbsUp,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import type * as React from "react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import useSWR from "swr";
 import { AcademicAiStudyBar } from "@/components/academics/academic-ai-study-bar";
 import { AcademicAuthBenefitsCard } from "@/components/academics/academic-auth-benefits-card";
 import { AcademicAuthModal } from "@/components/academics/academic-auth-modal";
 import { AcademicPdfViewer } from "@/components/academics/academic-pdf-viewer";
 import { AddToPlaylistModal } from "@/components/academics/add-to-playlist-modal";
 import { SimilarResourcesWidget } from "@/components/academics/similar-resources-widget";
-import { AnimatedIcon } from "@/components/ui/animated-icon";
+import { BOARD_COLUMN } from "@/components/shells/board-page";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
+import { Input } from "@/components/ui/input";
 import { VerifiedSticker } from "@/components/ui/stickers";
-import { useProfile } from "@/hooks/use-profile";
 import { useScrollIsolation } from "@/hooks/use-scroll-isolation";
 import { checkAndRecordDownload, GUEST_DOWNLOAD_LIMIT } from "@/lib/academic-download-limiter";
 import {
@@ -42,6 +43,7 @@ import {
   trackAcademicView,
   trackAcademicVote,
 } from "@/lib/analytics/ga4";
+import { fetcher } from "@/lib/api";
 import { haptics } from "@/lib/haptics";
 import { sounds } from "@/lib/sounds";
 import { cn, formatTimeAgo, getAvatarUrl } from "@/lib/utils";
@@ -68,7 +70,12 @@ export function AcademicDetailClient({
   const [downloads, setDownloads] = useState(initialResource.downloadsCount || 0);
   const [views] = useState(initialResource.viewsCount || 1);
   const [userVote, setUserVote] = useState<"UP" | "DOWN" | null>(null);
-  const [isSaved, setIsSaved] = useState(false);
+  const { data: savedNotes } = useSWR<{ items: { id: string }[] }>(
+    currentUserId ? "/api/academics/saved" : null,
+    fetcher
+  );
+  const [savedOverride, setSavedOverride] = useState<boolean | null>(null);
+  const isSaved = savedOverride ?? Boolean(savedNotes?.items?.some((item) => item.id === resource.id));
   const [isAddToPlaylistOpen, setIsAddToPlaylistOpen] = useState(false);
   const scrollRef = useScrollIsolation<HTMLElement>();
 
@@ -92,10 +99,6 @@ export function AcademicDetailClient({
   );
 
   // The review composer shows the viewer, not the uploader.
-  const { profile: viewerProfile } = useProfile({ enabled: Boolean(currentUserId) });
-  const viewerAvatar = viewerProfile
-    ? getAvatarUrl(viewerProfile.avatarUrl, viewerProfile.username)
-    : undefined;
 
   // Track Academic Material View in GA4
   useEffect(() => {
@@ -111,6 +114,28 @@ export function AcademicDetailClient({
   }, [resource]);
 
   // Handle peer voting with Loop Points feedback
+  async function handleToggleSave() {
+    if (!currentUserId) {
+      setAuthModalReason("SAVE");
+      setIsAuthModalOpen(true);
+      return;
+    }
+    const next = !isSaved;
+    setSavedOverride(next);
+    try {
+      const res = await fetch(`/api/academics/${resource.id}/analytics`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: next ? "SAVE" : "UNSAVE" }),
+      });
+      if (!res.ok) throw new Error(`Save failed with ${res.status}`);
+      toast.success(next ? "Saved" : "Removed from saved");
+    } catch {
+      setSavedOverride(!next);
+      toast.error("Couldn't save. Try again.");
+    }
+  }
+
   async function handleVote(action: "UP" | "DOWN") {
     if (!currentUserId) {
       setAuthModalReason("VOTE");
@@ -150,7 +175,7 @@ export function AcademicDetailClient({
   }
 
   // Handle file open & download tracking
-  function handleDownload() {
+  function handleDownload(url: string = (resource.fileUrl || resource.driveUrl || "").trim()) {
     const downloadCheck = checkAndRecordDownload(Boolean(currentUserId));
     if (!downloadCheck.allowed) {
       sounds.pop();
@@ -172,31 +197,19 @@ export function AcademicDetailClient({
       body: JSON.stringify({ action: "DOWNLOAD" }),
     }).catch(() => {});
 
-    const rawUrl = (resource.fileUrl || resource.driveUrl || "").trim();
-    const driveFolderMatch = rawUrl.match(
-      /(?:drive\.google\.com\/(?:drive\/(?:u\/\d+\/)?)?folders\/|embeddedfolderview\?id=)([a-zA-Z0-9_-]+)/i
-    );
-    const isDriveFolder = Boolean(driveFolderMatch);
-    const cleanDriveFolderUrl = driveFolderMatch
-      ? `https://drive.google.com/drive/folders/${driveFolderMatch[1]}`
-      : rawUrl;
-
-    const targetUrl = isDriveFolder ? cleanDriveFolderUrl : resource.fileUrl || resource.driveUrl;
-    if (targetUrl) {
-      window.open(targetUrl, "_blank", "noopener,noreferrer");
-      if (isDriveFolder) {
-        toast.success("Opening the Google Drive folder");
-        return;
-      }
-      if (!currentUserId) {
-        if (downloadCheck.remaining > 0) {
-          toast.success(`Downloaded. ${downloadCheck.remaining} free downloads left.`);
-        } else {
-          toast.info("Downloaded. That was your last free download. Sign in to get more.");
-        }
-      }
-    } else {
+    if (!url) {
       toast.error("This file's link is broken right now. Try again later.");
+      return;
+    }
+    startDownload(url, downloadName(url, resource.subjectCode, resource.title));
+    if (describeDocument(url).kind === "folder") {
+      toast.success("Opening the Google Drive folder");
+    } else if (currentUserId) {
+      toast.success("Download started");
+    } else if (downloadCheck.remaining > 0) {
+      toast.success(`Download started. ${downloadCheck.remaining} free downloads left.`);
+    } else {
+      toast.info("Download started. That was your last free one. Sign in to get more.");
     }
   }
 
@@ -254,185 +267,138 @@ export function AcademicDetailClient({
     }
   }
 
+  const collegeName = resource.institution?.name?.split(",")[0];
+  const details: [string, React.ReactNode][] = [
+    ["Course code", resource.subjectCode],
+    ["Subject", stripEmptyParens(resource.subjectName)],
+    ["Branch", resource.branch],
+    ["Semester", resource.semester],
+    ["Type", <span key="type" className="capitalize">{resource.resourceType?.replace("_", " ").toLowerCase()}</span>],
+    [
+      "College",
+      resource.institution?.slug && collegeName ? (
+        <Link
+          key="college"
+          href={`/college/${resource.institution.slug}`}
+          className="underline-offset-4 hover:underline"
+        >
+          {collegeName}
+        </Link>
+      ) : (
+        collegeName || "All colleges"
+      ),
+    ],
+  ];
+
   return (
-    <div className="w-full max-w-7xl mx-auto px-2 sm:px-4 lg:px-6 pt-1 sm:pt-4 space-y-4 sm:space-y-6 pb-24 text-fg">
-      {/* ─── Breadcrumb Navigation & Share Bar ─── */}
-      <div className="flex items-center justify-between gap-2 sm:gap-3 sm:px-1">
-        <div className="flex min-w-0 flex-1 items-center gap-2 text-xs text-fg-muted">
-          <Link
-            href="/academics"
-
-            className="inline-flex items-center gap-1.5 hover:text-fg font-bold shrink-0 transition-colors group"
-          >
-            <div className="size-6 rounded-full bg-surface-muted group-hover:bg-surface-muted flex items-center justify-center transition-colors">
-              <ArrowLeft className="size-3" />
-            </div>
-            <span>Study material</span>
+    <div className={cn(BOARD_COLUMN, "board-stack max-w-6xl pt-2 pb-24 text-fg")}>
+      <div className="flex items-center justify-between gap-2 pr-4 pl-1.5 sm:px-0">
+        <Button asChild variant="ghost" size="sm">
+          <Link href="/academics">
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            Study material
           </Link>
-          <ChevronRight className="size-3 shrink-0 opacity-40" />
-          <span className="truncate font-medium">{resource.branch}</span>
-          <ChevronRight className="size-3 shrink-0 opacity-40 hidden sm:inline" />
-          <span className="hidden sm:inline font-semibold text-fg shrink-0">
-            Semester {resource.semester}
-          </span>
-          <ChevronRight className="size-3 shrink-0 opacity-40" />
-          <span className="font-bold text-primary truncate">{resource.subjectCode}</span>
-        </div>
+        </Button>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              if (!currentUserId) {
-                setAuthModalReason("SAVE");
-                setIsAuthModalOpen(true);
-                return;
-              }
-              setIsSaved(!isSaved);
-              toast.success(isSaved ? "Removed from saved" : "Saved");
-            }}
-            className={cn(
-              "flex size-11 items-center justify-center rounded-full border transition-ui cursor-pointer active:scale-95",
-              isSaved
-                ? "bg-brand-subtle text-brand-text border-brand-subtle-border"
-                : "border-border hover:bg-surface-muted text-fg-muted hover:text-fg"
-            )}
-            title={isSaved ? "Saved" : "Save"}
+        <div className="flex shrink-0 items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            selected={isSaved}
+            onClick={handleToggleSave}
             aria-label={isSaved ? "Remove from saved" : "Save"}
             aria-pressed={isSaved}
           >
-            <AnimatedIcon
-              icon={Bookmark}
-              animation="lift"
-              size={15}
-              className={cn(isSaved && "fill-current")}
-            />
-          </button>
-
-          <button
-            type="button"
-            onClick={handleShare}
-            className="flex size-11 items-center justify-center rounded-full border border-border hover:bg-surface-muted text-fg-muted hover:text-fg transition-ui cursor-pointer active:scale-95"
-            title="Share"
-            aria-label="Share"
-          >
-            <AnimatedIcon icon={Share2} animation="pop" size={15} />
-          </button>
-
-          <button
-            type="button"
-            onClick={handleDownload}
-            className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 transition-ui cursor-pointer shadow-xs active:scale-95"
-          >
-            <Download className="size-3.5" />
-            <span>Download PDF</span>
-          </button>
+            <Bookmark className={cn("size-5", isSaved && "fill-current")} aria-hidden="true" />
+          </Button>
+          <Button variant="ghost" size="icon" onClick={handleShare} aria-label="Share">
+            <Share2 className="size-5" aria-hidden="true" />
+          </Button>
+          <Button size="sm" onClick={() => handleDownload()} className="hidden sm:inline-flex">
+            <Download className="size-4" aria-hidden="true" />
+            Download PDF
+          </Button>
         </div>
       </div>
 
-      {/* ─── Resource Hero Header Card ─── */}
-      {/* Phones: the summary sits on the page itself, not in a card. */}
-      <div className="relative overflow-hidden sm:rounded-lg sm:border sm:border-border sm:bg-surface sm:p-7">
-        {/* Subtle background ambient mesh */}
-        <div className="absolute top-0 right-0 hidden w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20 sm:block" />
-
-        <div className="relative flex flex-col gap-4">
-          {/* Badge Chips Row */}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="px-3 py-1 rounded-full bg-primary/15 text-primary text-xs font-mono font-bold border border-primary/30">
-              {resource.subjectCode}
+      <div className="space-y-4 board-sheet p-4 sm:p-6">
+        <div className="space-y-2">
+          <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-fg-muted">
+            <span className="font-semibold text-brand-text">{resource.subjectCode}</span>
+            <span aria-hidden="true">·</span>
+            <span>{stripEmptyParens(resource.subjectName)}</span>
+            <span aria-hidden="true">·</span>
+            <span className="capitalize">
+              {resource.resourceType?.replace("_", " ").toLowerCase() || "notes"}
             </span>
-            <span className="text-xs font-bold text-fg bg-surface-muted px-3 py-1 rounded-full border border-border">
-              {stripEmptyParens(resource.subjectName)}
+            <span aria-hidden="true">·</span>
+            <span>
+              {resource.branch}, Sem {resource.semester}
             </span>
-            <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-surface-muted text-fg-muted border border-border">
-              {resource.resourceType?.replace("_", " ") || "Notes"}
-            </span>
-            {helpfulPercent !== null && (
-              <span className="ml-auto text-xs font-semibold text-fg-muted tabular-nums">
-                {helpfulPercent}% of {totalVotes} {totalVotes === 1 ? "vote" : "votes"} helpful
-              </span>
-            )}
-          </div>
+          </p>
+          <h1 className="text-3xl leading-tight text-fg text-balance sm:text-4xl">
+            {stripEmptyParens(resource.title)}
+          </h1>
+          {resource.description && (
+            <p className="max-w-[72ch] text-base text-fg-muted">{resource.description}</p>
+          )}
+          {/* Pro AI study tools read the description, so only offer them when there is enough of it. */}
+          {(resource.description?.trim().length ?? 0) >= MIN_STUDY_TEXT && (
+            <StudyTools source="note" id={resource.id} className="pt-1" />
+          )}
+        </div>
 
-          {/* Title & Description */}
-          <div className="space-y-2">
-            <h1 className="text-xl sm:text-3xl font-bold text-fg tracking-tight leading-snug">
-              {stripEmptyParens(resource.title)}
-            </h1>
-            {resource.description && (
-              <p className="text-xs sm:text-sm text-fg-muted leading-relaxed max-w-4xl">
-                {resource.description}
-              </p>
-            )}
-            {/* Pro AI study tools read the description, so only offer them when there is enough of it. */}
-            {(resource.description?.trim().length ?? 0) >= MIN_STUDY_TEXT && (
-              <StudyTools source="note" id={resource.id} className="pt-1" />
-            )}
-          </div>
-
-          {/* Uploader & Fast Metrics Row */}
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-border">
-            {/* Uploader info */}
-            <div className="flex items-center gap-3 min-w-0">
-              <Link
-                href={`/@${resource.uploader?.username}?tab=academics`}
-                className="shrink-0"
-                tabIndex={-1}
-                aria-hidden="true"
-              >
-                <Avatar className="size-10 rounded-full border border-border">
-                  <AvatarImage src={uploaderAvatar} />
-                  <AvatarFallback className="text-xs font-bold bg-surface-muted">
-                    {resource.uploader?.displayName?.[0] || "U"}
-                  </AvatarFallback>
-                </Avatar>
-              </Link>
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5 leading-tight">
-                  <Link
-                    href={`/@${resource.uploader?.username}?tab=academics`}
-                    className="text-xs sm:text-sm font-bold text-fg hover:underline truncate"
-                  >
-                    {resource.uploader?.displayName}
-                  </Link>
-                  {resource.isVerified && (
-                    <VerifiedSticker size="sm" label="Checked" className="shrink-0 shadow-none" />
-                  )}
-                </div>
-                <p className="text-xs text-fg-muted truncate">
-                  @{resource.uploader?.username} · {resource.institution?.name?.split(",")[0] || "Campus"} ·{" "}
-                  {formatTimeAgo(resource.createdAt)}
-                </p>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <Link
+              href={`/@${resource.uploader?.username}?tab=academics`}
+              className="shrink-0"
+              tabIndex={-1}
+              aria-hidden="true"
+            >
+              <Avatar className="size-10">
+                <AvatarImage src={uploaderAvatar} />
+                <AvatarFallback className="bg-surface-muted text-sm font-semibold">
+                  {resource.uploader?.displayName?.[0] || "U"}
+                </AvatarFallback>
+              </Avatar>
+            </Link>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <Link
+                  href={`/@${resource.uploader?.username}?tab=academics`}
+                  className="truncate text-sm font-semibold text-fg hover:underline"
+                >
+                  {resource.uploader?.displayName}
+                </Link>
+                {resource.isVerified && (
+                  <VerifiedSticker size="sm" label="Checked" className="shrink-0 shadow-none" />
+                )}
               </div>
-            </div>
-
-            {/* Quick Metrics */}
-            <div className="flex items-center gap-4 text-xs text-fg-muted">
-              <span className="flex items-center gap-1">
-                <ThumbsUp className="size-3.5 text-primary" />
-                <strong className="text-fg font-bold tabular-nums">{upvotes}</strong>
-                <span className="hidden sm:inline">Helpful</span>
-              </span>
-              <span className="flex items-center gap-1">
-                <BookOpen className="size-3.5 text-fg-muted" />
-                <strong className="text-fg font-bold tabular-nums">{views}</strong>
-                <span className="hidden sm:inline">Views</span>
-              </span>
-              <span className="flex items-center gap-1">
-                <Download className="size-3.5 text-primary" />
-                <strong className="text-fg font-bold tabular-nums">{downloads}</strong>
-                <span className="hidden sm:inline">Downloads</span>
-              </span>
+              <p className="truncate text-xs text-fg-muted">
+                @{resource.uploader?.username} · {resource.institution?.name?.split(",")[0] || "Campus"} ·{" "}
+                {formatTimeAgo(resource.createdAt)}
+              </p>
             </div>
           </div>
+
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-fg-muted tabular-nums">
+            <span>
+              <strong className="font-semibold text-fg">{upvotes}</strong> helpful
+              {helpfulPercent !== null && ` (${helpfulPercent}% of ${totalVotes})`}
+            </span>
+            <span>
+              <strong className="font-semibold text-fg">{views}</strong> views
+            </span>
+            <span>
+              <strong className="font-semibold text-fg">{downloads}</strong> downloads
+            </span>
+          </p>
         </div>
       </div>
 
-      {/* ─── 12-Column Responsive Workspace Grid (Full PC Utilization) ─── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
-        {/* ─── Left Stage: Document Viewer & Discussion (8 cols) ─── */}
-        <div className="lg:col-span-8 space-y-4 sm:space-y-6 min-w-0">
+      <div className="grid grid-cols-1 items-start gap-2 sm:gap-3 lg:grid-cols-12 lg:gap-6">
+        <div className="board-stack min-w-0 lg:col-span-8">
           {/* Interactive Document Previewer & Reader */}
           <AcademicPdfViewer
             fileUrl={resource.fileUrl}
@@ -440,7 +406,6 @@ export function AcademicDetailClient({
             attachments={resource.attachments}
             title={resource.title}
             subjectCode={resource.subjectCode}
-            resourceType={resource.resourceType}
             department={resource.branch || undefined}
             semester={resource.semester || undefined}
             onDownload={handleDownload}
@@ -454,44 +419,28 @@ export function AcademicDetailClient({
 
           {/* Attached Files & Supplementary Links Tray (Multi-File Notes) */}
           {resource.attachments && Array.isArray(resource.attachments) && resource.attachments.length > 1 && (
-            <div className="board-sheet p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-fg flex items-center gap-1.5">
-                  <Layers className="size-3.5 text-primary" />
-                  <span>All Included Files &amp; Links ({resource.attachments.length})</span>
-                </span>
-                <span className="text-xs text-fg-muted font-semibold">
-                  Switch in the reader above
-                </span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <section className="board-sheet p-4 sm:p-5" aria-labelledby="note-files">
+              <h2 id="note-files" className="text-lg text-fg">
+                {resource.attachments.length} files
+              </h2>
+              <p className="text-sm text-fg-muted">Switch between them in the reader above.</p>
+              <ul className="mt-2 divide-y divide-border">
                 {resource.attachments.map((att: any, idx: number) => (
-                  <div
-                    key={att.id || idx}
-                    className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-background/70 border border-border text-xs"
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="text-xs font-mono font-bold text-fg-muted">#{idx + 1}</span>
-                      <span className="font-semibold text-fg truncate">
-                        {att.title || `Document ${idx + 1}`}
-                      </span>
-                      <span className="text-xs px-1.5 py-0.2 rounded bg-surface-muted font-mono font-bold shrink-0">
-                        {att.type || "PDF"}
-                      </span>
-                    </div>
-                    <a
-                      href={att.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1 text-xs font-bold text-primary hover:underline shrink-0"
-                    >
-                      <span>Open</span>
-                      <ExternalLink className="size-3" />
-                    </a>
-                  </div>
+                  <li key={att.id || idx} className="flex min-h-12 items-center justify-between gap-3 py-1.5">
+                    <span className="min-w-0 truncate text-sm font-medium text-fg">
+                      {att.title || `Document ${idx + 1}`}{" "}
+                      <span className="font-normal text-fg-muted">{att.type || "PDF"}</span>
+                    </span>
+                    <Button asChild variant="ghost" size="sm">
+                      <a href={att.url} target="_blank" rel="noopener noreferrer">
+                        Open
+                        <ExternalLink className="size-3.5" aria-hidden="true" />
+                      </a>
+                    </Button>
+                  </li>
                 ))}
-              </div>
-            </div>
+              </ul>
+            </section>
           )}
 
           {/* Study with AI Agents Bar */}
@@ -508,128 +457,75 @@ export function AcademicDetailClient({
           />
 
           {/* Peer Reviews & Discussion Thread */}
-          <div className="board-sheet p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-base text-fg">Reviews ({comments.length})</h2>
-                <p className="text-sm text-fg-muted">Corrections, missing answers and exam tips</p>
-              </div>
+          <section className="space-y-4 board-sheet p-4 sm:p-5" aria-labelledby="note-reviews">
+            <div>
+              <h2 id="note-reviews" className="text-lg text-fg">
+                Reviews <span className="text-base font-normal text-fg-muted tabular-nums">{comments.length}</span>
+              </h2>
+              <p className="text-sm text-fg-muted">Corrections, missing answers and exam tips.</p>
             </div>
 
-            {/* Inline review form */}
-            <form
-              onSubmit={handleSubmitComment}
-              className="flex items-start gap-3 py-3 border-y border-border"
-            >
-              <Avatar className="size-9 rounded-full border border-border shrink-0 mt-0.5">
-                {viewerAvatar && <AvatarImage src={viewerAvatar} />}
-                <AvatarFallback className="text-xs font-bold">You</AvatarFallback>
-              </Avatar>
-
-              <div className="min-w-0 flex-1 space-y-2">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setIsHelpful(true)}
-                    className={cn(
-                      "relative h-9 px-3 rounded-full text-xs font-bold transition-ui cursor-pointer flex items-center gap-1 after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']",
-                      isHelpful
-                        ? "bg-primary/10 text-primary border border-primary/25"
-                        : "text-fg-muted hover:text-fg border border-transparent"
-                    )}
-                  >
-                    <CheckCircle2 className="size-3 text-primary" />
-                    <span>Helpful</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsHelpful(false)}
-                    className={cn(
-                      "relative h-9 px-3 rounded-full text-xs font-bold transition-ui cursor-pointer flex items-center gap-1 after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']",
-                      !isHelpful
-                        ? "bg-surface-muted text-fg border border-border"
-                        : "text-fg-muted hover:text-fg border border-transparent"
-                    )}
-                  >
-                    <AlertTriangle className="size-3 text-fg-muted" />
-                    <span>Has mistakes</span>
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    placeholder="Add a correction or exam tip"
-                    value={commentText}
-                    onChange={(e) => setCommentText(e.target.value)}
-                    className="h-11 min-w-0 flex-1 bg-surface-muted px-4 rounded-full text-base text-fg placeholder:text-fg-muted sm:text-xs border border-border outline-none focus:border-primary transition-colors"
-                  />
-                  <button
-                    type="submit"
-                    disabled={isSubmittingComment || !commentText.trim()}
-                    className="h-11 px-4 rounded-full bg-primary text-primary-foreground text-xs font-bold disabled:opacity-40 hover:bg-primary/90 transition-ui cursor-pointer shrink-0 shadow-xs"
-                  >
-                    Reply
-                  </button>
-                </div>
+            <form onSubmit={handleSubmitComment} className="space-y-2">
+              <fieldset className="flex gap-2">
+                <legend className="sr-only">What kind of review is it?</legend>
+                <Chip selected={isHelpful} onClick={() => setIsHelpful(true)} icon={<CheckCircle2 />}>
+                  Helpful
+                </Chip>
+                <Chip selected={!isHelpful} onClick={() => setIsHelpful(false)} icon={<AlertTriangle />}>
+                  Has mistakes
+                </Chip>
+              </fieldset>
+              <div className="flex items-center gap-2">
+                <Input
+                  type="text"
+                  aria-label="Your review"
+                  placeholder="Add a correction or exam tip"
+                  value={commentText}
+                  onChange={(e) => setCommentText(e.target.value)}
+                  className="min-w-0 flex-1"
+                />
+                <Button type="submit" disabled={!commentText.trim()} loading={isSubmittingComment}>
+                  Post
+                </Button>
               </div>
             </form>
 
-            {/* Comments list */}
             {comments.length === 0 ? (
-              <div className="py-8 text-center space-y-1 text-fg-muted">
-                <p className="text-sm">No reviews yet. Spot a mistake or have a tip? Add it above.</p>
-              </div>
+              <p className="py-4 text-center text-sm text-fg-muted">
+                No reviews yet. Spot a mistake or have a tip? Add it above.
+              </p>
             ) : (
-              <div className="divide-y divide-border">
-                {comments.map((c) => {
-                  const commentAvatar = getAvatarUrl(c.author?.avatarUrl, c.author?.username);
-                  return (
-                    <div key={c.id} className="flex items-start gap-3 py-3 group">
-                      <Avatar className="size-8 rounded-full border border-border shrink-0">
-                        <AvatarImage src={commentAvatar} />
-                        <AvatarFallback className="text-xs font-bold">
-                          {c.author?.displayName?.[0] || "U"}
-                        </AvatarFallback>
-                      </Avatar>
-
-                      <div className="flex-1 min-w-0 space-y-1">
-                        <div className="flex items-center justify-between gap-2 flex-wrap">
-                          <div className="flex items-center gap-1.5 leading-none">
-                            <span className="text-xs font-bold text-fg">
-                              {c.author?.displayName || "Student"}
-                            </span>
-                            <span className="text-xs text-fg-muted">
-                              @{c.author?.username} · {formatTimeAgo(c.createdAt)}
-                            </span>
-                          </div>
-
-                          <span
-                            className={cn(
-                              "text-xs font-bold px-2 py-0.5 rounded-full border",
-                              c.isHelpful
-                                ? "bg-primary/10 text-primary border-primary/25"
-                                : "bg-surface-muted text-fg-muted border-border"
-                            )}
-                          >
-                            {c.isHelpful ? "VERIFIED ACCURATE" : "ERRATA NOTED"}
-                          </span>
-                        </div>
-
-                        <p className="text-xs text-fg leading-relaxed">{c.body}</p>
-                      </div>
+              <ul className="divide-y divide-border">
+                {comments.map((c) => (
+                  <li key={c.id} className="flex items-start gap-3 py-3">
+                    <Avatar className="size-8 shrink-0">
+                      <AvatarImage src={getAvatarUrl(c.author?.avatarUrl, c.author?.username)} />
+                      <AvatarFallback className="text-xs font-semibold">
+                        {c.author?.displayName?.[0] || "U"}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-fg-muted">
+                        <span className="text-sm font-semibold text-fg">{c.author?.displayName || "Student"}</span>
+                        <span>
+                          @{c.author?.username} · {formatTimeAgo(c.createdAt)}
+                        </span>
+                        <Badge variant={c.isHelpful ? "neutral" : "warning"} className="ml-auto">
+                          {c.isHelpful ? "Helpful" : "Has mistakes"}
+                        </Badge>
+                      </p>
+                      <p className="text-sm text-fg">{c.body}</p>
                     </div>
-                  );
-                })}
-              </div>
+                  </li>
+                ))}
+              </ul>
             )}
-          </div>
+          </section>
         </div>
 
-        {/* ─── Right Stage: Intelligence Sidebar (4 cols - PC Space Utilization) ─── */}
         <aside
           ref={scrollRef}
-          className="space-y-4 lg:col-span-4 lg:sticky lg:top-[calc(var(--app-bar-h)+1rem)] lg:max-h-[calc(100dvh-var(--app-bar-h)-2rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1 lg:pb-16 no-scrollbar"
+          className="board-stack lg:col-span-4 lg:sticky lg:top-[calc(var(--app-bar-h)+1rem)] lg:max-h-[calc(100dvh-var(--app-bar-h)-2rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1 lg:pb-16 no-scrollbar"
         >
           <section className="space-y-3 board-sheet p-4" aria-label="Actions">
             <div className="grid grid-cols-2 gap-2">
@@ -639,7 +535,7 @@ export function AcademicDetailClient({
                 onClick={() => handleVote("UP")}
               >
                 <ArrowUp className="size-4" aria-hidden="true" />
-                Helpful <span className="tabular-nums">({upvotes})</span>
+                <span className="tabular-nums">Helpful ({upvotes})</span>
               </Button>
               <Button
                 variant={userVote === "DOWN" ? "secondary" : "outline"}
@@ -651,7 +547,7 @@ export function AcademicDetailClient({
                 Has mistakes
               </Button>
             </div>
-            <Button className="w-full" onClick={handleDownload}>
+            <Button className="w-full" onClick={() => handleDownload()}>
               <Download className="size-4" aria-hidden="true" />
               Download
             </Button>
@@ -666,57 +562,22 @@ export function AcademicDetailClient({
             className="space-y-2 board-sheet p-4"
             aria-labelledby="material-details-title"
           >
-            <h2 id="material-details-title" className="font-sans text-sm font-semibold text-fg">
+            <h2 id="material-details-title" className="text-lg text-fg">
               Details
             </h2>
 
-            <div className="divide-y divide-border text-xs">
-              <div className="py-2 flex items-center justify-between">
-                <span className="text-fg-muted">Course code</span>
-                <span className="font-mono font-bold text-fg">{resource.subjectCode}</span>
-              </div>
-              <div className="py-2 flex items-center justify-between">
-                <span className="text-fg-muted">Subject</span>
-                <span className="font-semibold text-fg truncate max-w-[180px]">
-                  {stripEmptyParens(resource.subjectName)}
-                </span>
-              </div>
-              <div className="py-2 flex items-center justify-between">
-                <span className="text-fg-muted">Branch</span>
-                <span className="font-semibold text-fg truncate max-w-[180px]">
-                  {resource.branch}
-                </span>
-              </div>
-              <div className="py-2 flex items-center justify-between">
-                <span className="text-fg-muted">Semester</span>
-                <span className="font-bold text-fg">Semester {resource.semester}</span>
-              </div>
-              <div className="py-2 flex items-center justify-between">
-                <span className="text-fg-muted">Type</span>
-                <span className="font-semibold text-fg capitalize">
-                  {resource.resourceType?.replace("_", " ")}
-                </span>
-              </div>
-              <div className="py-2 flex items-center justify-between">
-                <span className="text-fg-muted">College</span>
-                {resource.institution?.slug && resource.institution?.name ? (
-                  <Link
-                    href={`/college/${resource.institution.slug}`}
-                    className="font-semibold text-fg truncate max-w-[180px] underline-offset-4 hover:underline"
-                  >
-                    {resource.institution.name.split(",")[0]}
-                  </Link>
-                ) : (
-                  <span className="font-semibold text-fg truncate max-w-[180px]">
-                    {resource.institution?.name?.split(",")[0] || "All colleges"}
-                  </span>
-                )}
-              </div>
-            </div>
+            <dl className="divide-y divide-border text-sm">
+              {details.map(([label, value]) => (
+                <div key={label} className="flex items-center justify-between gap-4 py-2">
+                  <dt className="shrink-0 text-fg-muted">{label}</dt>
+                  <dd className="min-w-0 truncate font-medium text-fg">{value}</dd>
+                </div>
+              ))}
+            </dl>
           </section>
 
           {/* Similar Resources Widget in Sidebar */}
-          <SimilarResourcesWidget resourceId={resource.id} subjectCode={resource.subjectCode} />
+          <SimilarResourcesWidget resourceId={resource.id} />
 
           {/* Guest Student Auth Benefits */}
           {!currentUserId && (

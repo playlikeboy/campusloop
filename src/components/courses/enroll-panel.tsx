@@ -18,7 +18,31 @@ import { ProgressBar } from "./progress-bar";
  * With `stickyBar` (the phone copy of the panel), the main action follows the
  * reader in a bar above the bottom nav once the panel's own button scrolls away.
  */
-export function EnrollPanel({ slug, stickyBar = false }: { slug: string; stickyBar?: boolean }) {
+/** The sheet around the panel. The cover shows at once, before the learner's own state has loaded. */
+function PanelSheet({ cover, children }: { cover?: string | null; children: React.ReactNode }) {
+  return (
+    <div className="overflow-hidden board-sheet">
+      {cover && (
+        <img
+          src={cover}
+          alt=""
+          width={480}
+          height={270}
+          className="aspect-video w-full bg-surface-muted object-cover"
+        />
+      )}
+      <div className="p-4 sm:p-5">{children}</div>
+    </div>
+  );
+}
+
+interface EnrollPanelProps {
+  slug: string;
+  cover?: string | null;
+  stickyBar?: boolean;
+}
+
+export function EnrollPanel({ slug, cover, stickyBar = false }: EnrollPanelProps) {
   const router = useRouter();
   const { data, error, mutate } = useCourse(slug);
   const [busy, setBusy] = useState(false);
@@ -36,15 +60,25 @@ export function EnrollPanel({ slug, stickyBar = false }: { slug: string; stickyB
 
   if (error && !data) {
     return (
-      <div className="board-sheet p-5 text-sm">
-        <p className="font-semibold text-fg">Couldn't load this course.</p>
+      <PanelSheet cover={cover}>
+        <p className="text-sm font-semibold text-fg">Couldn't load this course.</p>
         <Button variant="secondary" className="mt-3" onClick={() => mutate()}>
           Try again
         </Button>
-      </div>
+      </PanelSheet>
     );
   }
-  if (!data) return <Skeleton className="h-72 rounded-lg" />;
+  if (!data) {
+    return (
+      <PanelSheet cover={cover}>
+        <div className="space-y-3" role="status" aria-label="Loading your progress">
+          <Skeleton className="h-8 w-20" />
+          <Skeleton className="h-12 rounded-full" />
+          <Skeleton className="h-11 rounded-full" />
+        </div>
+      </PanelSheet>
+    );
+  }
 
   const { course, viewer, lectures, canEdit } = data;
   const doneCount = viewer.completedIds.length;
@@ -93,7 +127,7 @@ export function EnrollPanel({ slug, stickyBar = false }: { slug: string; stickyB
   }
 
   return (
-    <div className="board-sheet p-5">
+    <PanelSheet cover={cover}>
       <p className="font-display text-2xl font-extrabold text-fg">Free</p>
       <div ref={ctaRef}>
         {viewer.enrolled ? (
@@ -157,6 +191,6 @@ export function EnrollPanel({ slug, stickyBar = false }: { slug: string; stickyB
           Certificate when you finish
         </li>
       </ul>
-    </div>
+    </PanelSheet>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Check, FolderPlus, Layers, Loader2, Plus, Search, Trash2 } from "lucide-react";
+import { Check, Loader2, Plus, Search, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -10,8 +10,12 @@ import {
   type PlaylistCoverTheme,
   playlistCoverClass,
 } from "@/components/academics/playlist-cover";
+import { BOARD_INSET, BoardPage } from "@/components/shells/board-page";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { type ComboboxOption, SearchableCombobox } from "@/components/ui/searchable-combobox";
-import { useProfile } from "@/hooks/use-profile";
+import { Textarea } from "@/components/ui/textarea";
 import { haptics } from "@/lib/haptics";
 import { sounds } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
@@ -68,7 +72,6 @@ interface ResourceSearchResult {
 
 export function NewPlaylistClient() {
   const router = useRouter();
-  const { profile, isLoading: profileLoading } = useProfile();
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -168,123 +171,77 @@ export function NewPlaylistClient() {
   }
 
   return (
-    <div className="min-h-dvh pb-24 max-w-2xl mx-auto px-4 py-4 space-y-5 select-none">
-      {/* ─── Header ─── */}
-      <div className="flex items-center justify-between border-b border-border pb-3">
-        <div className="flex items-center gap-2.5">
-          <Link
-            href="/academics/study-material"
-            aria-label="Back to study material"
-            className="flex size-11 items-center justify-center rounded-full text-fg-muted transition-ui hover:bg-surface-muted hover:text-fg"
-          >
-            <ArrowLeft className="size-5" aria-hidden="true" />
-          </Link>
-          <h1 className="text-lg text-fg sm:text-xl">New playlist</h1>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleSubmit}
-          disabled={isSubmitting || !title.trim()}
-          className="flex min-h-11 items-center gap-1.5 rounded-full bg-brand px-4 text-sm font-semibold text-brand-fg transition-ui hover:bg-brand-hover active:scale-95 disabled:opacity-50 cursor-pointer"
-        >
-          {isSubmitting ? (
-            <>
-              <Loader2 className="size-3.5 animate-spin" />
-              <span>Publishing…</span>
-            </>
-          ) : (
-            <>
-              <FolderPlus className="size-3.5" />
-              <span>Publish playlist</span>
-            </>
-          )}
-        </button>
-      </div>
-
-      <form onSubmit={handleSubmit} className="space-y-5">
-        {/* ─── Compact Live Preview Banner ─── */}
-        <div className="space-y-2">
+    <BoardPage
+      title="New playlist"
+      back={{ href: "/academics/study-material", label: "Back to study material" }}
+      description="Group notes and PYQs for one subject or exam."
+    >
+      <form onSubmit={handleSubmit} className="board-stack">
+        <section className="overflow-hidden board-sheet" aria-label="Cover">
           <div
             className={cn(
-              "h-24 sm:h-28 w-full rounded-xl p-3.5 sm:p-4 flex flex-col justify-between relative overflow-hidden transition-colors duration-300",
+              "flex h-28 flex-col justify-end p-4 transition-colors duration-300",
               playlistCoverClass(coverGradient)
             )}
           >
-            <div className="flex items-center justify-between z-10">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-bg/15 border border-current/20">
-                <Layers className="size-2.5" />
-                <span>{CATEGORIES.find((c) => c.value === category)?.label.split(" ")[0] || "Pack"}</span>
-              </span>
-              <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-bg/15">
-                {selectedResources.length} Materials
-              </span>
-            </div>
-
-            <div className="z-10">
-              <h3 className="font-bold text-sm sm:text-base line-clamp-1">
-                {title.trim() || "Untitled playlist"}
-              </h3>
-              <p className="text-xs opacity-80 font-medium">
-                {branch} • {semester === "all" ? "All Semesters" : `Semester ${semester}`}
-              </p>
-            </div>
+            <p className="line-clamp-1 font-display text-xl font-bold">{title.trim() || "Untitled playlist"}</p>
+            <p className="text-sm">
+              {branch} · {semester === "all" ? "All semesters" : `Semester ${semester}`} ·{" "}
+              {selectedResources.length} {selectedResources.length === 1 ? "file" : "files"}
+            </p>
           </div>
-
-          {/* Sleek Circular Color Swatches */}
-          <div className="flex items-center gap-2 pt-0.5 overflow-x-auto pb-1">
-            <span className="text-xs font-bold text-fg-muted mr-1">Theme:</span>
+          <fieldset className="flex items-center gap-3 p-4">
+            <legend className="sr-only">Cover colour</legend>
+            <span className="text-sm text-fg-muted">Cover</span>
             {GRADIENTS.map((g) => (
               <button
                 key={g.value}
                 type="button"
                 onClick={() => setCoverGradient(g.value)}
+                aria-pressed={coverGradient === g.value}
                 className={cn(
-                  "size-7 rounded-full transition-colors cursor-pointer shrink-0 flex items-center justify-center",
+                  "flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-ui outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   g.className,
-                  coverGradient === g.value
-                    ? "ring-2 ring-ring ring-offset-2 ring-offset-bg scale-110"
-                    : "opacity-80 hover:opacity-100 hover:scale-105"
+                  coverGradient === g.value && "ring-2 ring-ring ring-offset-2 ring-offset-surface"
                 )}
                 title={g.label}
                 aria-label={g.label}
               >
-                {coverGradient === g.value && <Check className="size-3 stroke-3" />}
+                {coverGradient === g.value && <Check className="size-4" aria-hidden="true" />}
               </button>
             ))}
-          </div>
-        </div>
+          </fieldset>
+        </section>
 
-        {/* ─── Stack Details ─── */}
-        <div className="board-sheet p-5 space-y-4">
+        <section className="space-y-4 board-sheet p-4 sm:p-5" aria-label="Details">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-fg">
-              Playlist Title <span className="text-danger">*</span>
-            </label>
-            <input
+            <Label htmlFor="playlist-title" required>
+              Title
+            </Label>
+            <Input
+              id="playlist-title"
               type="text"
               placeholder="e.g. Sem 4 endsem: OS, DBMS, CN"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
-              className="w-full px-4 py-2.5 rounded-lg text-sm bg-bg border border-border focus:outline-hidden focus:border-brand font-semibold"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-fg">Tips for your batch (optional)</label>
-            <textarea
+            <Label htmlFor="playlist-tips">Tips for your batch (optional)</Label>
+            <Textarea
+              id="playlist-tips"
               placeholder="Which units to focus on, what usually comes in the exam"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
-              className="w-full px-4 py-2.5 rounded-lg text-xs bg-bg border border-border focus:outline-hidden focus:border-brand font-medium resize-none leading-relaxed"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-fg">Category</label>
+              <Label>Category</Label>
               <SearchableCombobox
                 options={CATEGORY_OPTIONS}
                 value={category}
@@ -296,7 +253,7 @@ export function NewPlaylistClient() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-fg">Branch</label>
+              <Label>Branch</Label>
               <SearchableCombobox
                 options={BRANCH_OPTIONS}
                 value={branch}
@@ -308,7 +265,7 @@ export function NewPlaylistClient() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-fg">Semester</label>
+              <Label>Semester</Label>
               <SearchableCombobox
                 options={SEMESTER_OPTIONS}
                 value={semester}
@@ -319,152 +276,108 @@ export function NewPlaylistClient() {
               />
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* ─── Material Assembler ─── */}
-        <div className="board-sheet p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-sm font-bold text-fg">Assemble Materials</h2>
-              <p className="text-xs text-fg-muted">Search for notes and PYQs to add</p>
-            </div>
-            <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-brand-subtle text-brand-text border border-brand-subtle-border">
-              {selectedResources.length} Selected
-            </span>
+        <section className="space-y-4 board-sheet p-4 sm:p-5" aria-labelledby="playlist-files">
+          <div>
+            <h2 id="playlist-files" className="text-lg text-fg">
+              Files{" "}
+              <span className="text-base font-normal text-fg-muted tabular-nums">{selectedResources.length}</span>
+            </h2>
+            <p className="text-sm text-fg-muted">Search for notes and PYQs to add.</p>
           </div>
 
-          {/* Search bar */}
           <div className="relative">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-fg-muted" />
-            <input
-              type="text"
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-fg-subtle"
+              aria-hidden="true"
+            />
+            <Input
+              type="search"
+              aria-label="Search study material"
               placeholder="Subject name or code, e.g. CS304"
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-lg text-xs bg-bg border border-border focus:outline-hidden focus:border-brand font-medium"
+              className="px-10"
             />
             {isSearching && (
-              <Loader2 className="absolute right-3.5 top-1/2 -translate-y-1/2 size-4 text-fg-muted animate-spin" />
+              <Loader2
+                className="absolute top-1/2 right-3.5 size-4 -translate-y-1/2 animate-spin text-fg-muted"
+                aria-hidden="true"
+              />
             )}
           </div>
 
-          {/* Search Results Dropdown / Picker */}
           {searchResults.length > 0 && (
-            <div className="border border-border rounded-lg bg-surface-raised divide-y divide-border max-h-56 overflow-y-auto p-1 shadow-lg">
+            <ul className="max-h-64 divide-y divide-border overflow-y-auto rounded-md border border-border">
               {searchResults.map((res) => {
                 const isSelected = selectedResources.some((r) => r.id === res.id);
                 return (
-                  <div
-                    key={res.id}
-                    className="p-2.5 flex items-center justify-between gap-3 hover:bg-surface-muted rounded-xl transition-colors"
-                  >
-                    <div className="min-w-0 pr-2">
-                      <div className="flex items-center gap-1.5">
-                        <span className="px-1.5 py-0.5 rounded-md bg-brand-subtle text-brand-text font-mono text-xs font-bold">
-                          {res.subjectCode}
-                        </span>
-                        <span className="text-xs text-fg-muted">
-                          {res.resourceType} • Sem {res.semester}
-                        </span>
-                      </div>
-                      <p className="text-xs font-bold text-fg truncate mt-0.5">{res.title}</p>
+                  <li key={res.id} className="flex items-center justify-between gap-3 p-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-fg">{res.title}</p>
+                      <p className="truncate text-xs text-fg-muted">
+                        {res.subjectCode} · {res.resourceType} · Sem {res.semester}
+                      </p>
                     </div>
-
-                    <button
+                    <Button
                       type="button"
+                      size="sm"
+                      variant={isSelected ? "secondary" : "primary"}
                       onClick={() => (isSelected ? removeResource(res.id) : addResource(res))}
-                      className={cn(
-                        "px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer shrink-0 flex items-center gap-1",
-                        isSelected
-                          ? "bg-success-subtle text-success border border-success/30"
-                          : "bg-brand text-brand-fg hover:bg-brand-hover"
-                      )}
+                      aria-pressed={isSelected}
+                      className="shrink-0"
                     >
-                      {isSelected ? (
-                        <>
-                          <Check className="size-3" />
-                          <span>Added</span>
-                        </>
-                      ) : (
-                        <>
-                          <Plus className="size-3" />
-                          <span>Add</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
+                      {isSelected ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
+                      {isSelected ? "Added" : "Add"}
+                    </Button>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
 
-          {/* Selected Materials Queue */}
           {selectedResources.length > 0 ? (
-            <div className="space-y-2 pt-2 border-t border-border">
-              <p className="text-xs font-bold text-fg-muted">
-                In this playlist ({selectedResources.length})
-              </p>
-              <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
-                {selectedResources.map((item, index) => (
-                  <div
-                    key={item.id}
-                    className="flex items-center justify-between p-2.5 rounded-xl border border-border bg-surface-muted hover:bg-surface-muted transition-colors"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0 pr-2">
-                      <span className="size-5 rounded-full bg-surface border border-border font-mono text-xs font-bold text-fg-muted flex items-center justify-center shrink-0">
-                        {index + 1}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold text-fg truncate">{item.title}</p>
-                        <p className="text-xs text-fg-muted">
-                          {item.subjectCode} • {item.resourceType}
-                        </p>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => removeResource(item.id)}
-                      className="p-1 rounded-lg text-fg-muted hover:text-danger hover:bg-danger-subtle transition-colors cursor-pointer shrink-0"
-                      aria-label="Remove from playlist"
-                    >
-                      <Trash2 className="size-3.5" />
-                    </button>
+            <ol className="max-h-72 divide-y divide-border overflow-y-auto border-t border-border">
+              {selectedResources.map((item, index) => (
+                <li key={item.id} className="flex items-center gap-3 py-2">
+                  <span className="w-5 shrink-0 text-center text-sm font-semibold text-fg-muted tabular-nums">
+                    {index + 1}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-fg">{item.title}</p>
+                    <p className="truncate text-xs text-fg-muted">
+                      {item.subjectCode} · {item.resourceType}
+                    </p>
                   </div>
-                ))}
-              </div>
-            </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => removeResource(item.id)}
+                    aria-label={`Remove ${item.title} from playlist`}
+                  >
+                    <Trash2 aria-hidden="true" />
+                  </Button>
+                </li>
+              ))}
+            </ol>
           ) : (
-            <div className="py-6 text-center space-y-1 border border-dashed border-border rounded-lg">
-              <FolderPlus className="size-6 text-fg-muted mx-auto opacity-50" />
-              <p className="text-xs font-bold text-fg">No materials added yet</p>
-              <p className="text-xs text-fg-muted">Search above to add notes and PYQs.</p>
-            </div>
+            <p className="rounded-md bg-surface-muted px-4 py-6 text-center text-sm text-fg-muted">
+              No files yet. Search above to add notes and PYQs.
+            </p>
           )}
-        </div>
+        </section>
 
-        {/* ─── Submit Bar ─── */}
-        <div className="flex items-center justify-between pt-2">
-          <Link
-            href="/academics/study-material"
-            className="text-xs font-semibold text-fg-muted hover:text-fg"
-          >
-            Cancel
-          </Link>
-          <button
-            type="submit"
-            disabled={isSubmitting || !title.trim()}
-            className="flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold bg-brand hover:bg-brand-hover text-brand-fg shadow-xs disabled:opacity-50 cursor-pointer transition-colors active:scale-95"
-          >
-            {isSubmitting ? (
-              <Loader2 className="size-3.5 animate-spin" />
-            ) : (
-              <FolderPlus className="size-3.5" />
-            )}
-            <span>Publish playlist</span>
-          </button>
+        <div className={cn(BOARD_INSET, "flex items-center justify-end gap-2 pt-2")}>
+          <Button asChild variant="ghost">
+            <Link href="/academics/study-material">Cancel</Link>
+          </Button>
+          <Button type="submit" disabled={!title.trim()} loading={isSubmitting}>
+            Publish playlist
+          </Button>
         </div>
       </form>
-    </div>
+    </BoardPage>
   );
 }

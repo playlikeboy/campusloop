@@ -52,7 +52,7 @@ export function AcademicSearchBar({
           onBlur={() => setTimeout(() => setIsFocused(false), 150)}
           placeholder={placeholder}
           enterKeyHint="search"
-          className="rounded-full pr-12 pl-10 [&::-webkit-search-cancel-button]:hidden"
+          className="pr-12 pl-10 [&::-webkit-search-cancel-button]:hidden"
         />
         {value && (
           <button

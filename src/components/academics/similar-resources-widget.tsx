@@ -1,20 +1,16 @@
 "use client";
 
-import { ArrowRight, ThumbsUp } from "lucide-react";
 import Link from "next/link";
 import useSWR from "swr";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetcher } from "@/lib/api";
-import { getAvatarUrl } from "@/lib/utils";
 import { stripEmptyParens } from "@/lib/academics/display";
 
 interface SimilarResourcesWidgetProps {
   resourceId: string;
-  subjectCode: string;
 }
 
-export function SimilarResourcesWidget({ resourceId, subjectCode }: SimilarResourcesWidgetProps) {
+export function SimilarResourcesWidget({ resourceId }: SimilarResourcesWidgetProps) {
   const { data, isLoading } = useSWR<{
     similar: Array<{
       resource: {
@@ -53,16 +49,11 @@ export function SimilarResourcesWidget({ resourceId, subjectCode }: SimilarResou
 
   if (isLoading) {
     return (
-      <div className="space-y-3 pt-4 border-t border-border">
-        <div className="flex items-center gap-2">
-          <Skeleton className="size-5 rounded-md" />
-          <Skeleton className="h-4 w-48 rounded-md" />
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {[1, 2, 3, 4].map((n) => (
-            <Skeleton key={n} className="h-28 rounded-lg w-full" />
-          ))}
-        </div>
+      <div className="space-y-3 board-sheet p-4">
+        <Skeleton className="h-5 w-40 rounded-sm" />
+        {[1, 2, 3].map((n) => (
+          <Skeleton key={n} className="h-12 w-full rounded-md" />
+        ))}
       </div>
     );
   }
@@ -72,87 +63,28 @@ export function SimilarResourcesWidget({ resourceId, subjectCode }: SimilarResou
   }
 
   return (
-    <section className="space-y-4 pt-6 border-t border-border">
-      <div className="flex items-end justify-between gap-3 px-0.5">
-        <div className="min-w-0">
-          <h3 className="text-base font-extrabold tracking-tight text-fg">Related study material</h3>
-          <p className="mt-0.5 text-xs text-fg-muted">
-            Notes and PYQs matched to this subject and syllabus
-          </p>
-        </div>
-        <span className="shrink-0 rounded-full bg-surface-muted px-2.5 py-1 text-xs font-bold text-fg-muted border border-border">
-          {similarList.length} results
-        </span>
-      </div>
-
-      <div className="grid grid-cols-1 gap-2.5">
-        {similarList.map(({ resource: item, matchScore, matchReason }) => {
-          const avatar = getAvatarUrl(item.uploader.avatarUrl, item.uploader.username);
-          const resourceLabel = item.resourceType.replace("_", " ");
-          const matchPercent = Math.round(Math.max(0, Math.min(1, matchScore)) * 100);
-
-          return (
+    <section className="board-sheet p-4" aria-labelledby="similar-material">
+      <h2 id="similar-material" className="text-lg text-fg">
+        Related study material
+      </h2>
+      <ul className="-mx-2 mt-1">
+        {similarList.map(({ resource: item, matchReason }) => (
+          <li key={item.id}>
             <Link
-              key={item.id}
               href={`/academics/study-material/${item.id}`}
-
-              className="group board-sheet p-3.5 transition-ui hover:shadow-sticker hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+              className="group block rounded-sm px-2 py-2.5 transition-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <div className="flex items-start gap-3">
-                <Avatar className="size-9 shrink-0 border border-border">
-                  <AvatarImage src={avatar} />
-                  <AvatarFallback className="text-xs font-bold bg-primary/8 text-primary">
-                    {item.uploader.displayName?.[0] || "U"}
-                  </AvatarFallback>
-                </Avatar>
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="rounded-md bg-primary/10 px-2 py-1 text-xs font-bold text-primary">
-                      {matchReason}
-                    </span>
-                    <span className="text-xs text-fg-subtle">·</span>
-                    <span className="text-xs font-mono font-bold text-fg">{item.subjectCode}</span>
-                    <span className="text-xs text-fg-subtle">·</span>
-                    <span className="text-xs font-semibold tracking-wide text-fg-muted">
-                      {resourceLabel}
-                    </span>
-                  </div>
-
-                  <h4 className="mt-1.5 text-[14px] sm:text-[15px] font-extrabold leading-snug tracking-tight text-fg line-clamp-2 group-hover:text-primary transition-colors">
-                    {stripEmptyParens(item.title)}
-                  </h4>
-
-                  <div className="mt-1.5 flex items-center gap-1.5 flex-wrap text-xs text-fg-muted">
-                    <span className="font-semibold text-fg truncate max-w-[130px]">
-                      {item.uploader.displayName}
-                    </span>
-                    <span className="text-fg-subtle">·</span>
-                    <span>Sem {item.semester}</span>
-                    <span className="text-fg-subtle">·</span>
-                    <span className="truncate max-w-[140px]">{item.branch}</span>
-                  </div>
-
-                  <div className="mt-3 flex items-center gap-2 flex-wrap text-xs">
-                    <span className="inline-flex items-center gap-1 rounded-lg bg-surface-muted px-2 py-1 font-semibold text-fg-muted">
-                      <ThumbsUp className="size-3" />
-                      {item.upvotesCount} helpful
-                    </span>
-                    <span className="rounded-lg bg-surface-muted px-2 py-1 font-semibold text-fg-muted">
-                      {item.downloadsCount} downloads
-                    </span>
-                    <span className="rounded-lg bg-primary/8 px-2 py-1 font-semibold text-primary">
-                      {matchPercent}% syllabus match
-                    </span>
-                  </div>
-                </div>
-
-                <ArrowRight className="mt-1 size-4 shrink-0 text-fg-subtle transition-ui group-hover:translate-x-0.5 group-hover:text-primary" />
-              </div>
+              <span className="line-clamp-2 text-sm font-semibold text-fg group-hover:underline">
+                {stripEmptyParens(item.title)}
+              </span>
+              <span className="mt-0.5 block text-xs text-fg-muted">
+                {item.subjectCode} · Sem {item.semester} · {item.upvotesCount} helpful
+              </span>
+              <span className="block text-xs text-fg-subtle">{matchReason}</span>
             </Link>
-          );
-        })}
-      </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

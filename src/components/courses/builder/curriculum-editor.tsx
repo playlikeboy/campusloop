@@ -32,17 +32,17 @@ export function CurriculumEditor({
   const setSection = (i: number, s: EditableSection) => onChange(sections.map((x, j) => (j === i ? s : x)));
   const deleteSection = (i: number) => onChange(sections.filter((_, j) => j !== i));
   return (
-    <div className="space-y-4">
+    <div className="board-stack">
       {sections.map((s, si) => (
         <div key={s.key} className="board-sheet p-4">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-2">
             <span className="sr-only">Section {si + 1}</span>
             <input
               value={s.title}
               onChange={(e) => setSection(si, { ...s, title: e.target.value })}
               aria-label={`Section ${si + 1} title`}
               placeholder="Section title, e.g. Getting started"
-              className={cn(field, "h-11 min-w-0 flex-1 font-semibold")}
+              className={cn(field, "h-11 min-w-0 flex-1 font-semibold max-sm:basis-full")}
             />
             <button
               type="button"
@@ -74,8 +74,8 @@ export function CurriculumEditor({
           <ol className="mt-3 space-y-3">
             {s.lectures.map((l, li) => (
               <li key={l.key} className="rounded-md bg-surface-muted p-3">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold tabular-nums text-fg-muted">{li + 1}.</span>
+                <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-2">
+                  <span className="mr-1 text-xs font-bold tabular-nums text-fg-muted">{li + 1}.</span>
                   <input
                     value={l.title}
                     onChange={(e) =>
@@ -86,7 +86,7 @@ export function CurriculumEditor({
                     }
                     aria-label={`Lecture ${li + 1} title`}
                     placeholder="Lecture title"
-                    className={cn(field, "h-11 min-w-0 flex-1")}
+                    className={cn(field, "h-11 min-w-0 flex-1 max-sm:basis-[calc(100%-2.5rem)]")}
                   />
                   <button
                     type="button"
@@ -144,7 +144,7 @@ export function CurriculumEditor({
       <button
         type="button"
         onClick={() => onChange([...sections, { key: key(), title: "", lectures: [] }])}
-        className="flex h-12 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-border-strong text-sm font-semibold text-fg-muted transition-ui hover:border-brand hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex h-12 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed max-sm:mx-4 border-border-strong text-sm font-semibold text-fg-muted transition-ui hover:border-brand hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Plus className="size-4" aria-hidden /> Add section
       </button>

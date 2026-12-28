@@ -301,7 +301,7 @@ export function SearchAutocomplete({
           aria-label={placeholder}
           className={cn(
             "w-full pl-10 pr-9 rounded-full bg-surface border border-border text-fg placeholder:text-fg-muted",
-            "focus:border-primary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors",
+            "focus:border-brand-subtle-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors",
             heightClass,
             inputClassName
           )}
@@ -376,7 +376,7 @@ export function SearchAutocomplete({
                         );
                       case "hashtag":
                         return (
-                          <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary border border-primary/30">
+                          <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand-subtle text-brand-text border border-brand-subtle-border">
                             <Hash className="size-3.5" />
                           </div>
                         );
@@ -403,7 +403,7 @@ export function SearchAutocomplete({
                       className={cn(
                         "group flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl transition-colors cursor-pointer select-none",
                         isSelected
-                          ? "bg-primary/12 text-primary font-semibold ring-1 ring-ring"
+                          ? "bg-brand-subtle text-brand-text font-semibold ring-1 ring-ring"
                           : "hover:bg-surface-muted text-fg"
                       )}
                     >
@@ -451,7 +451,7 @@ export function SearchAutocomplete({
               <button
                 type="button"
                 onClick={() => handleFormSubmit()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary/15 text-primary hover:bg-primary/25 text-xs font-bold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-subtle text-brand-text hover:bg-brand-subtle text-xs font-bold transition-colors cursor-pointer"
               >
                 <Search className="size-3" />
                 <span>Search all posts &amp; topics for &quot;{trimmed}&quot;</span>

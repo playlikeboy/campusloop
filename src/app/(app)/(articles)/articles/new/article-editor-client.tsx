@@ -12,11 +12,13 @@ import {
 } from "@/components/articles/editor/editor-parts";
 import { PublishDialog } from "@/components/articles/editor/publish-dialog";
 import { NovelMarkdownEditor } from "@/components/articles/novel-markdown-editor";
+import { BOARD_COLUMN } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { haptics } from "@/lib/haptics";
 import { sounds } from "@/lib/sounds";
 import { uploadImageToImgBB } from "@/lib/upload";
+import { cn } from "@/lib/utils";
 
 const DRAFT_KEY = "campusloop_article_draft";
 
@@ -300,7 +302,7 @@ export function ArticleEditorClient({
   }
 
   return (
-    <div className="mx-auto min-h-dvh max-w-4xl px-4 pb-28 sm:px-6">
+    <div className={cn(BOARD_COLUMN, "min-h-dvh max-w-4xl pb-28")}>
       <input
         ref={coverImageInputRef}
         type="file"
@@ -314,15 +316,15 @@ export function ArticleEditorClient({
         }}
       />
 
-      <header className="sticky top-(--app-bar-h) z-40 -mx-4 mb-6 flex h-16 items-center justify-between gap-2 border-b border-border bg-bg px-4 sm:-mx-6 sm:px-6">
+      <header className="sticky top-(--app-bar-h) z-40 flex h-16 items-center justify-between gap-2 bg-bg pr-4 pl-1.5 sm:px-0">
         <div className="flex min-w-0 items-center gap-2">
           <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Go back">
             <ArrowLeft className="size-5" />
           </Button>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-fg">
+            <h1 className="sr-only truncate text-sm font-semibold text-fg sm:not-sr-only sm:truncate">
               {isEditing ? "Edit article" : "New article"}
-            </p>
+            </h1>
             <SaveStatusLabel status={saveStatus} />
           </div>
         </div>
@@ -333,8 +335,8 @@ export function ArticleEditorClient({
             value={activeTab}
             onChange={setActiveTab}
             options={[
-              { value: "write", label: "Write", icon: <PenLine className="size-3.5" /> },
-              { value: "preview", label: "Preview", icon: <Eye className="size-3.5" /> },
+              { value: "write", label: "Write", icon: <PenLine className="hidden size-3.5 sm:block" /> },
+              { value: "preview", label: "Preview", icon: <Eye className="hidden size-3.5 sm:block" /> },
             ]}
           />
           <Button size="sm" onClick={() => setShowPublishModal(true)}>
@@ -346,7 +348,7 @@ export function ArticleEditorClient({
       </header>
 
       {activeTab === "write" ? (
-        <div className="space-y-4">
+        <div className="space-y-4 board-sheet px-4 py-5 sm:p-8">
           <CoverPicker
             url={coverImageUrl}
             uploading={isUploadingCover}

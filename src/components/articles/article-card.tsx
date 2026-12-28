@@ -109,7 +109,7 @@ export function ArticleCard({ article, featured = false }: ArticleCardProps) {
   if (featured) {
     return (
       <article className="group overflow-hidden board-sheet transition-ui hover:shadow-sticker">
-        <div className="flex flex-col gap-5 p-4 sm:p-6 md:flex-row">
+        <div className="flex flex-col gap-4 p-4 sm:p-5 md:flex-row">
           {article.coverImageUrl && (
             <Link
               href={href}
@@ -141,11 +141,11 @@ export function ArticleCard({ article, featured = false }: ArticleCardProps) {
   }
 
   return (
-    <article className="group py-5">
+    <article className="group p-4">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1 space-y-2">
           {byline}
-          <h3 className="line-clamp-2 text-lg leading-snug text-fg">
+          <h3 className="line-clamp-2 text-xl leading-snug text-fg">
             <Link href={href} className="hover:text-brand-text">
               {article.title}
             </Link>

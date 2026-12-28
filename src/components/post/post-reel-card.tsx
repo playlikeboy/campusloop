@@ -544,7 +544,7 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
         className={cn(
           "size-10 sm:size-11 rounded-full border flex items-center justify-center transition-transform cursor-pointer shadow-lg active:scale-95",
           isSaved
-            ? "border-primary/50 text-primary bg-primary/25"
+            ? "border-brand-subtle-border text-brand-text bg-brand-subtle"
             : "border-white/20 bg-black/45 text-white/90 hover:text-white"
         )}
       >
@@ -552,7 +552,7 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
           icon={Bookmark}
           animation="lift"
           size={18}
-          className={cn(isSaved && "fill-primary text-primary")}
+          className={cn(isSaved && "fill-brand text-brand-text")}
         />
       </button>
 
@@ -845,7 +845,7 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
             {/* Video Progress Scrub Bar */}
             <div className="w-full h-1 bg-white/25 rounded-full overflow-hidden mt-2">
               <div
-                className="h-full bg-primary transition-colors duration-100 ease-linear rounded-full"
+                className="h-full bg-brand transition-colors duration-100 ease-linear rounded-full"
                 style={{ width: `${progress}%` }}
               />
             </div>

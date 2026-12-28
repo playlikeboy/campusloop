@@ -166,7 +166,7 @@ export function NineGagEmbed({ gagId, rawUrl, isHome }: NineGagEmbedProps) {
               href={rawUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-2 text-xs font-bold text-primary underline"
+              className="mt-2 text-xs font-bold text-brand-text underline"
             >
               Open on 9GAG.com
             </a>
@@ -181,7 +181,7 @@ export function NineGagEmbed({ gagId, rawUrl, isHome }: NineGagEmbedProps) {
           href={rawUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-bold text-xs text-primary hover:underline flex items-center gap-1"
+          className="font-bold text-xs text-brand-text hover:underline flex items-center gap-1"
         >
           <span>Comments & Upvotes</span>
           <ExternalLink className="size-3" />

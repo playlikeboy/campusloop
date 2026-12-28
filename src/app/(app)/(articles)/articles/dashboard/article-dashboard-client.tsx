@@ -6,11 +6,13 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { type DashboardArticle, DashboardArticleRow } from "@/components/articles/dashboard-article-row";
 import { BrandedQrModal } from "@/components/common/branded-qr-modal";
+import { BOARD_INSET, BoardPage } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
+import { CaptionTabCount, CaptionTabMark, captionTabClass } from "@/components/ui/caption-tab";
 import { EmptyState } from "@/components/ui/empty-state";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { CANONICAL_ARTICLE_HOST } from "@/constants/articles";
 import { haptics } from "@/lib/haptics";
+import { cn } from "@/lib/utils";
 
 type DashboardTab = "published" | "drafts" | "archived";
 
@@ -108,41 +110,50 @@ export function ArticleDashboardClient({
 
   const currentList = activeTab === "published" ? published : activeTab === "drafts" ? drafts : archived;
 
+  const tabs = [
+    { value: "published", label: "Published", count: published.length },
+    { value: "drafts", label: "Drafts", count: drafts.length },
+    { value: "archived", label: "Archived", count: archived.length },
+  ] as const;
+
   return (
-    <div className="mx-auto min-h-dvh max-w-4xl px-4 pt-6 pb-28 sm:px-6">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
-        <div>
-          <h1 className="text-3xl text-fg">My articles</h1>
-          <p className="mt-1 text-sm text-fg-muted tabular-nums">
-            {published.length > 0
-              ? `${totalViews} reads and ${totalUpvotes} upvotes across ${published.length} published ${published.length === 1 ? "article" : "articles"}.`
-              : "Your published articles, drafts and archive."}
-          </p>
-        </div>
+    <BoardPage
+      title="My articles"
+      back={{ href: "/articles", label: "All articles" }}
+      className="max-w-3xl"
+      description={
+        published.length > 0
+          ? `${totalViews} reads and ${totalUpvotes} upvotes across ${published.length} published ${published.length === 1 ? "article" : "articles"}.`
+          : "Your published articles, drafts and archive."
+      }
+      actions={
         <Button asChild>
           <Link href="/articles/new">
             <Plus className="size-4" />
             New article
           </Link>
         </Button>
-      </header>
-
-      <div className="pt-5">
-        <SegmentedControl
-          value={activeTab}
-          onChange={(tab) => {
-            setActiveTab(tab);
-          }}
-          options={[
-            { value: "published", label: `Published (${published.length})` },
-            { value: "drafts", label: `Drafts (${drafts.length})` },
-            { value: "archived", label: `Archived (${archived.length})` },
-          ]}
-        />
-      </div>
+      }
+    >
+      <fieldset className={cn(BOARD_INSET, "mb-2 flex gap-5")}>
+        <legend className="sr-only">Show articles</legend>
+        {tabs.map((tab) => (
+          <button
+            key={tab.value}
+            type="button"
+            aria-pressed={activeTab === tab.value}
+            onClick={() => setActiveTab(tab.value)}
+            className={captionTabClass(activeTab === tab.value)}
+          >
+            {tab.label}
+            <CaptionTabCount>{tab.count}</CaptionTabCount>
+            {activeTab === tab.value && <CaptionTabMark />}
+          </button>
+        ))}
+      </fieldset>
 
       {currentList.length > 0 ? (
-        <ul className="divide-y divide-border">
+        <ul className="divide-y divide-border board-sheet px-4">
           {currentList.map((item) => (
             <DashboardArticleRow
               key={item.id}
@@ -156,7 +167,6 @@ export function ArticleDashboardClient({
         </ul>
       ) : (
         <EmptyState
-          className="mt-6"
           icon={FileText}
           title={EMPTY_COPY[activeTab]}
           description="Write about your placement prep, a project or campus life."
@@ -180,6 +190,6 @@ export function ArticleDashboardClient({
           category="article"
         />
       )}
-    </div>
+    </BoardPage>
   );
 }

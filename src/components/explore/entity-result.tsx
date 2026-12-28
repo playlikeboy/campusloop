@@ -81,14 +81,14 @@ export function EntityResult({ result }: { result: SearchResult }) {
       {/* Visual Avatar or Icon Thumbnail */}
       <Avatar className="size-10 rounded-xl shrink-0 border border-border bg-surface-muted">
         {result.imageUrl && <AvatarImage src={result.imageUrl} alt={result.title} />}
-        <AvatarFallback className="rounded-xl text-xs font-semibold bg-primary/10 text-primary">
+        <AvatarFallback className="rounded-xl text-xs font-semibold bg-brand-subtle text-brand-text">
           <EntityTypeIcon type={result.type} className="size-4" />
         </AvatarFallback>
       </Avatar>
 
       {/* Main Content */}
       <div className="space-y-1 min-w-0 flex-1">
-        <h3 className="text-sm font-semibold leading-snug text-fg group-hover:text-primary transition-colors line-clamp-2 break-words">
+        <h3 className="text-sm font-semibold leading-snug text-fg group-hover:text-brand-text transition-colors line-clamp-2 break-words">
           {result.title}
         </h3>
 

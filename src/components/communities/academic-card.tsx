@@ -345,8 +345,8 @@ export function AcademicCard({ item, currentUserId, isHighlighted }: AcademicCar
       onKeyDown={handleKeyDown}
       className={cn(
         "group relative p-4 sm:p-5 transition-colors duration-150 cursor-pointer",
-        "border-b border-border hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
-        isHighlighted && "bg-primary/5 ring-1 ring-primary/30"
+        "border-b border-border hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        isHighlighted && "bg-brand-subtle ring-1 ring-ring"
       )}
     >
       <div className="space-y-2.5">
@@ -371,7 +371,7 @@ export function AcademicCard({ item, currentUserId, isHighlighted }: AcademicCar
               <Link
                 href={`/@${item.uploader.username}?tab=academics`}
                 onClick={(e) => e.stopPropagation()}
-                className="font-bold text-fg hover:text-primary transition-colors truncate max-w-[130px] sm:max-w-[200px]"
+                className="font-bold text-fg hover:text-brand-text transition-colors truncate max-w-[130px] sm:max-w-[200px]"
               >
                 {item.uploader.displayName}
               </Link>
@@ -439,7 +439,7 @@ export function AcademicCard({ item, currentUserId, isHighlighted }: AcademicCar
               }}
               aria-expanded={showDescription}
               aria-controls={`academic-description-${item.id}`}
-              className="inline-flex min-h-11 items-center gap-1 rounded-md pr-1 text-xs font-semibold text-fg-muted transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+              className="inline-flex min-h-11 items-center gap-1 rounded-md pr-1 text-xs font-semibold text-fg-muted transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {showDescription ? "Hide details" : "Details"}
               <ChevronDown

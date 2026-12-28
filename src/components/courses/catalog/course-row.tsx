@@ -20,7 +20,7 @@ export function CourseRow({ title, href, courses }: { title: string; href?: stri
   };
 
   return (
-    <section className="mt-6 first:mt-0 sm:mt-10" aria-labelledby={headingId}>
+    <section className="mt-6 first:mt-0 sm:mt-8" aria-labelledby={headingId}>
       <div className="mb-1 flex items-center justify-between gap-3 sm:mb-3">
         <h2 id={headingId} className="min-w-0 truncate text-lg text-fg sm:text-xl">
           {title}
@@ -57,7 +57,7 @@ export function CourseRow({ title, href, courses }: { title: string; href?: stri
       </div>
       <ul
         ref={track}
-        className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:scroll-px-0 sm:px-0"
+        className="no-scrollbar -mx-[var(--gutter)] flex snap-x snap-mandatory scroll-px-[var(--gutter)] gap-3 overflow-x-auto px-[var(--gutter)] pb-2 [--sheet-inline:0px] [--sheet-radius:var(--radius-lg)] sm:mx-0 sm:scroll-px-0 sm:px-0"
       >
         {courses.map((c) => (
           <li key={c.id} className="w-[64%] max-w-64 shrink-0 snap-start sm:w-60">

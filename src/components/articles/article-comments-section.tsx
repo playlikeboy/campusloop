@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
+import { BOARD_INSET } from "@/components/shells/board-page";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -15,7 +16,7 @@ import { fetcher, voteArticleComment } from "@/lib/api";
 import { haptics } from "@/lib/haptics";
 import { sounds } from "@/lib/sounds";
 import { type ArticleComment, ArticleCommentItem } from "./article-comment-item";
-import { initialOf } from "@/lib/utils";
+import { cn, initialOf } from "@/lib/utils";
 
 interface ArticleCommentsSectionProps {
   articleSlug: string;
@@ -206,9 +207,9 @@ export function ArticleCommentsSection({
     <section
       id="comments"
       aria-labelledby="comments-title"
-      className="scroll-mt-20 space-y-6 border-t border-border pt-10"
+      className="board-stack scroll-mt-20 pt-4"
     >
-      <h2 id="comments-title" className="flex items-center gap-2 text-2xl text-fg">
+      <h2 id="comments-title" className={cn(BOARD_INSET, "flex items-center gap-2 text-2xl text-fg")}>
         Comments
         <span className="text-base font-normal text-fg-muted tabular-nums">{totalCount}</span>
       </h2>
@@ -259,19 +260,20 @@ export function ArticleCommentsSection({
       </div>
 
       {isLoading ? (
-        <div className="space-y-3" aria-busy="true" aria-label="Loading comments">
-          <Skeleton className="h-20 rounded-lg" />
-          <Skeleton className="h-20 rounded-lg" />
+        <div className="space-y-4 board-sheet p-4" aria-busy="true" aria-label="Loading comments">
+          <Skeleton className="h-16 rounded-md" />
+          <Skeleton className="h-16 rounded-md" />
         </div>
       ) : comments.length === 0 ? (
         <EmptyState
           icon={MessageSquare}
           size="compact"
+          bordered
           title="No comments yet"
           description="Ask a question or drop your take."
         />
       ) : (
-        <ul className="divide-y divide-border">
+        <ul className="divide-y divide-border board-sheet px-4">
           {comments.map((root) => (
             <li key={root.id} className="space-y-3 py-4">
               <ArticleCommentItem
@@ -283,7 +285,7 @@ export function ArticleCommentsSection({
               />
 
               {replyingToId === root.id && (
-                <div className="ml-10 space-y-2 rounded-md border border-brand-subtle-border bg-brand-subtle p-3">
+                <div className="ml-10 space-y-2 rounded-md bg-brand-subtle p-3">
                   <div className="flex items-center justify-between text-xs font-semibold text-brand-text">
                     <label htmlFor={`reply-${root.id}`}>Replying to @{root.author?.username}</label>
                     <button
