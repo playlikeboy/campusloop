@@ -110,7 +110,7 @@ export function CollegeHeroHeader({
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-border bg-surface">
+      <div className="overflow-hidden board-sheet">
         {college.bannerUrl && !bannerError && (
           <img
             src={college.bannerUrl}

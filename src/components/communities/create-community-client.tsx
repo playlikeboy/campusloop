@@ -115,7 +115,7 @@ export function CreateCommunityClient() {
   }
 
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-5xl pt-3 pb-32">
+    <div className="mx-auto min-h-dvh w-full max-w-5xl pt-3 pb-32">
       <Button variant="ghost" asChild className="-ml-2">
         <Link href="/communities">
           <ArrowLeft />
@@ -275,6 +275,6 @@ export function CreateCommunityClient() {
           </div>
         </aside>
       </div>
-    </main>
+    </div>
   );
 }

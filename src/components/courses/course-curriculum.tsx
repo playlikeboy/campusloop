@@ -42,7 +42,7 @@ export function CourseCurriculum({
           {allOpen ? "Collapse all" : "Expand all"}
         </button>
       </div>
-      <div className="overflow-hidden rounded-lg border border-border bg-surface">
+      <div className="overflow-hidden board-sheet">
         {sections.map((s, si) => {
           const isOpen = open.has(s.id);
           const dur = s.lectures.reduce((a, l) => a + l.durationSec, 0);

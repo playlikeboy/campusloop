@@ -150,7 +150,7 @@ export function CollegeHubClient({
   const shortName = college.name.split(",")[0];
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-4 pt-3 pb-24">
+    <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-4 pt-3 pb-24">
       <CollegeHeroHeader
         college={college}
         allowedDomains={allowedDomains}
@@ -214,7 +214,7 @@ export function CollegeHubClient({
       </Tabs>
 
       {!currentUserId && (
-        <section className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <section className="flex flex-col gap-3 board-sheet p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div>
             <h2 className="text-lg font-bold text-fg">Study at {shortName}?</h2>
             <p className="text-sm text-fg-muted">
@@ -233,6 +233,6 @@ export function CollegeHubClient({
       )}
 
       {children}
-    </main>
+    </div>
   );
 }

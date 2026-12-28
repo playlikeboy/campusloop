@@ -40,10 +40,10 @@ export function FeedAcademicsSpotlight({ className }: { className?: string }) {
   if (items.length === 0) return null;
 
   return (
-    <section className={cn("py-4", className)} aria-labelledby="feed-study-title">
+    <section className={cn("min-w-0 py-3", className)} aria-labelledby="feed-study-title">
       <FeedSpotlightHeader id="feed-study-title" title="Notes and past papers" href="/academics" />
 
-      <div className="no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4">
+      <div className="no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 sm:scroll-px-0 sm:px-0">
         {items.map((res) => {
           const pill = getResourceTypePill(res.resourceType);
           return (

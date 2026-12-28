@@ -15,7 +15,7 @@ export default function InvitesPage() {
       {/* Icon and arrow sit in matching 20px boxes, so the left inset mirrors the right one. */}
       <Link
         href="/ask"
-        className="mx-4 flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 transition-ui hover:bg-surface-muted"
+        className="mx-4 flex items-center gap-3 board-sheet px-4 py-3 transition-ui hover:bg-surface-muted"
       >
         <span className="flex size-5 shrink-0 items-center justify-center text-brand-text">
           <MessageCircleQuestion className="size-5" aria-hidden="true" />
@@ -33,7 +33,7 @@ export default function InvitesPage() {
       <section
         aria-labelledby="invites-community"
         // w-auto: the phone base rule sets sections to width 100%, which pushes mx-4 past the edge.
-        className="mx-4 w-auto space-y-3 rounded-xl border border-border bg-surface p-4"
+        className="mx-4 w-auto space-y-3 board-sheet p-4"
       >
         <div className="space-y-0.5">
           <h2 id="invites-community" className="text-sm font-semibold text-fg">

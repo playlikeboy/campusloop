@@ -36,7 +36,7 @@ export function ConfessionSidebar({
   return (
     <aside className={cn("flex flex-col gap-4", className)}>
       <section
-        className="rounded-lg border border-border bg-surface p-4"
+        className="board-sheet p-4"
         aria-labelledby="confession-anon-title"
       >
         <h2 id="confession-anon-title" className="flex items-center gap-2 text-base">
@@ -50,7 +50,7 @@ export function ConfessionSidebar({
       </section>
 
       <section
-        className="rounded-lg border border-border bg-surface p-4"
+        className="board-sheet p-4"
         aria-labelledby="confession-scope-title"
       >
         <h2 id="confession-scope-title" className="text-base">
@@ -67,7 +67,7 @@ export function ConfessionSidebar({
       </section>
 
       <section
-        className="rounded-lg border border-border bg-surface p-4"
+        className="board-sheet p-4"
         aria-labelledby="confession-topics-title"
       >
         <h2 id="confession-topics-title" className="text-base">
@@ -91,7 +91,7 @@ export function ConfessionSidebar({
       </section>
 
       <section
-        className="rounded-lg border border-border bg-surface p-4"
+        className="board-sheet p-4"
         aria-labelledby="confession-rules-title"
       >
         <h2 id="confession-rules-title" className="flex items-center gap-2 text-base">

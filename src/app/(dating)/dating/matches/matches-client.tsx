@@ -87,7 +87,7 @@ export function MatchesClient() {
           <span className="sticker-caption text-2xl tabular-nums">{total}</span>
           <span className="text-sm font-semibold">{total === 1 ? "match" : "matches"}</span>
         </Sticker>
-        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+        <ul className="divide-y divide-border overflow-hidden board-sheet">
         {matches.map((m) => {
           const detail =
             [m.user.branch, formatStudyYear(m.user.year)].filter(Boolean).join(" · ") ||

@@ -66,7 +66,7 @@ export function SecretCrushPanel({ onNavigate }: { onNavigate?: () => void }) {
         </Sticker>
       )}
 
-      <section aria-labelledby="crush-list-title" className="rounded-lg border border-border bg-surface">
+      <section aria-labelledby="crush-list-title" className="board-sheet">
         <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
           <h2 id="crush-list-title" className="min-w-0 text-base font-semibold text-fg">
             Your crushes{" "}
@@ -115,7 +115,7 @@ export function SecretCrushPanel({ onNavigate }: { onNavigate?: () => void }) {
 export function SecretCrushSkeleton() {
   return (
     <div className="space-y-4" aria-busy="true" aria-label="Loading your crushes">
-      <div className="rounded-lg border border-border bg-surface">
+      <div className="board-sheet">
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <Skeleton className="h-5 w-32" />
           <Skeleton className="h-9 w-28 rounded-full" />

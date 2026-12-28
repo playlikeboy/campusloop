@@ -19,6 +19,14 @@ import { haptics } from "@/lib/haptics";
 import { sounds } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 
+/** 44px tap target around a 36px pill, so the row stays light but easy to hit. */
+const PILL_TARGET =
+  "group flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full px-1 transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+const PILL =
+  "flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold tabular-nums transition-ui group-hover:bg-surface-sunken";
+const ICON_TARGET =
+  "flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-full px-2 transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95";
+
 interface FeedCardActionsProps {
   post: FeedPost;
   userVote: number;
@@ -111,30 +119,30 @@ export function FeedCardActions({
   const isLiked = userVote === 1;
   const effectiveVotesCount = isLiked && votesCount <= 0 ? 1 : votesCount;
 
+  const counts = post as { sharesCount?: number; repostsCount?: number };
+  const shareCount = counts.sharesCount || counts.repostsCount;
+
   return (
     <div
-      className="-ml-2.5 flex items-center justify-between select-none"
+      className="-mx-1 flex items-center justify-between gap-1 select-none sm:-mx-1.5"
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="flex min-w-0 items-center gap-0.5">
-        <div className="flex items-center gap-1">
-          <motion.button
-            whileTap={{ scale: 0.82 }}
-            type="button"
-            onClick={() => requireAuth("like", onVote)}
-            {...like.handlers}
-            className={cn(
-              "cl-interactive flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full px-2.5 text-xs cursor-pointer group transition-colors hover:bg-surface-muted active:scale-95",
-              isLiked ? "text-brand-text" : "text-fg-muted hover:text-brand-text"
-            )}
-            aria-pressed={isLiked}
-            aria-label={
-              isLiked
-                ? `Liked, ${effectiveVotesCount} likes. Tap to unlike`
-                : `Like, ${effectiveVotesCount} likes`
-            }
-          >
-            <motion.div
+      {/* Voting and talking are what a post is for, so they get filled pills. The rest are plain icons. */}
+      <div className="flex min-w-0 items-center">
+        <motion.button
+          whileTap={{ scale: 0.9 }}
+          type="button"
+          onClick={() => requireAuth("like", onVote)}
+          {...like.handlers}
+          className={cn(PILL_TARGET, isLiked ? "text-brand-text" : "text-fg-muted hover:text-fg")}
+          aria-pressed={isLiked}
+          aria-label={
+            isLiked ? `Liked, ${effectiveVotesCount} likes. Tap to unlike` : `Like, ${effectiveVotesCount} likes`
+          }
+        >
+          <span className={cn(PILL, isLiked ? "bg-brand-subtle" : "bg-surface-muted")}>
+            <motion.span
+              className="flex"
               animate={
                 isLiked
                   ? { scale: [1, 1.45, 0.9, 1.15, 1], rotate: [0, -10, 10, -5, 0] }
@@ -146,80 +154,61 @@ export function FeedCardActions({
                 ref={like.ref}
                 icon={AnimateFlame}
                 animation="pop"
-                size={16}
+                size={18}
                 animateOnHover={false}
                 playKey={isLiked}
-                iconClassName={cn(
-                  "transition-colors",
-                  isLiked ? "fill-brand text-brand-text" : "text-fg-muted group-hover:text-brand-text"
-                )}
+                iconClassName={cn("transition-colors", isLiked && "fill-brand")}
               />
-            </motion.div>
-            <span
-              onClick={(e) => {
-                if (effectiveVotesCount > 0) {
+            </motion.span>
+            {effectiveVotesCount > 0 && (
+              <span
+                onClick={(e) => {
                   e.stopPropagation();
                   onOpenLikes?.();
-                }
-              }}
-              title={effectiveVotesCount > 0 ? "See who liked this" : "Like"}
-              className="tabular-nums text-[13px] font-medium"
-            >
-              {effectiveVotesCount > 0 ? effectiveVotesCount : ""}
-            </span>
-          </motion.button>
-        </div>
+                }}
+                title="See who liked this"
+                className="hover:underline"
+              >
+                {effectiveVotesCount}
+              </span>
+            )}
+          </span>
+        </motion.button>
 
         <button
           type="button"
           onClick={() => requireAuth("comment", () => onOpenComments?.())}
           {...reply.handlers}
-          className="cl-interactive flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full px-2.5 text-xs text-fg-muted hover:bg-surface-muted hover:text-fg transition-ui group cursor-pointer active:scale-95"
+          className={cn(PILL_TARGET, "text-fg-muted hover:text-fg")}
           aria-label={displayCommentsCount ? `Comments, ${displayCommentsCount}` : "Comment"}
         >
-          <AnimatedIcon
-            ref={reply.ref}
-            icon={AnimateMessageCircle}
-            animation="pop"
-            size={16}
-            animateOnHover={false}
-          />
-          <span className="tabular-nums text-[13px] font-medium">
-            {displayCommentsCount ? displayCommentsCount : ""}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onShare}
-          {...share.handlers}
-          className="cl-interactive flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full px-2.5 text-xs text-fg-muted hover:bg-surface-muted hover:text-fg transition-ui group cursor-pointer active:scale-95"
-          aria-label="Share"
-        >
-          <AnimatedIcon
-            ref={share.ref}
-            icon={AnimateShare}
-            animation="nudge-up"
-            size={15}
-            animateOnHover={false}
-          />
-          <span className="tabular-nums text-[13px] font-medium">
-            {(post as any)?.sharesCount || (post as any)?.repostsCount || ""}
+          <span className={cn(PILL, "bg-surface-muted")}>
+            <AnimatedIcon ref={reply.ref} icon={AnimateMessageCircle} animation="pop" size={18} animateOnHover={false} />
+            {displayCommentsCount ? displayCommentsCount : "Reply"}
           </span>
         </button>
       </div>
 
-      <div className="flex items-center gap-0.5">
+      <div className="flex items-center">
+        <button
+          type="button"
+          onClick={onShare}
+          {...share.handlers}
+          className={cn(ICON_TARGET, "text-fg-muted hover:bg-surface-muted hover:text-fg")}
+          aria-label="Share"
+        >
+          <AnimatedIcon ref={share.ref} icon={AnimateShare} animation="nudge-up" size={18} animateOnHover={false} />
+          {shareCount ? <span className="text-sm font-medium tabular-nums">{shareCount}</span> : null}
+        </button>
+
         <button
           type="button"
           onClick={triggerRepostAnimation}
           {...repost.handlers}
           aria-pressed={hasReposted}
           className={cn(
-            "cl-interactive size-11 min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center transition-ui cursor-pointer active:scale-95",
-            hasReposted
-              ? "text-brand-text bg-brand-subtle"
-              : "text-fg-muted hover:text-fg hover:bg-surface-muted"
+            ICON_TARGET,
+            hasReposted ? "text-brand-text" : "text-fg-muted hover:bg-surface-muted hover:text-fg"
           )}
           aria-label={hasReposted ? "Reposted" : "Repost"}
         >
@@ -227,22 +216,18 @@ export function FeedCardActions({
             ref={repost.ref}
             icon={AnimateRepeat2}
             animation="nudge-right"
-            size={16}
+            size={18}
             animateOnHover={false}
             className={cn("transition-transform duration-300 ease-out", repostSpin && "rotate-180")}
-            iconClassName={cn(hasReposted && "text-brand-text")}
           />
         </button>
 
         <motion.button
-          whileTap={{ scale: 0.8 }}
+          whileTap={{ scale: 0.85 }}
           type="button"
           onClick={handleToggleSave}
           {...bookmark.handlers}
-          className={cn(
-            "cl-interactive size-11 min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center transition-ui cursor-pointer active:scale-95",
-            isSaved ? "text-brand-text bg-brand-subtle" : "text-fg-muted hover:text-fg hover:bg-surface-muted"
-          )}
+          className={cn(ICON_TARGET, isSaved ? "text-brand-text" : "text-fg-muted hover:bg-surface-muted hover:text-fg")}
           aria-pressed={isSaved}
           aria-label={isSaved ? "Saved. Tap to remove" : "Save post"}
         >
@@ -250,10 +235,10 @@ export function FeedCardActions({
             ref={bookmark.ref}
             icon={AnimateBookmark}
             animation="lift"
-            size={16}
+            size={18}
             animateOnHover={false}
             playKey={isSaved}
-            iconClassName={cn("transition-colors", isSaved ? "fill-brand text-brand-text" : "text-fg-muted")}
+            iconClassName={cn("transition-colors", isSaved && "fill-brand")}
           />
         </motion.button>
       </div>

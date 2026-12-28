@@ -77,7 +77,7 @@ export function ProfileSection({ profile }: ProfileSectionProps) {
       <h2 id="settings-profile" className="px-1 text-lg text-fg">
         Profile
       </h2>
-      <form onSubmit={save} className="space-y-4 rounded-lg border border-border bg-surface p-4">
+      <form onSubmit={save} className="space-y-4 board-sheet p-4">
         <div className="flex items-center gap-3">
           <Avatar className="size-14 shrink-0">
             <AvatarImage src={getAvatarUrl(profile.avatarUrl, profile.username, displayName)} alt="" />

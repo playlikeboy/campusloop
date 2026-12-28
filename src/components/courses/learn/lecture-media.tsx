@@ -95,7 +95,7 @@ export function LectureMedia({
               </a>
             </Button>
           }
-          className="w-full max-w-md rounded-lg border border-border bg-surface"
+          className="w-full max-w-md board-sheet"
         />
       </div>
     );

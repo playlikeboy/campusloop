@@ -18,8 +18,8 @@ function ProofChip({
   children: React.ReactNode;
 }) {
   const className = cn(
-    "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-surface-muted px-3 text-xs font-semibold text-fg-muted transition-ui",
-    href && "hover:bg-surface-sunken hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-surface px-3 text-xs font-semibold text-fg-muted transition-ui",
+    href && "hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
   );
   const body = (
     <>
@@ -78,7 +78,7 @@ export function SocialProofChips({ className }: { className?: string }) {
 
   return (
     <div
-      className={cn("no-scrollbar flex items-center gap-2 overflow-x-auto px-4 py-2", className)}
+      className={cn("no-scrollbar flex items-center gap-2 overflow-x-auto px-4", className)}
       aria-label={`Live at ${campus.shortName}`}
     >
       {chips}

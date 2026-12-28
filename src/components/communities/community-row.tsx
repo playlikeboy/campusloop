@@ -75,7 +75,7 @@ export function CommunityList({
   joinedView?: boolean;
 }) {
   return (
-    <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+    <ul className="divide-y divide-border overflow-hidden board-sheet">
       {communities.map((community) => (
         <li key={community.id}>
           <CommunityRow

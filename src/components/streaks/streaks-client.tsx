@@ -106,7 +106,7 @@ export function StreaksClient({ profileId }: { profileId?: string }) {
 
       {isOwn && !isSafeToday && (
         <section
-          className="space-y-3 rounded-lg border border-border bg-surface p-4"
+          className="space-y-3 board-sheet p-4"
           aria-labelledby="today-title"
         >
           <h2 id="today-title" className="text-lg text-fg">

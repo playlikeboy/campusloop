@@ -111,7 +111,7 @@ export function BroadcastClient({ eventId, initialSlug, eventTitle }: BroadcastC
         </div>
       </fieldset>
 
-      <form onSubmit={send} className="space-y-4 rounded-lg border border-border bg-surface p-4 sm:p-5">
+      <form onSubmit={send} className="space-y-4 board-sheet p-4 sm:p-5">
         <FormField label="Title">
           <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Room change" />
         </FormField>
@@ -142,7 +142,7 @@ export function BroadcastClient({ eventId, initialSlug, eventTitle }: BroadcastC
           <h2 id="sent-title" className="text-lg font-bold text-fg">
             Sent
           </h2>
-          <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
+          <ul className="divide-y divide-border board-sheet">
             {sent.map((item) => (
               <li key={item.id} className="space-y-1 p-4 text-sm">
                 <div className="flex items-center justify-between gap-2">

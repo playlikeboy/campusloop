@@ -454,7 +454,7 @@ export function AcademicDetailClient({
 
           {/* Attached Files & Supplementary Links Tray (Multi-File Notes) */}
           {resource.attachments && Array.isArray(resource.attachments) && resource.attachments.length > 1 && (
-            <div className="rounded-2xl border border-border/40 bg-card/60 p-4 space-y-3">
+            <div className="board-sheet p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
                   <Layers className="size-3.5 text-primary" />
@@ -508,7 +508,7 @@ export function AcademicDetailClient({
           />
 
           {/* Peer Reviews & Discussion Thread */}
-          <div className="rounded-2xl border border-border/40 bg-card/40 p-5 space-y-4">
+          <div className="board-sheet p-5 space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-base text-fg">Reviews ({comments.length})</h2>
@@ -631,7 +631,7 @@ export function AcademicDetailClient({
           ref={scrollRef}
           className="space-y-4 lg:col-span-4 lg:sticky lg:top-[calc(var(--app-bar-h)+1rem)] lg:max-h-[calc(100dvh-var(--app-bar-h)-2rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1 lg:pb-16 no-scrollbar"
         >
-          <section className="space-y-3 rounded-lg border border-border bg-surface p-4" aria-label="Actions">
+          <section className="space-y-3 board-sheet p-4" aria-label="Actions">
             <div className="grid grid-cols-2 gap-2">
               <Button
                 variant={userVote === "UP" ? "primary" : "outline"}
@@ -663,7 +663,7 @@ export function AcademicDetailClient({
 
           {/* Curriculum & Specs Card */}
           <section
-            className="space-y-2 rounded-lg border border-border bg-surface p-4"
+            className="space-y-2 board-sheet p-4"
             aria-labelledby="material-details-title"
           >
             <h2 id="material-details-title" className="font-sans text-sm font-semibold text-fg">

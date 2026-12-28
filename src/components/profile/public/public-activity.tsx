@@ -38,7 +38,7 @@ export function PublicActivity({ posts, username }: { posts: PublicPost[]; usern
       {posts.length === 0 ? (
         <EmptyState icon={PenLine} size="compact" bordered title="No posts yet" description={`@${username} hasn't posted yet.`} />
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+        <ul className="divide-y divide-border overflow-hidden board-sheet">
           {posts.slice(0, 10).map((p) => {
             const parsed = extractMediaAttachments(p.body || "");
             const image = parsed.attachments.find((a) => a.type === "image");

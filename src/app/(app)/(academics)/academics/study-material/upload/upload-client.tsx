@@ -674,7 +674,7 @@ export function UploadAcademicClient() {
           {/* ─── LEFT COLUMN ─── */}
           <div className="lg:col-span-8 space-y-6">
             {/* Title */}
-            <div className="rounded-xl border border-border bg-surface p-5 sm:p-6 space-y-2">
+            <div className="board-sheet p-5 sm:p-6 space-y-2">
               <label className="text-xs font-bold text-foreground flex items-center justify-between">
                 <span>Title</span>
                 <span className="text-xs text-fg-muted">Required</span>
@@ -690,7 +690,7 @@ export function UploadAcademicClient() {
             </div>
 
             {/* Materials — modules, on top, where it belongs */}
-            <div className="rounded-xl border border-border bg-surface p-5 sm:p-6 space-y-4">
+            <div className="board-sheet p-5 sm:p-6 space-y-4">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div className="flex items-center gap-2">
                   <span className="flex size-6 items-center justify-center rounded-full bg-primary/15 text-primary">
@@ -742,7 +742,7 @@ export function UploadAcademicClient() {
             </div>
 
             {/* Short description of the whole resource — visible, not hidden */}
-            <div className="rounded-xl border border-border bg-surface p-5 sm:p-6 space-y-2">
+            <div className="board-sheet p-5 sm:p-6 space-y-2">
               <label className="text-xs font-bold text-foreground flex items-center justify-between">
                 <span>What's included?</span>
                 <span className="text-xs text-muted-foreground font-normal">Optional</span>
@@ -757,7 +757,7 @@ export function UploadAcademicClient() {
             </div>
 
             {/* Advanced details accordion — course/academic metadata, all optional */}
-            <div className="rounded-xl border border-border bg-surface overflow-hidden">
+            <div className="board-sheet overflow-hidden">
               <button
                 type="button"
                 onClick={() => {
@@ -907,7 +907,7 @@ export function UploadAcademicClient() {
             </div>
 
             {/* Tags — always visible, clearly optional */}
-            <div className="rounded-xl border border-border bg-surface p-5 sm:p-6 space-y-4">
+            <div className="board-sheet p-5 sm:p-6 space-y-4">
               <div className="flex items-center gap-2">
                 <Tag className="size-3.5 text-muted-foreground" />
                 <h2 className="text-sm font-bold text-fg">
@@ -980,7 +980,7 @@ export function UploadAcademicClient() {
 
           {/* ─── RIGHT COLUMN: Live Preview & Publish ─── */}
           <div className="lg:col-span-4 space-y-5 lg:sticky lg:top-20">
-            <div className="rounded-xl border border-border bg-surface p-5 space-y-4">
+            <div className="board-sheet p-5 space-y-4">
               <h2 className="font-sans text-sm font-semibold text-fg-muted">Preview</h2>
 
               <div className="rounded-lg border border-border bg-bg p-4 space-y-3">

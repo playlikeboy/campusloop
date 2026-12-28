@@ -130,7 +130,7 @@ export function ConfessionComposerInline({
         type="button"
         onClick={() => setExpanded(true)}
         className={cn(
-          "flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-lg border border-border bg-surface px-3 text-left transition-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "flex min-h-12 w-full cursor-pointer items-center gap-3 board-sheet px-3 text-left transition-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           className
         )}
       >
@@ -145,7 +145,7 @@ export function ConfessionComposerInline({
 
   return (
     <form
-      className={cn("space-y-3 rounded-lg border border-border bg-surface p-3", className)}
+      className={cn("space-y-3 board-sheet p-3", className)}
       onSubmit={(e) => {
         e.preventDefault();
         if (body.trim()) void handleSubmit();

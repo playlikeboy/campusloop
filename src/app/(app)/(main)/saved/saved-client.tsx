@@ -69,9 +69,9 @@ export function SavedClient() {
   // Edge-to-edge list on phones: cancels the shell gutter so rows own their 16px.
   return (
     <div className="mx-auto w-full max-w-2xl pb-28 max-sm:-mx-4 max-sm:w-auto">
-      <header className="sticky top-(--app-bar-h) z-20 space-y-3 border-b border-border bg-bg px-4 pt-3 pb-3">
+      <header className="sticky top-(--app-bar-h) z-20 space-y-3 bg-bg px-4 pt-3 pb-3 sm:px-0">
         <div className="flex items-center justify-between gap-2">
-          <h1 className="text-2xl text-fg">Saved</h1>
+          <h1 className="text-3xl text-fg">Saved</h1>
           {posts.length > 0 && (
             <span className="text-sm text-fg-muted tabular-nums">
               {posts.length} {posts.length === 1 ? "post" : "posts"}
@@ -107,7 +107,7 @@ export function SavedClient() {
         </div>
       </header>
 
-      <div className="space-y-4 px-4 pt-4">
+      <div className="board-bleed board-stack">
         {error ? (
           <EmptyState
             icon={Bookmark}

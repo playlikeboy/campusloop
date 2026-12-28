@@ -98,7 +98,7 @@ export function SettingsClient() {
 
   return (
     <div className="mx-auto w-full max-w-lg flex-1 space-y-7 px-4 py-2 pb-10">
-      <label className="flex cursor-pointer items-center justify-between gap-4 rounded-lg border border-border bg-surface px-4 py-3.5">
+      <label className="flex cursor-pointer items-center justify-between gap-4 board-sheet px-4 py-3.5">
         <span>
           <span className="block text-base font-semibold text-fg">Show my profile</span>
           <span className="block text-sm text-fg-muted">
@@ -150,7 +150,7 @@ export function SettingsClient() {
       </Group>
 
       <Group title="Your profile">
-        <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+        <div className="divide-y divide-border overflow-hidden board-sheet">
           <Link
             href="/profile/edit"
             className="flex min-h-14 items-center gap-3 px-4 py-3 text-sm font-medium text-fg transition-ui outline-none hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"

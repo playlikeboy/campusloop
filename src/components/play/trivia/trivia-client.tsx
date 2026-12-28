@@ -155,7 +155,7 @@ export function TriviaClient() {
       {data && (
         <PlaySection title="Today's top 10 on campus" id="trivia-top">
           {data.leaderboard.length ? (
-            <ol className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+            <ol className="divide-y divide-border overflow-hidden board-sheet">
               {data.leaderboard.map((l) => (
                 <li key={`${l.rank}-${l.username}`} className={`flex min-h-14 items-center gap-3 px-4 py-2 ${l.isMe ? "bg-brand-subtle" : ""}`}>
                   <RankTile rank={l.rank} />

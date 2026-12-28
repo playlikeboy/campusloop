@@ -6,6 +6,16 @@ A log of significant product updates, UI decisions, and architectural commits.
 
 ### Recent Updates
 
+- **App board: new look for the signed-in app, stages 1 and 2 (2026-12-28)**:
+  - The app is a tinted board with sheets on it. The sidebar, app bar, tab bar, drawer, feed, post card, story row and right rail were rebuilt; the old markup is gone.
+  - Post card: short posts are set larger, like and comment are filled buttons, share, repost and save are plain icons, and Follow sits at the right of the name. Confessions are dark sheets in both themes.
+  - Right rail: trends, people, community and other apps are separate sheets in `src/components/rail/`. The events version was removed because no page used it. Follow now reports an error when the server refuses.
+  - Every panel in the app uses `board-sheet` instead of its own border, background and corners.
+  - Post page: one large sheet with the feed's byline and menu; the action row matches the feed card. Composer, edit post and notifications are sheets too.
+  - Fixed on the post page: "Removed from saved" now removes the post, "Following" was invisible in light mode, and a quoted anonymous post links to nobody.
+  - Ten loading skeletons that no page used were deleted.
+  - No API route, data or URL changed. Plan and next stages: `docs/APP_UI_REBUILD.md`.
+
 - **New landing hero, overlays above the bars (2026-12-28)**:
   - Landing: the headline runs across the page, and five example campus stories fan out under it, each with its city's live time. Tap a card or a city chip to turn the fan.
   - The story composer, GIF, sticker, crop, share and report dialogs, full-screen PDF, article editor and games open above the app bar and bottom nav. They used `z-50`, below the bars' 300, so the top of the story composer was hidden.

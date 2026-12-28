@@ -49,7 +49,7 @@ export function PostsTab({
   }
 
   return (
-    <div className="divide-y divide-border">
+    <div className="board-stack">
       {posts.map((post) => (
         <FeedCard key={post.id} post={post} currentUserId={currentUserId} />
       ))}

@@ -40,7 +40,7 @@ export function DeckAcademicDropCard({ resource }: DeckAcademicDropCardProps) {
 
   return (
     <div className="relative w-full h-full max-w-xl mx-auto flex flex-col justify-center px-4 py-4 sm:px-6 select-none overflow-hidden">
-      <div className="rounded-xl bg-surface p-5 sm:p-6 border border-border space-y-4">
+      <div className="board-sheet space-y-4 p-5 sm:p-6">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2.5">

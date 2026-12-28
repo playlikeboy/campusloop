@@ -78,7 +78,7 @@ export function NotesTab({
       {resources.length > 0 && (
         <section className="space-y-3">
           <h2 className="text-base text-fg">Notes and PYQs</h2>
-          <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+          <div className="divide-y divide-border overflow-hidden board-sheet">
             {resources.map((res) => (
               <AcademicCard key={res.id} item={res} currentUserId={currentUserId} />
             ))}

@@ -119,7 +119,7 @@ function HostedEventRow({ event }: { event: HostedEvent }) {
     <li>
       <Link
         href={`/events/manage/${slug}`}
-        className="flex gap-3 rounded-lg border border-border bg-surface p-4 transition-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex gap-3 board-sheet p-4 transition-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {event.bannerUrl ? (
           <img

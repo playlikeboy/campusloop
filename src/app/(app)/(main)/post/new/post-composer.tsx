@@ -993,14 +993,17 @@ export function PostComposer({
 
       <div
         className={cn(
-          "flex flex-col bg-background",
-          isModal ? "rounded-xl overflow-hidden bg-surface-raised shadow-lg" : "min-h-dvh lg:min-h-[calc(100dvh-4rem)]"
+          "flex flex-col",
+          isModal
+            ? "overflow-hidden rounded-xl bg-surface-raised shadow-lg"
+            : "min-h-dvh lg:min-h-[calc(100dvh-var(--app-bar-h))] lg:pb-6"
         )}
       >
         {/* ─── Top bar: close, what you're making, draft state ─── */}
         <div
           className={cn(
-            "sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-bg px-2 sm:px-3",
+            "sticky top-0 z-30 flex h-14 shrink-0 items-center gap-1 px-1.5",
+            isModal ? "border-b border-border bg-surface-raised" : "bg-bg sm:px-0",
             // The app bar steps aside for this page on phones only.
             !isModal && "lg:top-(--app-bar-h)"
           )}
@@ -1013,7 +1016,7 @@ export function PostComposer({
           >
             {isModal ? <X className="size-5" aria-hidden /> : <ArrowLeft className="size-5" aria-hidden />}
           </button>
-          <h1 className="min-w-0 flex-1 truncate font-display text-lg font-bold tracking-[-0.02em] text-fg">
+          <h1 className="sticker-caption min-w-0 flex-1 truncate pb-0.5 text-2xl text-fg">
             {title}
           </h1>
           {!isModal && (
@@ -1023,354 +1026,359 @@ export function PostComposer({
           )}
         </div>
 
-        {/* ─── Who's posting, and where ─── */}
-        <div className="flex items-center gap-3 px-4 pt-4">
-          <Avatar className={cn("size-10 shrink-0 transition-[filter]", anonActive && "grayscale")}>
-            <AvatarImage src={anonActive ? "" : profile?.avatarUrl || ""} alt="" />
-            <AvatarFallback className="flex items-center justify-center bg-surface-muted text-xs font-bold text-fg-muted">
-              {anonActive ? <VenetianMask className="size-4" aria-hidden /> : initialOf(profile?.displayName, "U")}
-            </AvatarFallback>
-          </Avatar>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-fg">
-              {anonActive
-                ? profile?.anonymousUsername
-                  ? `@${profile.anonymousUsername}`
-                  : "Anonymous"
-                : profile?.displayName || "Student"}
-              {anonActive && <span className="ml-1.5 font-normal text-fg-muted">· name hidden</span>}
-            </p>
-            <div className="mt-1">
-              <ComposerAudience
-                scope={scope}
-                onScopeChange={setScope}
-                communityId={selectedCommunityId}
-                onCommunityChange={setSelectedCommunityId}
-                campusName={campusShort}
-                lockedCommunityName={lockedCommunityName}
-              />
+        {/* ─── The sheet: who's posting, the text, attachments, then the tools at the bottom ─── */}
+        <div className={cn("flex min-w-0 flex-1 flex-col", !isModal && "board-sheet")}>
+          <div className="flex items-center gap-3 px-4 pt-4">
+            <Avatar className={cn("size-10 shrink-0 transition-[filter]", anonActive && "grayscale")}>
+              <AvatarImage src={anonActive ? "" : profile?.avatarUrl || ""} alt="" />
+              <AvatarFallback className="flex items-center justify-center bg-surface-muted text-xs font-bold text-fg-muted">
+                {anonActive ? <VenetianMask className="size-4" aria-hidden /> : initialOf(profile?.displayName, "U")}
+              </AvatarFallback>
+            </Avatar>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-fg">
+                {anonActive
+                  ? profile?.anonymousUsername
+                    ? `@${profile.anonymousUsername}`
+                    : "Anonymous"
+                  : profile?.displayName || "Student"}
+                {anonActive && <span className="ml-1.5 font-normal text-fg-muted">· name hidden</span>}
+              </p>
+              <div className="mt-1">
+                <ComposerAudience
+                  scope={scope}
+                  onScopeChange={setScope}
+                  communityId={selectedCommunityId}
+                  onCommunityChange={setSelectedCommunityId}
+                  campusName={campusShort}
+                  lockedCommunityName={lockedCommunityName}
+                />
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* ─── The writing box: big, focused, with a prompt that fits the moment ─── */}
-        {/* biome-ignore lint/a11y/noStaticElementInteractions: tapping the empty area just moves the caret into the editor, which stays keyboard reachable */}
-        <div
-          className={cn("relative", !isModal && "cursor-text")}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) editor?.commands.focus("end");
-          }}
-        >
-          <MentionSuggestions
-            trigger={mentionTrigger}
-            onSelect={handleSelectSuggestion}
-            onClose={() => setMentionTrigger(null)}
-            className="top-12 left-5"
-          />
-          {charCount === 0 && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-4 top-3 overflow-hidden text-lg leading-relaxed text-fg-subtle select-none sm:text-xl"
-            >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={placeholder}
-                  className="block truncate"
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+          {/* ─── The writing box: big, focused, with a prompt that fits the moment ─── */}
+          {/* biome-ignore lint/a11y/noStaticElementInteractions: tapping the empty area just moves the caret into the editor, which stays keyboard reachable */}
+          <div
+            className={cn("relative", !isModal && "cursor-text")}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) editor?.commands.focus("end");
+            }}
+          >
+            <MentionSuggestions
+              trigger={mentionTrigger}
+              onSelect={handleSelectSuggestion}
+              onClose={() => setMentionTrigger(null)}
+              className="top-12 left-5"
+            />
+            {charCount === 0 && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-4 top-3 overflow-hidden text-lg leading-relaxed text-fg-subtle select-none sm:text-xl"
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={placeholder}
+                    className="block truncate"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    {placeholder}
+                  </motion.span>
+                </AnimatePresence>
+              </div>
+            )}
+            <EditorContent editor={editor} />
+          </div>
+
+
+          {/* ─── Suggested tags when MEME is selected ─── */}
+          {postType === "MEME" && (
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-4 pt-3 pb-1">
+              <span className="text-xs font-medium text-fg-muted shrink-0">Tags</span>
+              {["#Hostel", "#Canteen", "#Profs", "#Exams", "#Attendance"].map((tag) => (
+                <Chip
+                  key={tag}
+                  size="sm"
+                  onClick={() => {
+                    if (editor) {
+                      editor.chain().focus().insertContent(` ${tag} `).run();
+                    }
+                  }}
                 >
-                  {placeholder}
-                </motion.span>
-              </AnimatePresence>
+                  {tag}
+                </Chip>
+              ))}
             </div>
           )}
-          <EditorContent editor={editor} />
-        </div>
 
+          {/* ─── Media grid (Images) ─── */}
+          {uploadedImages.length > 0 && (
+            <div
+              className={cn(
+                "gap-1.5 px-4 pb-3",
+                uploadedImages.length === 1 ? "flex" : "grid grid-cols-3 sm:grid-cols-4"
+              )}
+            >
+              {uploadedImages.map((imgUrl, i) => (
+                <div
+                  key={`${imgUrl}-${i}`}
+                  className={cn(
+                    "group relative overflow-hidden rounded-md bg-surface-muted",
+                    uploadedImages.length === 1 ? "max-h-[420px] w-full" : "aspect-square"
+                  )}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={imgUrl} alt="Attached" className="size-full object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveImage(i)}
+                    className="absolute right-1.5 top-1.5 flex size-9 items-center justify-center rounded-full bg-black/65 text-white transition-colors hover:bg-destructive cursor-pointer"
+                    aria-label="Remove image"
+                  >
+                    <X className="size-3" />
+                  </button>
+                </div>
+              ))}
+              {isUploadingMedia && (
+                <div className="flex aspect-square items-center justify-center rounded-2xl border border-dashed border-border bg-muted/40">
+                  <Loader2 className="size-5 animate-spin text-muted-foreground" />
+                </div>
+              )}
+            </div>
+          )}
 
-        {/* ─── Suggested tags when MEME is selected ─── */}
-        {postType === "MEME" && (
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-4 pt-3 pb-1">
-            <span className="text-xs font-medium text-fg-muted shrink-0">Tags</span>
-            {["#Hostel", "#Canteen", "#Profs", "#Exams", "#Attendance"].map((tag) => (
-              <Chip
-                key={tag}
-                size="sm"
+          {/* ─── Video Previews ─── */}
+          {uploadedVideos.map((vid, idx) => (
+            <div key={`vid-prev-${idx}`} className="relative px-4 pb-3">
+              <VideoPlayer src={vid.localUrl || vid.remoteUrl || ""} />
+              <button
+                type="button"
                 onClick={() => {
-                  if (editor) {
-                    editor.chain().focus().insertContent(` ${tag} `).run();
+                  if (vid.localUrl && vid.localUrl.startsWith("blob:")) {
+                    try {
+                      URL.revokeObjectURL(vid.localUrl);
+                    } catch {}
                   }
+                  setUploadedVideos((prev) => prev.filter((_, i) => i !== idx));
                 }}
+                className="absolute top-2 right-6 size-9 rounded-full bg-black/75 text-white flex items-center justify-center hover:bg-destructive transition-colors cursor-pointer shadow-md"
+                title="Remove video"
+                aria-label="Remove video"
               >
-                {tag}
-              </Chip>
-            ))}
-          </div>
-        )}
+                <X className="size-4" />
+              </button>
+            </div>
+          ))}
 
-        {/* ─── Media grid (Images) ─── */}
-        {uploadedImages.length > 0 && (
+          {/* ─── Audio & Voice Note Previews ─── */}
+          {uploadedAudios.map((aud, idx) => (
+            <div key={`aud-prev-${idx}`} className="relative px-4 pb-3">
+              <AudioPlayer src={aud.url} title={aud.title} />
+              <button
+                type="button"
+                onClick={() => setUploadedAudios((prev) => prev.filter((_, i) => i !== idx))}
+                className="absolute top-2 right-6 size-9 rounded-full bg-black/75 text-white flex items-center justify-center hover:bg-destructive transition-colors cursor-pointer shadow-md"
+                title="Remove audio"
+                aria-label="Remove audio"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+          ))}
+
+          {/* ─── Document & Study Notes Previews ─── */}
+          {uploadedDocs.map((doc, idx) => (
+            <div key={`doc-prev-${idx}`} className="relative px-4 pb-3">
+              <DocumentCard url={doc.url} name={doc.name} size={doc.size} />
+              <button
+                type="button"
+                onClick={() => setUploadedDocs((prev) => prev.filter((_, i) => i !== idx))}
+                className="absolute top-2 right-6 size-9 rounded-full bg-black/75 text-white flex items-center justify-center hover:bg-destructive transition-colors cursor-pointer shadow-md"
+                title="Remove document"
+                aria-label="Remove document"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+          ))}
+
+          {/* ─── Live Link & Media Embed Previews ─── */}
+          {visibleEmbeds.length > 0 && (
+            <div className="mx-4 mb-3">
+              <PostEmbedRenderer
+                embeds={visibleEmbeds}
+                limit={4}
+                dismissable
+                hasAttachedVideo={hasAttachedVideo}
+                onDismiss={(rawUrl) => setDismissedUrls((prev) => [...prev, rawUrl])}
+              />
+            </div>
+          )}
+
+          {/* ─── Poll options ─── */}
+          {postType === "POLL" && (
+            <PollOptionsEditor
+              options={pollOptions}
+              onChange={handleOptionChange}
+              onAdd={addPollOption}
+              onRemove={removePollOption}
+            />
+          )}
+
+          {/* ─── Optional rich-text toolbar ─── */}
+          {showFormatting && (
+            <div className="px-4 pb-2">
+              <PostComposerToolbar
+                editor={editor}
+                onOpenGifPicker={() => setShowGifPicker(true)}
+                onOpenStickerPicker={() => setShowStickerPicker(true)}
+              />
+            </div>
+          )}
+
+          {/* ─── Trending tags ─── */}
+          {charCount > 0 && trendingTags.length > 0 && (
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-4 py-2">
+              <span className="shrink-0 text-xs font-medium text-fg-muted">Trending</span>
+              {trendingTags.slice(0, 6).map((item) => (
+                <button
+                  key={item.tag}
+                  type="button"
+                  onClick={() => insertTag(item.tag)}
+                  title={`${item.category} (${item.formattedCount})`}
+                  className="inline-flex h-8 shrink-0 cursor-pointer select-none items-center rounded-full bg-surface-muted px-3 text-xs font-medium text-fg-muted transition-ui hover:bg-surface-sunken hover:text-fg active:scale-95"
+                >
+                  <span>#</span>
+                  <span>{item.tag.replace(/^#/, "")}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* ─── Anonymity notice ─── */}
+          {anonActive && (
+            <div className="mx-4 my-2 flex items-center gap-2 rounded-md bg-surface-muted px-3 py-2 text-sm text-fg-muted">
+              <VenetianMask className="size-4 shrink-0" aria-hidden />
+              {profile?.anonymousUsername ? (
+                <span>
+                  Posting as <strong className="font-semibold text-fg">@{profile.anonymousUsername}</strong>.
+                  Your name stays hidden.
+                </span>
+              ) : (
+                <span>Posting with a random nickname. Your name stays hidden.</span>
+              )}
+            </div>
+          )}
+
+          {error && (
+            <div
+              role="alert"
+              className="mx-4 my-2 flex items-center gap-2 rounded-md bg-danger-subtle p-3 text-sm font-medium text-danger"
+            >
+              <AlertTriangle className="size-4 shrink-0" aria-hidden />
+              <span>{error}</span>
+            </div>
+          )}
+
+          {/* Fills short pages down to the bottom stack; a tap here also lands in the editor. */}
+          {!isModal && (
+            <div aria-hidden="true" className="min-h-6 flex-1 cursor-text" onClick={() => editor?.commands.focus("end")} />
+          )}
+
+          {/* ─── Bottom stack: post type, tools and Post. Sticks to the bottom and rides above the keyboard. ─── */}
           <div
             className={cn(
-              "gap-1.5 px-4 pb-3",
-              uploadedImages.length === 1 ? "flex" : "grid grid-cols-3 sm:grid-cols-4"
+              "sticky bottom-0 z-20 border-t border-border pb-[env(safe-area-inset-bottom)]",
+              isModal ? "bg-surface-raised" : "rounded-b-[inherit] bg-surface"
             )}
+            style={keyboardInset ? { bottom: keyboardInset } : undefined}
           >
-            {uploadedImages.map((imgUrl, i) => (
-              <div
-                key={`${imgUrl}-${i}`}
-                className={cn(
-                  "group relative overflow-hidden rounded-2xl border border-border bg-muted",
-                  uploadedImages.length === 1 ? "max-h-[420px] w-full" : "aspect-square"
-                )}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={imgUrl} alt="Attached" className="size-full object-cover" />
-                <button
-                  type="button"
-                  onClick={() => handleRemoveImage(i)}
-                  className="absolute right-1.5 top-1.5 flex size-9 items-center justify-center rounded-full bg-black/65 text-white transition-colors hover:bg-destructive cursor-pointer"
-                  aria-label="Remove image"
-                >
-                  <X className="size-3" />
-                </button>
-              </div>
-            ))}
-            {isUploadingMedia && (
-              <div className="flex aspect-square items-center justify-center rounded-2xl border border-dashed border-border bg-muted/40">
-                <Loader2 className="size-5 animate-spin text-muted-foreground" />
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* ─── Video Previews ─── */}
-        {uploadedVideos.map((vid, idx) => (
-          <div key={`vid-prev-${idx}`} className="relative px-4 pb-3">
-            <VideoPlayer src={vid.localUrl || vid.remoteUrl || ""} />
-            <button
-              type="button"
-              onClick={() => {
-                if (vid.localUrl && vid.localUrl.startsWith("blob:")) {
-                  try {
-                    URL.revokeObjectURL(vid.localUrl);
-                  } catch {}
-                }
-                setUploadedVideos((prev) => prev.filter((_, i) => i !== idx));
-              }}
-              className="absolute top-2 right-6 size-9 rounded-full bg-black/75 text-white flex items-center justify-center hover:bg-destructive transition-colors cursor-pointer shadow-md"
-              title="Remove video"
-              aria-label="Remove video"
+            {/* ─── One tap to change what kind of post this is ─── */}
+            <fieldset
+              className="m-0 flex min-w-0 items-center gap-1.5 overflow-x-auto no-scrollbar border-0 px-3 pt-2 sm:px-4"
+              aria-label="Post type"
             >
-              <X className="size-4" />
-            </button>
-          </div>
-        ))}
-
-        {/* ─── Audio & Voice Note Previews ─── */}
-        {uploadedAudios.map((aud, idx) => (
-          <div key={`aud-prev-${idx}`} className="relative px-4 pb-3">
-            <AudioPlayer src={aud.url} title={aud.title} />
-            <button
-              type="button"
-              onClick={() => setUploadedAudios((prev) => prev.filter((_, i) => i !== idx))}
-              className="absolute top-2 right-6 size-9 rounded-full bg-black/75 text-white flex items-center justify-center hover:bg-destructive transition-colors cursor-pointer shadow-md"
-              title="Remove audio"
-              aria-label="Remove audio"
-            >
-              <X className="size-4" />
-            </button>
-          </div>
-        ))}
-
-        {/* ─── Document & Study Notes Previews ─── */}
-        {uploadedDocs.map((doc, idx) => (
-          <div key={`doc-prev-${idx}`} className="relative px-4 pb-3">
-            <DocumentCard url={doc.url} name={doc.name} size={doc.size} />
-            <button
-              type="button"
-              onClick={() => setUploadedDocs((prev) => prev.filter((_, i) => i !== idx))}
-              className="absolute top-2 right-6 size-9 rounded-full bg-black/75 text-white flex items-center justify-center hover:bg-destructive transition-colors cursor-pointer shadow-md"
-              title="Remove document"
-              aria-label="Remove document"
-            >
-              <X className="size-4" />
-            </button>
-          </div>
-        ))}
-
-        {/* ─── Live Link & Media Embed Previews ─── */}
-        {visibleEmbeds.length > 0 && (
-          <div className="mx-4 mb-3">
-            <PostEmbedRenderer
-              embeds={visibleEmbeds}
-              limit={4}
-              dismissable
-              hasAttachedVideo={hasAttachedVideo}
-              onDismiss={(rawUrl) => setDismissedUrls((prev) => [...prev, rawUrl])}
-            />
-          </div>
-        )}
-
-        {/* ─── Poll options ─── */}
-        {postType === "POLL" && (
-          <PollOptionsEditor
-            options={pollOptions}
-            onChange={handleOptionChange}
-            onAdd={addPollOption}
-            onRemove={removePollOption}
-          />
-        )}
-
-        {/* ─── Optional rich-text toolbar ─── */}
-        {showFormatting && (
-          <div className="px-4 pb-2">
-            <PostComposerToolbar
-              editor={editor}
-              onOpenGifPicker={() => setShowGifPicker(true)}
-              onOpenStickerPicker={() => setShowStickerPicker(true)}
-            />
-          </div>
-        )}
-
-        {/* ─── Trending tags ─── */}
-        {charCount > 0 && trendingTags.length > 0 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-4 py-2">
-            <span className="shrink-0 text-xs font-medium text-fg-muted">Trending</span>
-            {trendingTags.slice(0, 6).map((item) => (
-              <button
-                key={item.tag}
-                type="button"
-                onClick={() => insertTag(item.tag)}
-                title={`${item.category} (${item.formattedCount})`}
-                className="inline-flex h-8 shrink-0 cursor-pointer select-none items-center rounded-full bg-surface-muted px-3 text-xs font-medium text-fg-muted transition-ui hover:bg-surface-sunken hover:text-fg active:scale-95"
-              >
-                <span>#</span>
-                <span>{item.tag.replace(/^#/, "")}</span>
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* ─── Anonymity notice ─── */}
-        {anonActive && (
-          <div className="mx-4 my-2 flex items-center gap-2 rounded-md bg-surface-muted px-3 py-2 text-sm text-fg-muted">
-            <VenetianMask className="size-4 shrink-0" aria-hidden />
-            {profile?.anonymousUsername ? (
-              <span>
-                Posting as <strong className="font-semibold text-fg">@{profile.anonymousUsername}</strong>.
-                Your name stays hidden.
-              </span>
-            ) : (
-              <span>Posting with a random nickname. Your name stays hidden.</span>
-            )}
-          </div>
-        )}
-
-        {error && (
-          <div
-            role="alert"
-            className="mx-4 my-2 flex items-center gap-2 rounded-md bg-danger-subtle p-3 text-sm font-medium text-danger"
-          >
-            <AlertTriangle className="size-4 shrink-0" aria-hidden />
-            <span>{error}</span>
-          </div>
-        )}
-
-        {/* Fills short pages down to the bottom stack; a tap here also lands in the editor. */}
-        {!isModal && (
-          <div aria-hidden="true" className="min-h-6 flex-1 cursor-text" onClick={() => editor?.commands.focus("end")} />
-        )}
-
-        {/* ─── Bottom stack: post type, tools and Post. Sticks to the bottom and rides above the keyboard. ─── */}
-        <div
-          className="sticky bottom-0 z-20 border-t border-border bg-bg pb-[env(safe-area-inset-bottom)]"
-          style={keyboardInset ? { bottom: keyboardInset } : undefined}
-        >
-          {/* ─── One tap to change what kind of post this is ─── */}
-          <fieldset
-            className="m-0 flex min-w-0 items-center gap-1.5 overflow-x-auto no-scrollbar border-0 px-3 pt-2 sm:px-4"
-            aria-label="Post type"
-          >
-            {POST_TYPES.filter((t) => allowAnonymous || t.id !== "CONFESSION").map((t) => {
-              const active = postType === t.id;
-              return (
-                <Chip
-                  key={t.id}
-                  size="sm"
-                  selected={active}
-                  aria-pressed={active}
-                  onClick={() => selectPostType(t.id)}
-                  icon={<t.icon aria-hidden />}
-                >
-                  {t.label}
-                </Chip>
-              );
-            })}
-            {!isModal && !lockedCommunityName && (
-              <Link
-                href="/events/new"
-                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-fg-muted transition-ui hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11"
-              >
-                <CalendarPlus className="size-4" aria-hidden />
-                Event
-                <ArrowUpRight className="size-3.5" aria-hidden />
-              </Link>
-            )}
-          </fieldset>
-          <div className="flex items-center gap-1 px-2 py-2 sm:px-3">
-            <div className="flex min-w-0 items-center">
-              {primaryActions.map((action) => {
-                const pressed = action.id === "anon" ? anonActive : undefined;
+              {POST_TYPES.filter((t) => allowAnonymous || t.id !== "CONFESSION").map((t) => {
+                const active = postType === t.id;
                 return (
-                  <button
-                    key={action.id}
-                    type="button"
-                    title={action.label}
-                    aria-label={action.id === "anon" ? "Hide my name" : action.label}
-                    aria-pressed={pressed}
-                    disabled={action.disabled}
-                    onClick={action.onClick}
-                    className={cn(
-                      "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-ui hover:bg-surface-muted active:scale-90 disabled:cursor-not-allowed disabled:opacity-40",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      action.color,
-                      pressed && "bg-brand-subtle"
-                    )}
+                  <Chip
+                    key={t.id}
+                    size="sm"
+                    selected={active}
+                    aria-pressed={active}
+                    onClick={() => selectPostType(t.id)}
+                    icon={<t.icon aria-hidden />}
                   >
-                    {action.loading ? (
-                      <Loader2 className="size-5 animate-spin" aria-hidden />
-                    ) : (
-                      <action.icon className="size-5" aria-hidden />
-                    )}
-                  </button>
+                    {t.label}
+                  </Chip>
                 );
               })}
-              <ComposerOverflowMenu actions={overflowActions} onAddStory={handleAddStory} />
-            </div>
+              {!isModal && !lockedCommunityName && (
+                <Link
+                  href="/events/new"
+                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-fg-muted transition-ui hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11"
+                >
+                  <CalendarPlus className="size-4" aria-hidden />
+                  Event
+                  <ArrowUpRight className="size-3.5" aria-hidden />
+                </Link>
+              )}
+            </fieldset>
+            <div className="flex items-center gap-1 px-2 py-2 sm:px-3">
+              <div className="flex min-w-0 items-center">
+                {primaryActions.map((action) => {
+                  const pressed = action.id === "anon" ? anonActive : undefined;
+                  return (
+                    <button
+                      key={action.id}
+                      type="button"
+                      title={action.label}
+                      aria-label={action.id === "anon" ? "Hide my name" : action.label}
+                      aria-pressed={pressed}
+                      disabled={action.disabled}
+                      onClick={action.onClick}
+                      className={cn(
+                        "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-ui hover:bg-surface-muted active:scale-90 disabled:cursor-not-allowed disabled:opacity-40",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        action.color,
+                        pressed && "bg-brand-subtle"
+                      )}
+                    >
+                      {action.loading ? (
+                        <Loader2 className="size-5 animate-spin" aria-hidden />
+                      ) : (
+                        <action.icon className="size-5" aria-hidden />
+                      )}
+                    </button>
+                  );
+                })}
+                <ComposerOverflowMenu actions={overflowActions} onAddStory={handleAddStory} />
+              </div>
 
-            <div className="ml-auto flex shrink-0 items-center gap-2.5">
-              {showCount && (
-              <span
-                aria-live="polite"
-                className={cn("text-sm font-semibold tabular-nums", overLimit ? "text-danger" : "text-warning")}
-              >
-                {remaining}
-                <span className="sr-only"> characters left</span>
-              </span>
-            )}
-            <Button
-                type="submit"
-                disabled={!canPost}
-                loading={isLoading}
-                aria-label={anonActive ? "Post anonymously" : undefined}
-                className="min-w-[5.5rem] px-5"
-              >
-                {anonActive && !isLoading && <VenetianMask className="size-4" aria-hidden />}
-                Post
-              </Button>
+              <div className="ml-auto flex shrink-0 items-center gap-2.5">
+                {showCount && (
+                <span
+                  aria-live="polite"
+                  className={cn("text-sm font-semibold tabular-nums", overLimit ? "text-danger" : "text-warning")}
+                >
+                  {remaining}
+                  <span className="sr-only"> characters left</span>
+                </span>
+              )}
+              <Button
+                  type="submit"
+                  disabled={!canPost}
+                  loading={isLoading}
+                  aria-label={anonActive ? "Post anonymously" : undefined}
+                  className="min-w-[5.5rem] px-5"
+                >
+                  {anonActive && !isLoading && <VenetianMask className="size-4" aria-hidden />}
+                  Post
+                </Button>
+              </div>
             </div>
           </div>
         </div>

@@ -150,7 +150,7 @@ export function ManageEventClient({ eventId, initialSlug }: ManageEventClientPro
 
       <section
         aria-label="Event summary"
-        className="space-y-4 rounded-lg border border-border bg-surface p-4 sm:p-5"
+        className="space-y-4 board-sheet p-4 sm:p-5"
       >
         <div className="flex gap-4">
           {event.bannerUrl && (

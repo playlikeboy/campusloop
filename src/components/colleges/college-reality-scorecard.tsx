@@ -68,7 +68,7 @@ export function CollegeRealityScorecard({
   return (
     <div className="space-y-4">
       {(description || facts.length > 0) && (
-        <section className="space-y-3 rounded-lg border border-border bg-surface p-4 sm:p-5">
+        <section className="space-y-3 board-sheet p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-bold text-fg">About {shortName}</h2>
             {extraData?.wikipediaUrl && (
@@ -94,7 +94,7 @@ export function CollegeRealityScorecard({
         </section>
       )}
 
-      <section className="space-y-3 rounded-lg border border-border bg-surface p-4 sm:p-5">
+      <section className="space-y-3 board-sheet p-4 sm:p-5">
         <h2 className="text-lg font-bold text-fg">How to join</h2>
         <p className="text-sm text-fg-muted">
           Sign up with any email and pick {shortName} to post, vote and chat here. Verify with your{" "}
@@ -164,7 +164,7 @@ export function CollegeRealityScorecard({
       </section>
 
       {onAskSeniorClick && (
-        <section className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <section className="flex flex-col gap-3 board-sheet p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div>
             <h2 className="text-lg font-bold text-fg">Got a question about {shortName}?</h2>
             <p className="text-sm text-fg-muted">

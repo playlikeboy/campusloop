@@ -69,7 +69,7 @@ export function CommunityDetailHero({
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-border bg-surface">
+      <div className="overflow-hidden board-sheet">
         {community.bannerUrl && (
           <img src={community.bannerUrl} alt="" className="h-32 w-full object-cover sm:h-44" />
         )}

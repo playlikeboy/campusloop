@@ -25,9 +25,9 @@ The app is a pinboard. The page is a tinted ground, and what people post sits on
 | Stage | Screens | State |
 |---|---|---|
 | 0 | Overlays and sticky headers across the app | Done |
-| 1 | Shell (sidebar, app bar, tab bar, drawer), ground, feed, post card, right rail | Next |
-| 2 | Post page, comments, composer, stories, confessions, hashtag, saved | |
-| 3 | Profile, settings, notifications, invites, streaks, ask, onboarding | |
+| 1 | Shell (sidebar, app bar, tab bar, drawer), ground, feed, post card, right rail, sheets on every panel | Done |
+| 2 | Post page, comments, composer, stories, confessions, hashtag, saved, notifications | Done |
+| 3 | Profile, settings, invites, streaks, ask, onboarding | Next |
 | 4 | Communities, campus board, events, play | |
 | 5 | Courses, player, study material, articles | |
 | 6 | Chat, calls, Campus Match, Secret Crush | |

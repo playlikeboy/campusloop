@@ -2,7 +2,7 @@
 
 import { Calendar, Gamepad2, Ghost, Home, Users } from "lucide-react";
 import Link from "next/link";
-import { navPress } from "@/components/shells/nav-utils";
+import { HERE_STICKER, navPress } from "@/components/shells/nav-utils";
 import { ScrollRail } from "@/components/ui/scroll-rail";
 import { cn } from "@/lib/utils";
 
@@ -17,10 +17,14 @@ const HOME_TABS = [
 
 export type HomeTabId = (typeof HOME_TABS)[number]["id"];
 
-/** Chip row at the top of Home: the feed, confessions, communities, Play and Events live side by side. */
+/**
+ * Chip row at the top of Home: the feed, confessions, communities, Play and
+ * Events live side by side. From 1024px the sidebar lists the same five places,
+ * so the row steps aside.
+ */
 export function HomeTabs({ active, className }: { active: HomeTabId; className?: string }) {
   return (
-    <ScrollRail as="nav" aria-label="Home" className={cn("py-2", className)}>
+    <ScrollRail as="nav" aria-label="Home" className={cn("py-2 lg:hidden", className)}>
       {HOME_TABS.map((tab) => {
         const selected = tab.id === active;
         const Icon = tab.icon;
@@ -35,8 +39,8 @@ export function HomeTabs({ active, className }: { active: HomeTabId; className?:
               "inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition-ui",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg active:scale-[0.97]",
               selected
-                ? "bg-brand text-brand-fg"
-                : "bg-surface-muted text-fg-muted hover:bg-surface-sunken hover:text-fg"
+                ? HERE_STICKER
+                : "bg-surface text-fg-muted hover:bg-surface-muted hover:text-fg"
             )}
           >
             <Icon className="hidden size-4 min-[400px]:block" aria-hidden="true" />

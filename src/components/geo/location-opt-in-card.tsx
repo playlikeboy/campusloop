@@ -27,7 +27,7 @@ export function LocationOptInCard({
   return (
     <div
       className={cn(
-        "relative flex items-start gap-3 rounded-lg border border-border bg-surface p-4",
+        "board-sheet relative flex items-start gap-3 p-4",
         className
       )}
     >

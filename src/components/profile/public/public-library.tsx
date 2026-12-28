@@ -40,7 +40,7 @@ export function PublicArticles({ articles }: { articles: PublicArticle[] }) {
       <h2 id="public-articles" className="text-lg text-fg">
         Articles
       </h2>
-      <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+      <ul className="divide-y divide-border overflow-hidden board-sheet">
         {articles.map((a) => (
           <li key={a.id}>
             <Link href={`/articles/${a.slug}`} className="block space-y-1 p-4 transition-ui hover:bg-surface-muted">
@@ -70,7 +70,7 @@ export function PublicStudyLibrary({
       <h2 id="public-notes" className="text-lg text-fg">
         Notes and playlists
       </h2>
-      <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+      <ul className="divide-y divide-border overflow-hidden board-sheet">
         {playlists.map((pl) => (
           <li key={pl.id}>
             <Link

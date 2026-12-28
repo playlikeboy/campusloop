@@ -226,7 +226,7 @@ export function LostFoundDetailClient({ slug, currentProfileId }: Props) {
         </p>
       )}
 
-      <div className="flex items-center gap-3 rounded-lg border border-border bg-surface p-4">
+      <div className="flex items-center gap-3 board-sheet p-4">
         <Link
           href={`/@${item.author.username}`}
           className="flex min-w-0 flex-1 items-center gap-3 outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"

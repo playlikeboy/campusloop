@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  ArrowRight,
   CalendarDays,
   Check,
   Dumbbell,
@@ -13,6 +12,7 @@ import {
   Wrench,
 } from "lucide-react";
 import Link from "next/link";
+import { FeedSpotlightHeader } from "@/components/feed/feed-spotlight-header";
 import { useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
@@ -232,21 +232,10 @@ export function FeedEventSpotlight({ className }: { className?: string }) {
   if (events.length === 0) return null;
 
   return (
-    <section className={cn("py-4", className)} aria-labelledby="feed-events-title">
-      <div className="mb-3 flex items-center justify-between px-4">
-        <h3 id="feed-events-title" className="truncate text-base">
-          Upcoming events
-        </h3>
+    <section className={cn("min-w-0 py-3", className)} aria-labelledby="feed-events-title">
+      <FeedSpotlightHeader id="feed-events-title" title="Upcoming events" href="/events" />
 
-        <Link
-          href="/events"
-          className="inline-flex min-h-11 items-center gap-1 px-1 text-sm font-semibold text-brand-text hover:underline underline-offset-4"
-        >
-          See all <ArrowRight className="size-4" aria-hidden />
-        </Link>
-      </div>
-
-      <div className="no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4">
+      <div className="no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 sm:scroll-px-0 sm:px-0">
         {events.map((ev) => (
           <FeedEventCard key={ev.id} event={ev} />
         ))}

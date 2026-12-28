@@ -7,7 +7,7 @@ export function StreakMilestones({ longestStreak, limit }: { longestStreak: numb
   const milestones = limit ? STREAK_MILESTONES.slice(0, limit) : STREAK_MILESTONES;
 
   return (
-    <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+    <ul className="divide-y divide-border overflow-hidden board-sheet">
       {milestones.map((m) => {
         const done = longestStreak >= m.days;
         return (

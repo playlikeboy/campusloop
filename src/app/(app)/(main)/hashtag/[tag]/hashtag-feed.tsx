@@ -144,8 +144,8 @@ export default function HashtagFeed() {
   ];
 
   return (
-    <main className="min-h-dvh bg-bg text-fg pb-28 mx-auto max-w-2xl sm:border-x border-border">
-      <header className="sticky top-(--app-bar-h) z-30 bg-bg border-b border-border px-2 py-1.5 flex items-center justify-between gap-2">
+    <div className="min-h-dvh bg-bg text-fg pb-28 -mx-[var(--gutter)] sm:mx-auto sm:max-w-2xl">
+      <header className="sticky top-(--app-bar-h) z-30 bg-bg px-2 py-1.5 flex items-center justify-between gap-2 sm:px-0">
         <Link
           href="/feeds"
           className="flex size-11 items-center justify-center rounded-full text-fg-muted hover:bg-surface-muted hover:text-fg transition-ui shrink-0"
@@ -171,13 +171,13 @@ export default function HashtagFeed() {
         </div>
       </header>
 
-      <section className="px-4 py-5 border-b border-border space-y-3" aria-labelledby="hashtag-title">
+      <section className="px-4 pt-2 pb-4 space-y-3 sm:px-1" aria-labelledby="hashtag-title">
         <div className="flex items-start gap-3">
-          <div className="size-12 rounded-md bg-surface-muted flex items-center justify-center text-fg-muted shrink-0">
+          <div className="size-12 rounded-md bg-fg flex items-center justify-center text-bg shrink-0">
             <TopicIcon className="size-6" aria-hidden />
           </div>
           <div className="min-w-0 flex-1">
-            <h1 id="hashtag-title" className="text-2xl break-words">
+            <h1 id="hashtag-title" className="text-3xl break-words">
               #{theme.tag}
             </h1>
             <p className="text-sm text-fg-muted">{theme.category}</p>
@@ -232,7 +232,7 @@ export default function HashtagFeed() {
                   className={cn(
                     "inline-flex h-8 pointer-coarse:h-11 items-center px-3 rounded-full text-xs font-medium transition-ui shrink-0",
                     isCurrent
-                      ? "bg-brand text-brand-fg"
+                      ? "bg-fg text-bg"
                       : "bg-surface-muted text-fg-muted hover:bg-surface-sunken hover:text-fg"
                   )}
                 >
@@ -244,7 +244,7 @@ export default function HashtagFeed() {
         )}
       </section>
 
-      <div className="sticky top-[calc(var(--app-bar-h)+3.5rem)] z-20 bg-bg border-b border-border px-4 py-2 flex flex-wrap items-center gap-2">
+      <div className="sticky top-[calc(var(--app-bar-h)+3.5rem)] z-20 bg-bg px-4 py-2 flex flex-wrap items-center gap-2 sm:px-0">
         <CollegeScopeControl
           className="w-full sm:w-80"
           value={scope}
@@ -266,7 +266,7 @@ export default function HashtagFeed() {
         </div>
       </div>
 
-      <div className="flex flex-col">
+      <div className="board-bleed board-stack pt-1">
         {feedLoading && size === 1 ? (
           <FeedSkeleton />
         ) : feed && feed.length > 0 ? (
@@ -322,6 +322,6 @@ export default function HashtagFeed() {
           />
         )}
       </div>
-    </main>
+    </div>
   );
 }

@@ -14,7 +14,7 @@ export function NotificationsSection() {
       <h2 id="settings-notifications" className="px-1 text-lg text-fg">
         Notifications
       </h2>
-      <div className="space-y-4 rounded-lg border border-border bg-surface p-4">
+      <div className="space-y-4 board-sheet p-4">
         <PushNotificationToggle />
         <NotificationPreferencesPanel />
       </div>

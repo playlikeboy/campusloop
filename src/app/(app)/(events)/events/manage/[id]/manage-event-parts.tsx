@@ -30,7 +30,7 @@ export function ManageLinks({ slug }: { slug: string }) {
     { href: "edit", label: "Edit event", icon: Settings },
   ];
   return (
-    <nav aria-label="Manage event" className="overflow-hidden rounded-lg border border-border bg-surface">
+    <nav aria-label="Manage event" className="overflow-hidden board-sheet">
       <ul className="divide-y divide-border">
         {links.map(({ href, label, icon: Icon }) => (
           <li key={href}>
@@ -57,7 +57,7 @@ export function LatestRegistrations({
   registrations: ManageRegistration[];
 }) {
   return (
-    <section aria-labelledby="latest-title" className="rounded-lg border border-border bg-surface p-4 sm:p-5">
+    <section aria-labelledby="latest-title" className="board-sheet p-4 sm:p-5">
       <div className="flex items-center justify-between gap-2">
         <h2 id="latest-title" className="text-lg font-bold text-fg">
           Latest sign-ups

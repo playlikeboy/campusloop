@@ -176,7 +176,7 @@ function HotPosts({ data }: { data: ExploreHomeData }) {
   const title = data.scope === "CAMPUS" && data.viewer.collegeShortName ? `Hot at ${data.viewer.collegeShortName}` : "Hot this week";
   return (
     <Section id="explore-hot" title={title} href={ROUTES.home} linkLabel="Feed">
-      <ul className="-mx-[var(--gutter)] divide-y divide-border border-y border-border sm:mx-0 sm:overflow-hidden sm:rounded-lg sm:border">
+      <ul className="board-bleed board-sheet -mx-[var(--gutter)] divide-y divide-border overflow-hidden sm:mx-0">
         {data.hotPosts.map((p) => (
           <PostRow key={p.id} post={p} />
         ))}
@@ -196,7 +196,7 @@ function EventCard({ event }: { event: ExploreEvent }) {
     <Link
       href={`/events/${event.slug || event.id}`}
       className={cn(
-        "group flex w-[72vw] max-w-72 shrink-0 snap-start flex-col overflow-hidden rounded-lg border border-border bg-surface transition-ui hover:border-border-strong sm:w-64",
+        "group flex w-[72vw] max-w-72 shrink-0 snap-start flex-col overflow-hidden board-sheet transition-ui hover:shadow-sticker sm:w-64",
         FOCUS
       )}
     >
@@ -269,7 +269,7 @@ function PeopleRail({ collegeShortName }: { collegeShortName: string | null }) {
               return (
                 <div
                   key={u.id}
-                  className="flex w-40 shrink-0 snap-start flex-col items-center rounded-lg border border-border bg-surface p-3 text-center"
+                  className="flex w-40 shrink-0 snap-start flex-col items-center board-sheet p-3 text-center"
                 >
                   <Link href={`/@${u.username}`} className={cn("flex w-full min-w-0 flex-col items-center rounded-md", FOCUS)}>
                     <Avatar className="size-16">
@@ -356,12 +356,12 @@ function Communities({ data }: { data: ExploreHomeData }) {
   if (!data.communities.length) return null;
   return (
     <Section id="explore-communities" title="Communities to join" href={ROUTES.communities}>
-      <ul className="divide-y divide-border">
+      <ul className="board-sheet divide-y divide-border overflow-hidden">
         {data.communities.slice(0, 5).map((c) => (
           <li key={c.id}>
             <Link
               href={`/communities/${c.slug || c.id}`}
-              className={cn("-mx-2 flex items-center gap-3 rounded-md px-2 py-2.5 transition-ui hover:bg-surface-muted", FOCUS)}
+              className={cn("flex items-center gap-3 px-4 py-2.5 transition-ui hover:bg-surface-muted", FOCUS)}
             >
               <Avatar className="size-10 shrink-0 rounded-md">
                 {c.avatarUrl && <AvatarImage src={c.avatarUrl} alt="" />}
@@ -399,12 +399,12 @@ function Study({ data }: { data: ExploreHomeData }) {
   const branch = data.viewer.branch;
   return (
     <Section id="explore-study" title={branch ? "New study material for you" : "New study material"} href={ROUTES.academics}>
-      <ul className="divide-y divide-border">
+      <ul className="board-sheet divide-y divide-border overflow-hidden">
         {data.study.map((s) => (
           <li key={s.id}>
             <Link
               href={`/academics/study-material/${s.id}`}
-              className={cn("-mx-2 flex items-center gap-3 rounded-md px-2 py-2.5 transition-ui hover:bg-surface-muted", FOCUS)}
+              className={cn("flex items-center gap-3 px-4 py-2.5 transition-ui hover:bg-surface-muted", FOCUS)}
             >
               <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-surface-muted text-fg-muted">
                 <BookOpen className="size-4" aria-hidden="true" />
@@ -430,12 +430,12 @@ function Colleges({ data }: { data: ExploreHomeData }) {
   if (!data.colleges.length) return null;
   return (
     <Section id="explore-colleges" title="Busiest colleges this week" href={ROUTES.colleges}>
-      <ol className="divide-y divide-border">
+      <ol className="board-sheet divide-y divide-border overflow-hidden">
         {data.colleges.map((c, i) => (
           <li key={c.id}>
             <Link
               href={`/colleges/${c.slug}`}
-              className={cn("-mx-2 flex items-center gap-3 rounded-md px-2 py-2.5 transition-ui hover:bg-surface-muted", FOCUS)}
+              className={cn("flex items-center gap-3 px-4 py-2.5 transition-ui hover:bg-surface-muted", FOCUS)}
             >
               <span className="w-5 shrink-0 text-center font-display text-base font-extrabold text-fg-subtle tabular-nums">{i + 1}</span>
               <Avatar className="size-9 shrink-0 rounded-md">
@@ -484,7 +484,7 @@ function Games({ data }: { data: ExploreHomeData }) {
 
 function SignedOutIntro() {
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-3 board-sheet p-4 sm:flex-row sm:items-center">
       <div className="min-w-0 flex-1">
         <p className="font-display text-lg leading-tight font-extrabold tracking-tight text-fg">Your college is on CampusLoop</p>
         <p className="mt-1 text-sm text-fg-muted">Sign in to see what&rsquo;s happening on your campus and who you might know.</p>

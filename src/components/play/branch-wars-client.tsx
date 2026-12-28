@@ -59,7 +59,7 @@ export function BranchWarsClient() {
         ) : (
           <>
             {which === "this" && <p className="text-sm text-fg-muted">Ends in {timeLeft(data.endsAt)}.</p>}
-            <ol className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+            <ol className="divide-y divide-border overflow-hidden board-sheet">
               {data.rows.map((r) => (
                 <li
                   key={r.branch}
@@ -104,7 +104,7 @@ export function BranchWarsClient() {
 
       {data && (
         <PlaySection title="How points work" id="branch-how">
-          <ul className="divide-y divide-border rounded-lg border border-border bg-surface text-sm">
+          <ul className="divide-y divide-border board-sheet text-sm">
             {[
               ["Right answer in the daily quiz", data.rules.TRIVIA_CORRECT],
               [`This or That pick (up to ${data.rules.TOT_WEEKLY_CAP} a week)`, data.rules.TOT_PICK],

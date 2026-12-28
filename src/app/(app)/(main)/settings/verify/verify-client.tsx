@@ -36,7 +36,7 @@ function Panel({ id, title, children }: { id: string; title: string; children: R
       <h2 id={`${id}-title`} className="px-1 text-lg text-fg">
         {title}
       </h2>
-      <div className="space-y-3 rounded-lg border border-border bg-surface p-4">{children}</div>
+      <div className="space-y-3 board-sheet p-4">{children}</div>
     </section>
   );
 }

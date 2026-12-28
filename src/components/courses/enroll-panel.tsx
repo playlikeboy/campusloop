@@ -36,7 +36,7 @@ export function EnrollPanel({ slug, stickyBar = false }: { slug: string; stickyB
 
   if (error && !data) {
     return (
-      <div className="rounded-lg border border-border bg-surface p-5 text-sm">
+      <div className="board-sheet p-5 text-sm">
         <p className="font-semibold text-fg">Couldn't load this course.</p>
         <Button variant="secondary" className="mt-3" onClick={() => mutate()}>
           Try again
@@ -93,7 +93,7 @@ export function EnrollPanel({ slug, stickyBar = false }: { slug: string; stickyB
   }
 
   return (
-    <div className="rounded-lg border border-border bg-surface p-5">
+    <div className="board-sheet p-5">
       <p className="font-display text-2xl font-extrabold text-fg">Free</p>
       <div ref={ctaRef}>
         {viewer.enrolled ? (

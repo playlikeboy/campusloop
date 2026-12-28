@@ -22,7 +22,7 @@ export function CreateCommunityPreview({
   return (
     <section aria-label="Preview" className="space-y-2">
       <h2 className="text-sm font-semibold text-fg-muted">Preview</h2>
-      <div className="overflow-hidden rounded-lg border border-border bg-surface">
+      <div className="overflow-hidden board-sheet">
         {bannerUrl ? (
           <img src={bannerUrl} alt="" className="h-20 w-full object-cover" referrerPolicy="no-referrer" />
         ) : (

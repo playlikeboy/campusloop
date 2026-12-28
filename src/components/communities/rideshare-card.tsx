@@ -66,7 +66,7 @@ export function RideshareCard({ item, currentUserId }: RideshareCardProps) {
   }
 
   return (
-    <article className="group flex flex-col justify-between rounded-2xl border border-border/40 bg-card p-5 transition-colors duration-200 hover:shadow-sm hover:border-border/80 space-y-4">
+    <article className="group flex flex-col justify-between board-sheet p-5 transition-colors duration-200 hover:shadow-sticker space-y-4">
       {/* Route Timeline Block */}
       <div className="space-y-3">
         {/* Origin & Destination Route */}

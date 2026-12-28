@@ -33,7 +33,7 @@ export function GenderGate({ onSaved }: { onSaved: () => Promise<void> | void })
   return (
     <form
       onSubmit={submit}
-      className="m-auto w-full max-w-sm space-y-5 rounded-lg border border-border bg-surface p-5 sm:p-6"
+      className="m-auto w-full max-w-sm space-y-5 board-sheet p-5 sm:p-6"
     >
       <div className="space-y-1">
         <h2 className="text-xl text-fg">One thing first</h2>

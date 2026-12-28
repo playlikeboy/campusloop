@@ -9,7 +9,7 @@ import type { IconHandle } from "@/components/ui/animated-icon";
 import { MOBILE_BOTTOM_ITEMS, type NavItem, ROUTES } from "@/constants/navigation";
 import { cn } from "@/lib/utils";
 import { BOTTOM_NAV_ICON_OVERRIDES, NavIcon } from "./nav-icons";
-import { formatCount, isPathActive, navPress, shouldHideBottomNav } from "./nav-utils";
+import { formatCount, HERE_STICKER, isPathActive, navPress, shouldHideBottomNav } from "./nav-utils";
 
 interface AppBottomNavProps {
   /** Hide Chat for preview accounts and signed-out visitors. */
@@ -49,8 +49,8 @@ export function isBottomTabActive(pathname: string, item: NavItem) {
  *
  * Every tab has the same anatomy, so nothing moves when the selection changes:
  * a 24px icon at one stroke weight inside a 64x32 slot, then an 11px label.
- * The active tab gets a tinted pill that slides between slots, the brand
- * colour on icon and label, and aria-current. Chat carries the unread count
+ * The active tab gets the ink "you are here" sticker, which slides between
+ * slots, and aria-current. Chat carries the unread count
  * on the icon's top-right corner.
  */
 export function AppBottomNav({ restricted }: AppBottomNavProps) {
@@ -134,7 +134,7 @@ function BottomTab({ item, active, exact, badge }: BottomTabProps) {
         className={cn(
           "group flex h-full min-h-11 w-full touch-manipulation select-none flex-col items-center justify-center gap-1 rounded-md transition-colors",
           "focus-visible:outline-none [-webkit-tap-highlight-color:transparent]",
-          active ? "text-brand-text" : "text-fg-muted hover:text-fg"
+          active ? "text-fg" : "text-fg-muted hover:text-fg"
         )}
       >
         <span
@@ -147,7 +147,7 @@ function BottomTab({ item, active, exact, badge }: BottomTabProps) {
             <motion.span
               layoutId="bottom-nav-pill"
               aria-hidden="true"
-              className="absolute inset-0 rounded-full bg-brand-subtle"
+              className={cn("absolute inset-0 rounded-full", HERE_STICKER)}
               transition={{ type: "spring", stiffness: 500, damping: 38 }}
             />
           )}
@@ -158,7 +158,7 @@ function BottomTab({ item, active, exact, badge }: BottomTabProps) {
             size={24}
             strokeWidth={2}
             override={BOTTOM_NAV_ICON_OVERRIDES[item.href]}
-            className="relative"
+            className={cn("relative transition-colors", active && "text-bg")}
           />
           {badge > 0 && (
             <span

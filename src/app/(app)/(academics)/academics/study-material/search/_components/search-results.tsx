@@ -119,7 +119,7 @@ export function SearchResults({
           ))}
         </div>
       ) : (
-        <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+        <div className="divide-y divide-border overflow-hidden board-sheet">
           {items.map((item) => (
             <AcademicCard key={item.id} item={item} currentUserId={userId} variant="row" />
           ))}

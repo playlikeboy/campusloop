@@ -134,7 +134,7 @@ export function StreakExtras() {
         </Sticker>
       )}
 
-      <section className="space-y-3 rounded-lg border border-border bg-surface p-4" aria-labelledby="freeze-title">
+      <section className="space-y-3 board-sheet p-4" aria-labelledby="freeze-title">
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1">
             <h2 id="freeze-title" className="flex items-center gap-2 text-lg text-fg">
@@ -174,7 +174,7 @@ export function StreakExtras() {
             {shortDate(recap.from)} to {shortDate(recap.to)}
           </span>
         </div>
-        <dl className="divide-y divide-border rounded-lg border border-border bg-surface text-sm">
+        <dl className="divide-y divide-border board-sheet text-sm">
           {[
             ["Days active", `${recap.activeDays} of 7`],
             ["Posts", plural(recap.posts, "post", "posts")],
@@ -190,7 +190,7 @@ export function StreakExtras() {
         </dl>
       </section>
 
-      <section className="flex items-center justify-between gap-4 rounded-lg border border-border bg-surface p-4">
+      <section className="flex items-center justify-between gap-4 board-sheet p-4">
         <div className="space-y-1">
           <h2 className="text-base font-semibold text-fg">Streak and campus reminders</h2>
           <p className="text-sm text-fg-muted">

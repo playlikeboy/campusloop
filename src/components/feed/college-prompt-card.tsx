@@ -130,7 +130,7 @@ export function CollegePromptCard({ profile, onJoined, className }: CollegePromp
     return (
       <section
         aria-live="polite"
-        className={cn("flex items-start gap-3 border-b border-border bg-brand-subtle px-4 py-3", className)}
+        className={cn("board-sheet flex items-start gap-3 bg-brand-subtle p-4", className)}
       >
         <School className="mt-0.5 size-5 shrink-0 text-brand-text" aria-hidden="true" />
         <div className="min-w-0 flex-1 space-y-1">
@@ -166,7 +166,7 @@ export function CollegePromptCard({ profile, onJoined, className }: CollegePromp
   return (
     <section
       aria-labelledby="college-prompt-title"
-      className={cn("space-y-3 border-b border-border bg-surface px-4 py-4", className)}
+      className={cn("board-sheet space-y-3 p-4 sm:p-5", className)}
     >
       <div className="flex items-start gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-subtle text-brand-text">
@@ -229,7 +229,7 @@ function FoundingCard({
   return (
     <section
       aria-labelledby="founding-title"
-      className={cn("space-y-3 border-b border-border bg-surface px-4 py-4", className)}
+      className={cn("board-sheet space-y-3 p-4 sm:p-5", className)}
     >
       <div className="flex items-start gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-subtle text-brand-text">

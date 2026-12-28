@@ -235,7 +235,7 @@ function MarkdownTable({
   const bodyPadding = compact ? "px-3 py-2.5" : "px-4 py-3";
 
   return (
-    <div className="my-6 -mx-1 overflow-x-auto rounded-2xl border border-border/60 bg-card shadow-xs sm:mx-0">
+    <div className="my-6 -mx-1 overflow-x-auto board-sheet sm:mx-0">
       <table className="w-full min-w-[560px] border-separate border-spacing-0 text-left text-[14px] sm:text-[15px]">
         <thead>
           <tr className="bg-muted/45">

@@ -211,7 +211,7 @@ export function EventRelated({ related }: { related: any[] }) {
         </Button>
       }
     >
-      <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
+      <ul className="divide-y divide-border board-sheet">
         {related.map((rel) => (
           <li key={rel.id}>
             <Link

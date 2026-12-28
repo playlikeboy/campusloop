@@ -51,7 +51,7 @@ export function SignupWallCard({
   }
 
   return (
-    <Sticker pop className="mx-3 my-4 space-y-4 p-5 sm:mx-4">
+    <Sticker pop className="mx-3 my-4 space-y-4 p-5 sm:mx-0">
       <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-fg-muted">
         <Lock className="size-4" aria-hidden="true" />
         Free to join

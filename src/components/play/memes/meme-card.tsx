@@ -51,7 +51,7 @@ export function MemeCard({ meme, onChange }: { meme: MemeCardData; onChange: () 
   }
 
   return (
-    <article className="overflow-hidden rounded-lg border border-border bg-surface">
+    <article className="overflow-hidden board-sheet">
       <div className="flex items-center gap-2 px-4 pt-3 pb-2">
         <Link href={`/profile/${meme.author.username}`} className="min-w-0 flex-1 truncate text-sm font-semibold text-fg hover:underline">
           {meme.author.displayName}

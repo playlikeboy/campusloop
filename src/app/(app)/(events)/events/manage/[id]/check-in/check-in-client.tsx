@@ -150,7 +150,7 @@ export function CheckInClient({ eventId, initialSlug, eventTitle }: CheckInClien
           }
         />
       ) : (
-        <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
+        <ul className="divide-y divide-border board-sheet">
           {shown.map((reg) => {
             const name = reg.profile?.displayName || "Student";
             return (

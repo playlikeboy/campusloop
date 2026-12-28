@@ -208,7 +208,7 @@ export function MarkdownEditor({
           {/* Formatting toolbar */}
           <div
             className={cn(
-              "sticky z-20 flex flex-wrap items-center gap-0.5 rounded-lg border border-border bg-surface p-1.5 shadow-xs",
+              "sticky z-20 flex flex-wrap items-center gap-0.5 board-sheet p-1.5",
               stickyTopClass
             )}
           >

@@ -40,7 +40,7 @@ export function CommunityWebhookRow({
   return (
     <li
       className={cn(
-        "space-y-4 rounded-lg border border-border bg-surface p-4 sm:p-5",
+        "space-y-4 board-sheet p-4 sm:p-5",
         !wh.isActive && "bg-surface-muted"
       )}
     >

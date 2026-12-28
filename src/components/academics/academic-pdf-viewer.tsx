@@ -344,7 +344,7 @@ export function AcademicPdfViewer({
       <div
         ref={containerRef}
         className={cn(
-          "w-full rounded-xl border border-border bg-surface overflow-hidden relative p-6 sm:p-8 flex flex-col items-center justify-center text-center space-y-4",
+          "w-full board-sheet overflow-hidden relative p-6 sm:p-8 flex flex-col items-center justify-center text-center space-y-4",
           className
         )}
       >
@@ -398,7 +398,7 @@ export function AcademicPdfViewer({
     <div
       ref={containerRef}
       className={cn(
-        "w-full min-w-0 max-w-full rounded-xl border border-border bg-surface overflow-hidden relative flex flex-col select-none",
+        "w-full min-w-0 max-w-full board-sheet overflow-hidden relative flex flex-col select-none",
         isFullscreen
           ? "fixed inset-0 z-(--z-modal) rounded-none h-dvh bg-background"
           : // A video sizes itself (16:9); documents get a tall reading frame.

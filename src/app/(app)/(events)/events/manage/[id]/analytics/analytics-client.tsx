@@ -33,7 +33,7 @@ function BreakdownList({ title, rows, total }: { title: string; rows: Row[]; tot
   return (
     <section
       aria-labelledby={`${title}-title`}
-      className="space-y-3 rounded-lg border border-border bg-surface p-4 sm:p-5"
+      className="space-y-3 board-sheet p-4 sm:p-5"
     >
       <h2 id={`${title}-title`} className="text-lg font-bold text-fg">
         {title}

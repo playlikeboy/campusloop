@@ -33,7 +33,7 @@ export function PhotoSection({
 }: PhotoSectionProps) {
   return (
     <section
-      className="overflow-hidden rounded-lg border border-border bg-surface"
+      className="overflow-hidden board-sheet"
       aria-labelledby="photos-title"
     >
       <h2 id="photos-title" className="sr-only">

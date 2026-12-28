@@ -58,7 +58,7 @@ export function CrushHints() {
   const canAfford = data.points >= data.cost;
 
   return (
-    <section className="space-y-4 rounded-lg border border-border bg-surface p-4" aria-labelledby="hints-title">
+    <section className="space-y-4 board-sheet p-4" aria-labelledby="hints-title">
       <div className="space-y-1">
         <h2 id="hints-title" className="text-lg text-fg">
           Hints about who added you

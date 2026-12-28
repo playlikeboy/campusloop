@@ -7,6 +7,7 @@ import {
   ExternalLink,
   Flag,
   Link2,
+  type LucideIcon,
   MoreHorizontal,
   VenetianMask,
 } from "lucide-react";
@@ -31,10 +32,11 @@ import type { FeedPost } from "@/hooks/use-feed";
 import { useFollowingIds } from "@/hooks/use-following-ids";
 import { trackFollow } from "@/lib/analytics/ga4";
 import { CountryBadge } from "@/components/colleges/country-badge";
+import { botName, isBotPseudonym } from "@/lib/post-display";
 import { isCollegeVerifiedUser } from "@/lib/user-verification";
 import { cn, formatTimeAgo, getCollegeShortName } from "@/lib/utils";
 
-/** "now", "5m", "3h", "4d", "2w", "3mo", "1y": fits the one-line confession header on a 360px phone. */
+/** "now", "5m", "3h", "4d", "2w", "3mo", "1y": the byline stays on one line on a 360px phone. */
 function compactAgo(value: Date | string): string {
   const seconds = Math.max(0, (Date.now() - new Date(value).getTime()) / 1000);
   if (!Number.isFinite(seconds)) return "";
@@ -64,6 +66,12 @@ interface FeedCardHeaderProps {
   avatarSlot?: React.ReactNode;
   /** Confessions feed: one line, `Anonymous · college · time`, no avatar, nothing that names a person. */
   confession?: boolean;
+  /** Links the college name. Only the post page does; in a feed the whole card is already a link. */
+  linkCollege?: boolean;
+  /** What to do once the owner removes the post. The feed refreshes itself by default. */
+  onDeleted?: () => void;
+  /** Shows Follow to signed-out readers and handles their tap. */
+  onGuestFollow?: () => void;
 }
 
 export function FeedCardHeader({
@@ -74,12 +82,15 @@ export function FeedCardHeader({
   onShare,
   avatarSlot,
   confession = false,
+  linkCollege = false,
+  onDeleted,
+  onGuestFollow,
 }: FeedCardHeaderProps) {
   const router = useRouter();
   const { mutate } = useSWRConfig();
   const [isUndoingRepost, setIsUndoingRepost] = useState(false);
   const isOwnRepost = Boolean(currentUserId && post.authorId === currentUserId && post.repostOfId);
-  const ownerMenu = usePostOwnerMenu(post);
+  const ownerMenu = usePostOwnerMenu(post, { onDeleted });
   // Seeded from the viewer's followed ids (one shared request for every card) and
   // updated there on toggle, so all of this author's cards flip together.
   const following = useFollowingIds(Boolean(currentUserId));
@@ -91,7 +102,11 @@ export function FeedCardHeader({
 
   async function handleToggleFollow(e: React.MouseEvent) {
     e.stopPropagation();
-    if (!currentUserId || !post.author?.username || isFollowPending) return;
+    if (!currentUserId) {
+      onGuestFollow?.();
+      return;
+    }
+    if (!post.author?.username || isFollowPending) return;
     const next = !isFollowing;
     setIsFollowing(next);
     setIsFollowPending(true);
@@ -126,7 +141,9 @@ export function FeedCardHeader({
 
       toast.success("Repost removed");
       await mutate((key) => typeof key === "string" && key.includes("/api/feed"));
-      router.refresh();
+      // On the repost's own page there is nothing left to refresh.
+      if (onDeleted) onDeleted();
+      else router.refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not undo repost");
     } finally {
@@ -137,29 +154,17 @@ export function FeedCardHeader({
   // A confession never names its author, even if a row arrives without the anonymous flag.
   const anonymous = post.isAnonymous || post.type === "CONFESSION";
   const isExternalReddit = Boolean(post.externalPost && post.externalPost.source === "reddit");
-  const isBotPost = Boolean(
-    post.pseudonym && (post.pseudonym.startsWith("\u{1F916}") || post.pseudonym.toLowerCase().includes("bot"))
-  );
-  const cleanBotPseudonym = post.pseudonym?.replace(/^[\u{1F916}\s]+/u, "").trim();
+  const isBotPost = isBotPseudonym(post.pseudonym);
 
   const authorName = isBotPost
-    ? cleanBotPseudonym || "Bot"
+    ? botName(post.pseudonym)
     : anonymous
       ? post.pseudonym
         ? `@${post.pseudonym}`
-        : "Anonymous Student"
+        : "Anonymous"
       : post.author?.displayName ||
         (isExternalReddit ? `r/${post.externalPost?.subreddit || "reddit"}` : "Student");
-
-  const authorHandle = isBotPost
-    ? cleanBotPseudonym
-      ? `@${cleanBotPseudonym}`
-      : "@bot"
-    : anonymous
-      ? null
-      : post.author?.username
-        ? `@${post.author.username}`
-        : null;
+  const authorHandle = !isBotPost && !anonymous && post.author?.username ? post.author.username : null;
 
   const isVerified = Boolean(
     !isBotPost && !anonymous && (post.author?.isCollegeVerified || isCollegeVerifiedUser(post.author))
@@ -171,7 +176,7 @@ export function FeedCardHeader({
     <DropdownMenu>
       <DropdownMenuTrigger
         onClick={(e) => e.stopPropagation()}
-        className="cl-interactive flex size-11 -m-1.5 items-center justify-center rounded-full text-fg-muted transition-ui hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+        className="cl-interactive -mt-1 -mr-2.5 flex size-11 items-center justify-center rounded-full text-fg-muted transition-ui hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
         aria-label="Post options"
       >
         <MoreHorizontal className="size-5" aria-hidden />
@@ -228,194 +233,175 @@ export function FeedCardHeader({
     </DropdownMenu>
   );
 
+  const time = (
+    <time
+      className="shrink-0 whitespace-nowrap tabular-nums"
+      dateTime={isoDate(post.createdAt)}
+      title={formatTimeAgo(post.createdAt)}
+      suppressHydrationWarning
+    >
+      {compactAgo(post.createdAt)}
+    </time>
+  );
+
+  const collegeId = post.institution?.slug || post.institution?.id;
+  const college = institutionDisplayName && (
+    <span className="flex min-w-0 items-center gap-1.5">
+      {linkCollege && collegeId ? (
+        <Link
+          href={`/college/${collegeId}`}
+          onClick={(e) => e.stopPropagation()}
+          className="truncate rounded-xs hover:text-fg hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {institutionDisplayName}
+        </Link>
+      ) : (
+        <span className="truncate">{institutionDisplayName}</span>
+      )}
+      <CountryBadge code={post.institution?.countryCode} compact className="shrink-0 px-1 py-0" />
+    </span>
+  );
+
   if (confession) {
     return (
-      <div className="w-full min-w-0 pb-0.5 select-none">
-        <div className="flex items-center gap-3 w-full min-w-0">
-          <p className="flex flex-1 min-w-0 items-center gap-1.5 text-xs text-fg-subtle">
-            <VenetianMask className="size-4 shrink-0 text-fg-muted" aria-hidden />
-            <span className="font-semibold text-[15px] text-fg shrink-0">Anonymous</span>
-            {institutionDisplayName && (
-              <>
-                <span aria-hidden>·</span>
-                <span className="font-medium text-fg-muted truncate">{institutionDisplayName}</span>
-                <CountryBadge code={post.institution?.countryCode} compact className="px-1 py-0" />
-              </>
-            )}
-            <span aria-hidden>·</span>
-            <time
-              className="whitespace-nowrap shrink-0 tabular-nums"
-              dateTime={isoDate(post.createdAt)}
-              title={formatTimeAgo(post.createdAt)}
-              suppressHydrationWarning
-            >
-              {compactAgo(post.createdAt)}
-            </time>
+      <header className="flex min-w-0 items-center gap-3 select-none">
+        <VenetianMask className="size-6 shrink-0 text-fg" aria-hidden />
+        <div className="min-w-0 flex-1">
+          <p className="text-[0.9375rem] leading-tight font-semibold text-fg">Anonymous</p>
+          <p className="flex min-w-0 items-center gap-2 pt-0.5 text-sm leading-tight text-fg-muted">
+            {college}
+            {time}
           </p>
-          <div className="flex items-center shrink-0 ml-auto">{menu}</div>
         </div>
+        {menu}
         {ownerMenu.dialog}
-      </div>
+      </header>
     );
   }
 
+  const canFollow = Boolean(
+    authorHandle && post.authorId && (currentUserId || onGuestFollow) && currentUserId !== post.authorId
+  );
+  const nameClass = "min-w-0 truncate text-[0.9375rem] leading-tight font-semibold text-fg";
+
   return (
-    <div className="w-full min-w-0 pb-0.5 select-none">
-      <div className="flex items-center gap-3 w-full min-w-0">
-        {/* Author Avatar (fixed 40x40px) */}
-        {avatarSlot && <div className="size-10 shrink-0">{avatarSlot}</div>}
+    <header className="flex min-w-0 items-start gap-3 select-none">
+      {avatarSlot && <div className="size-10 shrink-0">{avatarSlot}</div>}
 
-        {/* Author Details + Badges */}
-        <div className="flex-1 min-w-0 flex flex-col justify-center">
-          <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-            {!isBotPost && !anonymous && post.author?.username ? (
-              <Link
-                href={`/@${post.author.username}`}
-                onClick={(e) => e.stopPropagation()}
-                className="font-semibold text-[15px] text-fg hover:underline truncate max-w-[160px] sm:max-w-[220px] shrink-0"
-              >
-                {authorName}
-              </Link>
-            ) : !anonymous && isExternalReddit ? (
-              <a
-                href={post.externalPost?.canonicalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="font-semibold text-[15px] text-fg hover:underline truncate max-w-[160px] sm:max-w-[220px] shrink-0"
-              >
-                {authorName}
-              </a>
-            ) : (
-              <span className="font-semibold text-[15px] text-fg truncate max-w-[160px] sm:max-w-[220px] shrink-0">
-                {authorName}
-              </span>
-            )}
-
-            {!anonymous && <AiBadge user={post.author} />}
-
-            {isVerified && <VerifiedBadge size="sm" tone="plain" title="Verified student" className="-ml-0.5" />}
-
-            {!isBotPost && !anonymous && <PlanFlair holder={post.author} />}
-
-            {!isBotPost &&
-              !anonymous &&
-              post.authorId &&
-              currentUserId &&
-              currentUserId !== post.authorId &&
-              post.author?.username && (
-                <button
-                  type="button"
-                  onClick={handleToggleFollow}
-                  className={cn(
-                    "relative h-6 px-2.5 rounded-full text-xs font-semibold transition-ui cursor-pointer shrink-0 active:scale-95 after:absolute after:-inset-2.5 after:content-['']",
-                    isFollowing
-                      ? "bg-surface-muted text-fg-muted hover:bg-surface-sunken"
-                      : "bg-brand-subtle text-brand-text hover:bg-brand hover:text-brand-fg"
-                  )}
-                >
-                  {isFollowing ? "Following" : "Follow"}
-                </button>
-              )}
-
-            {isBotPost && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-muted text-fg-muted text-xs font-medium shrink-0">
-                <Bot className="size-3" aria-hidden />
-                <span>Bot</span>
-              </span>
-            )}
-
-            {anonymous && !isBotPost && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-muted text-fg-muted text-xs font-medium shrink-0">
-                <VenetianMask className="size-3" aria-hidden />
-                <span>Anonymous</span>
-              </span>
-            )}
-
-            {authorHandle && (
-              <span className="text-fg-subtle text-xs truncate max-w-[90px] sm:max-w-[130px] shrink-0">
-                {authorHandle}
-              </span>
-            )}
-
-            {isExternalReddit && (
-              <a
-                href={post.externalPost?.canonicalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-muted hover:bg-surface-sunken text-fg-muted text-xs font-medium shrink-0 transition-ui"
-                title={`From r/${post.externalPost?.subreddit || "reddit"}`}
-              >
-                <span>r/{post.externalPost?.subreddit}</span>
-                <ExternalLink className="size-3" aria-hidden />
-              </a>
-            )}
-          </div>
-
-          {/* Subtitle: College Tag · Timestamp · Tags */}
-          <div className="flex items-center gap-1.5 text-xs text-fg-subtle min-w-0 pt-0.5 flex-wrap">
-            {institutionDisplayName && (
-              <>
-                <span className="font-medium text-fg-muted truncate max-w-[130px] sm:max-w-[180px]">
-                  {institutionDisplayName}
-                </span>
-                <CountryBadge code={post.institution?.countryCode} compact className="px-1 py-0" />
-                <span aria-hidden>·</span>
-              </>
-            )}
-            <time className="whitespace-nowrap shrink-0 tabular-nums" dateTime={isoDate(post.createdAt)}>
-              {formatTimeAgo(post.createdAt)}
-            </time>
-            {post.isEdited && (
-              <span
-                className="text-fg-subtle text-xs shrink-0"
-                title={`Edited ${post.updatedAt ? formatTimeAgo(post.updatedAt) : ""}`}
-              >
-                (edited)
-              </span>
-            )}
-            {post.type === "CONFESSION" && (
-              <span className="text-xs font-medium px-2 rounded-full bg-surface-muted text-fg-muted shrink-0">
-                Confession
-              </span>
-            )}
-            {post.boosted && (
-              <span className="text-xs font-medium px-2 rounded-full bg-reward-subtle text-reward-text shrink-0">
-                Boosted
-              </span>
-            )}
-            {post.type === "MEME" && (
-              <span className="text-xs font-medium px-2 rounded-full bg-surface-muted text-fg-muted shrink-0">
-                Meme
-              </span>
-            )}
-          </div>
+      <div className="min-w-0 flex-1 pt-0.5">
+        <div className="flex min-w-0 items-center gap-1.5">
+          {authorHandle ? (
+            <Link
+              href={`/@${authorHandle}`}
+              title={`@${authorHandle}`}
+              onClick={(e) => e.stopPropagation()}
+              className={cn(nameClass, "hover:underline")}
+            >
+              {authorName}
+            </Link>
+          ) : !anonymous && isExternalReddit ? (
+            <a
+              href={post.externalPost?.canonicalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className={cn(nameClass, "hover:underline")}
+            >
+              {authorName}
+            </a>
+          ) : (
+            <span className={nameClass}>{authorName}</span>
+          )}
+          {!anonymous && <AiBadge user={post.author} />}
+          {isVerified && <VerifiedBadge size="sm" tone="plain" title="Verified student" className="shrink-0" />}
+          {!isBotPost && !anonymous && <PlanFlair holder={post.author} />}
+          {isBotPost && <Tag icon={Bot}>Bot</Tag>}
+          {anonymous && !isBotPost && post.pseudonym && <Tag icon={VenetianMask}>Anonymous</Tag>}
+          {authorHandle && (
+            <span className="hidden min-w-0 truncate text-sm leading-tight text-fg-subtle sm:inline">
+              @{authorHandle}
+            </span>
+          )}
         </div>
 
-        {/* Right Actions: Context menu pushed to far top-right using ml-auto */}
-        <div className="flex items-center gap-1.5 shrink-0 ml-auto self-start pt-0.5">
-          {post.externalPost && <RedditAttribution externalPost={post.externalPost} variant="subtle" />}
-
-          {menu}
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-sm leading-tight text-fg-muted">
+          {post.community && (
+            <Link
+              href={`/communities/${post.community.id}`}
+              onClick={(e) => e.stopPropagation()}
+              title={`c/${post.community.name}`}
+              className="max-w-48 truncate font-semibold text-brand-text hover:underline"
+            >
+              c/{post.community.name}
+            </Link>
+          )}
+          {college}
+          {time}
+          {post.isEdited && (
+            <span title={`Edited ${post.updatedAt ? formatTimeAgo(post.updatedAt) : ""}`}>edited</span>
+          )}
+          {isExternalReddit && post.author && (
+            <a
+              href={post.externalPost?.canonicalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              title={`From r/${post.externalPost?.subreddit || "reddit"}`}
+              className="inline-flex items-center gap-1 font-medium hover:text-fg hover:underline"
+            >
+              r/{post.externalPost?.subreddit}
+              <ExternalLink className="size-3" aria-hidden />
+            </a>
+          )}
+          {post.type === "CONFESSION" && <Tag>Confession</Tag>}
+          {post.type === "MEME" && <Tag>Meme</Tag>}
+          {post.boosted && <Tag tone="reward">Boosted</Tag>}
         </div>
       </div>
 
-      {/* Optional Context Sub-Row: Community & College */}
-      {post.community && (
-        <div className="pt-0.5 text-xs font-medium text-fg-muted truncate">
-          <Link
-            href={`/communities/${post.community.id}`}
-            onClick={(e) => e.stopPropagation()}
-            className="inline-flex max-w-full items-center gap-1 font-semibold text-brand-text hover:underline truncate"
-            title={`c/${post.community.name}`}
+      <div className="flex shrink-0 items-center gap-1">
+        {post.externalPost && <RedditAttribution externalPost={post.externalPost} variant="subtle" />}
+        {canFollow && (
+          <button
+            type="button"
+            onClick={handleToggleFollow}
+            aria-label={isFollowing ? `Following ${authorName}. Tap to unfollow` : `Follow ${authorName}`}
+            className={cn(
+              "relative h-8 cursor-pointer rounded-full px-3 text-sm font-semibold transition-ui after:absolute after:-inset-1.5 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95",
+              isFollowing
+                ? "text-fg-subtle hover:bg-surface-muted hover:text-fg"
+                : "bg-brand-subtle text-brand-text hover:bg-brand hover:text-brand-fg"
+            )}
           >
-            <span>c/{post.community.name}</span>
-          </Link>
-        </div>
-      )}
-
+            {isFollowing ? "Following" : "Follow"}
+          </button>
+        )}
+        {menu}
+      </div>
       {ownerMenu.dialog}
-    </div>
+    </header>
+  );
+}
+
+/** A small fact about the post, next to the byline. */
+function Tag({
+  icon: Icon,
+  tone = "neutral",
+  children,
+}: {
+  icon?: LucideIcon;
+  tone?: "neutral" | "reward";
+  children: React.ReactNode;
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium",
+        tone === "reward" ? "bg-reward-subtle text-reward-text" : "bg-surface-muted text-fg-muted"
+      )}
+    >
+      {Icon && <Icon className="size-3" aria-hidden />}
+      {children}
+    </span>
   );
 }

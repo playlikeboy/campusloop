@@ -22,7 +22,7 @@ export function ProfileStreakCard({ className, profileId }: ProfileStreakCardPro
   }
   if (isError || !streak) {
     return (
-      <p className={cn("rounded-lg border border-border bg-surface p-4 text-sm text-fg-muted", className)}>
+      <p className={cn("board-sheet p-4 text-sm text-fg-muted", className)}>
         Couldn't load the streak. Try again in a minute.
       </p>
     );
@@ -32,7 +32,7 @@ export function ProfileStreakCard({ className, profileId }: ProfileStreakCardPro
   const href = profileId ? `/streaks?profileId=${encodeURIComponent(profileId)}` : "/streaks";
 
   return (
-    <section className={cn("space-y-4 rounded-lg border border-border bg-surface p-4", className)}>
+    <section className={cn("space-y-4 board-sheet p-4", className)}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-lg text-fg">

@@ -360,7 +360,7 @@ export function AcademicsClient({
                 isSavedLoading ? (
                   <AcademicCardSkeleton count={3} />
                 ) : filteredSavedItems.length > 0 ? (
-                  <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+                  <div className="divide-y divide-border overflow-hidden board-sheet">
                     {filteredSavedItems.map((item) => (
                       <AcademicCard key={item.id} item={item} currentUserId={profileId || undefined} />
                     ))}
@@ -416,7 +416,7 @@ export function AcademicsClient({
               ) : isInitialLoading ? (
                 <AcademicCardSkeleton count={5} />
               ) : items.length > 0 ? (
-                <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+                <div className="divide-y divide-border overflow-hidden board-sheet">
                   {items.map((item) => (
                     <AcademicCard
                       key={item.id}

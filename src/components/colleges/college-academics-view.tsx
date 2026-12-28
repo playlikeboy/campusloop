@@ -179,7 +179,7 @@ export function CollegeAcademicsView({ collegeName, collegeSlug, resources }: Co
           }
         />
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+        <ul className="divide-y divide-border overflow-hidden board-sheet">
           {filteredResources.map((item) => {
             const directUrl = item.fileUrl || item.driveUrl;
             return (

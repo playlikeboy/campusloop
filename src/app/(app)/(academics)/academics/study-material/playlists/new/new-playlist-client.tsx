@@ -168,7 +168,7 @@ export function NewPlaylistClient() {
   }
 
   return (
-    <div className="min-h-dvh pb-24 max-w-2xl mx-auto border-x border-border/40 bg-background px-4 py-4 space-y-5 select-none">
+    <div className="min-h-dvh pb-24 max-w-2xl mx-auto px-4 py-4 space-y-5 select-none">
       {/* ─── Header ─── */}
       <div className="flex items-center justify-between border-b border-border/40 pb-3">
         <div className="flex items-center gap-2.5">
@@ -256,7 +256,7 @@ export function NewPlaylistClient() {
         </div>
 
         {/* ─── Stack Details ─── */}
-        <div className="rounded-xl border border-border bg-surface p-5 space-y-4">
+        <div className="board-sheet p-5 space-y-4">
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-foreground">
               Playlist Title <span className="text-danger">*</span>
@@ -322,7 +322,7 @@ export function NewPlaylistClient() {
         </div>
 
         {/* ─── Material Assembler ─── */}
-        <div className="rounded-xl border border-border bg-surface p-5 space-y-4">
+        <div className="board-sheet p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-bold text-foreground">Assemble Materials</h2>

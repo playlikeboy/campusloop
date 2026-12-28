@@ -149,7 +149,7 @@ export function MyLearningClient() {
                   action={browse}
                 />
               ) : (
-                <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+                <ul className="divide-y divide-border overflow-hidden board-sheet">
                   {certificates.map((c) => (
                     <li key={c.id}>
                       <Link

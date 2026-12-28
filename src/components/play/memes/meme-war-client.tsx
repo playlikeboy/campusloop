@@ -53,7 +53,7 @@ export function MemeWarClient() {
 
       {data?.lastWeek && (
         <PlaySection title="Last week's winner" id="meme-last">
-          <div className="flex items-center gap-3 rounded-lg border border-border bg-surface p-3">
+          <div className="flex items-center gap-3 board-sheet p-3">
             {/* eslint-disable-next-line @next/next/no-img-element -- winning meme */}
             <img src={data.lastWeek.meme.imageUrl} alt="" className="size-16 shrink-0 rounded-md object-cover" />
             <div className="min-w-0 flex-1">

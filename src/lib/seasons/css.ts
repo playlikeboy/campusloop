@@ -28,7 +28,9 @@ function declarations(theme: SeasonTheme): string {
 /**
  * One light and one dark rule per season. The dark rule uses the same `.dark`
  * class on <html> that src/styles/tokens.css uses, with higher specificity
- * than both `:root` and `.dark`.
+ * than both `:root` and `.dark`. The last rule covers a `.dark` block inside a
+ * light page (a confession sheet, the story composer), which would otherwise
+ * fall back to the standard brand colours.
  */
 export function buildSeasonCss(seasons: SeasonDefinition[] = SEASONS): string {
   const scope = `:has([${SEASON_SCOPE_ATTR}])`;
@@ -38,7 +40,9 @@ export function buildSeasonCss(seasons: SeasonDefinition[] = SEASONS): string {
       const light = declarations(s.theme.light);
       const dark = declarations(s.theme.dark);
       return (
-        `html[data-season="${s.id}"]${scope}{${light}}` + `html.dark[data-season="${s.id}"]${scope}{${dark}}`
+        `html[data-season="${s.id}"]${scope}{${light}}` +
+        `html.dark[data-season="${s.id}"]${scope}{${dark}}` +
+        `html[data-season="${s.id}"]${scope} .dark{${dark}}`
       );
     })
     .join("\n");

@@ -165,7 +165,7 @@ export function AttendeesClient({ eventId, initialSlug, eventTitle }: AttendeesC
           }
         />
       ) : (
-        <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
+        <ul className="divide-y divide-border board-sheet">
           {shown.map((reg) => (
             <AttendeeRow
               key={reg.id}

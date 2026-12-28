@@ -45,7 +45,7 @@ export function AcademicPlaylistShelf({
           ))}
         </div>
       ) : error ? (
-        <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface p-4">
+        <div className="flex items-center justify-between gap-3 board-sheet p-4">
           <p className="text-sm text-fg-muted">Couldn't load playlists.</p>
           <Button variant="secondary" size="sm" onClick={onRetry}>
             Try again

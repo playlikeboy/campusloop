@@ -201,7 +201,7 @@ export function CommunitiesIndexClient({
   );
 
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-3xl space-y-4 pt-4 pb-24">
+    <div className="mx-auto min-h-dvh w-full max-w-3xl space-y-4 pt-4 pb-24">
       <header>
         <div className="flex items-center justify-between gap-3">
           <h1 className="min-w-0 truncate font-display text-3xl font-extrabold text-fg">Communities</h1>
@@ -296,7 +296,7 @@ export function CommunitiesIndexClient({
           {searchBox("Search posts", "Search community posts")}
           {initialPosts.length > 0 ? (
             <>
-              <div className="space-y-3">
+              <div className="board-stack">
                 {initialPosts.map((post) => (
                   <FeedCard key={post.id} post={post} currentUserId={profileId} />
                 ))}
@@ -338,6 +338,6 @@ export function CommunitiesIndexClient({
           )}
         </section>
       )}
-    </main>
+    </div>
   );
 }

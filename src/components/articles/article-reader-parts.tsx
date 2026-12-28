@@ -146,7 +146,7 @@ export function ArticleAuthorCard({ author }: { author: ArticleAuthor }) {
   return (
     <section
       aria-labelledby="about-the-author"
-      className="flex flex-col items-start justify-between gap-4 rounded-lg border border-border bg-surface p-5 sm:flex-row sm:items-center"
+      className="flex flex-col items-start justify-between gap-4 board-sheet p-5 sm:flex-row sm:items-center"
     >
 
       <div className="flex min-w-0 items-center gap-4">

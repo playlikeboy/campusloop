@@ -264,6 +264,7 @@ describe("generated CSS and boot script", () => {
     for (const s of SEASONS) {
       expect(css).toContain(`html[data-season="${s.id}"]:has([data-season-scope]){`);
       expect(css).toContain(`html.dark[data-season="${s.id}"]:has([data-season-scope]){`);
+      expect(css).toContain(`html[data-season="${s.id}"]:has([data-season-scope]) .dark{`);
     }
     expect(css).toContain("--brand:rgb(29 95 214)");
   });

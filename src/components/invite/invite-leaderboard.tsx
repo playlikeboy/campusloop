@@ -106,7 +106,7 @@ export function InviteLeaderboard({ embedded = false }: { embedded?: boolean } =
             }
           />
         ) : (
-          <ol className="divide-y divide-border rounded-lg border border-border bg-surface">
+          <ol className="divide-y divide-border board-sheet">
             {data.leaders.map((leader) => (
               <LeaderRow key={leader.username} leader={leader} isMe={leader.username === data.me.username} />
             ))}

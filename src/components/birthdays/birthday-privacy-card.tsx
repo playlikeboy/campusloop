@@ -16,7 +16,7 @@ export function BirthdayPrivacyCard({ dob, isPrivate, isSaving, onToggle }: Birt
   return (
     <section
       aria-label="Your birthday"
-      className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface p-4"
+      className="flex flex-wrap items-center gap-3 board-sheet p-4"
     >
       <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-muted text-fg">
         <Cake aria-hidden="true" className="size-5" />

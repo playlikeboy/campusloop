@@ -126,7 +126,7 @@ export function AchievementsClient() {
         <>
           <PlaySection title="Earned" id="badges-earned">
             {earned.length ? (
-              <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+              <ul className="divide-y divide-border overflow-hidden board-sheet">
                 {earned.map((def) => (
                   <BadgeRow key={def.key} def={def} times={counts.get(def.key)?.times ?? 0} onShare={() => share(def)} />
                 ))}
@@ -137,7 +137,7 @@ export function AchievementsClient() {
           </PlaySection>
           {locked.length > 0 && (
             <PlaySection title="Still to win" id="badges-locked">
-              <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+              <ul className="divide-y divide-border overflow-hidden board-sheet">
                 {locked.map((def) => (
                   <BadgeRow key={def.key} def={def} times={0} />
                 ))}

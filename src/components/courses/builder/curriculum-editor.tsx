@@ -34,7 +34,7 @@ export function CurriculumEditor({
   return (
     <div className="space-y-4">
       {sections.map((s, si) => (
-        <div key={s.key} className="rounded-lg border border-border bg-surface p-4">
+        <div key={s.key} className="board-sheet p-4">
           <div className="flex items-center gap-2">
             <span className="sr-only">Section {si + 1}</span>
             <input

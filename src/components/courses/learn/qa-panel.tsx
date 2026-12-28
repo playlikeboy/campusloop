@@ -113,7 +113,7 @@ export function QaPanel({ slug, lectureId }: { slug: string; lectureId: string }
       ) : (
         <ul className="space-y-3">
           {data.questions.map((q) => (
-            <li key={q.id} className="rounded-lg border border-border bg-surface p-4">
+            <li key={q.id} className="board-sheet p-4">
               <p className="font-semibold text-fg">{q.title}</p>
               {q.body && <p className="mt-1 whitespace-pre-wrap text-sm text-fg">{q.body}</p>}
               <p className="mt-1.5 flex min-w-0 items-center gap-2 text-xs text-fg-subtle">

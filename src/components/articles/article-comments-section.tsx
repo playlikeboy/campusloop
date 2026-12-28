@@ -213,7 +213,7 @@ export function ArticleCommentsSection({
         <span className="text-base font-normal text-fg-muted tabular-nums">{totalCount}</span>
       </h2>
 
-      <div className="rounded-lg border border-border bg-surface p-4">
+      <div className="board-sheet p-4">
         <div className="flex items-start gap-3">
           <Avatar className="size-8 shrink-0">
             <AvatarImage src={effectiveProfile?.avatarUrl || ""} alt="" />

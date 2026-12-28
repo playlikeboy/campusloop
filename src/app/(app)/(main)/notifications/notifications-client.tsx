@@ -87,10 +87,10 @@ export function NotificationsClient({ initialNotifications, initialUnreadCount }
   // Edge-to-edge list on phones: cancels the shell gutter so rows own their 16px.
   return (
     <div className="mx-auto w-full max-w-2xl pb-28 max-sm:-mx-4 max-sm:w-auto">
-      <header className="sticky top-(--app-bar-h) z-20 border-b border-border bg-bg">
-        <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-2">
+      <header className="sticky top-(--app-bar-h) z-20 bg-bg">
+        <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-2 sm:px-1">
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl text-fg">Notifications</h1>
+            <h1 className="text-3xl text-fg">Notifications</h1>
             {unread > 0 && <Badge variant="brand">{unread} new</Badge>}
           </div>
           <div className="flex items-center gap-1">
@@ -149,7 +149,7 @@ export function NotificationsClient({ initialNotifications, initialUnreadCount }
             )}
           </div>
         </div>
-        <fieldset className="no-scrollbar flex min-w-0 gap-2 overflow-x-auto px-4 pb-3">
+        <fieldset className="no-scrollbar flex min-w-0 gap-2 overflow-x-auto px-4 pb-3 sm:px-1">
           <legend className="sr-only">Filter notifications</legend>
           {TABS.map((t) => (
             <Chip
@@ -168,13 +168,13 @@ export function NotificationsClient({ initialNotifications, initialUnreadCount }
       <PushNotificationToggle variant="banner" />
 
       {list.length > 0 ? (
-        <div className="pt-1">
+        <div className="board-bleed">
           {groupByDay(list).map((group) => (
             <section key={group.id} aria-labelledby={`notif-group-${group.id}`}>
-              <h2 id={`notif-group-${group.id}`} className="px-4 pt-3 pb-1 text-sm font-semibold text-fg-muted">
+              <h2 id={`notif-group-${group.id}`} className="px-4 pt-3 pb-1.5 text-lg text-fg sm:px-1">
                 {group.label}
               </h2>
-              <ul className="divide-y divide-border">
+              <ul className="board-sheet divide-y divide-border overflow-hidden">
                 {group.items.map((n) => (
                   <NotificationRow key={n.id} n={n} onOpen={open} />
                 ))}
@@ -183,7 +183,7 @@ export function NotificationsClient({ initialNotifications, initialUnreadCount }
           ))}
         </div>
       ) : isLoading ? (
-        <ul aria-busy="true" aria-label="Loading notifications" className="divide-y divide-border">
+        <ul aria-busy="true" aria-label="Loading notifications" className="board-bleed board-sheet divide-y divide-border overflow-hidden">
           {[0, 1, 2, 3, 4].map((i) => (
             <li key={i} className="flex items-start gap-3 px-4 py-3">
               <Skeleton className="size-11 shrink-0 rounded-full" />

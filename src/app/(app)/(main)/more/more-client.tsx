@@ -84,7 +84,7 @@ export function MoreClient({ isAdmin: propIsAdmin }: MoreClientProps) {
             <h2 id={headingId} className="px-1 text-lg text-fg">
               {section.group}
             </h2>
-            <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+            <ul className="board-sheet divide-y divide-border overflow-hidden">
               {section.items.map((item) => (
                 <MoreRow key={item.href} item={item} />
               ))}
@@ -98,7 +98,7 @@ export function MoreClient({ isAdmin: propIsAdmin }: MoreClientProps) {
           <h2 id="more-admin" className="px-1 text-lg text-fg">
             Admin
           </h2>
-          <ul className="overflow-hidden rounded-lg border border-border bg-surface">
+          <ul className="board-sheet overflow-hidden">
             <MoreRow
               item={{
                 icon: Shield,

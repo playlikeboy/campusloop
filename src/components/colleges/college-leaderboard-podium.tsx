@@ -142,7 +142,7 @@ export function CollegeLeaderboardPodium({ students, collegeName }: CollegeLeade
           }
         />
       ) : (
-        <ol className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+        <ol className="divide-y divide-border overflow-hidden board-sheet">
           {filteredStudents.map((student, index) => (
             <li key={student.id}>
               <Link

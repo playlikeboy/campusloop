@@ -6,7 +6,7 @@ import { RankTile } from "../play-ui";
 /** Ranked DP entries: rank, photo, name and record. Never who voted. */
 export function DpLeaderboard({ rows, compact = false }: { rows: DpLeaderRow[]; compact?: boolean }) {
   return (
-    <ol className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+    <ol className="divide-y divide-border overflow-hidden board-sheet">
       {rows.map((r) => (
         <li key={r.entryId} className={cn("flex items-center gap-3 px-4 py-2.5", r.isMe && "bg-brand-subtle")}>
           <RankTile rank={r.rank} />

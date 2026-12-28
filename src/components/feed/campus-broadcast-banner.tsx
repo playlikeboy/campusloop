@@ -102,7 +102,7 @@ export function CampusBroadcastBanner({ scope, institutionId, className }: Campu
 
   return (
     <div
-      className={cn("relative mx-3 sm:mx-4 my-3 rounded-lg border bg-surface p-4", style.border, className)}
+      className={cn("board-sheet relative border p-4 max-sm:border-x-0 sm:p-5", style.border, className)}
     >
       {/* Top Meta Bar */}
       <div className="flex items-center justify-between gap-2 pb-2">

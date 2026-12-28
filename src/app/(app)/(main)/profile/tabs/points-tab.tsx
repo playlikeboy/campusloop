@@ -31,7 +31,7 @@ export function PointsTab({ profileId, points, isOwnProfile }: PointsTabProps) {
   return (
     <div className="space-y-6 p-4">
       <section
-        className="space-y-4 rounded-lg border border-border bg-surface p-4"
+        className="space-y-4 board-sheet p-4"
         aria-labelledby="points-title"
       >
         <h2 id="points-title" className="sr-only">
@@ -78,7 +78,7 @@ export function PointsTab({ profileId, points, isOwnProfile }: PointsTabProps) {
           <h2 id="earn-title" className="text-lg text-fg">
             Ways to earn
           </h2>
-          <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
+          <ul className="divide-y divide-border board-sheet">
             {WAYS_TO_EARN.map((way) => (
               <li key={way.label} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                 <span className="text-fg">{way.label}</span>

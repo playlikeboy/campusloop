@@ -47,8 +47,23 @@ Legacy names (`bg-card`, `bg-primary`, `text-muted-foreground`, `text-ink`, `bg-
 
 ## Surfaces
 
-- Operate (feed, chat, settings, admin, forms): calm. Use `Card` (hairline border, no shadow), plain rows, and stickers in `variant="flat"`.
+- Operate (feed, chat, settings, admin, forms): calm. Use `Card` or `board-sheet`, plain rows, and stickers in `variant="flat"`.
 - Persuade (landing, marketing): may use story fields, lifted stickers, and `tilt`.
+
+### The app board
+
+Signed-in screens sit on a tinted ground (`.app-surface`), and everything people read or fill in is a sheet on it. The utilities are in `src/app/globals.css`.
+
+| Class | Use |
+|---|---|
+| `board-sheet` | One post, panel, list or form. Brings its own background, corners and edge, so add no `border`, `bg-*` or `rounded-*`. |
+| `board-stack` | A column of sheets with the ground showing between them. |
+| `board-bleed` | On the column: sheets run edge to edge on phones and get corners from 640px. |
+
+- The edge is `--sheet-shadow`: a soft drop on the board by day, a hairline by night, inside another sheet, in dialogs and on white pages.
+- **Night sheets:** a confession in a feed carries the class `dark`, so it stays a dark sheet in both themes. Season colours follow it.
+- **Here sticker:** the open section in the sidebar, drawer and tab bar uses `HERE_STICKER` from `src/components/shells/nav-utils.ts`.
+- Hover on a clickable sheet is `hover:shadow-sticker`, not a border colour.
 
 ## Layers and sticky headers
 

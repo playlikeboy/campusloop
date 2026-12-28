@@ -45,7 +45,7 @@ export function ParentPostContextCard({ post }: { post: ParentPostContextProps }
   const commentsCount = post.commentsCount ?? 0;
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-2xs space-y-3 transition-colors">
+    <div className="board-sheet p-4 sm:p-5 space-y-3 transition-colors">
       {/* Context Badge Row */}
       <div className="flex items-center justify-between gap-2 border-b border-border pb-2.5">
         <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">

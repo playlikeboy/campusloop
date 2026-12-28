@@ -300,8 +300,8 @@ export function SearchAutocomplete({
           placeholder={placeholder}
           aria-label={placeholder}
           className={cn(
-            "w-full pl-10 pr-9 rounded-xl bg-muted/50 border border-border text-foreground placeholder:text-muted-foreground",
-            "focus:border-primary/70 focus:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors",
+            "w-full pl-10 pr-9 rounded-full bg-surface border border-border text-foreground placeholder:text-muted-foreground",
+            "focus:border-primary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors",
             heightClass,
             inputClassName
           )}

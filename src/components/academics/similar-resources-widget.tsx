@@ -96,7 +96,7 @@ export function SimilarResourcesWidget({ resourceId, subjectCode }: SimilarResou
               key={item.id}
               href={`/academics/study-material/${item.id}`}
 
-              className="group rounded-2xl border border-border/40 bg-card/60 p-3.5 transition-ui hover:border-primary/35 hover:bg-card hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+              className="group board-sheet p-3.5 transition-ui hover:shadow-sticker hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
             >
               <div className="flex items-start gap-3">
                 <Avatar className="size-9 shrink-0 border border-border/50">

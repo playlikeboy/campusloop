@@ -108,7 +108,7 @@ export function ArticleCard({ article, featured = false }: ArticleCardProps) {
 
   if (featured) {
     return (
-      <article className="group overflow-hidden rounded-lg border border-border bg-surface transition-ui hover:border-border-strong">
+      <article className="group overflow-hidden board-sheet transition-ui hover:shadow-sticker">
         <div className="flex flex-col gap-5 p-4 sm:p-6 md:flex-row">
           {article.coverImageUrl && (
             <Link

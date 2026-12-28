@@ -10,7 +10,7 @@ import { CollegeHubRow, type CollegeItem } from "./college-hub-row";
 
 export function CollegeListSkeleton({ rows = 8 }: { rows?: number }) {
   return (
-    <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+    <div className="divide-y divide-border overflow-hidden board-sheet">
       {Array.from({ length: rows }).map((_, i) => (
         <div key={i} className="flex items-center gap-3 px-4 py-3">
           <Skeleton className="size-12 rounded-sm" />
@@ -43,7 +43,7 @@ export function CollegeDirectoryList({
     );
   }
   return (
-    <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+    <ul className="divide-y divide-border overflow-hidden board-sheet">
       {colleges.map((college) => (
         <li key={college.id}>
           <CollegeHubRow college={college} />
@@ -65,7 +65,7 @@ export function CollegeStandingsList({ leaderboard }: { leaderboard: Leaderboard
     );
   }
   return (
-    <ol className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+    <ol className="divide-y divide-border overflow-hidden board-sheet">
       {leaderboard.map((item, index) => (
         <li key={item.id}>
           <CollegeHubRow

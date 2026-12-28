@@ -233,7 +233,7 @@ export function CommunityDetailClient({
               <button
                 type="button"
                 onClick={() => setShowFullComposer(true)}
-                className="flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-lg border border-border bg-surface p-3 text-left transition-ui hover:border-border-strong"
+                className="flex min-h-14 w-full cursor-pointer items-center gap-3 board-sheet p-3 text-left transition-ui hover:shadow-sticker"
               >
                 <Avatar className="size-9 shrink-0">
                   <AvatarImage src={profile?.avatarUrl || ""} alt="" />
@@ -246,7 +246,7 @@ export function CommunityDetailClient({
                 </span>
               </button>
             ) : (
-              <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-3 board-sheet p-4 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-sm text-fg">Join c/{community.name} to post, vote and chat.</p>
                 <JoinCommunityButton
                   communityId={community.id}
@@ -276,7 +276,7 @@ export function CommunityDetailClient({
             )}
 
             {filteredPosts.length > 0 ? (
-              <div className="space-y-3">
+              <div className="board-stack">
                 {filteredPosts.map((post) => (
                   <FeedCard key={post.id} post={post} currentUserId={profile?.id} />
                 ))}

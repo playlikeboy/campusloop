@@ -456,7 +456,7 @@ export function PlaylistDetailClient({ slugOrId }: { slugOrId: string }) {
             {currentItem && (
               <div className="space-y-3">
                 {/* Active Document Header Card */}
-                <div className="flex items-center justify-between gap-3 p-3 sm:p-4 rounded-xl border border-border bg-surface">
+                <div className="flex items-center justify-between gap-3 p-3 sm:p-4 board-sheet">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="px-2 py-0.5 rounded-md bg-brand-subtle text-brand-text font-mono text-xs font-bold">
@@ -493,7 +493,7 @@ export function PlaylistDetailClient({ slugOrId }: { slugOrId: string }) {
                 />
 
                 {/* Bottom Navigation Player Controls */}
-                <div className="flex items-center justify-between p-3 rounded-2xl border border-border/60 bg-card">
+                <div className="flex items-center justify-between p-3 board-sheet">
                   <button
                     type="button"
                     onClick={prevItem}

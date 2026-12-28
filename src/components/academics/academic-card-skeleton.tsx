@@ -10,7 +10,7 @@ export function AcademicCardSkeleton({ count = 4, className }: { count?: number;
       role="status"
       aria-label="Loading study material"
       className={cn(
-        "divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface",
+        "divide-y divide-border overflow-hidden board-sheet",
         className
       )}
     >

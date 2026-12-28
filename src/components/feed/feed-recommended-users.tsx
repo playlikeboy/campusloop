@@ -39,7 +39,7 @@ export function FeedRecommendedUsers({ className }: FeedRecommendedUsersProps) {
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="w-44 shrink-0 snap-start rounded-2xl border border-border bg-card p-3 space-y-2.5 shadow-2xs"
+              className="w-44 shrink-0 snap-start board-sheet p-3 space-y-2.5"
             >
               <div className="flex items-center gap-2.5">
                 <div className="size-10 rounded-full bg-muted/65 shimmer-effect shrink-0" />
@@ -62,9 +62,9 @@ export function FeedRecommendedUsers({ className }: FeedRecommendedUsersProps) {
   }
 
   return (
-    <div className={cn("py-3.5 px-4 space-y-3 select-none overflow-hidden max-w-full", className)}>
+    <div className={cn("max-w-full min-w-0 select-none overflow-hidden px-4 py-3 sm:px-1", className)}>
       <div className="flex items-center justify-between">
-        <h3 className="text-base">People you may know</h3>
+        <h3 className="sticker-caption pb-0.5 text-xl text-fg">People you may know</h3>
         <Link
           href="/explore"
           className="inline-flex min-h-11 items-center gap-1 px-1 text-sm font-semibold text-brand-text hover:underline underline-offset-4"
@@ -79,7 +79,7 @@ export function FeedRecommendedUsers({ className }: FeedRecommendedUsersProps) {
         {users.map((user) => (
           <div
             key={user.id}
-            className="w-48 sm:w-52 snap-start shrink-0 flex flex-col justify-between rounded-lg border border-border bg-surface p-3.5 overflow-hidden"
+            className="w-48 sm:w-52 snap-start shrink-0 flex flex-col justify-between board-sheet p-3.5 overflow-hidden"
           >
             {/* Top Row: Avatar & Match Badge */}
             <div className="space-y-2">

@@ -93,8 +93,8 @@ export function ArchiveTab({ currentUserId }: { currentUserId: string }) {
     <div className="space-y-4 p-4">
       <p className="text-sm text-fg-muted">Only you can see these posts.</p>
       {posts.map((post) => (
-        <article key={post.id} className="overflow-hidden rounded-lg border border-border bg-surface">
-          <div className="flex flex-wrap items-center justify-end gap-2 border-b border-border px-3 py-2">
+        <article key={post.id} className="space-y-1.5">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <Button size="sm" variant="outline" onClick={() => restore(post.id)}>
               Make public
             </Button>

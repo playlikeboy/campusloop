@@ -84,7 +84,7 @@ export function StepFollow({
               {picked.size === data.people.length ? "Clear all" : "Pick all"}
             </Button>
           </div>
-          <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
+          <ul className="divide-y divide-border board-sheet">
             {data.people.map((person) => {
               const on = picked.has(person.id);
               return (

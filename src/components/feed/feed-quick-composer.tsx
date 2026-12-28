@@ -119,9 +119,10 @@ export function FeedQuickComposer({ profile, scope }: { profile: Profile; scope:
   }
 
   return (
-    <section aria-label="Write a post" className="hidden md:block border-b border-border px-5 pt-4 pb-3">
+    <section aria-label="Write a post" className="board-sheet hidden overflow-hidden pb-2 md:block">
       <QuestionSticker
         variant="flat"
+        className="rounded-none border-0 bg-transparent"
         prompt="What's happening on campus?"
         placeholder="Share a thought, ask something, or start a poll"
         value={text}
@@ -137,7 +138,7 @@ export function FeedQuickComposer({ profile, scope }: { profile: Profile; scope:
           }
         }}
       />
-      <div className="mt-2 flex flex-wrap items-center gap-1">
+      <div className="-mt-1 flex flex-wrap items-center gap-1 px-3">
         {SHORTCUTS.map((shortcut) => (
           <Button
             key={shortcut.type}

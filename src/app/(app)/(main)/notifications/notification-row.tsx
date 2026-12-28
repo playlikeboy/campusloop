@@ -40,7 +40,7 @@ export function NotificationRow({
         onClick={() => onOpen(n)}
         className={cn(
           "flex min-h-11 items-start gap-3 px-4 py-2.5 transition-ui outline-none hover:bg-surface-muted focus-visible:bg-surface-muted",
-          !n.isRead && "bg-brand-subtle/40"
+          !n.isRead && "bg-brand-subtle/60"
         )}
       >
         <span className="relative shrink-0">
@@ -56,7 +56,7 @@ export function NotificationRow({
               </Avatar>
               <span
                 className={cn(
-                  "absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full border-2 border-bg",
+                  "absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full border-2 border-surface",
                   TONE[tone]
                 )}
               >

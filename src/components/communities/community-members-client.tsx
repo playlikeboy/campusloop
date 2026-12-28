@@ -116,7 +116,7 @@ export function CommunityMembersClient({
 
       {/* Pending Join Requests (For Admins of Private Groups) */}
       {isAdmin && pendingMembers.length > 0 && (
-        <div className="space-y-3 rounded-lg border border-border bg-surface p-4">
+        <div className="space-y-3 board-sheet p-4">
           <div className="flex items-center justify-between">
             <h3 className="flex items-center gap-1.5 text-sm font-semibold text-fg">
               <Clock className="size-4 text-fg-muted" aria-hidden="true" /> Waiting to join (
@@ -177,7 +177,7 @@ export function CommunityMembersClient({
         <div className="grid gap-2.5 sm:grid-cols-2">
           {admins.map((m) => (
             <Link key={m.id} href={`/@${m.user.username}`} className="min-w-0">
-              <div className="flex min-h-16 cursor-pointer items-center gap-3 rounded-lg border border-border bg-surface p-3.5 transition-ui hover:border-border-strong">
+              <div className="flex min-h-16 cursor-pointer items-center gap-3 board-sheet p-3.5 transition-ui hover:shadow-sticker">
                 <div className="flex min-w-0 flex-1 items-center gap-3">
                   <Avatar className="size-10 shrink-0">
                     <AvatarImage src={m.user.avatarUrl || ""} alt="" />
@@ -203,7 +203,7 @@ export function CommunityMembersClient({
         <div className="grid gap-2.5 sm:grid-cols-2">
           {regularMembers.map((m) => (
             <Link key={m.id} href={`/@${m.user.username}`} className="min-w-0">
-              <div className="flex min-h-16 cursor-pointer items-center gap-3 rounded-lg border border-border bg-surface p-3.5 transition-ui hover:border-border-strong">
+              <div className="flex min-h-16 cursor-pointer items-center gap-3 board-sheet p-3.5 transition-ui hover:shadow-sticker">
                 <div className="flex min-w-0 flex-1 items-center gap-3">
                   <Avatar className="size-10 shrink-0">
                     <AvatarImage src={m.user.avatarUrl || ""} alt="" />

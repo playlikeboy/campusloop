@@ -34,7 +34,7 @@ export function CommunityFeedCard({ className }: { className?: string }) {
   return (
     <section
       aria-labelledby="community-card-title"
-      className={cn("relative rounded-lg border border-border bg-surface p-4 lg:hidden", className)}
+      className={cn("board-sheet relative p-4 lg:hidden", className)}
     >
       <h2 id="community-card-title" className="pr-10 font-semibold text-fg">
         Join the CampusLoop community

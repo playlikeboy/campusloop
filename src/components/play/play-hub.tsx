@@ -55,7 +55,7 @@ function FreeGames({ games, countLabel }: { games: Game[]; countLabel: string })
         </Link>
       }
     >
-      <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+      <ul className="divide-y divide-border overflow-hidden board-sheet">
         <GameRow
           href={PLAY_ROUTES.raj}
           icon={CarFront}
@@ -142,7 +142,7 @@ export function PlayHub({ data, featuredGames = [], gameCountLabel = "1,000+" }:
       </Sticker>
 
       <PlaySection title="This week" id="play-games">
-        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+        <ul className="divide-y divide-border overflow-hidden board-sheet">
           <GameRow
             href={PLAY_ROUTES.dp}
             icon={Swords}
@@ -196,7 +196,7 @@ export function PlayHub({ data, featuredGames = [], gameCountLabel = "1,000+" }:
             </Link>
           }
         >
-          <ol className="divide-y divide-border rounded-lg border border-border bg-surface">
+          <ol className="divide-y divide-border board-sheet">
             {data.branches.map((b, i) => (
               <li key={b.branch} className="flex min-h-14 items-center gap-3 px-4 py-2">
                 <RankTile rank={i + 1} />

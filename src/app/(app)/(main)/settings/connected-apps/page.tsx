@@ -61,7 +61,7 @@ export default async function ConnectedAppsPage() {
           description="When you use Log in with CampusLoop on another site, it shows up here."
         />
       ) : (
-        <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
+        <ul className="divide-y divide-border board-sheet">
           {rows.map(({ grant, app }) => (
             <li key={grant.id} className="flex flex-wrap items-center gap-3 p-4">
               {app.logoUrl ? (

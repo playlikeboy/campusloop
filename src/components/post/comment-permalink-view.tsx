@@ -502,7 +502,7 @@ export function CommentPermalinkView({
               return (
                 <div
                   key={reply.id}
-                  className="rounded-xl border border-border bg-card p-4 shadow-2xs space-y-2 hover:border-border transition-colors"
+                  className="board-sheet p-4 space-y-2 hover:shadow-sticker transition-colors"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">

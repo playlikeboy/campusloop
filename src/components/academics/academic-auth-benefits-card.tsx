@@ -53,7 +53,7 @@ export function AcademicAuthBenefitsCard({
   return (
     <div
       className={cn(
-        "relative flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between",
+        "relative flex flex-col gap-3 board-sheet p-4 sm:flex-row sm:items-center sm:justify-between",
         className
       )}
     >

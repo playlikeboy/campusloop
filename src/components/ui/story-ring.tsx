@@ -4,8 +4,7 @@ import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { StoryAvatarItem } from "@/components/stories/story-avatar-item";
 import { useProfile } from "@/hooks/use-profile";
-import { formatTimeAgo, initialOf } from "@/lib/utils";
-import { Avatar, AvatarFallback, AvatarImage } from "./avatar";
+import { formatTimeAgo } from "@/lib/utils";
 
 interface Story {
   id: string;
@@ -67,43 +66,27 @@ export function StoryRing({ users }: StoryRingProps) {
   }
 
   return (
-    <div className="flex h-[106px] w-full min-w-0 items-center gap-3.5 overflow-x-auto border-b border-border/25 px-4 py-2 no-scrollbar select-none bg-background/60">
-      {/* 1. Add Story Circular Button (Reference Screenshot 1) */}
-      <div className="flex shrink-0 flex-col items-center gap-1.5 select-none">
+    <div className="no-scrollbar flex w-full min-w-0 items-start gap-1 overflow-x-auto px-2.5 py-1.5 select-none sm:px-0">
+      <div className="flex w-18 shrink-0 flex-col items-center gap-1.5">
         <button
           type="button"
           onClick={handleCreateStory}
-          className="flex size-14 items-center justify-center rounded-full bg-brand-subtle text-brand-text transition-transform active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+          className="flex size-15 cursor-pointer items-center justify-center rounded-full border-2 border-dashed border-border-strong text-fg transition-ui hover:border-brand hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg active:scale-95"
           aria-label="Add story"
         >
-          <Plus className="size-6 stroke-[2.75]" />
+          <Plus className="size-6" strokeWidth={2.5} aria-hidden="true" />
         </button>
-        <span className="text-[11px] font-semibold text-muted-foreground truncate max-w-[64px]">
-          Add story
-        </span>
+        <span className="max-w-full truncate text-xs font-medium text-fg-muted">Add story</span>
       </div>
 
-      {/* 2. Current User Story Item (if active) */}
       {myStoryGroup && myStoryGroup.stories.length > 0 && (
-        <div className="flex shrink-0 flex-col items-center gap-1 select-none">
-          <button
-            type="button"
-            onClick={() => handleOpenStory(myStoryGroup.stories[0].id)}
-            className="rounded-full ring-2 ring-brand ring-offset-2 ring-offset-bg transition-transform active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-4"
-            aria-label="View your story"
-          >
-            <Avatar className="size-14 border border-background shadow-xs">
-              <AvatarImage src={profile?.avatarUrl || ""} />
-              <AvatarFallback className="font-bold text-xs bg-muted text-muted-foreground">
-                {initialOf(profile?.displayName, "U")}
-              </AvatarFallback>
-            </Avatar>
-          </button>
-          <div className="flex flex-col items-center leading-tight">
-            <span className="text-[11px] font-bold text-foreground">You</span>
-            <span className="text-[9px] font-semibold text-primary">Active</span>
-          </div>
-        </div>
+        <StoryAvatarItem
+          displayName="You"
+          avatarUrl={profile?.avatarUrl ?? null}
+          subtitle={formatTimeAgo(myStoryGroup.stories[0].createdAt)}
+          hasUnseen
+          onClick={() => handleOpenStory(myStoryGroup.stories[0].id)}
+        />
       )}
 
       {otherUsers.map((userGroup) => {
@@ -127,20 +110,6 @@ export function StoryRing({ users }: StoryRingProps) {
           />
         );
       })}
-
-      {otherUsers.length === 0 && (
-        <div className="flex items-center gap-2 pl-1 select-none">
-          <div className="h-8 w-px bg-border/40 mr-1 hidden sm:block" />
-          <button
-            type="button"
-            onClick={handleCreateStory}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-dashed border-border hover:border-brand hover:bg-brand-subtle transition-colors text-fg-muted hover:text-fg cursor-pointer text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-          >
-            <Plus className="size-3.5 shrink-0" aria-hidden />
-            <span>Add a story</span>
-          </button>
-        </div>
-      )}
     </div>
   );
 }

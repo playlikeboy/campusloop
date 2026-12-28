@@ -70,9 +70,10 @@ export function FeedHeader({
   }
 
   return (
-    <div className="sticky top-(--app-bar-h) z-30 border-b border-border bg-bg">
-      <div className="flex items-stretch">
-        <div className="flex flex-1 min-w-0" role="tablist" aria-label="Feed mode">
+    <div className="sticky top-(--app-bar-h) z-30 bg-bg">
+      <div className="flex h-14 items-center justify-between gap-2 pl-4 pr-1.5 sm:px-1">
+        {/* The tabs are the page title: big caption type, the open one in full ink with a brand bar. */}
+        <div className="flex min-w-0 items-center gap-3.5 min-[380px]:gap-5" role="tablist" aria-label="Feed mode">
           {PRIMARY_TABS.map((tab) => {
             const active = sort === tab.id;
             return (
@@ -83,21 +84,21 @@ export function FeedHeader({
                 aria-selected={active}
                 onClick={() => onSortChange(tab.id)}
                 className={cn(
-                  "relative flex h-12 min-w-0 flex-1 items-center justify-center whitespace-nowrap px-1.5 text-[15px] transition-ui cursor-pointer select-none",
-                  "hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                  active ? "font-semibold text-fg" : "font-medium text-fg-muted"
+                  "sticker-caption relative flex h-12 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-sm text-xl transition-ui select-none min-[380px]:text-2xl",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  active ? "text-fg" : "text-fg-subtle hover:text-fg"
                 )}
               >
                 {tab.label}
                 {active && (
-                  <span className="absolute bottom-0 left-1/2 h-0.75 w-12 -translate-x-1/2 rounded-full bg-brand" />
+                  <span className="absolute inset-x-0 bottom-0.5 h-1 rounded-full bg-brand" aria-hidden="true" />
                 )}
               </button>
             );
           })}
         </div>
 
-        <div className="flex items-center gap-1 pl-1 pr-2 sm:pr-3">
+        <div className="flex shrink-0 items-center gap-0.5">
           <div className="relative">
             <button
               type="button"
@@ -179,7 +180,7 @@ export function FeedHeader({
             className={cn(
               "relative flex size-11 items-center justify-center rounded-full transition-ui cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               showFilters
-                ? "bg-brand-subtle text-brand-text"
+                ? "bg-fg text-bg"
                 : "text-fg-muted hover:bg-surface-muted hover:text-fg"
             )}
             aria-label="Filter posts"
@@ -196,7 +197,7 @@ export function FeedHeader({
       </div>
 
       {showFilters && (
-        <div className="space-y-4 border-t border-border px-4 py-4">
+        <div className="board-sheet mb-2 space-y-4 p-4 shadow-lg">
           <FilterGroup label="Show posts from">
             {VISIBILITY_OPTIONS.map((option) => (
               <FilterChip

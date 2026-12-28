@@ -78,7 +78,7 @@ export function MemeComposer() {
       )}
 
       {alreadyPosted ? (
-        <p className="rounded-lg border border-border bg-surface p-4 text-base text-fg">
+        <p className="board-sheet p-4 text-base text-fg">
           You already posted this week. One meme each keeps it fair.
         </p>
       ) : (

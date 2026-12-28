@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef } from "react";
+import { HERE_STICKER } from "@/components/shells/nav-utils";
 import { cn } from "@/lib/utils";
 
 /**
@@ -109,7 +110,7 @@ export function DrawerPanel({
   );
 }
 
-/** One row in a drawer section. 44px tap target, tonal violet active state. */
+/** One row in a drawer section. 44px tap target, the open page is an ink sticker. */
 export function DrawerLink({
   href,
   label,
@@ -132,7 +133,7 @@ export function DrawerLink({
   const className = cn(
     "group relative flex min-h-11 items-center gap-3 rounded-full px-3 text-[0.9375rem] font-medium transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
     active
-      ? "bg-brand-subtle font-semibold text-brand-text"
+      ? cn(HERE_STICKER, "font-semibold")
       : tone === "primary"
         ? "text-brand-text hover:bg-brand-subtle"
         : tone === "danger"

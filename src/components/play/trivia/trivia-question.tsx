@@ -119,7 +119,7 @@ export function TriviaQuestion({
       </ul>
 
       {reveal && (
-        <div className="space-y-3 rounded-lg border border-border bg-surface p-4" aria-live="polite">
+        <div className="space-y-3 board-sheet p-4" aria-live="polite">
           <p className={cn("text-lg font-bold", reveal.correct ? "text-verified-text" : "text-danger")}>
             {reveal.correct
               ? `Right! +${reveal.points}`

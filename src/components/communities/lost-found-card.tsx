@@ -82,7 +82,7 @@ export function LostFoundCard({ item, currentUserId, variant = "card" }: LostFou
     <>
       <article
         className={cn(
-          "group flex flex-col justify-between rounded-2xl border border-border/40 bg-card overflow-hidden transition-colors duration-200 hover:shadow-sm hover:border-border/80",
+          "group flex flex-col justify-between board-sheet overflow-hidden transition-colors duration-200 hover:shadow-sticker",
           resolved && "opacity-75"
         )}
       >

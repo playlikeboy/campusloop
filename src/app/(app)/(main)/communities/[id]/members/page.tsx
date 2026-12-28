@@ -55,7 +55,7 @@ export default async function CommunityMembersPage({ params }: PageProps) {
   }));
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col min-h-dvh bg-background text-foreground pb-24 border-x border-border/30 select-none">
+    <div className="mx-auto flex w-full max-w-2xl flex-col min-h-dvh bg-background text-foreground pb-24 select-none">
       <CommunityHeader
         community={comm}
         membersCount={activeMembersCount}
@@ -73,6 +73,6 @@ export default async function CommunityMembersPage({ params }: PageProps) {
           isAdmin={isAdmin}
         />
       </div>
-    </main>
+    </div>
   );
 }

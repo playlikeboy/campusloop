@@ -147,12 +147,12 @@ export function ConfessionsFeed() {
   return (
     <div className="-mx-[var(--gutter)] sm:mx-auto sm:w-full sm:max-w-7xl sm:px-4 sm:pb-3 lg:px-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <main className="lg:col-span-8 flex flex-col min-h-dvh sm:pb-12 sm:rounded-lg sm:border sm:border-border bg-bg overflow-clip">
-          <div className="sm:sticky sm:top-(--app-bar-h) z-30 bg-bg border-b border-border">
+        <div className="lg:col-span-8 flex min-h-dvh min-w-0 flex-col overflow-clip sm:pb-12">
+          <div className="sm:sticky sm:top-(--app-bar-h) z-30 bg-bg">
             <HomeTabs active="confessions" className="pb-0" />
             <div className="px-4 pt-3 pb-2">
-              <h1 className="flex items-center gap-2 text-xl">
-                <VenetianMask className="size-5 text-fg-muted" aria-hidden />
+              <h1 className="flex items-center gap-2 text-3xl">
+                <VenetianMask className="size-7" aria-hidden />
                 Confessions
               </h1>
               <p className="mt-0.5 flex items-center gap-1 text-xs text-fg-muted">
@@ -215,20 +215,20 @@ export function ConfessionsFeed() {
           </div>
 
           {/* Phones: one compact trigger opens the full composer. */}
-          <div className="sm:hidden px-4 py-3 border-b border-border">
+          <div className="px-2.5 pt-1 pb-2 sm:hidden">
             <Link
               href="/post/new?type=CONFESSION"
-              className="flex min-h-12 items-center gap-3 rounded-lg border border-border bg-surface px-3 transition-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="board-sheet flex min-h-14 items-center gap-3 px-3 transition-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-subtle text-brand-text">
                 <VenetianMask className="size-4" aria-hidden />
               </span>
-              <span className="min-w-0 flex-1 truncate text-sm text-fg-subtle">Write a confession…</span>
+              <span className="min-w-0 flex-1 truncate text-base text-fg-subtle">Write a confession…</span>
               <span className="shrink-0 text-xs font-medium text-fg-muted">No name</span>
             </Link>
           </div>
 
-          <div className="hidden sm:block p-4 border-b border-border">
+          <div className="hidden pt-1 sm:block">
             <ConfessionComposerInline
               scope={scope}
               campusName={campusShortName}
@@ -236,7 +236,7 @@ export function ConfessionsFeed() {
             />
           </div>
 
-          <div className="flex flex-col">
+          <div className="board-bleed board-stack pt-2 sm:pt-3">
             {campusLocked && campus ? (
               <CampusUnlockMeter campus={campus} />
             ) : isLoading && uniqueFeed.length === 0 ? (
@@ -283,7 +283,7 @@ export function ConfessionsFeed() {
               />
             )}
           </div>
-        </main>
+        </div>
 
         <div className="hidden lg:block lg:col-span-4 sticky top-[calc(var(--app-bar-h)+1rem)]">
           <ConfessionSidebar

@@ -62,7 +62,7 @@ export function CollegeAboutSection({
           {description?.trim() || collegeSummary(facts)}
         </p>
         {rows.length > 0 && (
-          <dl className="grid grid-cols-1 gap-x-6 rounded-lg border border-border bg-surface px-4 sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-x-6 board-sheet px-4 sm:grid-cols-2">
             {rows.map((row) => (
               <div key={row.label} className="flex justify-between gap-4 border-b border-border py-2.5 last:border-b-0">
                 <dt className="shrink-0 text-sm text-fg-muted">{row.label}</dt>
@@ -77,7 +77,7 @@ export function CollegeAboutSection({
         <h2 id="college-faq" className="text-xl font-bold text-fg">
           Questions about {short} on CampusLoop
         </h2>
-        <div className="divide-y divide-border rounded-lg border border-border bg-surface">
+        <div className="divide-y divide-border board-sheet">
           {faqs.map((faq) => (
             <details key={faq.q} className="group px-4 py-3">
               <summary className="cursor-pointer list-none text-sm font-semibold text-fg marker:hidden">

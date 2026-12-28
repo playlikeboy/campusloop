@@ -59,8 +59,8 @@ export default async function EditPostPage({ params }: EditPostPageProps) {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col min-h-dvh border-x border-border bg-background pb-20">
+    <div className="board-bleed mx-auto flex min-h-dvh w-full max-w-2xl flex-col pb-20 max-sm:-mx-[var(--gutter)] max-sm:w-auto">
       <PostEditClient post={post} currentUserId={profile.id} />
-    </main>
+    </div>
   );
 }

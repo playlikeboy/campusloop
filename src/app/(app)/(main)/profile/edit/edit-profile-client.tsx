@@ -145,7 +145,7 @@ export function EditProfileClient() {
           <SocialLinksEditor value={values.socialLinks} onChange={(v) => set("socialLinks", v)} />
         </div>
 
-        <div className="sticky bottom-20 z-10 space-y-2 rounded-lg border border-border bg-surface p-3 shadow-sm md:bottom-4">
+        <div className="sticky bottom-20 z-10 space-y-2 board-sheet p-3 shadow-sm md:bottom-4">
           {error && (
             <p className="text-sm text-danger" role="alert">
               {error}

@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 function Stat({ label, value, hint }: { label: string; value: number; hint: string }) {
   return (
-    <div className="rounded-lg border border-border bg-surface p-4">
+    <div className="board-sheet p-4">
       <p className="text-xs font-medium text-fg-muted">{label}</p>
       <p className="mt-1 font-display text-2xl font-bold tabular-nums text-fg">{value.toLocaleString("en-IN")}</p>
       <p className="mt-1 text-xs text-fg-subtle">{hint}</p>
@@ -54,7 +54,7 @@ export default async function InsightsPage() {
   const data = unlocked ? await getProfileInsights(profile.id) : null;
 
   return (
-    <main className="mx-auto w-full max-w-3xl space-y-5 px-[var(--gutter)] py-4 pb-24 sm:py-6">
+    <div className="mx-auto w-full max-w-3xl space-y-5 px-[var(--gutter)] py-4 pb-24 sm:py-6">
       <div className="flex items-center gap-2">
         <Link
           href="/profile"
@@ -80,12 +80,12 @@ export default async function InsightsPage() {
             <Stat label="Profile views" value={data.profileViews} hint="visits to your profile" />
           </section>
 
-          <section className="rounded-lg border border-border bg-surface p-4">
+          <section className="board-sheet p-4">
             <h2 className="mb-3 text-sm font-semibold text-fg">Daily reach</h2>
             <Bars series={data.reachDaily} label="Daily reach over the last 30 days" />
           </section>
 
-          <section className="rounded-lg border border-border bg-surface p-4">
+          <section className="board-sheet p-4">
             <div className="mb-3 flex items-baseline justify-between gap-2">
               <h2 className="text-sm font-semibold text-fg">Followers</h2>
               <p className="text-xs text-fg-muted">
@@ -96,7 +96,7 @@ export default async function InsightsPage() {
             <Bars series={data.followers.daily} label="New followers per day over the last 30 days" />
           </section>
 
-          <section className="rounded-lg border border-border bg-surface p-4">
+          <section className="board-sheet p-4">
             <h2 className="mb-2 text-sm font-semibold text-fg">Top posts</h2>
             {data.topPosts.length === 0 ? (
               <p className="text-sm text-fg-muted">no reach yet this month. post something and check back.</p>
@@ -116,6 +116,6 @@ export default async function InsightsPage() {
           </section>
         </>
       )}
-    </main>
+    </div>
   );
 }

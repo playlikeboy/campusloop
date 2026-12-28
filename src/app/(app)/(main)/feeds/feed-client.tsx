@@ -227,8 +227,10 @@ export function FeedClient({ forcedType }: { forcedType?: string }) {
   return (
     <>
       <div className="-mx-[var(--gutter)] flex items-start justify-center gap-8 sm:mx-auto sm:w-full sm:max-w-[1020px]">
-        <main className="flex min-h-dvh w-full max-w-[640px] min-w-0 flex-col bg-bg text-fg sm:border-x border-border sm:pb-8">
+        <div className="board-bleed board-stack min-h-dvh w-full max-w-[640px] min-w-0 text-fg sm:pb-8">
           <h1 className="sr-only">Feed</h1>
+          {!forcedType && <HomeTabs active="feed" className="pb-0" />}
+
           <FeedHeader
             scope={scope}
             onScopeChange={handleScopeChange}
@@ -247,16 +249,14 @@ export function FeedClient({ forcedType }: { forcedType?: string }) {
             isRefreshing={isValidating}
           />
 
-          {!forcedType && <HomeTabs active="feed" className="border-b border-border" />}
-
           {!forcedType && profile && <CollegePromptCard profile={profile} onJoined={handleCollegeJoined} />}
 
-          {!forcedType && <GetStartedCard enabled={Boolean(profile?.id)} className="mx-3 my-3 min-w-0 overflow-hidden" />}
+          {!forcedType && <GetStartedCard enabled={Boolean(profile?.id)} className="min-w-0 overflow-hidden" />}
           {!forcedType && <InviteMomentWatcher enabled={Boolean(profile?.id)} />}
 
-          {!forcedType && <SeasonBanner className="border-b border-border" />}
+          {!forcedType && <SeasonBanner className="board-sheet overflow-hidden bg-brand-subtle" />}
 
-          {!signedOut && <SocialProofChips className="border-b border-border" />}
+          {!signedOut && <SocialProofChips className="sm:px-1" />}
 
           {/* Stories only take space when someone has actually posted one. */}
           {!storiesLoading && storyUsers.length > 0 && (
@@ -269,7 +269,7 @@ export function FeedClient({ forcedType }: { forcedType?: string }) {
 
           <CampusBroadcastBanner scope={scope} institutionId={profile?.institutionId} />
 
-          <div className="flex flex-col">
+          <div className="board-stack">
             {feedLoading && (!feed || feed.length === 0) ? (
               <FeedSkeleton />
             ) : isError && (!feed || feed.length === 0) ? (
@@ -277,38 +277,18 @@ export function FeedClient({ forcedType }: { forcedType?: string }) {
             ) : displayedPosts.length > 0 ? (
               <>
                 {visiblePosts.map((post, idx) => (
-                  <div key={post.id}>
+                  <div key={post.id} className="board-stack">
                     <div ref={trackImpression} data-feed-post-id={post.id}>
                       <FeedCard post={post} currentUserId={profile?.id} />
                     </div>
                     {/* A few calm discovery slots between posts, spaced out so the feed stays about people. */}
-                    {idx === 1 && <LocationOptInCard enabled={Boolean(profile?.id)} className="mx-3 my-3" />}
-                    {idx === 3 && (
-                      <div className="border-b border-border">
-                        <FeedEventSpotlight />
-                      </div>
-                    )}
-                    {idx === 6 && (
-                      <div className="border-b border-border lg:hidden">
-                        <FeedRecommendedUsers />
-                      </div>
-                    )}
-                    {idx === 4 && !signedOut && <CommunityFeedCard className="mx-3 my-3" />}
-                    {idx === 10 && (
-                      <div className="border-b border-border">
-                        <FeedAcademicsSpotlight />
-                      </div>
-                    )}
-                    {idx === 15 && (
-                      <div className="border-b border-border">
-                        <FeedMarketplaceSpotlight />
-                      </div>
-                    )}
-                    {idx === 21 && (
-                      <div className="border-b border-border p-4">
-                        <InlineCommunitiesWidget />
-                      </div>
-                    )}
+                    {idx === 1 && <LocationOptInCard enabled={Boolean(profile?.id)} />}
+                    {idx === 3 && <FeedEventSpotlight />}
+                    {idx === 4 && !signedOut && <CommunityFeedCard />}
+                    {idx === 6 && <FeedRecommendedUsers className="lg:hidden" />}
+                    {idx === 10 && <FeedAcademicsSpotlight />}
+                    {idx === 15 && <FeedMarketplaceSpotlight />}
+                    {idx === 21 && <InlineCommunitiesWidget />}
                   </div>
                 ))}
 
@@ -334,9 +314,9 @@ export function FeedClient({ forcedType }: { forcedType?: string }) {
               <FeedEmptyState />
             )}
           </div>
-        </main>
+        </div>
 
-        <aside className="hidden w-[340px] shrink-0 self-stretch lg:block">
+        <aside aria-label="Trends and people" className="hidden w-[340px] shrink-0 self-stretch lg:block">
           <RightSidebar />
         </aside>
       </div>

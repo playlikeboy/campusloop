@@ -22,7 +22,10 @@ import { useRouter } from "next/navigation";
 import { usePostOwnerMenu } from "@/components/feed/use-post-owner-menu";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { FeedCardAvatar } from "@/components/feed/feed-card-avatar";
+import { FeedCardHeader } from "@/components/feed/feed-card-header";
 import { FeedSocialContextBar } from "@/components/feed/feed-social-context";
+import { PostPageActions } from "@/components/post/post-page-actions";
 import { StarterBadge } from "@/components/post/starter-badge";
 import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -41,15 +44,16 @@ import { useFollowingIds } from "@/hooks/use-following-ids";
 import type { FeedPost } from "@/hooks/use-feed";
 import { useHlsVideo } from "@/hooks/use-hls-video";
 import { useReelTelemetry } from "@/hooks/use-reel-telemetry";
-import { trackShare, trackVote } from "@/lib/analytics/ga4";
+import { trackVote } from "@/lib/analytics/ga4";
 import { repostPost, voteOnPost } from "@/lib/api";
 import type { UserCapability } from "@/lib/capabilities";
 import { hasAttachedVideoContent } from "@/lib/embeds";
 import { haptics } from "@/lib/haptics";
 import { extractMediaAttachments, stripMediaAttachmentMarkers } from "@/lib/media-attachments";
+import { getPostScale } from "@/lib/post-display";
 import { sounds } from "@/lib/sounds";
 import { isCollegeVerifiedUser } from "@/lib/user-verification";
-import { cleanSnippet, cn, formatTimeAgo, getAvatarUrl, getCollegeShortName, initialOf } from "@/lib/utils";
+import { cn, formatTimeAgo, getAvatarUrl, getCollegeShortName, initialOf } from "@/lib/utils";
 import { extractVideoStreamInfo } from "@/lib/video/stream-helper";
 
 // Dynamically import heavy modals to keep the reels bundle ultra-lightweight
@@ -112,16 +116,15 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const router = useRouter();
   const isOwnPost = Boolean(currentUserId && post.authorId === currentUserId && !post.repostOfId);
-  const ownerMenu = usePostOwnerMenu(post, {
-    onDeleted: () => {
-      // The post page has nothing left to show once its post is gone.
-      if (typeof window !== "undefined" && window.location.pathname.startsWith(`/post/${post.id}`)) {
-        router.push("/feeds");
-      } else {
-        router.refresh();
-      }
-    },
-  });
+  // The post page has nothing left to show once its post is gone.
+  function leaveDeletedPost() {
+    if (window.location.pathname.startsWith(`/post/${post.id}`)) {
+      router.push("/feeds");
+    } else {
+      router.refresh();
+    }
+  }
+  const ownerMenu = usePostOwnerMenu(post, { onDeleted: leaveDeletedPost });
 
   const [showReport, setShowReport] = useState(false);
   const [showRepostModal, setShowRepostModal] = useState(false);
@@ -265,6 +268,11 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
     setIsMuted((prev) => !prev);
     sounds.tap();
   }
+
+  const scale = getPostScale(descriptionText, headline);
+  const quoted = post.repostOf;
+  const quotedHandle =
+    quoted && !quoted.isAnonymous && quoted.type !== "CONFESSION" ? quoted.author?.username || null : null;
 
   // A confession reads like the feed: "Anonymous · <college> · <time>", with no handle.
   const confession = post.type === "CONFESSION";
@@ -416,11 +424,13 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
     haptics.light();
     const nextSaved = !isSaved;
     setIsSaved(nextSaved);
-    toast.success(nextSaved ? "Saved" : "Removed from saved");
     try {
-      await fetch(`/api/posts/${post.id}/save`, { method: "POST" });
+      const res = await fetch(`/api/posts/${post.id}/save`, { method: nextSaved ? "POST" : "DELETE" });
+      if (!res.ok) throw new Error(`Save request failed with ${res.status}`);
+      toast.success(nextSaved ? "Saved" : "Removed from saved");
     } catch {
       setIsSaved(!nextSaved);
+      toast.error("Couldn't save. Try again.");
     }
   }
 
@@ -450,139 +460,6 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
       setIsFollowingAuthor(!nextFollow);
     }
   }
-
-  // ─── UNIFIED POST ACTION BAR (Horizontal, Beautifully Aligned, Clean Touch Targets) ───
-  const renderPostActionBar = () => (
-    <div className="w-full shrink-0 border-t border-border pt-2.5 pb-0.5 flex items-center justify-between gap-1 select-none text-foreground">
-      {/* Left group: like, comment, repost */}
-      <div className="flex items-center gap-1 sm:gap-2">
-        {/* 1. Like */}
-        <motion.button
-          type="button"
-          onClick={() => handleVote()}
-          aria-pressed={userVote === 1}
-          aria-label={userVote === 1 ? "Unlike post" : "Like post"}
-          whileTap={{ scale: 0.88 }}
-          className={cn(
-            "h-11 px-3 sm:px-3.5 rounded-full flex items-center gap-1.5 transition-transform text-xs font-bold cursor-pointer group active:scale-95",
-            userVote === 1
-              ? "bg-brand-subtle text-brand-text border border-brand-subtle-border"
-              : "bg-muted/30 hover:bg-muted/60 text-foreground/80 hover:text-brand-text border border-border"
-          )}
-        >
-          <motion.div
-            key={userVote === 1 ? "vibed" : "unvibed"}
-            initial={userVote === 1 ? { scale: 0.7 } : { scale: 1 }}
-            animate={
-              userVote === 1
-                ? { scale: [1, 1.45, 0.9, 1.15, 1], rotate: [0, -12, 12, -5, 0] }
-                : { scale: 1, rotate: 0 }
-            }
-            transition={{ duration: 0.45, ease: [0.175, 0.885, 0.32, 1.275] }}
-          >
-            <Flame
-              className={cn(
-                "size-4 sm:size-4.5 transition-colors",
-                userVote === 1
-                  ? "fill-brand text-brand-text"
-                  : "text-foreground/80 group-hover:text-brand-text fill-none"
-              )}
-            />
-          </motion.div>
-          <span
-            className={cn(
-              "text-xs font-bold tabular-nums transition-colors",
-              userVote === 1 ? "text-brand-text font-bold" : "text-foreground/75"
-            )}
-          >
-            {votesCount}
-          </span>
-        </motion.button>
-
-        {/* 2. Comment */}
-        <button
-          type="button"
-          onClick={() => onOpenComments(post)}
-          aria-label="Comment on post"
-          className="h-11 px-3 sm:px-3.5 rounded-full flex items-center gap-1.5 transition-transform text-xs font-bold cursor-pointer bg-muted/30 hover:bg-muted/60 text-foreground/80 hover:text-foreground border border-border active:scale-95"
-        >
-          <AnimatedIcon icon={MessageCircle} animation="pop" size={17} />
-          <span className="text-xs font-bold text-foreground/75 tabular-nums">{commentsCount}</span>
-        </button>
-
-        {/* 3. Repost */}
-        <button
-          type="button"
-          onClick={handleInstantRepost}
-          aria-pressed={isReposted}
-          aria-label={isReposted ? "Reposted" : "Repost"}
-          className={cn(
-            "size-11 rounded-full flex items-center justify-center transition-transform cursor-pointer border active:scale-95",
-            isReposted
-              ? "bg-brand-subtle text-brand-text border-brand-subtle-border"
-              : "bg-muted/30 hover:bg-muted/60 text-foreground/80 hover:text-foreground border border-border"
-          )}
-        >
-          <AnimatedIcon
-            icon={Repeat2}
-            animation="spin"
-            size={17}
-            className={cn(
-              "transition-transform duration-300 ease-out",
-              repostSpin && "rotate-180 scale-125",
-              isReposted && !repostSpin && "text-brand-text"
-            )}
-          />
-        </button>
-      </div>
-
-      {/* Right Group: Save, Share, More */}
-      <div className="flex items-center gap-1 sm:gap-2">
-        {/* 4. Bookmark / Save */}
-        <button
-          type="button"
-          onClick={handleToggleSave}
-          aria-label="Save post"
-          className={cn(
-            "size-11 rounded-full flex items-center justify-center transition-transform cursor-pointer border active:scale-95",
-            isSaved
-              ? "bg-primary/15 text-primary border-primary/35"
-              : "bg-muted/30 hover:bg-muted/60 text-foreground/80 hover:text-foreground border border-border"
-          )}
-        >
-          <AnimatedIcon
-            icon={Bookmark}
-            animation="lift"
-            size={17}
-            className={cn(isSaved && "fill-primary text-primary")}
-          />
-        </button>
-
-        {/* 5. Share */}
-        <button
-          type="button"
-          onClick={handleShare}
-          aria-label="Share post"
-          className="size-11 rounded-full flex items-center justify-center transition-transform cursor-pointer bg-muted/30 hover:bg-muted/60 text-foreground/80 hover:text-foreground border border-border active:scale-95"
-        >
-          <AnimatedIcon icon={Share2} animation="pop" size={17} />
-        </button>
-
-        {/* 6. More Options */}
-        <DropdownMenu open={showMoreMenu} onOpenChange={setShowMoreMenu}>
-          <DropdownMenuTrigger
-            aria-label="More options"
-            className="size-11 rounded-full flex items-center justify-center transition-ui cursor-pointer bg-surface-muted hover:bg-surface-sunken text-fg-muted hover:text-fg border border-border active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <MoreHorizontal className="size-4.5" aria-hidden />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent side="top" align="end" className="w-48">
-            {renderMoreMenuItems()}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-    </div>
-  );
 
   // ─── VERTICAL REEL ACTION RAIL (Right Pinned for 9:16 Fullscreen Video) ───
   const renderVideoActionRail = () => (
@@ -981,12 +858,12 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
     );
   }
 
-  // ─── IMMERSIVE FULL-PAGE REEL (BORDERLESS & RESPONSIVE TO ALL LENGTHS) ───
+  // ─── POST SHEET: one post fills the page; long ones scroll inside the sheet ───
   return (
     <div
       data-no-pull-refresh
       onDoubleClick={handleDoubleTap}
-      className="relative w-full h-full flex flex-col justify-between px-4 py-3 sm:px-8 sm:py-5 max-w-2xl mx-auto overflow-hidden"
+      className="board-bleed relative mx-auto flex h-full w-full max-w-2xl flex-col sm:px-4 sm:py-4"
     >
       {/* Double Tap Flame Animation */}
       <AnimatePresence>
@@ -1022,222 +899,127 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
         )}
       </AnimatePresence>
 
-      {/* ─── Top Author Header ─── */}
-      <div className="flex items-center justify-between gap-3 min-w-0 shrink-0">
-        <div className="flex items-center gap-3 min-w-0">
-          <Link
-            href={post.isAnonymous ? "#" : `/@${authorHandle}`}
-            onClick={(e) => {
-              if (post.isAnonymous) e.preventDefault();
-              e.stopPropagation();
+      <article className={cn("board-sheet flex min-h-0 flex-1 flex-col overflow-hidden", confession && "dark")}>
+        <div className="shrink-0 px-4 pt-4 sm:px-6 sm:pt-5">
+          <FeedCardHeader
+            post={post}
+            confession={confession}
+            linkCollege={!confession}
+            avatarSlot={confession ? undefined : <FeedCardAvatar post={post} hideAuthor={post.isAnonymous} />}
+            currentUserId={currentUserId}
+            onOpenRepostModal={() => setShowRepostModal(true)}
+            onOpenReportModal={() => setShowReport(true)}
+            onShare={handleShare}
+            onDeleted={leaveDeletedPost}
+            onGuestFollow={() => {
+              setLockedCapability("SEND_MESSAGE");
+              setShowLockedModal(true);
             }}
-            className="relative shrink-0 group"
-          >
-            <Avatar className="size-10 sm:size-11 border border-white/20 shadow-md">
-              {avatarUrl && <AvatarImage src={avatarUrl} alt={authorName} />}
-              <AvatarFallback className="bg-brand-subtle text-brand-text font-bold text-xs">
-                {avatarFallback}
-              </AvatarFallback>
-            </Avatar>
-          </Link>
-
-          {confession ? (
-            <p className="flex min-w-0 flex-1 items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="font-bold text-sm sm:text-base text-foreground shrink-0">{authorName}</span>
-              {getCollegeShortName(post.institution) && (
-                <>
-                  <span aria-hidden className="text-muted-foreground/40 shrink-0">·</span>
-                  <span className="truncate min-w-0 font-medium">{getCollegeShortName(post.institution)}</span>
-                </>
-              )}
-              <span aria-hidden className="text-muted-foreground/40 shrink-0">·</span>
-              <span className="shrink-0 whitespace-nowrap font-medium">
-                {formatTimeAgo(new Date(post.createdAt))}
-              </span>
-            </p>
-          ) : (
-          <div className="min-w-0 flex-1 leading-tight">
-            <div className="flex items-center gap-1.5 min-w-0">
-              {post.isAnonymous ? (
-                <span className="font-bold text-sm sm:text-base text-foreground truncate min-w-0">
-                  {authorName}
-                </span>
-              ) : (
-                <Link
-                  href={`/@${authorHandle}`}
-                  onClick={(e) => e.stopPropagation()}
-                  className="font-bold text-sm sm:text-base text-foreground truncate min-w-0 hover:underline hover:text-primary transition-colors"
-                >
-                  {authorName}
-                </Link>
-              )}
-              {!post.isAnonymous && <AiBadge user={post.author} />}
-              {!post.isAnonymous && isCollegeVerifiedUser(post.author) && (
-                <VerifiedBadge size="sm" tone="plain" title="Verified student" className="-ml-0.5" />
-              )}
-            </div>
-
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5 min-w-0">
-              {authorHandle &&
-                (post.isAnonymous ? (
-                  <span className="truncate min-w-0 text-muted-foreground/90 font-medium">
-                    @{authorHandle}
-                  </span>
-                ) : (
-                  <Link
-                    href={`/@${authorHandle}`}
-                    onClick={(e) => e.stopPropagation()}
-                    className="truncate min-w-0 text-muted-foreground/90 font-medium hover:underline hover:text-foreground transition-colors"
-                  >
-                    @{authorHandle}
-                  </Link>
-                ))}
-              <span className="text-muted-foreground/40 shrink-0">·</span>
-              <span className="text-muted-foreground/90 shrink-0 whitespace-nowrap font-medium">
-                {formatTimeAgo(new Date(post.createdAt))}
-              </span>
-              {post.isEdited && (
-                <span
-                  className="text-muted-foreground/60 text-xs italic shrink-0"
-                  title={`Edited ${post.updatedAt ? formatTimeAgo(new Date(post.updatedAt)) : ""}`}
-                >
-                  (edited)
-                </span>
-              )}
-            </div>
-
-            {getCollegeShortName(post.institution) && (
-              <div className="flex items-center gap-1.5 text-xs text-muted-foreground/80 mt-0.5 min-w-0">
-                <span className="size-1.5 rounded-full bg-success ring-2 ring-success/20 shrink-0" />
-                <Link
-                  href={`/college/${post.institution.slug || post.institution.id || post.institutionId}`}
-                  onClick={(e) => e.stopPropagation()}
-                  className="truncate font-medium text-foreground/85 max-w-[200px] hover:underline hover:text-foreground transition-colors"
-                >
-                  {getCollegeShortName(post.institution)}
-                </Link>
-              </div>
-            )}
-          </div>
-          )}
+          />
         </div>
 
-        {/* Follow Button if not own post and not anonymous */}
-        {!post.isAnonymous && post.authorId && currentUserId !== post.authorId && (
-          <button
-            type="button"
-            onClick={handleToggleFollowAuthor}
-            className={cn(
-              "px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer shrink-0 shadow-xs",
-              isFollowingAuthor
-                ? "bg-white/10 text-white/80 hover:bg-white/15 border border-white/20"
-                : "bg-primary text-primary-foreground hover:bg-primary/90"
-            )}
-          >
-            {isFollowingAuthor ? "Following" : "Follow"}
-          </button>
-        )}
-      </div>
+        {/* The text starts at the top and scrolls on its own, so nothing is clipped. */}
+        <div
+          data-no-pull-refresh
+          className="no-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pt-4 pb-5 sm:px-6"
+        >
+          {post.isSeeded && <StarterBadge />}
 
-      {/* ─── Main Content Body (Natural top-aligned scroll, full reading without clipping) ─── */}
-      <div
-        data-no-pull-refresh
-        className="flex-1 min-h-0 flex flex-col justify-start overflow-y-auto no-scrollbar space-y-3 sm:space-y-4 py-3 pb-2"
-      >
-        {post.isSeeded && <StarterBadge />}
+          {headline && (
+            <h2 className="sticker-caption text-[1.625rem] leading-[1.1] break-words text-fg sm:text-3xl sm:leading-[1.1]">
+              {headline}
+            </h2>
+          )}
 
-        {headline && (
-          <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-foreground tracking-tight leading-snug">
-            {headline}
-          </h2>
-        )}
+          {descriptionText && (
+            <div
+              className={cn(
+                "min-w-0 break-words text-fg",
+                scale === "loud" ? "text-2xl leading-snug font-medium sm:text-3xl sm:leading-snug" : "text-base leading-relaxed sm:text-lg"
+              )}
+            >
+              <RichText
+                content={descriptionText}
+                createdAt={post.createdAt}
+                collegeName={getCollegeShortName(post.institution)}
+                hasAttachedVideo={Boolean(videoUrl) || hasAttachedVideoContent(post.body)}
+              />
+            </div>
+          )}
 
-        {descriptionText && (
-          <div
-            className={cn(
-              "leading-relaxed font-normal text-foreground/95",
-              descriptionText.length < 140
-                ? "text-base sm:text-lg md:text-xl font-medium"
-                : descriptionText.length < 300
-                  ? "text-[15px] sm:text-base md:text-lg"
-                  : "text-sm sm:text-[15px] md:text-base"
-            )}
-          >
-            <RichText
-              content={descriptionText}
-              createdAt={post.createdAt}
-              collegeName={getCollegeShortName(post.institution)}
-              hasAttachedVideo={Boolean(videoUrl) || hasAttachedVideoContent(post.body)}
-            />
-          </div>
-        )}
-
-        {/* Embedded Repost */}
-        {post.repostOf && Boolean(post.repostComment) && post.body?.trim() !== post.repostOf.body?.trim() && (
-          <div className="rounded-2xl border border-border bg-surface-muted p-3.5 text-xs space-y-1.5">
-            <div className="flex items-center gap-1.5 text-muted-foreground font-semibold">
-              <Link
-                href={`/@${post.repostOf.author?.username || "student"}`}
-                onClick={(e) => e.stopPropagation()}
-                className="font-bold text-foreground hover:underline transition-colors"
-              >
-                @{post.repostOf.author?.username || "student"}
-              </Link>
-              {post.repostOf.institution && (
-                <>
-                  <span>·</span>
+          {post.repostOf && Boolean(post.repostComment) && post.body?.trim() !== post.repostOf.body?.trim() && (
+            <div className="space-y-1.5 rounded-md border border-border p-3.5 text-sm">
+              <div className="flex min-w-0 items-center gap-2 text-fg-muted">
+                {quotedHandle ? (
+                  <Link
+                    href={`/@${quotedHandle}`}
+                    onClick={(e) => e.stopPropagation()}
+                    className="shrink-0 font-semibold text-fg hover:underline"
+                  >
+                    @{quotedHandle}
+                  </Link>
+                ) : (
+                  <span className="shrink-0 font-semibold text-fg">Anonymous</span>
+                )}
+                {post.repostOf.institution && (
                   <Link
                     href={`/college/${post.repostOf.institution.slug || post.repostOf.institution.id}`}
                     onClick={(e) => e.stopPropagation()}
-                    className="hover:underline hover:text-foreground transition-colors"
+                    className="truncate hover:text-fg hover:underline"
                   >
                     {getCollegeShortName(post.repostOf.institution)}
                   </Link>
-                </>
-              )}
-            </div>
-            <p className="text-foreground/90 line-clamp-3 leading-relaxed whitespace-pre-line break-words">
-              {richTextToPlain(post.repostOf.body)}
-            </p>
-          </div>
-        )}
-
-        {/* Poll Component */}
-        {post.type === "POLL" && post.pollOptions && (
-          <div className="pt-1">
-            <PollCard post={post} />
-          </div>
-        )}
-
-        {/* Hashtags / Topic Tags (Rendered cleanly ONCE) */}
-        {tags.length > 0 && (
-          <div className="flex items-center gap-2 flex-wrap pt-1">
-            {tags.map((tag, idx) => (
-              <Link
-                key={tag}
-                href={`/hashtag/${encodeURIComponent(tag.replace(/^#/, "").toLowerCase())}`}
-                onClick={(e) => e.stopPropagation()}
-                className={cn(
-                  "text-xs font-bold px-3 py-1 rounded-full transition-colors select-none hover:opacity-90",
-                  idx === 0
-                    ? "bg-brand-subtle/70 border border-brand-subtle-border/40 text-brand-text hover:bg-brand-subtle/80"
-                    : "bg-muted/70 border border-border text-foreground/75 hover:bg-muted hover:text-foreground"
                 )}
-              >
-                {tag.startsWith("#") ? tag : `#${tag}`}
-              </Link>
-            ))}
+              </div>
+              <p className="line-clamp-3 leading-relaxed break-words whitespace-pre-line text-fg">
+                {richTextToPlain(post.repostOf.body)}
+              </p>
+            </div>
+          )}
+
+          {/* Poll Component */}
+          {post.type === "POLL" && post.pollOptions && (
+            <div className="pt-1">
+              <PollCard post={post} />
+            </div>
+          )}
+
+          {tags.length > 0 && (
+            <div className="flex flex-wrap items-center gap-x-3 text-base">
+              {tags.map((tag) => (
+                <Link
+                  key={tag}
+                  href={`/hashtag/${encodeURIComponent(tag.replace(/^#/, "").toLowerCase())}`}
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex min-h-9 items-center rounded-sm font-medium text-brand-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {tag.startsWith("#") ? tag : `#${tag}`}
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {post.socialContext && (
+          <div className="shrink-0 px-4 pb-2 sm:px-6">
+            <FeedSocialContextBar socialContext={post.socialContext} />
           </div>
         )}
-      </div>
 
-      {post.socialContext && (
-        <div className="shrink-0 px-1 pt-1">
-          <FeedSocialContextBar socialContext={post.socialContext} />
-        </div>
-      )}
-
-      {renderPostActionBar()}
+        <PostPageActions
+          isLiked={userVote === 1}
+          votesCount={votesCount}
+          commentsCount={commentsCount}
+          isReposted={isReposted}
+          repostSpin={repostSpin}
+          isSaved={isSaved}
+          onLike={() => void handleVote()}
+          onOpenComments={() => onOpenComments(post)}
+          onRepost={() => void handleInstantRepost()}
+          onToggleSave={() => void handleToggleSave()}
+          onShare={handleShare}
+        />
+      </article>
       {renderModals()}
     </div>
   );

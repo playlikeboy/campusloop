@@ -28,7 +28,7 @@ export function ProfileBadgesCard({
   if (!isOwnProfile && keys.length === 0) return null;
 
   return (
-    <section className={cn("space-y-3 rounded-lg border border-border bg-surface p-4", className)} aria-labelledby="play-badges-title">
+    <section className={cn("space-y-3 board-sheet p-4", className)} aria-labelledby="play-badges-title">
       <div>
         <h2 id="play-badges-title" className="text-lg text-fg">
           Play badges

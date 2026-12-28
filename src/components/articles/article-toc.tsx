@@ -32,7 +32,7 @@ export function ArticleToc({ content }: { content: string }) {
   if (headings.length < 3) return null;
 
   return (
-    <nav aria-label="In this article" className="rounded-lg border border-border bg-surface">
+    <nav aria-label="In this article" className="board-sheet">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}

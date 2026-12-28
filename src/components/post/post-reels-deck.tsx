@@ -20,6 +20,13 @@ interface PostReelsDeckProps {
   campusName?: string;
 }
 
+const DECK_TABS = [
+  { id: "for_you", label: "For you" },
+  { id: "latest", label: "Latest" },
+  { id: "clubs", label: "Clubs" },
+  { id: "opportunities", label: "Opportunities" },
+];
+
 export function PostReelsDeck({ initialItems, currentUserId, campusName }: PostReelsDeckProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [items, setItems] = useState<LoopDeckItem[]>(initialItems);
@@ -441,50 +448,33 @@ export function PostReelsDeck({ initialItems, currentUserId, campusName }: PostR
       onTouchEnd={handleTouchEnd}
       className="relative w-full h-full min-h-0 flex flex-col overflow-hidden bg-background"
     >
-      {/* ─── Top Header & Subheader Tabs ─── */}
-      <header className="shrink-0 z-30 px-4 pt-1 bg-bg">
-        {/* Subheader Filter Tabs */}
-        <div className="flex items-center justify-between gap-2 border-b border-border">
-          <div className="flex items-center gap-3 min-w-0">
-            <Link
-              href="/feeds"
-              className="-ml-2.5 flex min-h-11 min-w-11 items-center justify-center gap-1.5 px-2.5 rounded-full text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors shrink-0"
-              title="Back to Feeds"
-              aria-label="Back to Feed"
+      <header className="z-30 flex h-14 shrink-0 items-center gap-1 bg-bg px-1.5 sm:gap-3 sm:px-4">
+        <Link
+          href="/feeds"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full text-fg-muted transition-ui hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          title="Back to feed"
+          aria-label="Back to feed"
+        >
+          <ArrowLeft className="size-5" aria-hidden />
+        </Link>
+        <div className="no-scrollbar flex min-w-0 items-center gap-5 overflow-x-auto pr-4">
+          {DECK_TABS.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => handleTabChange(tab.id)}
+              aria-pressed={activeTab === tab.id}
+              className={cn(
+                "sticker-caption relative flex h-12 shrink-0 cursor-pointer items-center rounded-sm text-xl whitespace-nowrap transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                activeTab === tab.id ? "text-fg" : "text-fg-subtle hover:text-fg"
+              )}
             >
-              <ArrowLeft className="size-4" aria-hidden />
-              <span className="hidden sm:inline">Back to Feed</span>
-            </Link>
-
-            <div className="h-4 w-px bg-border/40 hidden sm:block shrink-0" />
-
-            <div className="flex items-center gap-4 sm:gap-5 text-sm font-bold overflow-x-auto no-scrollbar">
-              {[
-                { id: "for_you", label: "For You" },
-                { id: "latest", label: "Latest" },
-                { id: "clubs", label: "Clubs" },
-                { id: "opportunities", label: "Opportunities" },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => handleTabChange(tab.id)}
-                  aria-pressed={activeTab === tab.id}
-                  className={cn(
-                    "relative flex h-11 items-center transition-colors cursor-pointer whitespace-nowrap",
-                    activeTab === tab.id
-                      ? "text-foreground font-bold"
-                      : "text-muted-foreground hover:text-foreground font-semibold"
-                  )}
-                >
-                  {tab.label}
-                  {activeTab === tab.id && (
-                    <span className="absolute bottom-0 inset-x-0 h-[2.5px] rounded-full bg-primary" />
-                  )}
-                </button>
-              ))}
-            </div>
-          </div>
+              {tab.label}
+              {activeTab === tab.id && (
+                <span className="absolute inset-x-0 bottom-0.5 h-1 rounded-full bg-brand" aria-hidden="true" />
+              )}
+            </button>
+          ))}
         </div>
       </header>
 

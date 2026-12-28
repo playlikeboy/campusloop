@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Users } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
 import useSWR from "swr";
@@ -31,7 +31,7 @@ export function InlineCommunitiesWidget() {
 
   if (isLoading && (!allCommunities || allCommunities.length === 0)) {
     return (
-      <div className="space-y-3 px-4 py-3 motion-safe:animate-pulse" aria-hidden>
+      <div className="board-sheet space-y-3 p-4 motion-safe:animate-pulse sm:p-5" aria-hidden>
         <div className="h-4 w-36 rounded-md bg-surface-muted" />
         {[1, 2, 3].map((i) => (
           <div key={i} className="flex items-center gap-3 py-2">
@@ -51,10 +51,9 @@ export function InlineCommunitiesWidget() {
   }
 
   return (
-    <section className="space-y-2 px-4 py-3" aria-labelledby="feed-communities-heading">
+    <section className="board-sheet space-y-2 p-4 sm:p-5" aria-labelledby="feed-communities-heading">
       <div className="flex items-center justify-between gap-3">
-        <h3 id="feed-communities-heading" className="flex items-center gap-2 text-base font-bold text-fg">
-          <Users className="size-4 text-fg-muted" aria-hidden />
+        <h3 id="feed-communities-heading" className="sticker-caption text-xl text-fg">
           Communities to join
         </h3>
         <Link

@@ -28,7 +28,7 @@ export function CourseCard({
     <Link
       href={href ?? `/courses/${course.slug}`}
       className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface transition-ui hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "group flex h-full flex-col overflow-hidden board-sheet transition-ui hover:shadow-sticker focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         row && "max-sm:flex-row max-sm:gap-3 max-sm:p-2.5"
       )}
     >

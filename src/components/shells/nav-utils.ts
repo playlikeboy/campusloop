@@ -32,6 +32,12 @@ export function formatCount(count: number) {
  */
 export function navPress() {}
 
+/**
+ * "You are here" in every nav: a solid ink sticker, white at night. It is not
+ * brand coloured on purpose, because brand means "press me".
+ */
+export const HERE_STICKER = "bg-fg text-bg shadow-sticker";
+
 /** Profile link for the signed-in user, falling back to /profile. */
 export function profileHref(username?: string | null) {
   return username ? `/@${username}` : "/profile";

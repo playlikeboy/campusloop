@@ -22,7 +22,7 @@ export function EventPreview({ form }: { form: EventFormState }) {
       <h2 id="preview-title" className="text-lg font-bold text-fg">
         Preview
       </h2>
-      <article className="overflow-hidden rounded-lg border border-border bg-surface">
+      <article className="overflow-hidden board-sheet">
         <div className="flex aspect-video w-full items-center justify-center bg-surface-muted">
           {form.bannerUrl ? (
             <img src={form.bannerUrl} alt="" className="h-full w-full object-cover" />

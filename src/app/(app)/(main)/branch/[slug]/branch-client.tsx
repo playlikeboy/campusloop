@@ -105,7 +105,7 @@ export function BranchDirectoryClient() {
       </div>
 
       {isLoading ? (
-        <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+        <div className="divide-y divide-border overflow-hidden board-sheet">
           {[1, 2, 3, 4, 5].map((i) => (
             <div key={i} className="flex items-center gap-3 p-4">
               <Skeleton className="size-11 rounded-full" />
@@ -129,7 +129,7 @@ export function BranchDirectoryClient() {
           }
         />
       ) : data && data.students.length > 0 ? (
-        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+        <ul className="divide-y divide-border overflow-hidden board-sheet">
           {data.students.map((student) => (
             <li key={student.id} className="flex items-start gap-3 px-4 py-3">
               <Link href={`/@${student.username}`} className="shrink-0">

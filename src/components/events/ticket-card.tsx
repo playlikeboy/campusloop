@@ -66,7 +66,7 @@ export function TicketCard({
   const meetingUrl = event.meetingUrl?.startsWith("http") ? event.meetingUrl : null;
 
   return (
-    <article className="rounded-lg border border-border bg-surface">
+    <article className="board-sheet">
       <div className="flex gap-4 p-4">
         <EventDateTile date={event.startDate} />
         <div className="min-w-0 flex-1 space-y-1.5">

@@ -74,7 +74,7 @@ export function ItemMatches({ isLost, category, potentialMatches, similarReports
               {isLost ? "Found" : "Lost"} reports that look like this one. Open them to check.
             </p>
           </div>
-          <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+          <ul className="divide-y divide-border overflow-hidden board-sheet">
             {potentialMatches.map((m) => (
               <MatchRow key={m.id} item={m} showType />
             ))}
@@ -87,7 +87,7 @@ export function ItemMatches({ isLost, category, potentialMatches, similarReports
           <h2 id="similar-heading" className="text-lg text-fg">
             Similar reports
           </h2>
-          <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+          <ul className="divide-y divide-border overflow-hidden board-sheet">
             {similarReports.map((s) => (
               <MatchRow key={s.id} item={s} showType={false} />
             ))}

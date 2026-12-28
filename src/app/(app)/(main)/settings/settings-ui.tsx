@@ -44,7 +44,7 @@ export function SettingsSection({
       <h2 id={id} className="px-1 text-lg text-fg">
         {title}
       </h2>
-      <div className="divide-y divide-border rounded-lg border border-border bg-surface">{children}</div>
+      <div className="divide-y divide-border board-sheet">{children}</div>
     </section>
   );
 }

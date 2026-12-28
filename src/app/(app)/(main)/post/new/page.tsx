@@ -92,7 +92,7 @@ export default async function NewPostPage({ searchParams }: NewPostPageProps) {
   return (
     // The shell pads the bottom for the tab bar, which this screen hides: pull that space back
     // so the composer's own action bar meets the bottom edge.
-    <div className="mx-auto -mb-[calc(var(--nav-mobile-h)+env(safe-area-inset-bottom)+1rem)] flex w-full max-w-2xl flex-col border-border bg-bg sm:border-x lg:-mb-8">
+    <div className="board-bleed mx-auto -mb-[calc(var(--nav-mobile-h)+env(safe-area-inset-bottom)+1rem)] flex w-full max-w-2xl flex-col max-sm:-mx-[var(--gutter)] max-sm:w-auto lg:-mb-8">
       <PostComposer
         initialType={initialType}
         initialContent={text}

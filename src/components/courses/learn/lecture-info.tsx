@@ -96,7 +96,7 @@ export function ResourcesList({ lecture, course }: { lecture: CourseLecture; cou
   if (items.length === 0)
     return <EmptyState size="compact" icon={Download} title="No files for this lecture" />;
   return (
-    <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+    <ul className="divide-y divide-border overflow-hidden board-sheet">
       {items.map((a) => {
         const file = /\.(pdf|zip|pptx?|docx?|xlsx?|py|c|js|ts|ipynb)$/i.test(a.url);
         const Icon = file ? Download : ExternalLink;

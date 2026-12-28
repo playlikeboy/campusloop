@@ -62,7 +62,7 @@ export function DpEntryCard({ state, onChange }: { state: DpState; onChange: () 
 
   if (entry?.status === "HIDDEN") {
     return (
-      <div className="rounded-lg border border-border bg-surface p-4 text-sm text-fg">
+      <div className="board-sheet p-4 text-sm text-fg">
         Your entry was hidden after reports from other students. You can enter again next week.
       </div>
     );
@@ -71,7 +71,7 @@ export function DpEntryCard({ state, onChange }: { state: DpState; onChange: () 
   if (entry?.status === "ACTIVE") {
     const played = entry.wins + entry.losses;
     return (
-      <div className="space-y-4 rounded-lg border border-border bg-surface p-4">
+      <div className="space-y-4 board-sheet p-4">
         <div className="flex items-start gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- your own DP snapshot */}
           <img src={entry.imageUrl} alt="Your DP in this week's battle" className="size-20 shrink-0 rounded-md object-cover" />
@@ -108,7 +108,7 @@ export function DpEntryCard({ state, onChange }: { state: DpState; onChange: () 
 
   if (!state.canEnter) {
     return (
-      <div className="space-y-3 rounded-lg border border-border bg-surface p-4">
+      <div className="space-y-3 board-sheet p-4">
         <p className="text-base font-semibold text-fg">Add a profile photo to enter</p>
         <p className="text-sm text-fg-muted">The DP Battle uses the photo on your profile. Add one, then come back.</p>
         <Button asChild variant="secondary">
@@ -119,7 +119,7 @@ export function DpEntryCard({ state, onChange }: { state: DpState; onChange: () 
   }
 
   return (
-    <div className="space-y-4 rounded-lg border border-border bg-surface p-4">
+    <div className="space-y-4 board-sheet p-4">
       <div className="flex items-start gap-4">
         {/* eslint-disable-next-line @next/next/no-img-element -- your own current DP */}
         <img src={state.myAvatarUrl ?? ""} alt="Your current profile photo" className="size-20 shrink-0 rounded-md object-cover" />

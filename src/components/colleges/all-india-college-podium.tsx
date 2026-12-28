@@ -39,7 +39,7 @@ export function AllIndiaCollegePodium({
 }: AllIndiaCollegePodiumProps) {
   if (loading) {
     return (
-      <div className={cn("space-y-3 rounded-lg border border-border bg-surface p-4", className)}>
+      <div className={cn("space-y-3 board-sheet p-4", className)}>
         <Skeleton className="h-5 w-40" />
         {[0, 1, 2].map((i) => (
           <div key={i} className="flex items-center gap-3">
@@ -59,7 +59,7 @@ export function AllIndiaCollegePodium({
   return (
     <section
       aria-labelledby="most-active-colleges"
-      className={cn("rounded-lg border border-border bg-surface p-4 sm:p-5", className)}
+      className={cn("board-sheet p-4 sm:p-5", className)}
     >
       <div className="flex items-center justify-between gap-3">
         <h2 id="most-active-colleges" className="text-lg font-bold text-fg">

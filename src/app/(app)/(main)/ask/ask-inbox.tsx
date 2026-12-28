@@ -143,7 +143,7 @@ export function AskInbox({ username, displayName, enabled, promptId, isNew, mess
         </p>
       </header>
 
-      <section aria-labelledby="ask-link-title" className="space-y-4 rounded-xl border border-border bg-surface p-4">
+      <section aria-labelledby="ask-link-title" className="space-y-4 board-sheet p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 id="ask-link-title" className="text-base font-semibold text-fg">
@@ -222,7 +222,7 @@ export function AskInbox({ username, displayName, enabled, promptId, isNew, mess
         ) : (
           <ul className="space-y-3">
             {messages.map((m) => (
-              <li key={m.id} className="rounded-xl border border-border bg-surface">
+              <li key={m.id} className="board-sheet">
                 <div className="space-y-2 p-4">
                   <div className="flex items-center justify-between gap-2 text-xs text-fg-muted">
                     <span>

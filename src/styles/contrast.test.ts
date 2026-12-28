@@ -6,7 +6,8 @@ const css = readFileSync(join(__dirname, "tokens.css"), "utf8").replace(/\/\*[\s
 
 function collect(selector: string) {
   const map = new Map<string, string>();
-  const re = new RegExp(`${selector.replace(".", "\\.")}\\s*\\{([^}]*)\\}`, "g");
+  const escaped = selector.replace(/[.()]/g, "\\$&");
+  const re = new RegExp(`${escaped}\\s*\\{([^}]*)\\}`, "g");
   let m: RegExpExecArray | null;
   while ((m = re.exec(css))) {
     for (const decl of m[1].split(";")) {
@@ -19,6 +20,8 @@ function collect(selector: string) {
 
 const light = collect(":root");
 const dark = new Map([...light, ...collect(".dark")]);
+// Inside the app the light page is a tinted board (tokens.css, section 2c).
+const board = new Map([...light, ...collect(":root:not(.dark) .app-surface")]);
 
 function resolve(map: Map<string, string>, token: string, depth = 0): string {
   if (depth > 10) throw new Error(`cycle resolving ${token}`);
@@ -91,6 +94,7 @@ const PAIRS: Array<[string, string, number]> = [
 for (const [name, map] of [
   ["light", light],
   ["dark", dark],
+  ["app board", board],
 ] as const) {
   describe(`contrast (${name})`, () => {
     for (const [fg, bg, min] of PAIRS) {

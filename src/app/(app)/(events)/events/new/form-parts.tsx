@@ -17,7 +17,7 @@ export function FormSection({
   children: React.ReactNode;
 }) {
   return (
-    <section className="space-y-5 rounded-lg border border-border bg-surface p-4 sm:p-6">
+    <section className="space-y-5 board-sheet p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-lg font-bold text-fg">{title}</h2>

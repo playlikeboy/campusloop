@@ -116,7 +116,7 @@ export function AcademicAiStudyBar({
 
   return (
     <section
-      className={cn("space-y-3 rounded-lg border border-border bg-surface p-4 sm:p-5", className)}
+      className={cn("space-y-3 board-sheet p-4 sm:p-5", className)}
       aria-labelledby="study-with-ai-title"
     >
       <div className="space-y-0.5">

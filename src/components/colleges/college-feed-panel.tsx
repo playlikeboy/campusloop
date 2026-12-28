@@ -166,7 +166,7 @@ export function CollegeFeedPanel({
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface p-3 pl-4">
+      <div className="flex items-center justify-between gap-3 board-sheet p-3 pl-4">
         <p className="text-sm text-fg-muted">Something to share with {shortName}?</p>
         <Button asChild size="sm">
           <Link href={newPostHref}>
@@ -176,7 +176,7 @@ export function CollegeFeedPanel({
         </Button>
       </div>
 
-      <div className="flex flex-col gap-3">
+      <div className="board-stack">
         {filteredPosts.map((post) => (
           <FeedCard key={post.id} post={post} currentUserId={currentUserId} />
         ))}

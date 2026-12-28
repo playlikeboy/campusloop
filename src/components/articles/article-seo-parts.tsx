@@ -18,7 +18,7 @@ export interface ArticleSource {
 export function ArticleRelatedBox({ links }: { links: InBodyLink[] }) {
   if (links.length === 0) return null;
   return (
-    <aside aria-labelledby="related-on-campusloop" className="not-prose my-8 rounded-lg border border-border bg-surface p-5">
+    <aside aria-labelledby="related-on-campusloop" className="not-prose my-8 board-sheet p-5">
       <p id="related-on-campusloop" className="text-base font-bold text-fg">
         Related on CampusLoop
       </p>

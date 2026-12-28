@@ -59,7 +59,7 @@ export function GetStartedCard({ enabled = true, className }: { enabled?: boolea
   return (
     <section
       aria-labelledby="get-started-title"
-      className={cn("relative rounded-lg border border-border bg-surface p-4", className)}
+      className={cn("board-sheet relative p-4 sm:p-5", className)}
     >
       <div className="pr-10">
         <h2 id="get-started-title" className="font-semibold text-fg">

@@ -100,7 +100,7 @@ export function PushNotificationToggle({ variant = "row" }: { variant?: "row" | 
     if (isSubscribed) return null;
 
     return (
-      <div className="mx-4 my-3 flex items-center gap-3 rounded-lg border border-border bg-surface p-3">
+      <div className="mx-4 my-3 flex items-center gap-3 board-sheet p-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-muted text-fg">
           {blocked ? (
             <BellOff aria-hidden="true" className="size-5" />

@@ -99,7 +99,7 @@ export function StreakHeatmap({
         />
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-border bg-surface p-4">
+      <div className="overflow-x-auto board-sheet p-4">
         <div className="min-w-fit space-y-1.5">
           <div className="relative h-4 pl-8 text-xs text-fg-subtle" aria-hidden="true">
             {months.map(({ week, label }) => (

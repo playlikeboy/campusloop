@@ -12,7 +12,7 @@ import { DESKTOP_NAV_SECTIONS, type NavItem, ROUTES } from "@/constants/navigati
 import type { ShellProfile } from "@/lib/server-cache";
 import { cn, getAvatarUrl, initialOf } from "@/lib/utils";
 import { NavIcon } from "./nav-icons";
-import { isPathActive, navPress, profileHref } from "./nav-utils";
+import { HERE_STICKER, isPathActive, navPress, profileHref } from "./nav-utils";
 
 interface AppSidebarProps {
   profile?: ShellProfile;
@@ -21,9 +21,13 @@ interface AppSidebarProps {
 }
 
 const rowClass =
-  "flex min-h-11 items-center gap-3 rounded-full px-4 text-[0.9375rem] font-medium transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "flex min-h-11 items-center gap-3 rounded-md px-3.5 text-[0.9375rem] transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-/** Desktop-only persistent sidebar (>= 1024px): Home, Events, Learn, Chat, You, one Post button, your profile. */
+/**
+ * Desktop-only persistent sidebar (>= 1024px): Home, Events, Learn, Chat, You,
+ * one Post button, your profile. It is printed on the board itself, with no
+ * panel of its own, so the open section's sticker is the only thing raised.
+ */
 export function AppSidebar({ profile, isAdmin, isViewer }: AppSidebarProps) {
   const pathname = usePathname() || ROUTES.home;
   const avatar = profile ? getAvatarUrl(profile.avatarUrl, profile.username) : "";
@@ -32,7 +36,7 @@ export function AppSidebar({ profile, isAdmin, isViewer }: AppSidebarProps) {
   return (
     <aside
       aria-label="Sidebar"
-      className="sticky top-0 hidden h-dvh w-[var(--nav-desktop-w)] shrink-0 flex-col border-r border-border bg-surface lg:flex"
+      className="sticky top-0 hidden h-dvh w-[var(--nav-desktop-w)] shrink-0 flex-col bg-bg lg:flex"
     >
       <div className="flex h-16 shrink-0 items-center px-6">
         <span className="relative inline-flex shrink-0">
@@ -48,14 +52,14 @@ export function AppSidebar({ profile, isAdmin, isViewer }: AppSidebarProps) {
             prefetch
             onClick={navPress}
             {...postIcon.handlers}
-            className="mb-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand text-[0.9375rem] font-semibold text-brand-fg transition-ui hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-[0.98]"
+            className="sticker-caption mb-5 flex h-13 w-full items-center justify-center gap-2 rounded-md bg-brand text-xl text-brand-fg shadow-sticker transition-ui hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg active:scale-[0.98]"
           >
             <PlusIcon ref={postIcon.ref} size={20} className="[&_svg]:[stroke-width:2.5]" aria-hidden="true" />
             Post
           </Link>
         )}
 
-        <div className="space-y-3">
+        <div className="space-y-4">
           {DESKTOP_NAV_SECTIONS.map((section) => {
             const items = section.items.filter((item) => !(isViewer && item.href === ROUTES.chat));
             if (items.length === 0) return null;
@@ -65,7 +69,7 @@ export function AppSidebar({ profile, isAdmin, isViewer }: AppSidebarProps) {
             return (
               <section key={section.id ?? section.group} aria-labelledby={showHeading ? headingId : undefined}>
                 {showHeading && (
-                  <h2 id={headingId} className="px-4 pb-1 text-xs font-semibold text-fg-subtle">
+                  <h2 id={headingId} className="px-3.5 pb-1 text-xs font-semibold text-fg-subtle">
                     {section.group}
                   </h2>
                 )}
@@ -92,12 +96,12 @@ export function AppSidebar({ profile, isAdmin, isViewer }: AppSidebarProps) {
 
       </nav>
 
-      <div className="shrink-0 border-t border-border p-3">
+      <div className="shrink-0 p-3">
         {profile ? (
           <Link
             href={profileHref(profile.username)}
             onClick={navPress}
-            className="flex min-h-11 items-center gap-3 rounded-full p-1.5 pr-3 transition-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="board-sheet flex min-h-11 items-center gap-3 rounded-md p-2 pr-3 transition-ui hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Avatar className="size-9 shrink-0">
               <AvatarImage src={avatar} alt="" />
@@ -115,7 +119,7 @@ export function AppSidebar({ profile, isAdmin, isViewer }: AppSidebarProps) {
         ) : (
           <Link
             href="/sign-in"
-            className="flex h-11 w-full items-center justify-center rounded-full bg-brand text-sm font-semibold text-brand-fg transition-ui hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="flex h-11 w-full items-center justify-center rounded-md bg-brand text-sm font-semibold text-brand-fg transition-ui hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
           >
             Sign in
           </Link>
@@ -148,7 +152,9 @@ function SidebarLink({ item, active, prefetch = true }: { item: NavItem; active:
       aria-current={active ? "page" : undefined}
       className={cn(
         rowClass,
-        active ? "bg-brand-subtle font-semibold text-brand-text" : "text-fg-muted hover:bg-surface-muted hover:text-fg"
+        active
+          ? cn(HERE_STICKER, "sticker-caption -rotate-1 text-lg")
+          : "font-medium text-fg-muted hover:bg-surface-muted hover:text-fg"
       )}
     >
       <NavIcon ref={icon.ref} href={item.href} icon={item.icon} size={20} active={active} />

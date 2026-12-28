@@ -189,7 +189,7 @@ export function SavedMaterialsClient() {
       </header>
 
       <section
-        className="space-y-3 rounded-lg border border-border bg-surface p-4 sm:p-5"
+        className="space-y-3 board-sheet p-4 sm:p-5"
         aria-labelledby="sem-pack-title"
       >
         <div className="space-y-1">

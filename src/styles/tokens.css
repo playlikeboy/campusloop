@@ -23,6 +23,7 @@
   --n-300: #cbc6d9;
   --n-400: #a7a1ba;
   --n-500: #6c6780;
+  --n-550: #655f79;
   --n-600: #57526a;
   --n-700: #3d384d;
   --n-800: #2a2439;
@@ -186,6 +187,8 @@
   --shadow-lg: 0 16px 36px -12px rgb(21 19 29 / 0.24), 0 4px 10px -4px rgb(21 19 29 / 0.1);
   --shadow-sticker: 0 6px 16px -6px rgb(21 19 29 / 0.26), 0 2px 4px -1px rgb(21 19 29 / 0.08);
   --shadow-sticker-lift: 0 12px 26px -8px rgb(21 19 29 / 0.3), 0 3px 6px -2px rgb(21 19 29 / 0.1);
+  /* Edge of a sheet: a hairline on white pages and in dialogs. The app board swaps it for a soft drop. */
+  --sheet-shadow: 0 0 0 1px var(--border);
 
   /* Motion */
   --dur-fast: 120ms;
@@ -323,8 +326,30 @@
   --shadow-lg: 0 16px 36px -12px rgb(0 0 0 / 0.7), 0 4px 10px -4px rgb(0 0 0 / 0.4);
   --shadow-sticker: 0 6px 16px -6px rgb(0 0 0 / 0.7), 0 2px 4px -1px rgb(0 0 0 / 0.4);
   --shadow-sticker-lift: 0 12px 26px -8px rgb(0 0 0 / 0.75), 0 3px 6px -2px rgb(0 0 0 / 0.45);
+  --sheet-shadow: inset 0 0 0 1px var(--border);
 
   color-scheme: dark;
+}
+
+/* ───────────────────────── 2c. The app board (light) ─────────────────────────
+   Inside the app the page is a tinted board and content sits on it as white
+   sheets (`board-sheet` in globals.css). Night already has that step between
+   --bg and --surface, so only day changes. */
+:root:not(.dark) .app-surface {
+  --bg: var(--n-50);
+  --surface-muted: var(--n-100);
+  --surface-sunken: var(--n-200);
+  --fg-subtle: var(--n-550);
+  --sheet-shadow: var(--shadow-xs);
+}
+/* A sheet inside a sheet keeps its corners when the outer one runs edge to edge. */
+.app-surface .board-sheet .board-sheet {
+  --sheet-radius: var(--radius-md);
+  --sheet-inline: 0px;
+}
+/* A sheet inside a sheet has no board behind it, so it keeps the hairline. */
+:root:not(.dark) .app-surface .board-sheet .board-sheet {
+  --sheet-shadow: 0 0 0 1px var(--border);
 }
 
 /* ───────────────────────── 3. Component tokens ───────────────────────── */

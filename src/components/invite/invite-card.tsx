@@ -70,7 +70,7 @@ export function InviteCard({
 
   return (
     <section
-      className={cn("space-y-3", !flat && "rounded-lg border border-border bg-surface p-4", className)}
+      className={cn("space-y-3", !flat && "board-sheet p-4", className)}
       aria-labelledby="invite-title"
     >
       <div className="flex items-start justify-between gap-3">

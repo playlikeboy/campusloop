@@ -253,7 +253,7 @@ export function EventCard({ event, variant = "row" }: EventCardProps) {
   );
 
   return (
-    <article className="relative flex flex-col overflow-hidden rounded-lg border border-border bg-surface transition-ui hover:border-border-strong">
+    <article className="relative flex flex-col overflow-hidden board-sheet transition-ui hover:shadow-sticker">
       {(hasPoster || variant === "grid") && (
         <div
           className={cn(
@@ -330,7 +330,7 @@ export function EventCard({ event, variant = "row" }: EventCardProps) {
 
 export function EventCardSkeleton() {
   return (
-    <div className="space-y-2.5 rounded-lg border border-border bg-surface p-3.5 sm:p-4" aria-hidden>
+    <div className="space-y-2.5 board-sheet p-3.5 sm:p-4" aria-hidden>
       <div className="flex items-center gap-2">
         <div className="h-7 w-24 animate-pulse rounded-full bg-surface-muted" />
         <div className="h-4 w-16 animate-pulse rounded-sm bg-surface-muted" />

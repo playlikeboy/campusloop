@@ -41,10 +41,10 @@ export function FeedMarketplaceSpotlight({ className }: { className?: string }) 
   if (items.length === 0) return null;
 
   return (
-    <section className={cn("py-4", className)} aria-labelledby="feed-market-title">
+    <section className={cn("min-w-0 py-3", className)} aria-labelledby="feed-market-title">
       <FeedSpotlightHeader id="feed-market-title" title="For sale near you" href="/buy-and-sell" />
 
-      <div className="no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4">
+      <div className="no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 sm:scroll-px-0 sm:px-0">
         {items.map((item) => {
           const Icon = getCategoryIcon(item.category);
           return (

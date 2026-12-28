@@ -27,7 +27,7 @@ interface Props {
 export function PublishPanel(p: Props) {
   return (
     <div className="sticky top-[calc(var(--app-bar-h)+1rem)] space-y-4">
-      <div className="overflow-hidden rounded-lg border border-border bg-surface">
+      <div className="overflow-hidden board-sheet">
         <div className="aspect-video bg-surface-muted">
           {p.preview ? (
             <img src={p.preview} alt="" className="h-full w-full object-cover" />
@@ -45,7 +45,7 @@ export function PublishPanel(p: Props) {
           </p>
         </div>
       </div>
-      <div className="rounded-lg border border-border bg-surface p-4">
+      <div className="board-sheet p-4">
         <h2 className="font-sans text-sm font-bold text-fg">Before you publish</h2>
         <ul className="mt-2 space-y-1.5">
           {p.checklist.map((c) => (

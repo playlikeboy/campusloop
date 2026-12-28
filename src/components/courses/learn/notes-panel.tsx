@@ -131,7 +131,7 @@ export function NotesPanel({
           description="Write one above. It's saved with the video time."
         />
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+        <ul className="divide-y divide-border overflow-hidden board-sheet">
           {notes.map((n) => (
             <li key={n.id} className="p-3">
               <div className="flex items-center gap-2">

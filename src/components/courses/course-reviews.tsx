@@ -67,7 +67,7 @@ export function CourseReviews({ slug, compact }: { slug: string; compact?: boole
       )}
 
       {course?.viewer.enrolled && (
-        <div className="rounded-lg border border-border bg-surface p-4">
+        <div className="board-sheet p-4">
           <fieldset>
             <legend className="text-sm font-semibold text-fg">
               {mine ? "Change your review" : "How is this course so far?"}

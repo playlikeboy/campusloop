@@ -39,7 +39,7 @@ export function BlockFrame({
   }
 
   return (
-    <figure className={cn("not-prose my-6 rounded-lg border border-border bg-surface p-4 sm:p-5", className)}>
+    <figure className={cn("not-prose my-6 board-sheet p-4 sm:p-5", className)}>
       <div className="mb-3 flex items-start gap-2">
         {title ? (
           <figcaption className="min-w-0 flex-1 text-base font-bold leading-snug text-fg">{title}</figcaption>

@@ -31,7 +31,7 @@ export function InviteHub() {
         <InviteClassPanel />
       </section>
 
-      <section aria-labelledby="connector-title" className="mx-4 w-auto space-y-3 rounded-xl border border-border bg-surface p-4">
+      <section aria-labelledby="connector-title" className="mx-4 w-auto space-y-3 board-sheet p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
             <h2 id="connector-title" className="flex flex-wrap items-center gap-2 text-lg text-fg">

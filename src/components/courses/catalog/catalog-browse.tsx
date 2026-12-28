@@ -73,7 +73,7 @@ export function CatalogBrowse({ params, rows, categories, all }: Props) {
 
       <section
         aria-labelledby="teach"
-        className="mt-8 flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 sm:mt-12 sm:flex-row sm:items-center sm:gap-4 sm:p-6"
+        className="mt-8 flex flex-col gap-3 board-sheet p-4 sm:mt-12 sm:flex-row sm:items-center sm:gap-4 sm:p-6"
       >
         <div className="min-w-0 flex-1">
           <h2 id="teach" className="text-lg text-fg">
