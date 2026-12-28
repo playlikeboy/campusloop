@@ -12,11 +12,14 @@ interface StreakBadgeProps {
 
 /** Small streak count chip. Mint once today is done, neutral otherwise. */
 export function StreakBadge({ className, href = "/streaks" }: StreakBadgeProps) {
-  const { streak, isLoading } = useStreaks();
+  const { streak, isError } = useStreaks();
   const base =
     "inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold tabular-nums select-none";
 
-  if (isLoading || !streak) {
+  // Signed-out visitors have no streak: show nothing, not an endless placeholder.
+  if (!streak && isError) return null;
+
+  if (!streak) {
     return (
       <span className={cn(base, "bg-surface-muted text-fg-subtle", className)} aria-hidden="true">
         <Flame className="size-4" />

@@ -228,6 +228,7 @@ export function FeedClient({ forcedType }: { forcedType?: string }) {
     <>
       <div className="-mx-[var(--gutter)] flex items-start justify-center gap-8 sm:mx-auto sm:w-full sm:max-w-[1020px]">
         <main className="flex min-h-dvh w-full max-w-[640px] min-w-0 flex-col bg-bg text-fg sm:border-x border-border sm:pb-8">
+          <h1 className="sr-only">Feed</h1>
           <FeedHeader
             scope={scope}
             onScopeChange={handleScopeChange}

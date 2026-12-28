@@ -23,7 +23,7 @@ export function AcademicsSwitch() {
   return (
     <nav
       aria-label="Study sections"
-      className="mx-auto mb-3 flex w-fit gap-1 rounded-full bg-surface-muted p-1 sm:mb-4"
+      className="mx-auto my-3 flex w-fit gap-1 rounded-full bg-surface-muted p-1 sm:my-4"
     >
       {TABS.map((t) => {
         const active = t.match.some(

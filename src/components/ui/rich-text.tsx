@@ -179,7 +179,7 @@ export function RichText({
               key={`link-${tokenMatch.index}`}
               href={inApp}
               onClick={(e) => e.stopPropagation()}
-              className="text-primary font-semibold hover:underline"
+              className="text-brand-text font-semibold hover:underline"
             >
               {parseText(tokenMatch[3])}
             </Link>
@@ -192,7 +192,7 @@ export function RichText({
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="text-primary font-semibold hover:underline"
+              className="text-brand-text font-semibold hover:underline"
             >
               {tokenMatch[3]}
               <ExternalLink className="ml-0.5 inline size-3 align-baseline opacity-70" aria-hidden />
@@ -295,7 +295,7 @@ export function RichText({
                 key={`url-${tokenMatch.index}`}
                 href={inApp}
                 onClick={(e) => e.stopPropagation()}
-                className="text-primary font-semibold hover:underline [overflow-wrap:anywhere]"
+                className="text-brand-text font-semibold hover:underline [overflow-wrap:anywhere]"
               >
                 {linkLabel(raw)}
               </Link>
@@ -307,7 +307,7 @@ export function RichText({
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
                 title={raw}
-                className="text-primary font-semibold hover:underline [overflow-wrap:anywhere]"
+                className="text-brand-text font-semibold hover:underline [overflow-wrap:anywhere]"
               >
                 {linkLabel(raw)}
               </a>
@@ -322,7 +322,7 @@ export function RichText({
             key={`tag-${tokenMatch.index}`}
             href={`/hashtag/${tag}`}
             onClick={(e) => e.stopPropagation()}
-            className="text-primary font-bold hover:underline cursor-pointer"
+            className="text-brand-text font-bold hover:underline cursor-pointer"
           >
             {raw}
           </Link>
@@ -410,7 +410,7 @@ export function RichText({
                 e.stopPropagation();
                 setIsExpanded((prev) => !prev);
               }}
-              className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline cursor-pointer select-none"
+              className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-brand-text hover:underline cursor-pointer select-none"
             >
               <span>{isExpanded ? "Show less" : "Show more"}</span>
               {isExpanded ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}

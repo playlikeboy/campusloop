@@ -121,13 +121,13 @@ export function ArticlesRightSidebar() {
       )}
 
       <nav aria-label="Article links" className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-fg-muted">
-        <Link href="/articles/dashboard" className="hover:text-fg hover:underline">
+        <Link href="/articles/dashboard" className="inline-flex min-h-6 items-center hover:text-fg hover:underline">
           My articles
         </Link>
-        <Link href="/safety" className="hover:text-fg hover:underline">
+        <Link href="/safety" className="inline-flex min-h-6 items-center hover:text-fg hover:underline">
           Writing rules
         </Link>
-        <Link href="/contact" className="hover:text-fg hover:underline">
+        <Link href="/contact" className="inline-flex min-h-6 items-center hover:text-fg hover:underline">
           Contact us
         </Link>
       </nav>

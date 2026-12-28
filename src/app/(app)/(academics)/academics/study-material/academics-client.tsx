@@ -304,7 +304,7 @@ export function AcademicsClient({
 
       <div className="grid grid-cols-1 items-start gap-8 pt-5 xl:grid-cols-[1fr_288px]">
         <div className="w-full min-w-0 space-y-5">
-          {activeTab === "for_you" && !hasActiveFilters && (
+          {profileId && activeTab === "for_you" && !hasActiveFilters && (
             <p className="text-sm text-fg-muted">
               Picked for Sem {userSemester}, {userBranch}
             </p>

@@ -298,7 +298,7 @@ export function RightSidebar({ className }: { className?: string } = {}) {
 
             <Link
               href="/explore"
-              className="block px-2 pt-2 text-xs font-bold text-primary hover:underline transition-colors cursor-pointer"
+              className="block px-2 pt-2 text-xs font-bold text-brand-text hover:underline transition-colors cursor-pointer"
             >
               Show more
             </Link>
@@ -372,7 +372,7 @@ export function RightSidebar({ className }: { className?: string } = {}) {
 
               <Link
                 href="/explore"
-                className="block px-2 pt-2 text-xs font-bold text-primary hover:underline transition-colors cursor-pointer"
+                className="block px-2 pt-2 text-xs font-bold text-brand-text hover:underline transition-colors cursor-pointer"
               >
                 Show more
               </Link>
@@ -394,7 +394,7 @@ export function RightSidebar({ className }: { className?: string } = {}) {
       <section className="rounded-2xl border border-border/40 bg-card/60 p-3.5 space-y-2.5 shadow-2xs">
         <div className="flex items-center justify-between px-1">
           <h2 className="text-sm font-bold text-foreground">More apps from us</h2>
-          <Link href="/products" className="text-xs font-semibold text-primary hover:underline">
+          <Link href="/products" className="text-xs font-semibold text-brand-text hover:underline">
             See all
           </Link>
         </div>

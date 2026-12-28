@@ -438,6 +438,7 @@ export function FeedCard({ post, currentUserId, disableNavigation, confession = 
           confession ? undefined : !hideAuthor && post.author?.username ? (
             <Link
               href={`/@${post.author.username}`}
+              aria-label={`${post.author.displayName || post.author.username}'s profile`}
               onClick={(e) => e.stopPropagation()}
               className={cn("relative block cursor-pointer group rounded-full", "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg")}
             >
@@ -555,7 +556,7 @@ export function FeedCard({ post, currentUserId, disableNavigation, confession = 
                 e.stopPropagation();
                 setIsExpanded((value) => !value);
               }}
-              className="cl-interactive mt-0.5 inline-flex min-h-8 items-center rounded-lg px-1.5 text-[11px] font-bold text-primary hover:bg-primary/8 hover:underline cursor-pointer"
+              className="cl-interactive mt-0.5 inline-flex min-h-8 items-center rounded-lg px-1.5 text-[11px] font-bold text-brand-text hover:bg-primary/8 hover:underline cursor-pointer"
             >
               {isExpanded ? "Show less" : "Read more"}
             </button>

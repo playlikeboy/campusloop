@@ -158,7 +158,7 @@ function parseInline(text: string, keyPrefix: string, depth = 0): React.ReactNod
           href={linkUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-semibold text-primary hover:underline"
+          className="font-semibold text-brand-text hover:underline"
         >
           {linkText}
         </a>
@@ -197,7 +197,7 @@ function parseInline(text: string, keyPrefix: string, depth = 0): React.ReactNod
           href={bareUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-medium text-primary hover:underline break-all"
+          className="font-medium text-brand-text hover:underline break-all"
         >
           {bareUrl.replace(/^https?:\/\//, "")}
         </a>
