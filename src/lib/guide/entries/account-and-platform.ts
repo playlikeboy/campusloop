@@ -336,7 +336,7 @@ export const ACCOUNT_AND_PLATFORM: GuideEntry[] = [
     whyUse: ["Understand why you see what you see.", "Know how to shape it."],
     howToUse: [
       "Feed (For You): recency, votes and replies (replies count more), your campus, people you follow or engage with, post types you engage with, types and authors you scroll past quickly (shown less), nearby campuses, a boost for new posts and new authors, and variety so one author cannot fill the screen.",
-      "Latest: strictly newest first, no personalisation.",
+      "Latest: strictly newest first, no personalisation, with the same weekly limit per account so one person cannot fill it.",
       "Matches: shared interests, campus, branch and year, how likely the other person is to like you back, recent activity, distance, and fair exposure for less-seen profiles. Only mutual gender preferences are shown.",
       "Notes: your college, branch and semester, a confidence-based quality score, what similar students saved, freshness and exam season.",
       "People to follow: friends of friends, people you already engage with, shared interests, same campus or branch, and nearby students.",
@@ -354,7 +354,7 @@ export const ACCOUNT_AND_PLATFORM: GuideEntry[] = [
     faq: [{ q: "Is there a chronological option?", a: "Yes, Latest." }],
     related: ["campus-feed", "campus-match", "academic-vault"],
     keywords: ["feed algorithm", "recommendation system", "how ranking works"],
-    updated: U,
+    updated: "2026-12-28",
   },
   {
     slug: "developer-mcp",

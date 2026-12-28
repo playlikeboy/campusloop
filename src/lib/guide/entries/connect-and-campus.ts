@@ -327,7 +327,7 @@ export const CONNECT_AND_CAMPUS: GuideEntry[] = [
       "Every college gets a home page with its feed, students, events and information, and the directory maps the whole network.",
     whyUse: ["Look up any college and see its activity.", "Get your college added if it is missing."],
     howToUse: [
-      "Search /colleges by name, city or state.",
+      "Search /colleges by name, city or state, or open one country's list, such as /colleges?country=NG.",
       "Open a college page to see its posts, people and details.",
       "Your own campus is at /campus.",
       "If your college is missing, fill in /college-request.",
@@ -344,8 +344,8 @@ export const CONNECT_AND_CAMPUS: GuideEntry[] = [
       },
     ],
     related: ["getting-started", "aspirant-viewer-mode"],
-    keywords: ["Indian colleges list", "college hub"],
-    updated: "2026-11-05",
+    keywords: ["colleges by country", "Indian colleges list", "college hub"],
+    updated: "2026-12-28",
   },
   {
     slug: "articles",

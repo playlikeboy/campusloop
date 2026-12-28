@@ -6,6 +6,17 @@ A log of significant product updates, UI decisions, and architectural commits.
 
 ### Recent Updates
 
+- **Global landing, fairer feed, campus-only posts (2026-12-28)**:
+  - Landing: the hero story opens on the visitor's side of the world with a live city clock, a wall of country names links to each country's colleges, and the main button stays white in dark mode. The example countdown no longer expires between deploys.
+  - `/colleges?country=XX` lists one country's colleges, with its own title and canonical URL.
+  - Feed: one account shows at most 5 posts of a kind per rolling week, and automatic `@campusloop` posts at most 2 (`src/lib/feed-author-cap.ts`).
+  - Posts shared with one college now stay in that college's feeds. Before, they also appeared in the global feed, search, trends, the sitemap and RSS (`campusOnlyVisibleSql` in `src/lib/post-visibility.ts`).
+  - College pages load more posts from that college; the feed API used to ignore `institutionId`.
+  - A hashtag trends only when at least two people use it. Suggested tags no longer show invented post counts.
+  - Explore shows one hot post per author, and events already under way show their end date.
+  - Links in dark mode meet the contrast minimum, and guests no longer see an endless streak placeholder on the feed.
+  - CI runs ESLint before every deploy.
+
 - **PeerJS 1-to-1 WebRTC Video & Audio Calling (`/app/chat`)**:
   - Direct P2P audio (Opus) and video (VP8/H.264) calling integrated into messenger header using `peerjs`.
   - Strict separation of Control Plane (Cloudflare Workers, Upstash Redis sub-5ms signaling, PostgreSQL `call_sessions` table) and Media Plane (direct browser P2P without worker relay bandwidth).

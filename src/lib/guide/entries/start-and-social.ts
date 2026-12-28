@@ -16,7 +16,7 @@ export const START_AND_SOCIAL: GuideEntry[] = [
       { path: "/colleges", label: "Find your college" },
     ],
     purpose:
-      "CampusLoop is a campus network for Indian colleges. Anyone can join, and students verify to get the green tick. The tick is what makes everything else (honest confessions, safe matching, real marketplace sellers) work.",
+      "CampusLoop is a campus network for colleges worldwide, started in India. Anyone can join, and students verify to get the green tick. The tick is what makes everything else (honest confessions, safe matching, real marketplace sellers) work.",
     whyUse: [
       "Verified students carry a green tick, so you can tell who really studies at your college.",
       "One app replaces dozens of college WhatsApp groups, notice boards and shared drives.",
@@ -127,7 +127,7 @@ export const START_AND_SOCIAL: GuideEntry[] = [
     purpose:
       "Give each campus one searchable, ranked place for announcements and conversation, replacing noisy group chats where important messages vanish in hours.",
     whyUse: [
-      "Switch between your campus and all of India.",
+      "Switch between your campus and students everywhere.",
       "Choose how it is sorted: For You, Latest, Trending, Viral, Spicy, Memes, Top voted, Most discussed or Random.",
       "Hide anonymous posts with one switch if you only want named voices.",
     ],
@@ -155,8 +155,11 @@ export const START_AND_SOCIAL: GuideEntry[] = [
     tips: [
       "Posts you scroll past quickly teach For You what to show less of; posts you reply to teach it what to show more of.",
       "Latest never reorders. Use it when you want zero algorithm.",
+      "One busy account can't fill the feed: each shows up to 5 posts of a kind per week, and automatic CampusLoop posts at most 2. The rest stay on its profile.",
     ],
-    privacy: ["Campus-scoped posts are visible only to verified students of that college."],
+    privacy: [
+      "A post shared with your college shows only in that college's feeds, and stays out of search, trends and Google. Anyone you send the link to can still open it.",
+    ],
     investorAngle:
       "The feed is the daily habit loop that drives retention. Personalised ranking, per-campus network effects and a 50/50 ranking experiment give measurable engagement levers.",
     faq: [
@@ -172,7 +175,7 @@ export const START_AND_SOCIAL: GuideEntry[] = [
     related: ["posting", "confessions", "personalized-ranking", "hashtags-and-trending"],
     keywords: ["campus feed", "college timeline", "for you", "trending posts"],
     essaySlug: "campus-feed",
-    updated: U,
+    updated: "2026-12-28",
   },
   {
     slug: "posting",
@@ -335,10 +338,16 @@ export const START_AND_SOCIAL: GuideEntry[] = [
     ],
     investorAngle:
       "Trending topics surface what each campus cares about, a signal for content, events and future partnerships.",
-    faq: [{ q: "Are hashtags case sensitive?", a: "No. #TechFest and #techfest go to the same place." }],
+    faq: [
+      { q: "Are hashtags case sensitive?", a: "No. #TechFest and #techfest go to the same place." },
+      {
+        q: "When does a hashtag trend?",
+        a: "When at least two different people have used it recently. One account repeating a tag does not make it trend.",
+      },
+    ],
     related: ["campus-feed", "search-and-explore"],
     keywords: ["hashtags", "trending", "college topics"],
-    updated: U,
+    updated: "2026-12-28",
   },
   {
     slug: "stories",
