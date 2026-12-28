@@ -394,7 +394,7 @@ export function RightSidebar({ className }: { className?: string } = {}) {
       <section className="rounded-2xl border border-border/40 bg-card/60 p-3.5 space-y-2.5 shadow-2xs">
         <div className="flex items-center justify-between px-1">
           <h2 className="text-sm font-bold text-foreground">More apps from us</h2>
-          <Link href="/products" className="text-xs font-semibold text-brand-text hover:underline">
+          <Link href="/products" className="inline-flex min-h-6 items-center text-xs font-semibold text-brand-text hover:underline">
             See all
           </Link>
         </div>
@@ -444,19 +444,19 @@ export function RightSidebar({ className }: { className?: string } = {}) {
       {/* ─── Twitter Minimal Footer ─── */}
       <footer className="px-3 pt-1 space-y-1.5 text-[11px] text-muted-foreground/60 leading-relaxed">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <Link href="/terms" className="hover:underline">
+          <Link href="/terms" className="inline-flex min-h-6 items-center hover:underline">
             Terms
           </Link>
           <span>·</span>
-          <Link href="/privacy" className="hover:underline">
+          <Link href="/privacy" className="inline-flex min-h-6 items-center hover:underline">
             Privacy
           </Link>
           <span>·</span>
-          <Link href="/safety" className="hover:underline">
+          <Link href="/safety" className="inline-flex min-h-6 items-center hover:underline">
             Safety
           </Link>
           <span>·</span>
-          <Link href="/about" className="hover:underline">
+          <Link href="/about" className="inline-flex min-h-6 items-center hover:underline">
             About
           </Link>
           <span>·</span>
