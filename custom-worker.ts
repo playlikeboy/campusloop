@@ -7,6 +7,8 @@
  * the same /api/cron/* routes the GitHub workflows used, inside the worker,
  * with the same Bearer CRON_SECRET. The GitHub workflows stay for manual runs.
  */
+// The file only exists after a build, so @ts-expect-error would fail once it is there.
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: built by `opennextjs-cloudflare build` before deploy.
 import { default as handler } from "./.open-next/worker.js";
 import { dueCronPaths } from "./src/lib/cron/schedule";

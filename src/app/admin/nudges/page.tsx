@@ -26,10 +26,8 @@ const EMPTY_SUMMARY: LearnedSummary = {
   queued: 0,
 };
 
-export default async function AdminNudgesPage() {
-  const { db } = await resolveAdminSession();
-  const now = new Date();
-
+/** Turns a failed load into its fallback, and remembers whether a nudge table was missing. */
+function createLoadGuard() {
   let migrationMissing = false;
   const guard =
     <T,>(fallback: T) =>
@@ -38,6 +36,14 @@ export default async function AdminNudgesPage() {
       else console.error("[admin/nudges] load failed:", error);
       return fallback;
     };
+  return { guard, isMigrationMissing: () => migrationMissing };
+}
+
+export default async function AdminNudgesPage() {
+  const { db } = await resolveAdminSession();
+  const now = new Date();
+
+  const { guard, isMigrationMissing } = createLoadGuard();
 
   const [settings, lastRun, results, summary, colleges, branches] = await Promise.all([
     getNudgeSettings(db),
@@ -90,7 +96,7 @@ export default async function AdminNudgesPage() {
         summary={summary}
         colleges={colleges.map((c) => ({ id: c.id, name: c.name, students: Number(c.students) }))}
         branches={branches.filter((b) => b.branch).map((b) => ({ value: b.branch, students: Number(b.students) }))}
-        migrationMissing={migrationMissing}
+        migrationMissing={isMigrationMissing()}
       />
     </div>
   );

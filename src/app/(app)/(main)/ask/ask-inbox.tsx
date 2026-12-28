@@ -368,7 +368,7 @@ function ReplyDialog({ message, username, onClose }: { message: InboxMessage; us
       const res = await fetch("/api/posts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ body: askAnswerPostBody(message.body, answer), type: "NORMAL", scope: "CAMPUS" }),
+        body: JSON.stringify({ body: askAnswerPostBody(message.body, answer), type: "NORMAL", scope: "GLOBAL" }),
       });
       const data = (await res.json().catch(() => ({}))) as { id?: string; error?: string };
       if (!res.ok || !data.id) {

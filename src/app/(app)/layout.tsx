@@ -65,6 +65,8 @@ function AccountBlocked({ message }: { message: string }) {
           </a>
           .
         </p>
+        {/* A full page load, so signing out never runs from a prefetch or a cached route. */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a href="/logout" className="inline-block text-sm font-medium text-fg underline">
           Sign out
         </a>

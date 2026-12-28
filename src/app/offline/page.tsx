@@ -21,6 +21,7 @@ export default function OfflinePage() {
         description="CampusLoop needs a connection for this page. Check your internet, then try again."
         action={
           // A plain link reloads the page the student was trying to open.
+          // eslint-disable-next-line @next/next/no-html-link-for-pages
           <a href="/feeds" className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto")}>
             Try again
           </a>

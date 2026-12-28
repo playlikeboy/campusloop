@@ -49,6 +49,11 @@ interface OnboardingFormProps {
 
 type Screen = OnboardingScreen;
 
+/** The server action cleared cl_return_to already; this covers a failed delete. */
+function forgetReturnTo() {
+  document.cookie = clearReturnToCookie();
+}
+
 const TITLES: Record<Screen, string> = {
   you: "First, you",
   college: "Where do you study?",
@@ -142,8 +147,7 @@ export function OnboardingForm({
   }
 
   function leave() {
-    // The server action cleared cl_return_to already; this covers a failed delete.
-    document.cookie = clearReturnToCookie();
+    forgetReturnTo();
     router.replace(destination);
     router.refresh();
   }

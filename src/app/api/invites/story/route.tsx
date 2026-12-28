@@ -33,13 +33,17 @@ function edgeCache(): Cache | undefined {
   return store?.default;
 }
 
+function currentHour(): number {
+  return Math.floor(Date.now() / 3_600_000);
+}
+
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const username = cleanInviteCode(url.searchParams.get("u"));
   if (!username) return new Response("Not found", { status: 404 });
 
   // Cached per member per hour, so the member count stays close to live.
-  const hour = Math.floor(Date.now() / 3_600_000);
+  const hour = currentHour();
   const cache = edgeCache();
   const key = new Request(`${url.origin}/api/invites/story?u=${username}&h=${hour}`, { method: "GET" });
   if (cache) {

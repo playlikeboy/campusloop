@@ -70,6 +70,8 @@ export default async function AdminPollsPage() {
         icon={BarChart3}
         actions={
           <Button asChild variant="outline" size="sm">
+            {/* A CSV download from a route handler, not a page. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a href="/admin/polls/export">
               <Download />
               Export CSV

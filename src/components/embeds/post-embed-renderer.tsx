@@ -56,13 +56,8 @@ export function PostEmbedRenderer({
 
     // One generic link card is enough; a post that lists several links should
     // not stack a preview per link. Rich embeds (YouTube, tweets, ...) still show.
-    let seenLinkCard = false;
-    list = list.filter((e) => {
-      if (e.type !== "opengraph") return true;
-      if (seenLinkCard) return false;
-      seenLinkCard = true;
-      return true;
-    });
+    const firstLinkCard = list.find((e) => e.type === "opengraph");
+    list = list.filter((e) => e.type !== "opengraph" || e === firstLinkCard);
 
     return list;
   }, [directEmbeds, content, hasAttachedVideo, disableLinkPreview]);
