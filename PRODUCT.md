@@ -1,7 +1,7 @@
 # 🎯 CampusLoop Product Specification: Streaks & Daily Missions
 
 ## 1. Product Vision & Philosophy
-CampusLoop is a verified, student-only campus social network and utility operating system for 1,350+ universities across India.
+CampusLoop is a campus social network and utility app for college students. Its directory lists about 35,000 colleges in 199 countries.
 
 ### The Loop Engine:
 $$\text{Daily Mission} \longrightarrow \text{Meaningful Campus Activity} \longrightarrow \text{Loop Points (LP)} \longrightarrow \text{Streaks \& Milestones} \longrightarrow \text{Long-Term Campus Retention}$$

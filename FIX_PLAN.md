@@ -42,7 +42,7 @@ You are working in the CampusLoop repo: Next.js 16 App Router, Tailwind CSS v4 (
 - Work on a branch per phase: `fix/p1-claims`, `fix/p2-privacy`, `fix/p3-data`, `fix/p4-seo`, `ds/p5-foundations`, `ds/p6-shells`, `ds/p7-landing`.
 - One commit per numbered task, conventional messages (`fix(trust): …`, `feat(ds): …`).
 - After every phase run and fix until clean: `bun run typecheck`, `bun run lint`, `bun run test`, `bun run build`. From Phase 5 onward also `bun run check:design`.
-- **Never** run: `deploy`, `upload`, `db:push`, `db:migrate` against production, any `db:seed*`, `db:rollback-500`, or `db:backfill-anon`. Generate Drizzle migrations with `db:generate` only; write data fixes as scripts under `scripts/fix/` and list them for the founder to run.
+- **Never** run: `deploy`, `upload`, `db:push`, `db:migrate` against production, any `db:seed*`, `db:rollback-500`, or `db:backfill-anon`. Do not run `drizzle-kit generate`: the migration chain in `drizzle/` is stale (see README, Database). Put production DDL in `drizzle/manual/` as idempotent SQL; write data fixes as scripts under `scripts/fix/` and list them for the founder to run.
 - Never delete user data. Never edit `.env*` secrets. Never invent statistics, testimonials or traction numbers anywhere in copy.
 - If a task depends on something not in the Decisions block, choose the more privacy-protective option, note it in `docs/fix/FIX_REPORT.md`, and continue.
 - Keep `page.tsx` / `layout.tsx` as server components when they export metadata (AGENTS.md §2).

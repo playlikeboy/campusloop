@@ -11,20 +11,19 @@ This skill provides AI agents with comprehensive context, architectural rules, c
 
 ## 🚀 1. Platform Motive & Overview
 
-**CampusLoop** is a verified, student-only social platform tailored for university campuses. Key surfaces:
+**CampusLoop** is a social platform for college students worldwide. Anyone can join; verifying a college email adds a badge. Key surfaces:
 
-- **Campus Feed (`/app`)**: Public posts, 100% anonymous confessions, polls, questions, memes, hashtag filtering, double-tap hearts, and Twitter-style 1-tap & quote reposts.
-- **Scope Switching**: Toggle between **Campus** (my college only) and **Global** (all colleges in India).
-- **Stories / Vibes (`/app/stories`)**: 24-hour visual campus stories with progress-bar viewer, DM reply integration, archive and profile highlights.
-- **Chat & Calling (`/app/chat`)**: Direct and group messaging, plus 1-to-1 WebRTC audio/video calls over PeerJS.
-- **Random Loop (`/app/random`)**: Omegle-style student matching with accountable anonymity and mutual-consent video.
-- **Campus Match / Dating (`/app/dating`, `/app/matching`)**: Swipeable deck with gender & scope filters, match overlay, and Secret Crush escrow (`/app/crush`).
-- **Notifications (`/app/notifications`)**: Web Push to phones, per-category switches, and per-person mutes. See §6.
-- **Campus Directory (`/app/colleges`)**: 1,350+ Indian college hubs with hub request modals.
-- **Sub-Hubs & Communities (`/app/communities`, `/app/hub`)**: Interest-based student sub-communities.
-- **Utility Portals**: `/app/lost-and-found`, `/app/buy-and-sell`, `/app/gaming`, `/app/rideshare`, `/app/housing`, `/app/academics`, `/app/events`, `/app/capsule`, `/app/birthdays`.
-- **Commercial Marketplace (`/app/marketplace`)**: Food, supermarket, laundry, barber, water, rentals — with a separate **merchant portal** (`/merchant-portal`) and admin console (`/admin`).
-- **Articles (`/app/articles`)**: Long-form student writing with its own comment and vote tables.
+- **Campus Feed (`/feeds`)**: Public posts, 100% anonymous confessions, polls, questions, memes, hashtag filtering, double-tap hearts, and Twitter-style 1-tap & quote reposts.
+- **Scope Switching**: Toggle between **Campus** (my college only) and **Global** (all colleges worldwide).
+- **Stories / Vibes (`/stories`)**: 24-hour visual campus stories with progress-bar viewer, DM reply integration, archive and profile highlights.
+- **Chat & Calling (`/chat`)**: Direct and group messaging, plus 1-to-1 WebRTC audio/video calls over PeerJS.
+- **Campus Match (`/matching`)**: Swipeable deck with gender & scope filters, match overlay, and Secret Crush escrow (`/crush`).
+- **Notifications (`/notifications`)**: Web Push to phones, per-category switches, and per-person mutes. See §6.
+- **Campus Directory (`/colleges`)**: About 35,000 college hubs in 199 countries, with a request form for missing ones.
+- **Sub-Hubs & Communities (`/communities`, `/hub`)**: Interest-based student sub-communities.
+- **Campus Board (`/board`)**: Lost and found, buy and sell, rideshare and housing as tabs. Also `/academics`, `/events` and `/birthdays`.
+- **Removed features** (redirected in `next.config.ts`): random chat, gaming, time capsule, marketplace and the merchant portal.
+- **Articles (`/articles`)**: Long-form student writing with its own comment and vote tables.
 - **Clout & Gamification (LP)**: Loop Points rewarding activity, referrals (+20 LP), "Verified Star" at 150+ LP.
 - **Hexclave Authentication**: Auth, phone/email verification, session management.
 
@@ -46,8 +45,8 @@ This skill provides AI agents with comprehensive context, architectural rules, c
 | **State & Data Fetching** | SWR with centralized helpers (`src/lib/api.ts`) |
 | **UI & Styling** | Tailwind CSS v4, Motion (`motion`), Lucide Icons, Sonner toasts, Radix/Base UI |
 | **Rich Text Editor** | Tiptap (`@tiptap/react`, `@tiptap/starter-kit`) |
-| **Lint / Format** | Biome (`bunx biome check --write ./src`) |
-| **Tests** | Vitest — 110 tests across 19 files |
+| **Lint / Format** | ESLint (`bun run lint`, required in CI); Biome for formatting |
+| **Tests** | Vitest (`bun run test`); CI also runs lint, typecheck and the design check |
 
 ---
 
@@ -58,25 +57,25 @@ This skill provides AI agents with comprehensive context, architectural rules, c
 ```
 src/
 ├── app/
-│   ├── app/                        # Authenticated app shell
-│   │   ├── (main)/                 # Feed, notifications, profile, settings, utility hubs
+│   ├── (app)/                      # Logged-in app shell
+│   │   ├── (main)/                 # feeds, explore, colleges, confessions, board, profile, settings
 │   │   ├── (chat)/chat/            # Messenger
-│   │   ├── (dating)/               # dating/ and matching/ decks
-│   │   ├── (articles)/articles/    # Long-form writing
-│   │   └── (marketplace)/          # Food, supermarket, laundry, rentals, checkout
+│   │   ├── (academics)/            # academics/ and courses/
+│   │   ├── (events)/ (post)/ (reels)/
+│   │   └── (articles)/             # Long-form writing
+│   ├── (dating)/matching/          # Campus Match
 │   ├── [username]/                 # Public profile + followers / following / friends
-│   ├── api/                        # Edge REST endpoints (128 files)
+│   ├── api/                        # REST endpoints
 │   │   ├── feed/route.ts           # Dynamic feed with filters, sorts & backfill
 │   │   ├── posts/                  # Create, vote, comment, repost, save, archive, report
 │   │   ├── chat/                   # Conversations & messages
 │   │   ├── notifications/          # List, latest, unread-count, preferences, mute
 │   │   ├── push/subscribe/         # Web Push subscription registry
 │   │   ├── profile/                # Profile CRUD, follow, suggestions
-│   │   ├── dating/ stories/ events/ marketplace/ merchant/ ai/ random/ …
-│   ├── admin/                      # Moderation & audit console
-│   └── merchant-portal/            # Merchant-facing storefront management
+│   │   ├── dating/ stories/ events/ courses/ cron/ …
+│   └── admin/                      # Moderation & audit console
 ├── components/
-│   ├── feed/ stories/ dating/ chat/ post/ profile/ communities/ marketplace/
+│   ├── feed/ stories/ dating/ chat/ post/ profile/ communities/ landing/
 │   ├── notifications/              # Push opt-in, preference panel, per-person mute
 │   └── ui/                         # Base Shadcn/Radix primitives
 ├── db/
@@ -141,7 +140,7 @@ src/
 - Ranking terms keyed on `posts.authorId` (such as the follow-affinity multiplier) are naturally inert for anonymous posts — keep it that way.
 
 ### Rule 9: Mobile Bottom Navigation & Anonymity Mode Switcher
-- **Mobile Bottom Navigation**: 5 core tabs — **Home (`/app`)**, **Colleges (`/app/colleges`)**, **Post (`/app/post/new`)**, **Chat (`/app/chat`)**, **Dating (`/app/dating`)**.
+- **Mobile Bottom Navigation**: 5 tabs — **Home (`/feeds`)**, **Explore (`/explore`)**, **Confessions (`/confessions`)**, **Learn (`/courses`)**, **Chat (`/chat`)**. Source: `MOBILE_BOTTOM_ITEMS` in `src/constants/navigation.ts`.
 - **Anonymity Mode Switcher**: Desktop sidebar and mobile drawer switch between **All Posts & Anon 🎭** and **Public Only (No Anon) 🛡️**. Switching dispatches `campusloop_feed_visibility_change` on `window` and saves to `localStorage` + `/api/profile/me` for instant zero-reload filtering.
 
 ### Rule 10: Official Social Media Channels Priority
@@ -232,7 +231,7 @@ Pushes are **payload-free VAPID "tickles"**. The service worker (`public/sw.js`)
    ```
    ⚠️ Biome reformats pre-existing drift across the repo. **Revert files you did not intend to touch** (`git checkout -- <file>`) so the diff stays scoped to your change.
 
-3. **Run Unit Tests** (110 tests, 19 files):
+3. **Run Unit Tests**:
    ```bash
    bun run test
    ```
@@ -259,5 +258,3 @@ The webpack production build compiles ~700 files. On an **8 GB machine it used t
 | `NODE_OPTIONS='--max-old-space-size=5120'` | `package.json` `build` script | Raises the V8 ceiling from the 2.2 GB default |
 
 **Do not remove these to "clean up" the config.** And note: a `next dev` server left running in another project holds ~1 GB — on 8 GB, stop other dev servers before building.
-
-`Error resolving merchant session: … couldn't be rendered statically because it used cookies` for `/merchant-portal/*` is expected output, not a failure. The build exits 0.

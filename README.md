@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Your campus. Only your campus.</strong><br />
-  The social app for Indian college students. Sign up with your college email.
+  The social app for college students, on every campus. Free to join from any country.
 </p>
 
 <p align="center">
@@ -21,19 +21,19 @@
 
 ## What it is
 
-College life is spread across WhatsApp groups, confession pages, Discord servers and event links. CampusLoop puts it in one app, and only verified students get in. 1,442 Indian colleges are listed, each with its own campus space.
+College life is spread across WhatsApp groups, confession pages, Discord servers and event links. CampusLoop puts it in one app. The directory lists about 35,000 colleges in 199 countries, each with its own campus space. Anyone can join and look around; verifying a college email adds the verified badge.
 
 The app has five tabs:
 
 | Tab | What you get |
 |---|---|
-| **Home** (`/feeds`) | Your campus feed, anonymous confessions, polls, stories and the campus board |
-| **Events** (`/events`) | Fests, hackathons and workshops with dates, deadlines and one-tap register |
-| **Learn** (`/courses`, `/academics`) | Free courses, notes and previous-year papers (PYQs) for your branch |
+| **Home** (`/feeds`) | Your campus feed, polls, stories and communities |
+| **Explore** (`/explore`) | Search people, posts, colleges and hashtags |
+| **Confessions** (`/confessions`) | Anonymous posts from your campus |
+| **Learn** (`/courses`, `/academics`) | Free courses, notes and past papers for your branch |
 | **Chat** (`/chat`) | Direct messages and group chats with your batch |
-| **You** (`/profile`) | Profile, streaks, Loop Points, saved posts and settings |
 
-Also inside: Secret Crush (`/crush`), communities, invites, and push notifications for replies, events and streaks.
+Also inside: events (`/events`), the campus board (`/board`), Secret Crush (`/crush`), your profile with streaks and Loop Points (`/profile`), invites, and push notifications for replies, events and streaks. The tabs are defined in [`src/constants/navigation.ts`](src/constants/navigation.ts).
 
 ## Android betas
 
@@ -52,7 +52,7 @@ GitHub Actions builds each APK when its folder changes and uploads it to the mat
 - **Web:** Next.js 16 (App Router), React 19, Tailwind CSS v4, SWR
 - **Data:** PostgreSQL on Neon, Drizzle ORM, Upstash Redis
 - **Auth:** Hexclave (college email + Google), plus an OAuth/OIDC server for the mobile app
-- **Hosting:** Cloudflare Workers via OpenNext, R2 cache, D1 tag cache
+- **Hosting:** Cloudflare Workers via OpenNext, KV incremental cache (R2 is switched off for now), D1 tag cache
 - **Push:** Web Push (RFC 8291, VAPID) and Expo push
 - **Feed ranking:** value model with per-post engagement stats, test pools for new posts and a personal interest vector ([docs/RECOMMENDATION_ALGORITHMS_DEEP_DIVE.md](docs/RECOMMENDATION_ALGORITHMS_DEEP_DIVE.md))
 - **Tooling:** Bun, TypeScript, Vitest, ESLint, Biome
@@ -70,7 +70,7 @@ apps/capacitor/     Capacitor Android app
 apps/twa/           Trusted Web Activity Android app
 scripts/            seeding, data import, launch film, design checks
 docs/               architecture, analytics, API and feature notes
-.github/workflows/  deploy, APK builds, engagement cron, daily data jobs
+.github/workflows/  lint and deploy, APK builds, daily data jobs, manual cron runs
 ```
 
 ## Run it locally
@@ -91,7 +91,7 @@ Apply schema changes with `bun run db:push`. Don't use `drizzle-kit generate`: t
 
 ### Checks
 
-Run these before pushing. CI deploys every push to `main`.
+Run these before pushing. CI runs lint, typecheck, tests and the design check on every push to `main`, then deploys if they pass.
 
 ```bash
 bun run typecheck      # 0 errors
@@ -105,12 +105,24 @@ The build needs about 5 GB of memory. Stop other `next dev` servers first.
 
 ## Deploy
 
-Pushing to `main` runs [`deploy.yml`](.github/workflows/deploy.yml), which builds with OpenNext and deploys to Cloudflare Workers. To deploy by hand: `bun run deploy`.
+Pushing to `main` runs [`deploy.yml`](.github/workflows/deploy.yml), which lints, type-checks and tests, then builds with OpenNext and deploys to Cloudflare Workers. To deploy by hand: `bun run deploy`.
 
-Scheduled jobs:
+### Scheduled jobs
 
-- [`engagement-cron.yml`](.github/workflows/engagement-cron.yml): every 30 min, streak and event reminders (max 3 pushes a day, quiet 23:00–08:00 IST)
-- `daily-academic-materials.yml` and `daily-opportunities.yml`: daily content imports
+A Cloudflare cron trigger fires every 5 minutes ([`wrangler.jsonc`](wrangler.jsonc), [`custom-worker.ts`](custom-worker.ts)). [`src/lib/cron/schedule.ts`](src/lib/cron/schedule.ts) decides which `/api/cron/*` routes are due:
+
+| Job | When |
+|---|---|
+| Email campaigns | Every 5 min |
+| AI buddy | Every 10 min |
+| Telegram tick | Every 15 min |
+| Engagement reminders and nudges | Every 30 min |
+| Plan expiry and streak freezes | Hourly, at :20 |
+| Telegram digest | Daily, 03:30 UTC |
+
+The matching `*-cron.yml` workflows in GitHub Actions have no schedule. They are kept for manual runs.
+
+These still run on a GitHub Actions schedule: `daily-academic-materials.yml`, `daily-opportunities.yml`, `bing-submit.yml` and `bluesky-promote.yml`.
 
 ## Docs
 

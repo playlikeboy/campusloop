@@ -1,6 +1,6 @@
 # 🤖 AGENTS.md — CampusLoop Instructions for AI Agents & Developers
 
-Welcome to **CampusLoop**, a verified student-only campus social network built for Next.js 16 (App Router), Cloudflare Workers, Neon PostgreSQL, Drizzle ORM, and Hexclave Auth.
+Welcome to **CampusLoop**, a campus social network for college students worldwide, built for Next.js 16 (App Router), Cloudflare Workers, Neon PostgreSQL, Drizzle ORM, and Hexclave Auth.
 
 ---
 
@@ -8,10 +8,10 @@ Welcome to **CampusLoop**, a verified student-only campus social network built f
 
 CampusLoop is designed to empower college students with a safe, engaging, and feature-rich campus platform:
 - **Campus Feed (`/feeds`)**: Dynamic feed supporting Confessions, Polls, Questions, Hashtags, and Twitter-style Reposts/Quotes.
-- **Campus Radius & Discovery (`/discover`)**: Switch between local campus feed and global across all colleges in India.
+- **Explore (`/explore`)**: Search people, posts, colleges and hashtags. The feed itself switches between your campus and all colleges worldwide. `/discover` and `/search` redirect here.
 - **Stories / Vibes (`/stories/new`)**: 24-hour visual campus vibe sharing with interactive fullscreen viewer.
-- **Campus Match / Dating (`/dating`)**: Swipe deck for connecting with verified fellow students, filtered by gender & scope.
-- **Campus Directory (`/colleges`)**: 1,350+ indexed Indian college hubs with instant search & hub request forms.
+- **Campus Match (`/matching`)**: Swipe deck for connecting with verified fellow students, filtered by gender & scope.
+- **Campus Directory (`/colleges`)**: About 35,000 college hubs in 199 countries, with instant search and a request form (`/college-request`) for missing ones. Read the live count from `getPublicStats()`; never hardcode it.
 - **Sub-Hubs & Communities (`/communities`)**: Student-created interest groups and discussion spaces.
 - **Clout & Gamification**: Loop Points (LP) system rewarding engagement, invites, and unlocking verified status.
 - **Admin Moderation (`/admin`)**: Content reporting, automated keyword filtering, user management.
@@ -35,25 +35,24 @@ CampusLoop is designed to empower college students with a safe, engaging, and fe
 - Store feature-specific subcomponents in dedicated component folders:
   - `src/components/feed/` — `feed-card-header`, `feed-card-actions`, `feed-card-repost-modal`
   - `src/components/stories/` — `story-avatar-item`, `story-viewer-modal`
-  - `src/components/dating/` — `dating-card-stack`, `dating-filters-modal`, `dating-match-modal`
-  - `src/components/discover/` — `featured-campus-card`
-  - `src/components/colleges/` — `college-hub-card`, `add-college-modal`
+  - `src/components/dating/` — `swipe-deck`, `swipe-card`, `dating-match-modal`, `secret-crush-panel`
+  - `src/components/explore/` — `explore-client`, `unified-search-view`
+  - `src/components/colleges/` — `college-hub-client`, `college-directory-list`, `add-college-modal`
   - `src/components/post/` — `comment-item`, `post-composer-toolbar`
 - Do **NOT** inline API fetchers or re-implement standard hooks. Use centralized helpers in `@/lib/api.ts` and custom hooks in `@/hooks/`.
 
 ### 4. Database & Drizzle ORM Best Practices
-- Schema is centralized in [`src/db/schema.ts`](campusloop/src/db/schema.ts).
-- Database connection uses Neon serverless Postgres driver via [`src/db/index.ts`](campusloop/src/db/index.ts).
+- Schema is centralized in [`src/db/schema.ts`](src/db/schema.ts).
+- Database connection uses Neon serverless Postgres driver via [`src/db/index.ts`](src/db/index.ts).
 - When querying Drizzle Relational Query Builder (`db.query`), avoid deep self-referential nested relational queries (e.g., `with: { repostOf: { with: { ... } } }`) to prevent worker query cache errors. Batch-fetch relational references when needed.
 
-### 5. Verification & Deployment Commands
 ### 5. Qdrant Cloud Vector Search & Zero-Downtime Fallback Rule
 - **Qdrant Vector Database** is integrated for semantic search, related post recommendations, and dating compatibility (`src/lib/qdrant/`).
 - **CRITICAL INVARIANT**: Vector DB is strictly an asynchronous enhancement layer. Any query to Qdrant is protected by a strict 600ms timeout and circuit breaker.
 - If Qdrant is unavailable, times out, or encounters network errors, the application **MUST gracefully fallback 100% to PostgreSQL relational queries** with zero interruption to users.
 
 ### 6. Mobile Bottom Navigation Bar & Anonymity Mode Switcher
-- **Mobile Bottom Navigation**: The mobile bottom bar has 5 core tabs: **Home (`/feeds`)**, **Colleges (`/colleges`)**, **Post (`/post/new`)**, **Chat (`/chat`)**, and **Dating (`/dating`)**.
+- **Mobile Bottom Navigation**: The mobile bottom bar has 5 tabs: **Home (`/feeds`)**, **Explore (`/explore`)**, **Confessions (`/confessions`)**, **Learn (`/courses`)** and **Chat (`/chat`)**. They come from `MOBILE_BOTTOM_ITEMS` in `src/constants/navigation.ts`, the single source for every nav surface.
 - **Anonymity Mode Switcher**: Desktop sidebar and mobile drawer feature a quick switcher between **All Posts & Anon 🎭** and **Public Only (No Anon) 🛡️**. Switching dispatches `campusloop_feed_visibility_change` on the window and saves to `localStorage` + `/api/profile/me` for instant zero-reload timeline filtering.
 
 ### 7. Dedicated Full-Page Routes (`page.tsx`) with Maximum SEO Over Popups for Creation & Editing
@@ -90,13 +89,15 @@ CampusLoop is designed to empower college students with a safe, engaging, and fe
 - Post composer features real-time embed extraction, live preview cards, and per-item dismissal.
 
 ### 13. Borderless Clean Design & Admin Console Architecture
-- **Borderless Aesthetic**: High-density timelines and exploration hubs (`/birthdays`, `/discover`, feed cards) avoid harsh bounding borders. Use subtle tonal backgrounds (`bg-card/60`), soft ambient shadows (`shadow-2xs`), and borderless pill switchers.
-- **Admin Operations Hub**: The Admin Console (`/admin`) lists real tools only. Navigation lives in `ADMIN_NAV_SECTIONS` (`src/app/admin/_components/admin-sidebar.tsx`), which also feeds the mobile drawer and Cmd+K search:
-  - **Requests**: Inbox (`/admin`: held posts, reports, college hub requests, developer apps), Review queue, Reports, Confessions, Developer apps (`/admin/oauth-apps`).
-  - **People & campuses**: Users, Colleges, Outreach, Broadcasts.
-  - **Content**: Posts, Comments, Study material, Feed boosts, Reddit import (`/admin/composio`), Short links.
-  - **Marketplace**: Overview, Merchants, Products, Bike rentals.
-  - **Insights**: Analytics, Experiments, System health, Audit log.
+- **Borderless Aesthetic**: High-density timelines and exploration hubs (`/birthdays`, `/explore`, feed cards) avoid harsh bounding borders. Use subtle tonal backgrounds (`bg-card/60`), soft ambient shadows (`shadow-2xs`), and borderless pill switchers.
+- **Admin Operations Hub**: The Admin Console (`/admin`) lists real tools only. Navigation lives in `ADMIN_NAV_SECTIONS` (`src/constants/navigation.ts`), which also feeds the mobile drawer and Cmd+K search:
+  - **Overview**: Overview (`/admin`), Inbox (`/admin/inbox`), Analytics, Experiments.
+  - **Growth**: Colleges, Outreach, Short links, Feed boosts, Reddit import (`/admin/composio`).
+  - **Users**: Members, Member access, Developer apps (`/admin/oauth-apps`).
+  - **Content**: Moderation, Review queue, Reports, Confessions, Posts, Comments, Study material.
+  - **Messaging**: Emails, Nudges, Broadcasts, Polls and Telegram.
+  - **AI**: AI personas (`/admin/ai-buddy`).
+  - **Settings**: Platform settings, Seasons, System health and the audit log.
   - Never add placeholder pages or hardcoded "healthy/99.9%" stats; every number shown must come from the database.
 - **Rate limits**: all public endpoint limits live in `src/lib/rate-limits.ts` and are enforced by `src/middleware.ts`. Add a rule there instead of limiting inside a route.
 
@@ -136,15 +137,15 @@ campusloop/
 │   └── CHANGELOG.md
 ├── src/
 │   ├── app/                   # Next.js App Router (Pages & API routes)
-│   │   ├── (main)/            # Main app shell & client components
-│   │   ├── (dating)/          # Standalone focused dating route (/dating)
+│   │   ├── (app)/             # Logged-in shell; (main)/ holds feeds, explore, colleges, confessions, etc.
+│   │   ├── (dating)/          # Standalone Campus Match route (/matching)
 │   │   ├── api/               # REST API endpoints (/feed, /posts, /chat, /dating, /stories, etc.)
 │   │   └── admin/             # Admin moderation dashboard
 │   ├── components/            # Feature subcomponents & Shadcn primitives
 │   │   ├── feed/
 │   │   ├── stories/
 │   │   ├── dating/
-│   │   ├── discover/
+│   │   ├── explore/
 │   │   ├── colleges/
 │   │   ├── post/              # Post comments & related-posts-widget
 │   │   ├── chat/              # Messenger pane, conversation drawers
@@ -165,7 +166,7 @@ campusloop/
 
 ## graphify
 
-This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+This project can have a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships. The folder is gitignored, so a fresh clone has none; build it with `/graphify`. Without `graphify-out/graph.json`, skip these rules and search the code directly.
 
 When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.
 
@@ -174,5 +175,4 @@ Rules:
 - Dirty graphify-out/ files are expected after hooks or incremental updates; dirty graph files are not a reason to skip graphify. Only skip graphify if the task is about stale or incorrect graph output, or the user explicitly says not to use it.
 - If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
-- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
-- A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
+- After modifying code, if the graph exists, run `graphify update .` to keep the graph current (AST-only, no API cost).
