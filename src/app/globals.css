@@ -465,6 +465,30 @@
 
   /* Landing story-frame fields: re-point the story-field set so captions,
      progress bars and on-field chips follow the moment's own field. */
+  /* Landing hero fan: five story cards share one spot and spread by seat.
+     --seat runs -2..2 with 0 in the middle; --far is its distance. */
+  .story-deck {
+    --card-w: min(76vw, clamp(290px, 20.8vw, 340px));
+    position: relative;
+    height: 530px;
+  }
+  .story-deck-card {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: var(--card-w);
+    height: 100%;
+    margin-left: calc(var(--card-w) / -2);
+    transform: translate3d(calc(var(--seat) * var(--card-w) * 0.97), calc(var(--far) * var(--far) * 18px), 0)
+      rotate(calc(var(--seat) * 4deg)) scale(calc(1 - var(--far) * 0.07));
+    transition: transform 520ms var(--ease-out);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .story-deck-card {
+      transition: none;
+    }
+  }
+
   .story-frame-ink {
     --story-field: var(--story-ink);
     --story-field-fg: var(--story-ink-fg);

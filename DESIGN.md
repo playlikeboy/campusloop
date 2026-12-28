@@ -267,7 +267,7 @@ A white-and-ink ground with one saturated violet for action and three meaning-lo
 **Character:** A heavy, slightly squeezed grotesque that reads like a Story caption, set against a friendly, open humanist sans that stays out of the way. Devanagari is in every stack so Hindi names and text never fall back to a system face.
 
 ### Hierarchy
-- **Display** (800, `clamp(2.5rem, 6vw + 1rem, 5.5rem)`, 0.95, width 88%): The landing hero headline only, held to about 12ch.
+- **Display** (800, `clamp(2.5rem, 6vw + 1rem, 5.5rem)`, 0.95, width 88%): The landing hero headline only. It runs across the page on wide screens and breaks into two lines on phones.
 - **Display Small** (800, `clamp(2rem, 4vw + 0.75rem, 3.5rem)`, 1.1): Secondary marketing heroes and big section openers.
 - **Headline** (800, `clamp(1.75rem, 2.4vw + 1rem, 2.75rem)`, 1.1): Section headings on Persuade surfaces, held to about 18ch.
 - **Sticker Caption** (800, 1.125rem to 2.75rem, line-height 1, width 82%): Sticker prompts, poll questions, story captions, countdown digits, Loop Points numbers.
@@ -295,7 +295,7 @@ A hybrid: Operate surfaces are flat and use hairline borders; Persuade surfaces 
 - **Resting** (`box-shadow: 0 2px 8px -2px rgb(21 19 29 / 0.1), 0 1px 2px 0 rgb(21 19 29 / 0.05)`): Popovers and raised controls.
 - **Floating** (`box-shadow: 0 16px 36px -12px rgb(21 19 29 / 0.24), 0 4px 10px -4px rgb(21 19 29 / 0.1)`): Dialogs and sheets.
 - **Sticker** (`box-shadow: 0 6px 16px -6px rgb(21 19 29 / 0.26), 0 2px 4px -1px rgb(21 19 29 / 0.08)`): Lifted sticker tiles, the Loop Points pill, the compose button, the on-field button.
-- **Sticker lift** (`box-shadow: 0 12px 26px -8px rgb(21 19 29 / 0.3), 0 3px 6px -2px rgb(21 19 29 / 0.1)`): The landing story frame.
+- **Sticker lift** (`box-shadow: 0 12px 26px -8px rgb(21 19 29 / 0.3), 0 3px 6px -2px rgb(21 19 29 / 0.1)`): The landing story cards.
 
 ### Named Rules
 **The Border Or Shadow Rule.** A surface carries a hairline border or a shadow, never both. A sticker's `flat` variant swaps the shadow for a hairline.
@@ -349,7 +349,7 @@ The core vocabulary, from `src/components/ui/stickers`. Each has a `sticker` var
 ### Landing (Persuade only)
 Built in `src/components/landing`. These pieces never appear on Operate screens.
 - **Sticker headline:** The hero headline's second line sits on a white sticker tile with violet text, tilted 2 degrees, with the sticker-lift shadow.
-- **Story frame:** The hero's phone-height story plays example moments from five cities (`landing-places.ts`). It opens on the city nearest the visitor's time zone, shows that city's live clock, and has a chip per city plus a pause button. Every moment carries the Example badge. The page is a static snapshot, so time and region are worked out in the browser.
+- **Story fan:** Five phone-height example stories (`landing-places.ts`) fan out under the headline, one per city, each with that city's live clock. The middle one opens on the city nearest the visitor's time zone, plays, and can be used; tapping another, or its city chip, turns the fan to it. It stops while hovered or focused and has a pause button; reduced motion removes the turn. Every story carries the Example badge. The page is a static snapshot, so time and region are worked out in the browser.
 - **Tape:** An ink band rotated 1 degree across the seam under the hero, running section names in sticker caption type with small violet tiles between them. One 40s linear loop; reduced motion stops it.
 - **Story panels:** The feature wall is an uneven 12-column grid of 28px-radius panels, each a whole-panel link on its own field: ink, deep violet, Violet Mist, Paper Muted, and the pink and yellow washes for Campus Match and Loop Points only. Caption title on top, a tilted sticker at the bottom that straightens on hover. Panels carry no border and no shadow.
 - **World wall:** An ink band of country names set in sticker caption type. The size of each name follows the number of colleges listed there, and each links to that country's colleges. No flags, no cards.

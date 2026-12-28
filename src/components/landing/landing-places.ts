@@ -57,6 +57,12 @@ export function homePlaceIndex(timeZone: string | undefined, at: Date = new Date
   );
 }
 
+/** Where card `i` sits in the fan while `open` is in the middle: 0 is the middle, -1 is one to the left. */
+export function deckSeat(i: number, open: number, count: number): number {
+  const half = Math.floor(count / 2);
+  return ((i - open + half + count) % count) - half;
+}
+
 /** "2:12 PM" or "14:12", the way the visitor's own locale writes it. */
 export function placeTime(timeZone: string, at: Date, locale?: string): string {
   return new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", timeZone }).format(at);
