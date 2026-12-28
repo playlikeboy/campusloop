@@ -1,17 +1,18 @@
 "use client";
 
-import { Archive, Menu, Search, Users2, X } from "lucide-react";
-import { Chip } from "@/components/ui/chip";
+import { Menu, Search, X } from "lucide-react";
+import { CaptionTabCount, CaptionTabMark, captionTabClass } from "@/components/ui/caption-tab";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
 export type InboxFilter = "ALL" | "UNREAD" | "GROUPS" | "CAMPUS" | "ARCHIVED";
 
-const FILTERS: { id: InboxFilter; label: string; icon?: React.ReactNode }[] = [
+const FILTERS: { id: InboxFilter; label: string }[] = [
   { id: "ALL", label: "All" },
   { id: "UNREAD", label: "Unread" },
-  { id: "GROUPS", label: "Groups", icon: <Users2 /> },
+  { id: "GROUPS", label: "Groups" },
   { id: "CAMPUS", label: "My college" },
-  { id: "ARCHIVED", label: "Archived", icon: <Archive /> },
+  { id: "ARCHIVED", label: "Archived" },
 ];
 
 interface ChatInboxHeaderProps {
@@ -24,7 +25,7 @@ interface ChatInboxHeaderProps {
   children?: React.ReactNode;
 }
 
-/** Inbox title, people search and filter chips. `children` renders between title and search. */
+/** Inbox title, people search and filter tabs. `children` renders between title and search. */
 export function ChatInboxHeader({
   searchQuery,
   onSearchChange,
@@ -40,7 +41,12 @@ export function ChatInboxHeader({
   };
 
   return (
-    <div className="shrink-0 space-y-3 border-b border-border p-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-4">
+    <div
+      className={cn(
+        "shrink-0 space-y-3 border-b border-border p-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-4",
+        !searchQuery && "pb-0"
+      )}
+    >
       <div className="flex items-center gap-1">
         <button
           type="button"
@@ -52,7 +58,7 @@ export function ChatInboxHeader({
         >
           <Menu className="size-5" />
         </button>
-        <h1 className="font-display text-2xl font-extrabold text-fg">Chats</h1>
+        <h1 className="text-3xl text-fg">Chats</h1>
       </div>
 
       {children}
@@ -89,19 +95,20 @@ export function ChatInboxHeader({
         <div
           role="toolbar"
           aria-label="Filter chats"
-          className="no-scrollbar -mx-3 flex items-center gap-2 overflow-x-auto px-3 sm:-mx-4 sm:px-4"
+          className="no-scrollbar -mx-3 flex items-center gap-5 overflow-x-auto px-3 sm:-mx-4 sm:px-4"
         >
           {FILTERS.map((f) => (
-            <Chip
+            <button
               key={f.id}
-              size="sm"
-              icon={f.icon}
-              count={counts[f.id]}
-              selected={filter === f.id}
+              type="button"
+              aria-pressed={filter === f.id}
               onClick={() => onFilterChange(f.id)}
+              className={captionTabClass(filter === f.id)}
             >
               {f.label}
-            </Chip>
+              {counts[f.id] && <CaptionTabCount>{counts[f.id]}</CaptionTabCount>}
+              {filter === f.id && <CaptionTabMark />}
+            </button>
           ))}
         </div>
       )}

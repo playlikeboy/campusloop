@@ -1,10 +1,13 @@
 import { SecretCrushSkeleton } from "@/components/dating/secret-crush-panel";
+import { BoardPage } from "@/components/shells/board-page";
 
 export default function CrushLoading() {
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-5 px-4 pt-4 pb-24">
-      <h1 className="text-2xl text-fg">Secret Crush</h1>
+    <BoardPage
+      title="Secret Crush"
+      description="Add up to 5 people you like. Nobody is told unless they add you too."
+    >
       <SecretCrushSkeleton />
-    </div>
+    </BoardPage>
   );
 }

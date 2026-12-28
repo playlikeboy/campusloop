@@ -178,7 +178,7 @@ export const ChatMessageRow = memo(function ChatMessageRow({
               : cn(
                   "rounded-lg px-3.5 py-2",
                   TAIL[isMe ? "me" : "them"][position],
-                  isMe ? "bg-brand text-brand-fg" : "bg-surface-muted text-fg"
+                  isMe ? "bg-brand text-brand-fg" : "bg-surface text-fg shadow-(--sheet-shadow)"
                 ),
             reactions.length > 0 && "mb-3"
           )}

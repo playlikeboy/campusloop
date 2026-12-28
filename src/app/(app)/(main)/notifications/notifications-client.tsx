@@ -5,9 +5,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { PushNotificationToggle } from "@/components/notifications/push-notification-toggle";
+import { BOARD_COLUMN } from "@/components/shells/board-page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
+import { CaptionTabMark, captionTabClass } from "@/components/ui/caption-tab";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,6 +18,7 @@ import { haptics } from "@/lib/haptics";
 import { sounds } from "@/lib/sounds";
 import { groupByDay } from "./notification-meta";
 import { NotificationRow } from "./notification-row";
+import { cn } from "@/lib/utils";
 
 interface NotificationsClientProps {
   initialNotifications: NotificationItem[];
@@ -84,9 +86,8 @@ export function NotificationsClient({ initialNotifications, initialUnreadCount }
     }
   }
 
-  // Edge-to-edge list on phones: cancels the shell gutter so rows own their 16px.
   return (
-    <div className="mx-auto w-full max-w-2xl pb-28 max-sm:-mx-4 max-sm:w-auto">
+    <div className={cn(BOARD_COLUMN, "max-w-2xl pb-28")}>
       <header className="sticky top-(--app-bar-h) z-20 bg-bg">
         <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-2 sm:px-1">
           <div className="flex items-center gap-2">
@@ -149,18 +150,19 @@ export function NotificationsClient({ initialNotifications, initialUnreadCount }
             )}
           </div>
         </div>
-        <fieldset className="no-scrollbar flex min-w-0 gap-2 overflow-x-auto px-4 pb-3 sm:px-1">
+        <fieldset className="no-scrollbar flex min-w-0 gap-5 overflow-x-auto px-4 pb-1 sm:px-1">
           <legend className="sr-only">Filter notifications</legend>
           {TABS.map((t) => (
-            <Chip
+            <button
               key={t.id}
-              size="sm"
-              selected={activeTab === t.id}
-              onSelectedChange={() => setActiveTab(t.id)}
-              className="shrink-0"
+              type="button"
+              aria-pressed={activeTab === t.id}
+              onClick={() => setActiveTab(t.id)}
+              className={captionTabClass(activeTab === t.id)}
             >
               {t.label}
-            </Chip>
+              {activeTab === t.id && <CaptionTabMark />}
+            </button>
           ))}
         </fieldset>
       </header>
@@ -168,7 +170,7 @@ export function NotificationsClient({ initialNotifications, initialUnreadCount }
       <PushNotificationToggle variant="banner" />
 
       {list.length > 0 ? (
-        <div className="board-bleed">
+        <div>
           {groupByDay(list).map((group) => (
             <section key={group.id} aria-labelledby={`notif-group-${group.id}`}>
               <h2 id={`notif-group-${group.id}`} className="px-4 pt-3 pb-1.5 text-lg text-fg sm:px-1">
@@ -183,7 +185,7 @@ export function NotificationsClient({ initialNotifications, initialUnreadCount }
           ))}
         </div>
       ) : isLoading ? (
-        <ul aria-busy="true" aria-label="Loading notifications" className="board-bleed board-sheet divide-y divide-border overflow-hidden">
+        <ul aria-busy="true" aria-label="Loading notifications" className="board-sheet divide-y divide-border overflow-hidden">
           {[0, 1, 2, 3, 4].map((i) => (
             <li key={i} className="flex items-start gap-3 px-4 py-3">
               <Skeleton className="size-11 shrink-0 rounded-full" />
@@ -196,6 +198,7 @@ export function NotificationsClient({ initialNotifications, initialUnreadCount }
         </ul>
       ) : error ? (
         <EmptyState
+          bordered
           icon={RotateCw}
           title="Couldn't load notifications"
           description="Check your internet and try again."
@@ -207,6 +210,7 @@ export function NotificationsClient({ initialNotifications, initialUnreadCount }
         />
       ) : (
         <EmptyState
+          bordered
           icon={Bell}
           title={tab.empty}
           description="Nothing new. Likes, replies and follows land here."

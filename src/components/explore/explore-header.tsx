@@ -19,7 +19,7 @@ interface ExploreHeaderProps {
 export function ExploreHeader({ scope, onScopeChange, collegeName }: ExploreHeaderProps) {
   return (
     <div className="flex min-h-11 items-center justify-between gap-3">
-      <h1 className="font-display text-2xl leading-none font-extrabold tracking-tight text-fg sm:text-3xl">Explore</h1>
+      <h1 className="text-3xl text-fg">Explore</h1>
       {collegeName && (
         <CollegeScopeControl<ExploreScope>
           value={scope}

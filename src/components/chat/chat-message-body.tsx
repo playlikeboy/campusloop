@@ -137,7 +137,7 @@ export function MessageBody({ msg, kind, isMe }: { msg: CachedMessage; kind: Mes
         <p
           className={cn(
             "mb-1.5 truncate rounded-sm px-2.5 py-1.5 text-xs",
-            isMe ? "bg-brand-fg/15 text-brand-fg" : "bg-surface text-fg-muted"
+            isMe ? "bg-brand-fg/15 text-brand-fg" : "bg-surface-muted text-fg-muted"
           )}
         >
           {quote}

@@ -6,6 +6,12 @@ A log of significant product updates, UI decisions, and architectural commits.
 
 ### Recent Updates
 
+- **App board, stage 6 (2026-12-29)**:
+  - Chat: on wide screens the inbox and the open conversation are two sheets side by side. Received messages are white bubbles on the board, and the inbox filters are caption tabs.
+  - Campus Match and Secret Crush use the same title, tabs and sheets as the rest of the app. Pink stays the Campus Match colour.
+  - Notifications, saved posts and explore use the shared page title and tabs.
+  - No API route, data or URL changed.
+
 - **App board, stage 5 (2026-12-29)**:
   - Rebuilt on the board: articles (hub, topic pages, reader, editor, my articles), study material (library, search, note page, playlists, saved, upload, sources) and courses (catalogue, course page, my learning, course builder).
   - The file viewer is a quarter of its old size and has one toolbar: zoom, rotate, dark page, full screen, download.

@@ -166,6 +166,7 @@ export function DatingAppClient() {
   } else if (error) {
     body = (
       <EmptyState
+        bordered
         icon={HeartCrack}
         title="Couldn't load profiles"
         description="Check your connection and try again. Your settings are safe."
@@ -206,6 +207,7 @@ export function DatingAppClient() {
   } else {
     body = (
       <EmptyState
+        bordered
         icon={Users}
         title="You've seen everyone for now"
         description="Look at other colleges too, or check back later."
@@ -226,9 +228,9 @@ export function DatingAppClient() {
   }
 
   return (
-    <div className="mx-auto flex min-h-0 w-full max-w-lg flex-1 flex-col px-4 text-fg select-none">
+    <div className="mx-auto flex min-h-0 w-full max-w-lg flex-1 flex-col text-fg select-none">
       {!isMatchingEnabled && (
-        <div className="my-2 flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-muted px-4 py-2.5">
+        <div className="my-2 flex items-center justify-between gap-3 board-sheet px-4 py-2.5">
           <p className="flex min-w-0 items-center gap-2 text-sm text-fg">
             <EyeOff className="size-4 shrink-0 text-fg-muted" aria-hidden="true" />
             <span>Your profile is hidden. New people can't see you.</span>

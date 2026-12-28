@@ -1,6 +1,9 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
+/** The inbox and the thread fill the screen on phones and sit on the board as two sheets above that. */
+export const CHAT_SHEET = "board-sheet [--sheet-radius:0px] md:[--sheet-radius:var(--radius-lg)]";
+
 /** Inbox rows while conversations load. */
 export function InboxRowsSkeleton({ rows = 7 }: { rows?: number }) {
   return (
@@ -73,16 +76,16 @@ export function ThreadSkeleton() {
 export function InboxSkeleton() {
   return (
     <div className="flex h-full w-full flex-col bg-surface">
-      <div className="space-y-3 border-b border-border p-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+      <div className="space-y-3 border-b border-border p-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-4">
         <div className="flex items-center gap-2">
           <Skeleton className="size-11 rounded-full lg:hidden" />
-          <Skeleton className="h-6 w-24 rounded-full" />
+          <Skeleton className="h-8 w-28 rounded-sm" />
         </div>
         <Skeleton className="h-11 w-full rounded-full" />
-        <div className="flex gap-2">
-          <Skeleton className="h-8 w-14 rounded-full" />
-          <Skeleton className="h-8 w-20 rounded-full" />
-          <Skeleton className="h-8 w-20 rounded-full" />
+        <div className="flex gap-5">
+          <Skeleton className="h-6 w-8 rounded-sm" />
+          <Skeleton className="h-6 w-16 rounded-sm" />
+          <Skeleton className="h-6 w-16 rounded-sm" />
         </div>
       </div>
       <InboxRowsSkeleton rows={8} />
@@ -93,16 +96,17 @@ export function InboxSkeleton() {
 /** Route-level skeleton for /chat: inbox on phones, inbox + thread on desktop. */
 export function ChatPageSkeleton({ thread = false }: { thread?: boolean }) {
   return (
-    <div className="flex h-full w-full overflow-hidden bg-bg">
+    <div className="flex h-full w-full overflow-hidden md:gap-3 md:p-3">
       <div
         className={cn(
-          "h-full w-full shrink-0 border-r border-border md:w-80 lg:w-96",
+          "h-full w-full shrink-0 overflow-hidden md:w-80 lg:w-96",
+          CHAT_SHEET,
           thread ? "hidden md:block" : "block"
         )}
       >
         <InboxSkeleton />
       </div>
-      <div className={cn("h-full flex-1", thread ? "flex" : "hidden md:flex")}>
+      <div className={cn("h-full flex-1 overflow-hidden", CHAT_SHEET, thread ? "flex" : "hidden md:flex")}>
         <ThreadSkeleton />
       </div>
     </div>

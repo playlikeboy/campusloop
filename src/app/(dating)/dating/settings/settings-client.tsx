@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
+import { BOARD_COLUMN } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -12,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { fetcher } from "@/lib/api";
 import { haptics } from "@/lib/haptics";
+import { cn } from "@/lib/utils";
 
 type Prefs = {
   gender: "DEFAULT" | "MALE" | "FEMALE" | "ALL";
@@ -25,14 +27,15 @@ type PrefsResponse = {
   recommendedGender: "MALE" | "FEMALE" | "ALL";
 };
 
+const COLUMN = cn(BOARD_COLUMN, "max-w-lg flex-1 pt-1 pb-10");
 /** 44px segments that wrap long labels instead of overflowing at 360px. */
 const SEGMENTS = "*:h-auto *:min-h-11 *:min-w-0 *:px-2 *:py-1.5 *:text-center *:leading-tight *:whitespace-normal";
 
 function Group({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-2.5">
+    <section className="space-y-3 board-sheet p-4 sm:p-5">
       <div>
-        <h2 className="text-base font-semibold text-fg">{title}</h2>
+        <h2 className="text-lg text-fg">{title}</h2>
         {hint && <p className="text-sm text-fg-muted">{hint}</p>}
       </div>
       {children}
@@ -72,18 +75,21 @@ export function SettingsClient() {
 
   if (isLoading) {
     return (
-      <div className="mx-auto w-full max-w-lg flex-1 space-y-6 px-4 py-2" aria-busy="true">
-        <Skeleton className="h-16 w-full rounded-lg" />
-        <Skeleton className="h-20 w-full rounded-lg" />
-        <Skeleton className="h-20 w-full rounded-lg" />
+      <div className={cn(COLUMN, "board-stack")} aria-busy="true">
+        {["h-16", "h-40", "h-28"].map((height) => (
+          <div key={height} className="board-sheet p-4 sm:p-5">
+            <Skeleton className={cn("w-full rounded-md", height)} />
+          </div>
+        ))}
       </div>
     );
   }
 
   if (!prefs || !data) {
     return (
-      <div className="mx-auto w-full max-w-lg flex-1 px-4 py-2">
+      <div className={COLUMN}>
         <EmptyState
+          bordered
           icon={HeartCrack}
           title="Couldn't load your settings"
           description={error ? "Check your connection and try again." : undefined}
@@ -97,10 +103,10 @@ export function SettingsClient() {
   const gender = prefs.gender === "DEFAULT" ? data.recommendedGender : prefs.gender;
 
   return (
-    <div className="mx-auto w-full max-w-lg flex-1 space-y-7 px-4 py-2 pb-10">
-      <label className="flex cursor-pointer items-center justify-between gap-4 board-sheet px-4 py-3.5">
+    <div className={cn(COLUMN, "board-stack")}>
+      <label className="flex cursor-pointer items-center justify-between gap-4 board-sheet p-4 sm:px-5">
         <span>
-          <span className="block text-base font-semibold text-fg">Show my profile</span>
+          <span className="block font-display text-lg font-bold text-fg">Show my profile</span>
           <span className="block text-sm text-fg-muted">
             {isEnabled ? "People can find you in Campus Match." : "Hidden. New people can't see you."}
           </span>
@@ -149,11 +155,14 @@ export function SettingsClient() {
         />
       </Group>
 
-      <Group title="Your profile">
-        <div className="divide-y divide-border overflow-hidden board-sheet">
+      <section aria-labelledby="match-profile" className="overflow-hidden board-sheet">
+        <h2 id="match-profile" className="px-4 pt-4 pb-1 text-lg text-fg sm:px-5">
+          Your profile
+        </h2>
+        <div className="divide-y divide-border">
           <Link
             href="/profile/edit"
-            className="flex min-h-14 items-center gap-3 px-4 py-3 text-sm font-medium text-fg transition-ui outline-none hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+            className="flex min-h-14 items-center gap-3 px-4 py-3 text-sm font-medium sm:px-5 text-fg transition-ui outline-none hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           >
             <UserPen className="size-5 text-fg-muted" aria-hidden="true" />
             <span className="flex-1">Edit photos and bio</span>
@@ -163,13 +172,13 @@ export function SettingsClient() {
             type="button"
             onClick={() => void resetSwipes()}
             disabled={resetting}
-            className="flex min-h-14 w-full cursor-pointer items-center gap-3 px-4 py-3 text-left text-sm font-medium text-fg transition-ui outline-none hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:opacity-60"
+            className="flex min-h-14 w-full cursor-pointer items-center gap-3 px-4 py-3 text-left text-sm font-medium sm:px-5 text-fg transition-ui outline-none hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:opacity-60"
           >
             <RotateCcw className="size-5 text-fg-muted" aria-hidden="true" />
             <span className="flex-1">See skipped profiles again</span>
           </button>
         </div>
-      </Group>
+      </section>
     </div>
   );
 }

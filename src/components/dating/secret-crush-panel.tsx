@@ -3,10 +3,12 @@
 import { Heart, HeartCrack, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { BOARD_INSET } from "@/components/shells/board-page";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Sticker } from "@/components/ui/stickers";
+import { cn } from "@/lib/utils";
 import { CrushSearchDialog } from "./crush-search-dialog";
 import { CrushSlotRow, EmptyCrushSlot } from "./crush-slot-row";
 import { useSecretCrush } from "./use-secret-crush";
@@ -26,6 +28,7 @@ export function SecretCrushPanel({ onNavigate }: { onNavigate?: () => void }) {
     const returnTo = typeof window !== "undefined" ? encodeURIComponent(window.location.pathname) : "";
     return (
       <EmptyState
+        bordered
         icon={Heart}
         title="Sign in to use Secret Crush"
         description="Add up to 5 people you like. Nobody is told unless they add you too."
@@ -41,6 +44,7 @@ export function SecretCrushPanel({ onNavigate }: { onNavigate?: () => void }) {
   if (crush.error && !crush.data) {
     return (
       <EmptyState
+        bordered
         icon={HeartCrack}
         title="Couldn't load your crushes"
         description="Check your connection and try again."
@@ -52,9 +56,9 @@ export function SecretCrushPanel({ onNavigate }: { onNavigate?: () => void }) {
   const emptySlots = Math.max(0, crush.maxSlots - crush.crushes.length);
 
   return (
-    <div className="space-y-4">
+    <div className="board-stack">
       {crush.receivedCount > 0 && (
-        <Sticker tone="crush" pop className="flex items-center gap-3 px-4 py-3">
+        <Sticker tone="crush" pop className="flex items-center gap-3 px-4 py-3 max-sm:mx-4">
           <span className="sticker-caption flex shrink-0 items-center gap-1.5 text-4xl tabular-nums">
             <Heart className="size-6 fill-current" aria-hidden="true" />
             {crush.receivedCount}
@@ -68,9 +72,9 @@ export function SecretCrushPanel({ onNavigate }: { onNavigate?: () => void }) {
 
       <section aria-labelledby="crush-list-title" className="board-sheet">
         <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-          <h2 id="crush-list-title" className="min-w-0 text-base font-semibold text-fg">
+          <h2 id="crush-list-title" className="min-w-0 text-lg text-fg">
             Your crushes{" "}
-            <span className="font-normal text-fg-muted tabular-nums">
+            <span className="font-body text-sm font-normal text-fg-muted tabular-nums">
               {crush.usedSlots}/{crush.maxSlots}
             </span>
           </h2>
@@ -95,7 +99,7 @@ export function SecretCrushPanel({ onNavigate }: { onNavigate?: () => void }) {
         </ul>
       </section>
 
-      <p className="text-sm text-fg-muted">
+      <p className={cn("text-sm text-fg-muted", BOARD_INSET)}>
         {crush.attemptsLeft > 0
           ? `You can add ${crush.attemptsLeft} more ${crush.attemptsLeft === 1 ? "person" : "people"} this week. Removing someone doesn't give the add back.`
           : "You've used all your adds for this week. Check back in a few days."}
@@ -114,7 +118,7 @@ export function SecretCrushPanel({ onNavigate }: { onNavigate?: () => void }) {
 
 export function SecretCrushSkeleton() {
   return (
-    <div className="space-y-4" aria-busy="true" aria-label="Loading your crushes">
+    <div className="board-stack" aria-busy="true" aria-label="Loading your crushes">
       <div className="board-sheet">
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <Skeleton className="h-5 w-32" />
@@ -130,7 +134,7 @@ export function SecretCrushSkeleton() {
           </div>
         ))}
       </div>
-      <Skeleton className="h-4 w-3/4" />
+      <Skeleton className="mx-4 h-4 w-3/4 sm:mx-1" />
     </div>
   );
 }

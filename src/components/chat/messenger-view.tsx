@@ -13,6 +13,7 @@ import { ChatInboxHeader, type InboxFilter } from "./chat-inbox-header";
 import { ChatActiveNow, ChatInboxList, ChatPeopleResults } from "./chat-inbox-list";
 import { ConversationActionModal } from "./conversation-action-modal";
 import { CreateGroupModal } from "./create-group-modal";
+import { CHAT_SHEET } from "./chat-skeletons";
 import { MessengerPane } from "./messenger-pane";
 import { usePeopleSearch } from "./use-people-search";
 
@@ -180,11 +181,12 @@ export function MessengerView({
   const searching = searchQuery.trim().length > 0;
 
   return (
-    <div className="flex h-full w-full overflow-hidden bg-bg">
+    <div className="flex h-full w-full overflow-hidden md:gap-3 md:p-3">
       <aside
         aria-label="Chats"
         className={cn(
-          "relative h-full w-full shrink-0 flex-col overflow-hidden border-r border-border bg-surface md:w-80 lg:w-96",
+          "relative h-full w-full shrink-0 flex-col overflow-hidden md:w-80 lg:w-96",
+          CHAT_SHEET,
           activeId ? "hidden md:flex" : "flex"
         )}
       >
@@ -242,7 +244,8 @@ export function MessengerView({
       <section
         aria-label="Conversation"
         className={cn(
-          "h-full min-w-0 flex-1 flex-col overflow-hidden bg-bg",
+          "h-full min-w-0 flex-1 flex-col overflow-hidden",
+          CHAT_SHEET,
           activeId ? "flex" : "hidden md:flex"
         )}
       >

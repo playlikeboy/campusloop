@@ -66,6 +66,7 @@ export function LikesClient() {
   } else if (error && !data) {
     body = (
       <EmptyState
+        bordered
         icon={HeartCrack}
         title="Couldn't load your likes"
         description="Check your connection and try again."
@@ -75,6 +76,7 @@ export function LikesClient() {
   } else if (likes.length === 0) {
     body = (
       <EmptyState
+        bordered
         icon={Heart}
         title="No likes yet"
         description="When someone likes you, they show up here."
@@ -154,7 +156,7 @@ export function LikesClient() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-lg flex-1 px-4 py-2">
+    <div className="mx-auto w-full max-w-lg flex-1 pt-1 pb-4">
       {body}
       <DatingMatchModal matchResult={matchResult} onClose={() => setMatchResult(null)} />
     </div>

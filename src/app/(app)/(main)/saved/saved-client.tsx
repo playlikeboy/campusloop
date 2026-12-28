@@ -4,6 +4,7 @@ import { Bookmark, Search } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import useSWR from "swr";
+import { BOARD_COLUMN } from "@/components/shells/board-page";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -12,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { FeedSkeleton } from "@/components/ui/skeleton-card";
 import type { FeedPost } from "@/hooks/use-feed";
 import { fetcher } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
 const CATEGORIES: { id: string; label: string; keywords?: string[] }[] = [
   { id: "ALL", label: "All" },
@@ -66,9 +68,8 @@ export function SavedClient() {
 
   const filtering = Boolean(query) || category !== "ALL";
 
-  // Edge-to-edge list on phones: cancels the shell gutter so rows own their 16px.
   return (
-    <div className="mx-auto w-full max-w-2xl pb-28 max-sm:-mx-4 max-sm:w-auto">
+    <div className={cn(BOARD_COLUMN, "max-w-2xl pb-28")}>
       <header className="sticky top-(--app-bar-h) z-20 space-y-3 bg-bg px-4 pt-3 pb-3 sm:px-0">
         <div className="flex items-center justify-between gap-2">
           <h1 className="text-3xl text-fg">Saved</h1>
@@ -107,9 +108,10 @@ export function SavedClient() {
         </div>
       </header>
 
-      <div className="board-bleed board-stack">
+      <div className="board-stack">
         {error ? (
           <EmptyState
+            bordered
             icon={Bookmark}
             title="Couldn't load saved posts"
             description="Your saves are safe. Check your connection and try again."
@@ -121,6 +123,7 @@ export function SavedClient() {
           filtered.map((post) => <FeedCard key={post.id} post={{ ...post, isSaved: true }} />)
         ) : filtering ? (
           <EmptyState
+            bordered
             icon={Search}
             title="Nothing matches"
             description="Try another word or filter."
@@ -138,6 +141,7 @@ export function SavedClient() {
           />
         ) : (
           <EmptyState
+            bordered
             icon={Bookmark}
             title="No saved posts yet"
             description="Hit the bookmark on any post and it lives here."

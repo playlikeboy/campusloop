@@ -23,7 +23,8 @@ export function SaveStatusLabel({ status }: { status: SaveStatus }) {
       {status === "saved" && (
         <>
           <Check aria-hidden className="size-3.5 text-verified-text" />
-          Draft saved
+          <span className="sm:hidden">Saved</span>
+          <span className="hidden sm:inline">Draft saved</span>
         </>
       )}
       {status === "unsaved" && "Not saved yet"}

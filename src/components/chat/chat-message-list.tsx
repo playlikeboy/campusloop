@@ -70,7 +70,7 @@ export const ChatMessageList = memo(function ChatMessageList({
           <Fragment key={messageKey(msg)}>
             {newDay && (
               <li className="flex justify-center py-3">
-                <span className="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-fg-muted">
+                <span className="rounded-full bg-surface px-3 py-1 text-xs font-medium text-fg-muted shadow-(--sheet-shadow)">
                   {formatDayLabel(msg.createdAt)}
                 </span>
               </li>

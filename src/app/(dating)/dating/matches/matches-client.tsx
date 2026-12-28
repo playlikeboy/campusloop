@@ -4,13 +4,14 @@ import { HeartCrack, MessageCircle, MessageCircleHeart } from "lucide-react";
 import Link from "next/link";
 import useSWR from "swr";
 import { formatStudyYear, initials } from "@/components/dating/crush-types";
+import { BOARD_COLUMN } from "@/components/shells/board-page";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Sticker } from "@/components/ui/stickers";
 import { fetcher } from "@/lib/api";
-import { getAvatarUrl } from "@/lib/utils";
+import { cn, getAvatarUrl } from "@/lib/utils";
 
 interface MatchedUser {
   id: string;
@@ -45,7 +46,7 @@ export function MatchesClient() {
   let body: React.ReactNode;
   if (isLoading) {
     body = (
-      <div className="divide-y divide-border rounded-lg border border-border" aria-busy="true">
+      <div className="divide-y divide-border board-sheet" aria-busy="true">
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className="flex items-center gap-3 px-4 py-3">
             <Skeleton className="size-12 rounded-full" />
@@ -60,6 +61,7 @@ export function MatchesClient() {
   } else if (error && !data) {
     body = (
       <EmptyState
+        bordered
         icon={HeartCrack}
         title="Couldn't load your matches"
         description="Check your connection and try again."
@@ -69,6 +71,7 @@ export function MatchesClient() {
   } else if (matches.length === 0) {
     body = (
       <EmptyState
+        bordered
         icon={MessageCircleHeart}
         title="No matches yet"
         description="When you and someone both like each other, you can chat here."
@@ -83,7 +86,7 @@ export function MatchesClient() {
     const total = data?.totalCount ?? matches.length;
     body = (
       <>
-        <Sticker tone="crush" className="mb-4 inline-flex items-baseline gap-1.5 px-3.5 py-2">
+        <Sticker tone="crush" className="mb-3 inline-flex items-baseline gap-1.5 px-3.5 py-2 max-sm:ml-4">
           <span className="sticker-caption text-2xl tabular-nums">{total}</span>
           <span className="text-sm font-semibold">{total === 1 ? "match" : "matches"}</span>
         </Sticker>
@@ -118,5 +121,5 @@ export function MatchesClient() {
     );
   }
 
-  return <div className="mx-auto w-full max-w-lg flex-1 px-4 py-2">{body}</div>;
+  return <div className={cn(BOARD_COLUMN, "max-w-lg flex-1 pt-1 pb-4")}>{body}</div>;
 }
