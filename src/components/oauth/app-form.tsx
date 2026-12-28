@@ -214,7 +214,7 @@ export function AppForm({ appId, initial }: { appId?: string; initial?: AppInput
       </div>
 
       <aside>
-        <div className="sticky top-6 space-y-4">
+        <div className="sticky top-[calc(var(--app-bar-h)+1rem)] space-y-4">
           <div className="sticker p-5" aria-label="Consent screen preview">
             <p className="text-xs font-semibold text-fg-muted">Students will see</p>
             <div className="mt-3 flex items-center gap-2">

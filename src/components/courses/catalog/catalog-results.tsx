@@ -97,7 +97,7 @@ export function CatalogResults({ params, result, categories }: Props) {
 
       <div className="mt-2 grid gap-8 lg:grid-cols-[240px_1fr]">
         <aside className="hidden lg:block" aria-label="Filters">
-          <div className="sticky top-16">
+          <div className="sticky top-[calc(var(--app-bar-h)+1rem)]">
             <FilterPanel params={params} categories={categories} />
           </div>
         </aside>

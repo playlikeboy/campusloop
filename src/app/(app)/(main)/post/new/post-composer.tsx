@@ -998,7 +998,13 @@ export function PostComposer({
         )}
       >
         {/* ─── Top bar: close, what you're making, draft state ─── */}
-        <div className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-bg px-2 sm:px-3">
+        <div
+          className={cn(
+            "sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-bg px-2 sm:px-3",
+            // The app bar steps aside for this page on phones only.
+            !isModal && "lg:top-(--app-bar-h)"
+          )}
+        >
           <button
             type="button"
             onClick={() => (onCancel ? onCancel() : router.back())}

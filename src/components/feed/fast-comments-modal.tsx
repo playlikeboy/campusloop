@@ -538,7 +538,7 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountDelta }
   return createPortal(
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-100 flex items-end sm:items-center justify-center overflow-hidden">
+        <div className="fixed inset-0 z-(--z-modal) flex items-end sm:items-center justify-center overflow-hidden">
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}

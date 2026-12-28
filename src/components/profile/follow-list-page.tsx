@@ -2,13 +2,15 @@ import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FollowListClient } from "@/components/profile/follow-list-client";
+import { AppShell } from "@/components/shells/app-shell";
 import { MarketingShell } from "@/components/shells/marketing-shell";
-import { Navigation } from "@/components/ui/navigation";
 import { getDb } from "@/db";
 import { institutions, userProfiles } from "@/db/schema";
 import { hexclaveServerApp } from "@/hexclave/server";
 import { type FollowDirection, getFollowCounts, getFollowListPage } from "@/lib/follows";
 import { buildMetadata } from "@/lib/seo";
+import { toShellProfile } from "@/lib/server-cache";
+import { getClientTrust } from "@/lib/trust-server";
 
 type Direction = FollowDirection;
 
@@ -99,16 +101,13 @@ export async function FollowListPageView({
     : null;
 
   return (
-    <div className="relative min-h-dvh bg-bg">
-      <Navigation
-        profile={currentProfile}
-        collegeName={college?.name ?? "Your college"}
-        isAdmin={currentProfile.role === "ADMIN"}
-      />
-
-      <div className="mx-auto w-full max-w-2xl px-2 py-4 sm:px-6 sm:py-6">
-        <main className="w-full pb-24 md:pb-8">{list}</main>
-      </div>
-    </div>
+    <AppShell
+      trust={await getClientTrust(currentProfile)}
+      profile={toShellProfile(currentProfile)}
+      collegeName={college?.name ?? "Your college"}
+      isAdmin={currentProfile.role === "ADMIN"}
+    >
+      <div className="-mx-[var(--gutter)] sm:mx-auto sm:max-w-2xl">{list}</div>
+    </AppShell>
   );
 }

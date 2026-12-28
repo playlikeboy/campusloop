@@ -67,6 +67,7 @@ export function ModerationQueue({ items, view }: { items: ModItem[]; view: ModVi
 
   return (
     <div className="rounded-lg border border-border bg-surface">
+      {/* ds-allow: the admin header is 56px, border included */}
       <div className="sticky top-14 z-10 flex flex-wrap items-center gap-2 border-b border-border bg-surface px-3 py-2">
         <label className="inline-flex min-h-10 items-center gap-2 px-1 text-sm text-fg">
           <input

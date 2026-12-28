@@ -477,7 +477,7 @@ export function NovelMarkdownEditor({
       ref={editorContainerRef}
       className={cn(
         "relative flex flex-col rounded-lg border border-border bg-surface text-fg shadow-xs transition-ui overflow-hidden",
-        isFullscreen ? "fixed inset-0 z-50 rounded-none border-none" : "w-full",
+        isFullscreen ? "fixed inset-0 z-(--z-modal) rounded-none border-none" : "w-full",
         className
       )}
     >

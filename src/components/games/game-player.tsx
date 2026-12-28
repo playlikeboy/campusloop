@@ -83,7 +83,7 @@ export function GamePlayer({ title, embedUrl, poster, posterWidth, posterHeight,
         className={cn(
           "relative overflow-hidden bg-surface-sunken",
           expanded
-            ? "fixed inset-0 z-50"
+            ? "fixed inset-0 z-(--z-modal)"
             : cn("w-full rounded-lg border border-border", playing && portrait ? "mx-auto max-w-md" : "", "max-h-[80svh]")
         )}
         style={big ? undefined : { aspectRatio }}

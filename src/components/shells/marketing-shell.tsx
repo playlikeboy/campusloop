@@ -181,7 +181,7 @@ export interface MarketingShellProps {
 /** Public pages: simple header, main, small footer. */
 export function MarketingShell({ children, className, isAuthenticated, nav }: MarketingShellProps) {
   return (
-    <div className={cn("flex min-h-dvh flex-col bg-bg text-fg", className)}>
+    <div className={cn("flex min-h-dvh flex-col bg-bg text-fg [--app-bar-h:calc(4rem+1px)]", className)}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[var(--z-toast)] focus:rounded-full focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-fg"

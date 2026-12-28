@@ -110,7 +110,7 @@ export function FollowListClient({
 
   return (
     <div className="flex min-h-dvh w-full flex-col">
-      <header className="sticky top-0 z-40 border-b border-border bg-bg">
+      <header className="sticky top-(--app-bar-h) z-40 border-b border-border bg-bg">
         <div className="flex items-center gap-2 px-2 py-2">
           <Button asChild variant="ghost" size="icon" aria-label="Back to profile">
             <Link href={`/@${username}`}>

@@ -53,7 +53,7 @@ export function OfflineIndicator() {
           initial={{ opacity: 0, y: -20, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -20, scale: 0.95 }}
-          className="fixed top-3 inset-x-0 z-50 flex justify-center px-4 pointer-events-none"
+          className="fixed top-3 inset-x-0 z-(--z-toast) flex justify-center px-4 pointer-events-none"
         >
           <div className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-surface-raised text-fg shadow-lg pointer-events-auto text-xs font-bold">
             <span className="flex size-2 rounded-full bg-warning animate-pulse" />
@@ -76,7 +76,7 @@ export function OfflineIndicator() {
           initial={{ opacity: 0, y: -20, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -20, scale: 0.95 }}
-          className="fixed top-3 inset-x-0 z-50 flex justify-center px-4 pointer-events-none"
+          className="fixed top-3 inset-x-0 z-(--z-toast) flex justify-center px-4 pointer-events-none"
         >
           <div className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-success-subtle text-success shadow-lg pointer-events-auto text-xs font-bold">
             <Wifi className="size-3.5 text-success" />

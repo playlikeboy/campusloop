@@ -2,7 +2,8 @@
 /**
  * Design-system guard (docs/DESIGN_SYSTEM.md).
  * Everywhere in src/ it reports: gradient text, transition-all, decorative
- * backdrop blur, thick coloured side stripes, and the retired Plus Jakarta face.
+ * backdrop blur, thick coloured side stripes, the retired Plus Jakarta face,
+ * full-screen layers with a raw z-index, and sticky headers under the app bar.
  * Outside src/styles and src/components/ui it also reports: hex colours,
  * arbitrary colour classes (-[#…]), raw Tailwind palette classes, rounded-[Npx],
  * inline style colours, emoji in markup, and font imports other than the four
@@ -64,6 +65,18 @@ const RULES: Rule[] = [
   },
   { id: "rounded-px", re: /rounded(?:-[a-z]+)?-\[\d+px\]/g, note: "pixel radius; use rounded-sm/md/lg/xl/full" },
   { id: "inline-colour", re: /style=\{\{[^}]*(?:color|background|borderColor|fill|stroke)\s*:\s*["'`]?#/g, note: "inline colour; use a token" },
+  {
+    id: "overlay-z",
+    re: /\bfixed inset-0\b[^"'`]*\sz-(?:\d+|\[\d+\])/g,
+    note: "full-screen layer under the app bar (z 300); use z-(--z-modal), inside OverlayPortal when it is a dialog",
+    everywhere: true,
+  },
+  {
+    id: "sticky-under-bar",
+    re: /\bsticky\b[^"'`]*\s(?:(?:sm|md|lg|xl):top-0\b|top-14\b)/g,
+    note: "sticky header hidden behind the app bar; use top-(--app-bar-h)",
+    everywhere: true,
+  },
   { id: "font-import", re: /from\s+["']next\/font\/google["']/g, note: "font import outside layout.tsx" },
 ];
 const ALLOWED_FONTS = /Bricolage_Grotesque|Figtree|Noto_Sans_Devanagari|JetBrains_Mono/;

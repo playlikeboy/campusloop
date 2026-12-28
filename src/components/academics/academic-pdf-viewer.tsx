@@ -400,7 +400,7 @@ export function AcademicPdfViewer({
       className={cn(
         "w-full min-w-0 max-w-full rounded-xl border border-border bg-surface overflow-hidden relative flex flex-col select-none",
         isFullscreen
-          ? "fixed inset-0 z-50 rounded-none h-dvh bg-background"
+          ? "fixed inset-0 z-(--z-modal) rounded-none h-dvh bg-background"
           : // A video sizes itself (16:9); documents get a tall reading frame.
             isYoutube && (ytVideoId || ytPlaylistId)
             ? ""

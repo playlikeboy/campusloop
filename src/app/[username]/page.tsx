@@ -10,7 +10,7 @@ import {
 import { ProfileClientView } from "@/app/(app)/(main)/profile/profile-client";
 import { toProfileView } from "@/components/profile/profile-view-model";
 import { PublicProfileView } from "@/components/profile/public/public-profile-view";
-import { Navigation } from "@/components/ui/navigation";
+import { AppShell } from "@/components/shells/app-shell";
 import { ProfileSkeleton } from "@/components/ui/skeleton-card";
 import { getDb } from "@/db";
 import { academicPlaylists, academicResources, articles, institutions, userProfiles } from "@/db/schema";
@@ -19,6 +19,8 @@ import { getFollowCounts, getFollowState } from "@/lib/follows";
 import { getShowSeededPosts } from "@/lib/platform-config";
 import { absoluteUrl, breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
+import { toShellProfile } from "@/lib/server-cache";
+import { getClientTrust } from "@/lib/trust-server";
 
 interface VanityProfileProps {
   params: Promise<{ username: string }>;
@@ -107,29 +109,27 @@ export default async function VanityProfilePage({ params, searchParams }: Vanity
       getFollowState(row.id, viewer.id),
     ]);
     return (
-      <div className="relative min-h-dvh bg-bg lg:flex">
-        <Navigation
-          profile={viewer}
-          collegeName={college?.name ?? "Your college"}
-          isAdmin={viewer.role === "ADMIN"}
-        />
-        <div className="mx-auto min-h-dvh w-full max-w-7xl min-w-0 flex-1 px-[var(--gutter)] py-4 sm:py-6">
-          <main className="w-full min-w-0 pb-24 md:pb-8">
-            <Suspense fallback={<ProfileSkeleton />}>
-              <ProfileClientView
-                profile={profile}
-                formattedPosts={toFeedPosts(postRows, external, viewer.id)}
-                isOwnProfile={false}
-                currentUserId={viewer.id}
-                followersCount={followState.followersCount}
-                followingCount={followState.followingCount}
-                friendsCount={followState.friendsCount}
-                isFollowedByViewer={followState.isFollowedByViewer}
-              />
-            </Suspense>
-          </main>
+      <AppShell
+        trust={await getClientTrust(viewer)}
+        profile={toShellProfile(viewer)}
+        collegeName={college?.name ?? "Your college"}
+        isAdmin={viewer.role === "ADMIN"}
+      >
+        <div className="py-4 sm:py-6">
+          <Suspense fallback={<ProfileSkeleton />}>
+            <ProfileClientView
+              profile={profile}
+              formattedPosts={toFeedPosts(postRows, external, viewer.id)}
+              isOwnProfile={false}
+              currentUserId={viewer.id}
+              followersCount={followState.followersCount}
+              followingCount={followState.followingCount}
+              friendsCount={followState.friendsCount}
+              isFollowedByViewer={followState.isFollowedByViewer}
+            />
+          </Suspense>
         </div>
-      </div>
+      </AppShell>
     );
   }
 

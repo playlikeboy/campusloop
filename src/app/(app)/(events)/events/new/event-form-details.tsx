@@ -261,7 +261,7 @@ export function DetailsSection({ form, set }: FormSectionProps) {
         onChange={(v) => set("description", v)}
         required
         rows={14}
-        stickyTopClass="top-16"
+        stickyTopClass="top-[calc(var(--app-bar-h)+3.75rem)]"
         placeholder="Write the details here."
       />
     </FormSection>

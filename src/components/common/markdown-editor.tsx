@@ -70,7 +70,7 @@ export function MarkdownEditor({
   onChange,
   placeholder = "Write in markdown — headings, **bold**, lists, code and images all work...",
   rows = 14,
-  stickyTopClass = "top-0",
+  stickyTopClass = "top-(--app-bar-h)",
   className,
   id,
   required = false,

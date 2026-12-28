@@ -27,7 +27,7 @@ export function ReadingProgress() {
   }, []);
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-14 z-50 h-1 bg-poll-track">
+    <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-(--app-bar-h) z-50 h-1 bg-poll-track">
       <div
         className="h-full origin-left rounded-r-full bg-brand"
         style={{ transform: `scaleX(${progress / 100})` }}

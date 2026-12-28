@@ -145,7 +145,7 @@ export default function HashtagFeed() {
 
   return (
     <main className="min-h-dvh bg-bg text-fg pb-28 mx-auto max-w-2xl sm:border-x border-border">
-      <header className="sticky top-14 lg:top-0 z-30 bg-bg border-b border-border px-2 py-1.5 flex items-center justify-between gap-2">
+      <header className="sticky top-(--app-bar-h) z-30 bg-bg border-b border-border px-2 py-1.5 flex items-center justify-between gap-2">
         <Link
           href="/feeds"
           className="flex size-11 items-center justify-center rounded-full text-fg-muted hover:bg-surface-muted hover:text-fg transition-ui shrink-0"
@@ -244,7 +244,7 @@ export default function HashtagFeed() {
         )}
       </section>
 
-      <div className="sticky top-[6.5rem] lg:top-14 z-20 bg-bg border-b border-border px-4 py-2 flex flex-wrap items-center gap-2">
+      <div className="sticky top-[calc(var(--app-bar-h)+3.5rem)] z-20 bg-bg border-b border-border px-4 py-2 flex flex-wrap items-center gap-2">
         <CollegeScopeControl
           className="w-full sm:w-80"
           value={scope}

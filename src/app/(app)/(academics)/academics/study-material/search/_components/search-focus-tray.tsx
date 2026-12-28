@@ -26,6 +26,7 @@ export function SearchFocusTray({
         type="button"
         tabIndex={-1}
         aria-label="Close suggestions"
+        // ds-allow: click-away layer under this tray, not a dialog
         className="fixed inset-0 z-40 cursor-default"
         onClick={onClose}
       />

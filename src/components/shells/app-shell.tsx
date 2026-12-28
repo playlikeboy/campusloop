@@ -30,10 +30,9 @@ export interface AppChromeProps {
   trust?: ClientTrust;
   /**
    * "full": top bar at every width (AppShell default).
-   * "mobile": top bar below lg only, for legacy pages that lay out their own desktop column.
    * "none": full-screen flows (chat, post deck) that own their header.
    */
-  topBar?: "full" | "mobile" | "none";
+  topBar?: "full" | "none";
   /** Rendered inside the content column, after the top bar. */
   children?: React.ReactNode;
 }
@@ -127,7 +126,6 @@ export function AppChrome({ topBar = "full", children, trust, ...server }: AppCh
       <div
         className={cn(
           "sticky top-0 z-[var(--z-sticky-nav)]",
-          topBar === "mobile" && "lg:hidden",
           pathname === ROUTES.newPost && "max-lg:hidden"
         )}
       >

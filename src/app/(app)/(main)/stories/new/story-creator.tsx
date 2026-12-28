@@ -27,6 +27,7 @@ import {
 } from "@/components/stories/story-format";
 import { StoryStickerStack } from "@/components/stories/story-stickers";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { OverlayPortal } from "@/components/ui/overlay-portal";
 import { haptics } from "@/lib/haptics";
 import { sounds } from "@/lib/sounds";
 import { uploadImageToImgBB } from "@/lib/upload";
@@ -194,195 +195,197 @@ export function StoryCreator({ profile, initialText = "", initialMediaUrl = null
   ];
 
   return (
-    <div className="dark fixed inset-0 z-50 flex touch-manipulation select-none items-center justify-center bg-black">
-      <div
-        className={cn(
-          "relative flex h-full w-full flex-col justify-between overflow-hidden md:h-[min(92dvh,844px)] md:w-[min(430px,100vw)] md:rounded-xl",
-          mediaUrl ? "bg-black" : background,
-          "text-white"
-        )}
-      >
-        {mediaUrl && (
-          <img
-            src={mediaUrl}
-            alt="Your story photo"
-            className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover"
-          />
-        )}
-
-        {/* Top bar */}
-        <div className="relative z-20 flex items-start justify-between gap-2 p-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-          <button
-            type="button"
-            onClick={() => {
-              router.back();
-            }}
-            className={railButton}
-            aria-label="Close without sharing"
-          >
-            <X className="size-5" aria-hidden />
-          </button>
-
-          {/* Tool rail */}
-          <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 flex flex-col items-center gap-2">
-            {rail.map(({ id, label, icon: Icon, active }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => toggleTray(id)}
-                aria-label={label}
-                aria-pressed={tray === id || active}
-                className={railButton}
-              >
-                <Icon className="size-5" aria-hidden />
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={isUploadingImage}
-              aria-label="Add a photo from your phone"
-              className={railButton}
-            >
-              {isUploadingImage ? (
-                <Loader2 className="size-5 animate-spin" aria-hidden />
-              ) : (
-                <ImagePlus className="size-5" aria-hidden />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowUnsplashPicker(true)}
-              aria-label="Find a background photo"
-              className={railButton}
-            >
-              <Camera className="size-5" aria-hidden />
-            </button>
-          </div>
-        </div>
-
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={handleImageUpload}
-          aria-hidden
-          tabIndex={-1}
-        />
-
-        {/* Canvas */}
-        <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-4 overflow-y-auto px-16 py-4">
-          <StoryStickerStack stickers={stickers} onRemove={removeSticker} />
-
-          <div className={cn("w-full", mediaUrl && "rounded-lg bg-black/55 px-4 py-3")}>
-            <label htmlFor="story-text" className="sr-only">
-              Story text
-            </label>
-            <textarea
-              id="story-text"
-              value={storyText}
-              onChange={(e) => setStoryText(e.target.value.slice(0, MAX_CHARS))}
-              placeholder="Type something…"
-              maxLength={MAX_CHARS}
-              rows={3}
-              className={cn(
-                "w-full resize-none bg-transparent leading-tight text-white caret-white placeholder:text-white/70 focus:outline-none",
-                textClasses
-              )}
-            />
-            {storyText.length > MAX_CHARS - 30 && (
-              <p className="text-right text-xs tabular-nums text-white/80">
-                {MAX_CHARS - storyText.length} left
-              </p>
-            )}
-          </div>
-
+    <OverlayPortal fallback={<div aria-hidden className="fixed inset-0 z-(--z-modal) bg-black" />}>
+      <div className="dark fixed inset-0 z-(--z-modal) flex touch-manipulation select-none items-center justify-center bg-black">
+        <div
+          className={cn(
+            "relative flex h-full w-full flex-col justify-between overflow-hidden md:h-[min(92dvh,844px)] md:w-[min(430px,100vw)] md:rounded-xl",
+            mediaUrl ? "bg-black" : background,
+            "text-white"
+          )}
+        >
           {mediaUrl && (
+            <img
+              src={mediaUrl}
+              alt="Your story photo"
+              className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover"
+            />
+          )}
+
+          {/* Top bar */}
+          <div className="relative z-20 flex items-start justify-between gap-2 p-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
             <button
               type="button"
               onClick={() => {
-                setMediaUrl(null);
+                router.back();
               }}
-              className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-black/55 px-4 text-sm font-medium text-white transition-ui hover:bg-black/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-            >
-              <Trash2 className="size-4" aria-hidden />
-              Remove photo
-            </button>
-          )}
-        </div>
-
-        {tray !== "none" && (
-          <div className="relative z-30">
-            <button
-              type="button"
-              onClick={() => setTray("none")}
-              aria-label="Close panel"
-              className="absolute top-3 right-3 z-10 flex size-11 cursor-pointer items-center justify-center rounded-full text-fg-muted transition-ui hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className={railButton}
+              aria-label="Close without sharing"
             >
               <X className="size-5" aria-hidden />
             </button>
-            {tray === "style" && (
-              <StyleTray
-                hasPhoto={Boolean(mediaUrl)}
-                bgIndex={bgIndex}
-                onBg={setBgIndex}
-                fontIndex={fontIndex}
-                onFont={setFontIndex}
-                sizeIndex={sizeIndex}
-                onSize={setSizeIndex}
-                align={align}
-                onAlign={setAlign}
-              />
-            )}
-            {tray === "place" && (
-              <PlaceTray suggestions={placeSuggestions} onPick={(place) => addSticker("location", place)} />
-            )}
-            {tray === "song" && <SongTray onPick={(song) => addSticker("song", song)} />}
-            {tray === "mention" && <MentionTray onPick={(username) => addSticker("mention", username)} />}
-            {tray === "countdown" && (
-              <CountdownTray onPick={(countdown) => addSticker("countdown", countdown)} />
-            )}
-          </div>
-        )}
 
-        {/* Share bar */}
-        {tray === "none" && (
-          <div className="relative z-20 flex items-center justify-between gap-3 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-            <div className="flex min-w-0 items-center gap-2">
-              <Avatar className="size-9">
-                <AvatarImage src={profile.avatarUrl || ""} alt="" />
-                <AvatarFallback className="bg-sticker text-sm font-semibold text-sticker-fg">
-                  {initialOf(profile.displayName)}
-                </AvatarFallback>
-              </Avatar>
-              <p className="truncate text-sm font-semibold">Your story</p>
+            {/* Tool rail */}
+            <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 flex flex-col items-center gap-2">
+              {rail.map(({ id, label, icon: Icon, active }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => toggleTray(id)}
+                  aria-label={label}
+                  aria-pressed={tray === id || active}
+                  className={railButton}
+                >
+                  <Icon className="size-5" aria-hidden />
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isUploadingImage}
+                aria-label="Add a photo from your phone"
+                className={railButton}
+              >
+                {isUploadingImage ? (
+                  <Loader2 className="size-5 animate-spin" aria-hidden />
+                ) : (
+                  <ImagePlus className="size-5" aria-hidden />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowUnsplashPicker(true)}
+                aria-label="Find a background photo"
+                className={railButton}
+              >
+                <Camera className="size-5" aria-hidden />
+              </button>
+            </div>
+          </div>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={handleImageUpload}
+            aria-hidden
+            tabIndex={-1}
+          />
+
+          {/* Canvas */}
+          <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-4 overflow-y-auto px-16 py-4">
+            <StoryStickerStack stickers={stickers} onRemove={removeSticker} />
+
+            <div className={cn("w-full", mediaUrl && "rounded-lg bg-black/55 px-4 py-3")}>
+              <label htmlFor="story-text" className="sr-only">
+                Story text
+              </label>
+              <textarea
+                id="story-text"
+                value={storyText}
+                onChange={(e) => setStoryText(e.target.value.slice(0, MAX_CHARS))}
+                placeholder="Type something…"
+                maxLength={MAX_CHARS}
+                rows={3}
+                className={cn(
+                  "w-full resize-none bg-transparent leading-tight text-white caret-white placeholder:text-white/70 focus:outline-none",
+                  textClasses
+                )}
+              />
+              {storyText.length > MAX_CHARS - 30 && (
+                <p className="text-right text-xs tabular-nums text-white/80">
+                  {MAX_CHARS - storyText.length} left
+                </p>
+              )}
             </div>
 
-            <button
-              type="button"
-              onClick={handleShare}
-              disabled={isPosting}
-              className="cl-interactive inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-sticker px-5 text-sm font-semibold text-sticker-fg shadow-sticker focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-60"
-            >
-              {isPosting && <Loader2 className="size-4 animate-spin" aria-hidden />}
-              {isPosting ? "Sharing…" : "Share story"}
-            </button>
+            {mediaUrl && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMediaUrl(null);
+                }}
+                className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-black/55 px-4 text-sm font-medium text-white transition-ui hover:bg-black/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <Trash2 className="size-4" aria-hidden />
+                Remove photo
+              </button>
+            )}
           </div>
-        )}
-      </div>
 
-      <UnsplashImagePicker
-        isOpen={showUnsplashPicker}
-        onClose={() => setShowUnsplashPicker(false)}
-        onSelect={(photo) => {
-          setMediaUrl(photo.url);
-          toast.success(`Photo by ${photo.photographerName}`);
-        }}
-        orientation="portrait"
-        defaultQuery="campus"
-        title="Pick a background photo"
-      />
-    </div>
+          {tray !== "none" && (
+            <div className="relative z-30">
+              <button
+                type="button"
+                onClick={() => setTray("none")}
+                aria-label="Close panel"
+                className="absolute top-3 right-3 z-10 flex size-11 cursor-pointer items-center justify-center rounded-full text-fg-muted transition-ui hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <X className="size-5" aria-hidden />
+              </button>
+              {tray === "style" && (
+                <StyleTray
+                  hasPhoto={Boolean(mediaUrl)}
+                  bgIndex={bgIndex}
+                  onBg={setBgIndex}
+                  fontIndex={fontIndex}
+                  onFont={setFontIndex}
+                  sizeIndex={sizeIndex}
+                  onSize={setSizeIndex}
+                  align={align}
+                  onAlign={setAlign}
+                />
+              )}
+              {tray === "place" && (
+                <PlaceTray suggestions={placeSuggestions} onPick={(place) => addSticker("location", place)} />
+              )}
+              {tray === "song" && <SongTray onPick={(song) => addSticker("song", song)} />}
+              {tray === "mention" && <MentionTray onPick={(username) => addSticker("mention", username)} />}
+              {tray === "countdown" && (
+                <CountdownTray onPick={(countdown) => addSticker("countdown", countdown)} />
+              )}
+            </div>
+          )}
+
+          {/* Share bar */}
+          {tray === "none" && (
+            <div className="relative z-20 flex items-center justify-between gap-3 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+              <div className="flex min-w-0 items-center gap-2">
+                <Avatar className="size-9">
+                  <AvatarImage src={profile.avatarUrl || ""} alt="" />
+                  <AvatarFallback className="bg-sticker text-sm font-semibold text-sticker-fg">
+                    {initialOf(profile.displayName)}
+                  </AvatarFallback>
+                </Avatar>
+                <p className="truncate text-sm font-semibold">Your story</p>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleShare}
+                disabled={isPosting}
+                className="cl-interactive inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-black shadow-sticker focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-60"
+              >
+                {isPosting && <Loader2 className="size-4 animate-spin" aria-hidden />}
+                {isPosting ? "Sharing…" : "Share story"}
+              </button>
+            </div>
+          )}
+        </div>
+
+        <UnsplashImagePicker
+          isOpen={showUnsplashPicker}
+          onClose={() => setShowUnsplashPicker(false)}
+          onSelect={(photo) => {
+            setMediaUrl(photo.url);
+            toast.success(`Photo by ${photo.photographerName}`);
+          }}
+          orientation="portrait"
+          defaultQuery="campus"
+          title="Pick a background photo"
+        />
+      </div>
+    </OverlayPortal>
   );
 }

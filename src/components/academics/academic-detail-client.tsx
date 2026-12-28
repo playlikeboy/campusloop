@@ -629,7 +629,7 @@ export function AcademicDetailClient({
         {/* ─── Right Stage: Intelligence Sidebar (4 cols - PC Space Utilization) ─── */}
         <aside
           ref={scrollRef}
-          className="space-y-4 lg:col-span-4 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1 lg:pb-16 no-scrollbar"
+          className="space-y-4 lg:col-span-4 lg:sticky lg:top-[calc(var(--app-bar-h)+1rem)] lg:max-h-[calc(100dvh-var(--app-bar-h)-2rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1 lg:pb-16 no-scrollbar"
         >
           <section className="space-y-3 rounded-lg border border-border bg-surface p-4" aria-label="Actions">
             <div className="grid grid-cols-2 gap-2">

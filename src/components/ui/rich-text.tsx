@@ -464,7 +464,7 @@ export function RichText({
         selectedImage &&
         createPortal(
           <div
-            className="fixed inset-0 z-100 bg-black/95 flex flex-col items-center justify-between p-4 select-none animate-in fade-in duration-200"
+            className="fixed inset-0 z-(--z-modal) bg-black/95 flex flex-col items-center justify-between p-4 select-none animate-in fade-in duration-200"
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();

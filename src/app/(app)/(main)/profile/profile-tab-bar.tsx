@@ -23,7 +23,7 @@ interface ProfileTabBarProps {
 /** Underline tabs that stick under the app top bar. Solid surface, no blur. */
 export function ProfileTabBar({ tabs, active, onChange }: ProfileTabBarProps) {
   return (
-    <div className="sticky top-14 z-20 border-b border-border bg-bg">
+    <div className="sticky top-(--app-bar-h) z-20 border-b border-border bg-bg">
       <div role="tablist" aria-label="Profile sections" className="no-scrollbar flex overflow-x-auto px-2">
         {tabs.map((tab) => {
           const isActive = tab.id === active;

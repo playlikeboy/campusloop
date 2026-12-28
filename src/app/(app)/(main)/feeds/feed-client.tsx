@@ -336,7 +336,7 @@ export function FeedClient({ forcedType }: { forcedType?: string }) {
           </div>
         </main>
 
-        <aside className="hidden w-[340px] shrink-0 lg:block">
+        <aside className="hidden w-[340px] shrink-0 self-stretch lg:block">
           <RightSidebar />
         </aside>
       </div>

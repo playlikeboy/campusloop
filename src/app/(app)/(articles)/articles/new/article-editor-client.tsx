@@ -314,7 +314,7 @@ export function ArticleEditorClient({
         }}
       />
 
-      <header className="sticky top-0 z-40 -mx-4 mb-6 flex h-16 items-center justify-between gap-2 border-b border-border bg-bg px-4 sm:-mx-6 sm:px-6">
+      <header className="sticky top-(--app-bar-h) z-40 -mx-4 mb-6 flex h-16 items-center justify-between gap-2 border-b border-border bg-bg px-4 sm:-mx-6 sm:px-6">
         <div className="flex min-w-0 items-center gap-2">
           <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Go back">
             <ArrowLeft className="size-5" />

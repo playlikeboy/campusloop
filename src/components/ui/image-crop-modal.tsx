@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { haptics } from "@/lib/haptics";
 import { uploadImageToImgBB } from "@/lib/upload";
 import { cn } from "@/lib/utils";
+import { OverlayPortal } from "./overlay-portal";
 
 interface ImageCropModalProps {
   isOpen: boolean;
@@ -286,169 +287,171 @@ export function ImageCropModal({ isOpen, onClose, imageUrl, mode, onCropComplete
   const busy = isProcessing || isUploadingOriginal;
 
   return (
-    <div className="fixed inset-0 z-50 flex select-none items-center justify-center bg-overlay p-4 animate-in fade-in">
-      <div className="relative w-full max-w-lg space-y-4 overflow-hidden rounded-3xl border border-border bg-card p-5 shadow-2xl">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-border/60 pb-3">
-          <div className="flex items-center gap-2">
-            <Move className="size-4 text-primary" />
-            <h3 className="text-sm font-bold text-foreground">
-              {mode === "avatar" ? "Position your photo" : "Position your cover"}
-            </h3>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={busy}
-            className="flex size-8 cursor-pointer items-center justify-center rounded-full bg-muted/40 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
-          >
-            <X className="size-4" />
-          </button>
-        </div>
-
-        {/* Viewport */}
-        <div className="flex flex-col items-center justify-center overflow-hidden rounded-2xl bg-black/90 p-4">
-          <div
-            ref={containerRef}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerUp}
-            onTouchStart={handleTouchStart}
-            onTouchMove={handleTouchMove}
-            onTouchEnd={handleTouchEnd}
-            onWheel={handleWheel}
-            className={cn(
-              "relative touch-none overflow-hidden border-2 border-primary/60 shadow-lg",
-              isDragging ? "cursor-grabbing" : "cursor-grab",
-              mode === "avatar" ? "size-64 rounded-full sm:size-72" : "aspect-3/1 w-full rounded-2xl"
-            )}
-          >
-            <img
-              ref={imgRef}
-              src={imageUrl}
-              alt="Crop preview"
-              crossOrigin="anonymous"
-              draggable={false}
-              onLoad={(e) => {
-                const el = e.currentTarget;
-                setNaturalSize({ w: el.naturalWidth, h: el.naturalHeight });
-              }}
-              style={{
-                transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom}) rotate(${rotation}deg)`,
-                transformOrigin: "center center",
-                transition: isDragging ? "none" : "transform 0.12s ease-out",
-              }}
-              className="pointer-events-none h-full w-full select-none object-cover"
-            />
-          </div>
-
-          <p className="mt-2 text-[11px] font-medium text-white/50">
-            Drag to reposition · pinch or scroll to zoom
-          </p>
-          {naturalSize && (
-            <p className="text-[10px] font-medium text-white/35">
-              Original {naturalSize.w}×{naturalSize.h} · saved at {output.width}×{output.height}
-            </p>
-          )}
-        </div>
-
-        {/* Controls */}
-        <div className="space-y-3 px-1">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => applyZoom(zoom - 0.25)}
-              aria-label="Zoom out"
-              className="shrink-0 cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <ZoomOut className="size-4" />
-            </button>
-            <input
-              type="range"
-              min={MIN_ZOOM}
-              max={MAX_ZOOM}
-              step="0.02"
-              value={zoom}
-              aria-label="Zoom"
-              onChange={(e) => applyZoom(parseFloat(e.target.value))}
-              className="h-1.5 w-full cursor-pointer rounded-lg bg-muted accent-primary"
-            />
-            <button
-              type="button"
-              onClick={() => applyZoom(zoom + 0.25)}
-              aria-label="Zoom in"
-              className="shrink-0 cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <ZoomIn className="size-4" />
-            </button>
-            <span className="w-10 text-right text-xs font-bold text-foreground">
-              {Math.round(zoom * 100)}%
-            </span>
-          </div>
-
-          <div className="flex items-center justify-between gap-2 pt-1">
-            <button
-              type="button"
-              onClick={applyRotation}
-              className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-border/60 bg-muted/20 px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted/50"
-            >
-              <RotateCw className="size-3.5" /> Rotate 90°
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setZoom(1);
-                setRotation(0);
-                setOffset({ x: 0, y: 0 });
-              }}
-              className="cursor-pointer rounded-xl border border-border/60 bg-muted/20 px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Reset
-            </button>
-          </div>
-        </div>
-
-        {/* Actions */}
-        <div className="flex flex-col gap-2 border-t border-border/60 pt-3 sm:flex-row sm:items-center sm:justify-between">
-          <button
-            type="button"
-            onClick={handleUseOriginal}
-            disabled={busy}
-            title="Upload the photo exactly as it is, without cropping"
-            className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-border/60 px-3.5 py-2 text-xs font-bold text-foreground transition-colors hover:bg-muted/50 disabled:opacity-50"
-          >
-            {isUploadingOriginal ? (
-              <Loader2 className="size-3.5 animate-spin" />
-            ) : (
-              <ImageUp className="size-3.5" />
-            )}
-            <span>Upload without cropping</span>
-          </button>
-
-          <div className="flex items-center justify-end gap-2.5">
+    <OverlayPortal>
+      <div className="fixed inset-0 z-(--z-modal) flex select-none items-center justify-center bg-overlay p-4 animate-in fade-in">
+        <div className="relative w-full max-w-lg space-y-4 overflow-hidden rounded-3xl border border-border bg-card p-5 shadow-2xl">
+          {/* Header */}
+          <div className="flex items-center justify-between border-b border-border/60 pb-3">
+            <div className="flex items-center gap-2">
+              <Move className="size-4 text-primary" />
+              <h3 className="text-sm font-bold text-foreground">
+                {mode === "avatar" ? "Position your photo" : "Position your cover"}
+              </h3>
+            </div>
             <button
               type="button"
               onClick={onClose}
               disabled={busy}
-              className="cursor-pointer rounded-xl px-4 py-2 text-xs font-bold text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground disabled:opacity-50"
+              className="flex size-8 cursor-pointer items-center justify-center rounded-full bg-muted/40 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
             >
-              Cancel
+              <X className="size-4" />
             </button>
+          </div>
 
+          {/* Viewport */}
+          <div className="flex flex-col items-center justify-center overflow-hidden rounded-2xl bg-black/90 p-4">
+            <div
+              ref={containerRef}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerUp}
+              onTouchStart={handleTouchStart}
+              onTouchMove={handleTouchMove}
+              onTouchEnd={handleTouchEnd}
+              onWheel={handleWheel}
+              className={cn(
+                "relative touch-none overflow-hidden border-2 border-primary/60 shadow-lg",
+                isDragging ? "cursor-grabbing" : "cursor-grab",
+                mode === "avatar" ? "size-64 rounded-full sm:size-72" : "aspect-3/1 w-full rounded-2xl"
+              )}
+            >
+              <img
+                ref={imgRef}
+                src={imageUrl}
+                alt="Crop preview"
+                crossOrigin="anonymous"
+                draggable={false}
+                onLoad={(e) => {
+                  const el = e.currentTarget;
+                  setNaturalSize({ w: el.naturalWidth, h: el.naturalHeight });
+                }}
+                style={{
+                  transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom}) rotate(${rotation}deg)`,
+                  transformOrigin: "center center",
+                  transition: isDragging ? "none" : "transform 0.12s ease-out",
+                }}
+                className="pointer-events-none h-full w-full select-none object-cover"
+              />
+            </div>
+
+            <p className="mt-2 text-[11px] font-medium text-white/50">
+              Drag to reposition · pinch or scroll to zoom
+            </p>
+            {naturalSize && (
+              <p className="text-[10px] font-medium text-white/35">
+                Original {naturalSize.w}×{naturalSize.h} · saved at {output.width}×{output.height}
+              </p>
+            )}
+          </div>
+
+          {/* Controls */}
+          <div className="space-y-3 px-1">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => applyZoom(zoom - 0.25)}
+                aria-label="Zoom out"
+                className="shrink-0 cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <ZoomOut className="size-4" />
+              </button>
+              <input
+                type="range"
+                min={MIN_ZOOM}
+                max={MAX_ZOOM}
+                step="0.02"
+                value={zoom}
+                aria-label="Zoom"
+                onChange={(e) => applyZoom(parseFloat(e.target.value))}
+                className="h-1.5 w-full cursor-pointer rounded-lg bg-muted accent-primary"
+              />
+              <button
+                type="button"
+                onClick={() => applyZoom(zoom + 0.25)}
+                aria-label="Zoom in"
+                className="shrink-0 cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <ZoomIn className="size-4" />
+              </button>
+              <span className="w-10 text-right text-xs font-bold text-foreground">
+                {Math.round(zoom * 100)}%
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <button
+                type="button"
+                onClick={applyRotation}
+                className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-border/60 bg-muted/20 px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted/50"
+              >
+                <RotateCw className="size-3.5" /> Rotate 90°
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setZoom(1);
+                  setRotation(0);
+                  setOffset({ x: 0, y: 0 });
+                }}
+                className="cursor-pointer rounded-xl border border-border/60 bg-muted/20 px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="flex flex-col gap-2 border-t border-border/60 pt-3 sm:flex-row sm:items-center sm:justify-between">
             <button
               type="button"
-              onClick={handleSaveCrop}
+              onClick={handleUseOriginal}
               disabled={busy}
-              className="flex cursor-pointer items-center gap-1.5 rounded-md bg-brand px-5 py-2 text-xs font-bold text-brand-fg transition-colors hover:bg-brand-hover disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+              title="Upload the photo exactly as it is, without cropping"
+              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-border/60 px-3.5 py-2 text-xs font-bold text-foreground transition-colors hover:bg-muted/50 disabled:opacity-50"
             >
-              {isProcessing ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}
-              <span>Apply</span>
+              {isUploadingOriginal ? (
+                <Loader2 className="size-3.5 animate-spin" />
+              ) : (
+                <ImageUp className="size-3.5" />
+              )}
+              <span>Upload without cropping</span>
             </button>
+
+            <div className="flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={busy}
+                className="cursor-pointer rounded-xl px-4 py-2 text-xs font-bold text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground disabled:opacity-50"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                onClick={handleSaveCrop}
+                disabled={busy}
+                className="flex cursor-pointer items-center gap-1.5 rounded-md bg-brand px-5 py-2 text-xs font-bold text-brand-fg transition-colors hover:bg-brand-hover disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+              >
+                {isProcessing ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}
+                <span>Apply</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </OverlayPortal>
   );
 }

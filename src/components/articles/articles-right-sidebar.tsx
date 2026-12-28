@@ -49,7 +49,7 @@ export function ArticlesRightSidebar() {
   return (
     <div
       ref={scrollRef}
-      className="no-scrollbar w-full shrink-0 space-y-6 pb-16 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1"
+      className="no-scrollbar w-full shrink-0 space-y-6 pb-16 lg:sticky lg:top-[calc(var(--app-bar-h)+1rem)] lg:max-h-[calc(100dvh-var(--app-bar-h)-2rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1"
     >
       <QuestionSticker prompt="Got a story worth telling?" variant="flat">
         <p className="text-sm text-fg-muted">

@@ -50,9 +50,14 @@ Legacy names (`bg-card`, `bg-primary`, `text-muted-foreground`, `text-ink`, `bg-
 - Operate (feed, chat, settings, admin, forms): calm. Use `Card` (hairline border, no shadow), plain rows, and stickers in `variant="flat"`.
 - Persuade (landing, marketing): may use story fields, lifted stickers, and `tilt`.
 
+## Layers and sticky headers
+
+- The app bar and bottom nav sit at `--z-sticky-nav` (300). A full-screen layer uses `fixed inset-0 z-(--z-modal)`, never `z-50`, and a dialog or picker goes inside `OverlayPortal` (`src/components/ui/overlay-portal.tsx`).
+- A page header sticks under the app bar with `sticky top-(--app-bar-h)`. The token is 57px on phones and 65px from 1024px, plus the safe area. Side rails add 1rem.
+
 ## Bans (enforced by `check:design`)
 
-Gradient text, decorative `backdrop-blur`, `transition-all`, thick coloured side stripes, Plus Jakarta Sans, raw hex or palette classes outside `src/styles` and `src/components/ui`, and emoji used as icons. Also banned: eyebrow labels above headings, 01/02/03 section numbers, identical icon-card grids as page structure, nested cards, hero-metric stat rows, and invented numbers or testimonials.
+Gradient text, decorative `backdrop-blur`, `transition-all`, thick coloured side stripes, Plus Jakarta Sans, raw hex or palette classes outside `src/styles` and `src/components/ui`, emoji used as icons, full-screen layers with a raw z-index, and sticky headers that ignore the app bar. Also banned: eyebrow labels above headings, 01/02/03 section numbers, identical icon-card grids as page structure, nested cards, hero-metric stat rows, and invented numbers or testimonials.
 
 ## Copy
 

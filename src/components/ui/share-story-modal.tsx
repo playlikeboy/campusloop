@@ -7,6 +7,7 @@ import type { FeedPost } from "@/hooks/use-feed";
 import { useProfile } from "@/hooks/use-profile";
 import { trackShare } from "@/lib/analytics/ga4";
 import { cleanSnippet } from "@/lib/utils";
+import { OverlayPortal } from "./overlay-portal";
 
 interface ShareStoryModalProps {
   post: FeedPost;
@@ -232,83 +233,85 @@ export function ShareStoryModal({ post, isOpen, onClose }: ShareStoryModalProps)
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4 animate-in fade-in duration-200">
-      <div className="w-full max-w-lg rounded-2xl border border-border/60 bg-background p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto no-scrollbar">
-        <div className="flex items-center justify-between pb-1 border-b border-border/40">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2 tracking-tight">
-            <Share2 className="h-4 w-4 text-primary" /> Share & Story Generator
-          </h3>
-          <button
-            onClick={onClose}
-            className="h-7 w-7 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+    <OverlayPortal>
+      <div className="fixed inset-0 z-(--z-modal) flex items-center justify-center bg-overlay p-4 animate-in fade-in duration-200">
+        <div className="w-full max-w-lg rounded-2xl border border-border/60 bg-background p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto no-scrollbar">
+          <div className="flex items-center justify-between pb-1 border-b border-border/40">
+            <h3 className="text-sm font-bold text-foreground flex items-center gap-2 tracking-tight">
+              <Share2 className="h-4 w-4 text-primary" /> Share & Story Generator
+            </h3>
+            <button
+              onClick={onClose}
+              className="h-7 w-7 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
 
-        {/* Theme Picker */}
-        <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-muted-foreground">Select Story Aesthetic</label>
-          <div className="grid grid-cols-4 gap-2">
-            {THEMES.map((theme) => (
-              <button
-                key={theme.id}
-                onClick={() => setSelectedTheme(theme)}
-                className={`py-1.5 px-1 rounded-md text-[11px] font-semibold border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${
-                  selectedTheme.id === theme.id
-                    ? "border-brand bg-brand-subtle text-brand-text"
-                    : "border-border/50 bg-muted/20 text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {theme.name}
-              </button>
-            ))}
+          {/* Theme Picker */}
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-muted-foreground">Select Story Aesthetic</label>
+            <div className="grid grid-cols-4 gap-2">
+              {THEMES.map((theme) => (
+                <button
+                  key={theme.id}
+                  onClick={() => setSelectedTheme(theme)}
+                  className={`py-1.5 px-1 rounded-md text-[11px] font-semibold border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${
+                    selectedTheme.id === theme.id
+                      ? "border-brand bg-brand-subtle text-brand-text"
+                      : "border-border/50 bg-muted/20 text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {theme.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 9:16 Story Card Preview Canvas */}
+          <div className="flex flex-col items-center justify-center rounded-xl border border-border/40 bg-muted/20 p-3 space-y-2">
+            <p className="text-[10px] font-semibold text-muted-foreground">9:16 Instagram Story Card</p>
+            <canvas
+              ref={canvasRef}
+              className="w-44 h-76 rounded-md shadow-lg object-contain"
+            />
+          </div>
+
+          {/* Action Buttons */}
+          <div className="grid grid-cols-2 gap-2.5 pt-1">
+            <button
+              onClick={handleShareWhatsApp}
+              className="py-2.5 min-h-[44px] rounded-md bg-success text-success-fg text-xs font-semibold hover:bg-success/90 active:scale-95 transition-colors cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            >
+              <MessageCircle className="h-4 w-4" /> WhatsApp
+            </button>
+
+            <button
+              onClick={handleNativeShare}
+              className="py-2.5 min-h-[44px] rounded-md bg-brand text-brand-fg text-xs font-semibold hover:bg-brand-hover active:scale-95 transition-colors cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            >
+              <Share2 className="h-4 w-4" /> Share via Apps
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              onClick={handleDownloadStoryImage}
+              className="py-2.5 min-h-[40px] rounded-md border border-border bg-surface text-fg text-xs font-semibold hover:bg-surface-muted active:scale-95 transition-colors cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            >
+              <Download className="h-4 w-4" /> Save Image
+            </button>
+
+            <button
+              onClick={handleCopyLink}
+              className="py-2.5 min-h-[40px] rounded-md border border-border bg-surface text-fg text-xs font-semibold hover:bg-surface-muted active:scale-95 transition-colors cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            >
+              {copied ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? "Copied!" : "Copy Link"}
+            </button>
           </div>
         </div>
-
-        {/* 9:16 Story Card Preview Canvas */}
-        <div className="flex flex-col items-center justify-center rounded-xl border border-border/40 bg-muted/20 p-3 space-y-2">
-          <p className="text-[10px] font-semibold text-muted-foreground">9:16 Instagram Story Card</p>
-          <canvas
-            ref={canvasRef}
-            className="w-44 h-76 rounded-md shadow-lg object-contain"
-          />
-        </div>
-
-        {/* Action Buttons */}
-        <div className="grid grid-cols-2 gap-2.5 pt-1">
-          <button
-            onClick={handleShareWhatsApp}
-            className="py-2.5 min-h-[44px] rounded-md bg-success text-success-fg text-xs font-semibold hover:bg-success/90 active:scale-95 transition-colors cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-          >
-            <MessageCircle className="h-4 w-4" /> WhatsApp
-          </button>
-
-          <button
-            onClick={handleNativeShare}
-            className="py-2.5 min-h-[44px] rounded-md bg-brand text-brand-fg text-xs font-semibold hover:bg-brand-hover active:scale-95 transition-colors cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-          >
-            <Share2 className="h-4 w-4" /> Share via Apps
-          </button>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2.5">
-          <button
-            onClick={handleDownloadStoryImage}
-            className="py-2.5 min-h-[40px] rounded-md border border-border bg-surface text-fg text-xs font-semibold hover:bg-surface-muted active:scale-95 transition-colors cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-          >
-            <Download className="h-4 w-4" /> Save Image
-          </button>
-
-          <button
-            onClick={handleCopyLink}
-            className="py-2.5 min-h-[40px] rounded-md border border-border bg-surface text-fg text-xs font-semibold hover:bg-surface-muted active:scale-95 transition-colors cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-          >
-            {copied ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
-            {copied ? "Copied!" : "Copy Link"}
-          </button>
-        </div>
       </div>
-    </div>
+    </OverlayPortal>
   );
 }

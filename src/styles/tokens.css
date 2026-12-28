@@ -211,6 +211,8 @@
   --container-marketing: 1280px;
   --gutter: 16px;
   --nav-mobile-h: 64px;
+  /* Height of the sticky app top bar with its border. Page headers stick right under it: `sticky top-(--app-bar-h)`. */
+  --app-bar-h: calc(3.5rem + 1px + env(safe-area-inset-top, 0px));
   --nav-desktop-w: 256px;
 
   /* Layers */
@@ -234,6 +236,7 @@
 @media (min-width: 1024px) {
   :root {
     --gutter: 32px;
+    --app-bar-h: calc(4rem + 1px + env(safe-area-inset-top, 0px));
   }
 }
 

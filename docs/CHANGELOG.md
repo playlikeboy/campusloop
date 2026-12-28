@@ -6,6 +6,13 @@ A log of significant product updates, UI decisions, and architectural commits.
 
 ### Recent Updates
 
+- **New landing hero, overlays above the bars (2026-12-28)**:
+  - Landing: the headline runs across the page, and five example campus stories fan out under it, each with its city's live time. Tap a card or a city chip to turn the fan.
+  - The story composer, GIF, sticker, crop, share and report dialogs, full-screen PDF, article editor and games open above the app bar and bottom nav. They used `z-50`, below the bars' 300, so the top of the story composer was hidden.
+  - Page headers and side rails stick under the app bar on every screen size (`--app-bar-h`). On desktop the feed tabs, hashtag, saved, notifications, hub, college and editor headers used to slide behind it.
+  - The feed, articles and confessions side rails stay in view while you scroll.
+  - `check:design` fails on a full-screen layer with a raw z-index and on a sticky header that ignores the app bar.
+
 - **Global landing, fairer feed, campus-only posts (2026-12-28)**:
   - Landing: the hero story opens on the visitor's side of the world with a live city clock, a wall of country names links to each country's colleges, and the main button stays white in dark mode. The example countdown no longer expires between deploys.
   - `/colleges?country=XX` lists one country's colleges, with its own title and canonical URL.

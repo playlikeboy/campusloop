@@ -70,7 +70,7 @@ export function FeedHeader({
   }
 
   return (
-    <div className="sticky top-14 lg:top-0 z-30 border-b border-border bg-bg">
+    <div className="sticky top-(--app-bar-h) z-30 border-b border-border bg-bg">
       <div className="flex items-stretch">
         <div className="flex flex-1 min-w-0" role="tablist" aria-label="Feed mode">
           {PRIMARY_TABS.map((tab) => {
@@ -125,6 +125,7 @@ export function FeedHeader({
                 <button
                   type="button"
                   aria-label="Close menu"
+                  // ds-allow: click-away layer under this menu, not a dialog
                   className="fixed inset-0 z-40 cursor-default"
                   onClick={() => setShowScopeMenu(false)}
                 />

@@ -123,7 +123,7 @@ export function AdminGlobalSearch({ isOpen, onClose }: AdminGlobalSearchProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-overlay p-3 sm:p-6 sm:pt-20"
+      className="fixed inset-0 z-(--z-modal) flex items-start justify-center bg-overlay p-3 sm:p-6 sm:pt-20"
       onClick={onClose}
     >
       <div

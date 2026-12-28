@@ -26,7 +26,7 @@ interface Props {
 /** Builder side panel: live card preview, publish checklist and save actions. */
 export function PublishPanel(p: Props) {
   return (
-    <div className="sticky top-6 space-y-4">
+    <div className="sticky top-[calc(var(--app-bar-h)+1rem)] space-y-4">
       <div className="overflow-hidden rounded-lg border border-border bg-surface">
         <div className="aspect-video bg-surface-muted">
           {p.preview ? (

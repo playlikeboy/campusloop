@@ -77,7 +77,7 @@ export function AcademicWatchClient({
   return (
     <div className="min-h-dvh bg-background max-sm:-mx-4">
       {/* Top bar */}
-      <div className="border-b border-border bg-surface sticky top-0 z-20">
+      <div className="border-b border-border bg-surface sticky top-(--app-bar-h) z-20">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-2 sm:px-5">
           <div className="flex items-center gap-3 min-w-0">
             <Link
@@ -104,7 +104,7 @@ export function AcademicWatchClient({
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-start lg:grid-cols-12 lg:gap-5 lg:px-5 lg:py-5">
         {/* Main stage: player + notes. Phones: the player runs edge to edge and stays pinned. */}
         <div className="lg:col-span-8">
-          <div className="sticky top-14 z-10 overflow-hidden bg-black lg:static lg:rounded-lg">
+          <div className="sticky top-[calc(var(--app-bar-h)+3.5rem)] z-10 overflow-hidden bg-black lg:static lg:rounded-lg">
             {isActiveVideo && (ytInfo.videoId || ytInfo.playlistId) ? (
               <VideoPlayer
                 key={active?.attachment.id}

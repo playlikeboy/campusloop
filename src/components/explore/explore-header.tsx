@@ -42,7 +42,7 @@ export function ExploreHeader({ scope, onScopeChange, collegeName }: ExploreHead
  */
 export function ExploreSearchField({ query }: { query: string }) {
   return (
-    <div className="sticky top-[calc(3.5rem+1px+env(safe-area-inset-top))] z-(--z-sticky) -mx-[var(--gutter)] bg-bg px-[var(--gutter)] py-2 lg:top-[calc(4rem+1px)]">
+    <div className="sticky top-(--app-bar-h) z-(--z-sticky) -mx-[var(--gutter)] bg-bg px-[var(--gutter)] py-2">
       <div className="relative">
         <button
           type="button"

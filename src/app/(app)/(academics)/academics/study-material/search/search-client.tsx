@@ -281,12 +281,7 @@ export function AcademicsSearchClient({
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col bg-bg px-4 pb-28 sm:px-6 lg:px-8">
-      <header
-        className={cn(
-          "sticky z-30 -mx-4 flex flex-col gap-3 border-b border-border bg-bg px-4 pt-3 pb-2 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8",
-          profileId ? "top-12 lg:top-0" : "top-14"
-        )}
-      >
+      <header className="sticky top-(--app-bar-h) z-30 -mx-4 flex flex-col gap-3 border-b border-border bg-bg px-4 pt-3 pb-2 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-1">
             <Button asChild variant="ghost" size="icon" className="-ml-2 shrink-0">

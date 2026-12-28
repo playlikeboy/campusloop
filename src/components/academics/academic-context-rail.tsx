@@ -82,7 +82,7 @@ export function AcademicContextRail({
     <aside
       ref={scrollRef}
       aria-label="More study material"
-      className="no-scrollbar sticky top-4 hidden h-[calc(100dvh-2rem)] w-72 shrink-0 flex-col divide-y divide-border overflow-y-auto overscroll-contain rounded-lg border border-border bg-surface xl:flex"
+      className="no-scrollbar sticky top-[calc(var(--app-bar-h)+1rem)] hidden h-[calc(100dvh-var(--app-bar-h)-2rem)] w-72 shrink-0 flex-col divide-y divide-border overflow-y-auto overscroll-contain rounded-lg border border-border bg-surface xl:flex"
     >
       <section className="p-4">
         <RailHeading>Popular this week</RailHeading>

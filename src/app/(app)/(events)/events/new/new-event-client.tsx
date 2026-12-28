@@ -171,7 +171,7 @@ export function NewEventClient() {
 
   return (
     <div className="min-h-dvh bg-bg pb-24 text-fg">
-      <header className="sticky top-0 z-40 border-b border-border bg-bg">
+      <header className="sticky top-(--app-bar-h) z-40 border-b border-border bg-bg">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2 sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
             <Button variant="ghost" size="icon" aria-label="Go back" onClick={() => router.back()}>
@@ -299,7 +299,7 @@ export function NewEventClient() {
 
           <aside
             className={cn(
-              "space-y-8 lg:sticky lg:top-20 lg:col-span-5",
+              "space-y-8 lg:sticky lg:top-[calc(var(--app-bar-h)+5rem)] lg:col-span-5",
               mobileTab === "edit" && "hidden lg:block"
             )}
           >

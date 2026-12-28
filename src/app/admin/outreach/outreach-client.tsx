@@ -635,7 +635,7 @@ export function OutreachClient({ initialContacts, initialMetrics, colleges }: Ou
 
       {/* ─── Add Contact Modal ─── */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4">
+        <div className="fixed inset-0 z-(--z-modal) flex items-center justify-center bg-overlay p-4">
           <div
             role="dialog"
             aria-modal="true"
@@ -806,7 +806,7 @@ export function OutreachClient({ initialContacts, initialMetrics, colleges }: Ou
 
       {/* ─── Email Preview Modal ─── */}
       {isPreviewModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4">
+        <div className="fixed inset-0 z-(--z-modal) flex items-center justify-center bg-overlay p-4">
           <div
             role="dialog"
             aria-modal="true"

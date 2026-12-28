@@ -127,7 +127,7 @@ export function RightSidebar({ className }: { className?: string } = {}) {
     <aside
       ref={scrollRef}
       className={cn(
-        "sticky top-4 h-[calc(100vh-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain no-scrollbar space-y-4 text-foreground w-full pr-1 pb-16 select-none",
+        "sticky top-[calc(var(--app-bar-h)+1rem)] h-[calc(100dvh-var(--app-bar-h)-2rem)] overflow-y-auto overscroll-contain no-scrollbar space-y-4 text-foreground w-full pr-1 pb-16 select-none",
         className
       )}
     >

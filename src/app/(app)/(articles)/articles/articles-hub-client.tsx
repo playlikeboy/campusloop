@@ -346,7 +346,7 @@ export function ArticlesHubClient({ initialArticles = [], initialProfile = null 
           )}
         </div>
 
-        <aside className="lg:col-span-4" aria-label="More from articles">
+        <aside className="lg:col-span-4 lg:self-stretch" aria-label="More from articles">
           <ArticlesRightSidebar />
         </aside>
       </div>

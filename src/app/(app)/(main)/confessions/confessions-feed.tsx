@@ -147,8 +147,8 @@ export function ConfessionsFeed() {
   return (
     <div className="-mx-[var(--gutter)] sm:mx-auto sm:w-full sm:max-w-7xl sm:px-4 sm:pb-3 lg:px-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <main className="lg:col-span-8 flex flex-col min-h-dvh sm:pb-12 sm:rounded-lg sm:border sm:border-border bg-bg overflow-hidden">
-          <div className="sm:sticky sm:top-12 lg:top-0 z-30 bg-bg border-b border-border">
+        <main className="lg:col-span-8 flex flex-col min-h-dvh sm:pb-12 sm:rounded-lg sm:border sm:border-border bg-bg overflow-clip">
+          <div className="sm:sticky sm:top-(--app-bar-h) z-30 bg-bg border-b border-border">
             <HomeTabs active="confessions" className="pb-0" />
             <div className="px-4 pt-3 pb-2">
               <h1 className="flex items-center gap-2 text-xl">
@@ -285,7 +285,7 @@ export function ConfessionsFeed() {
           </div>
         </main>
 
-        <div className="hidden lg:block lg:col-span-4 sticky top-20">
+        <div className="hidden lg:block lg:col-span-4 sticky top-[calc(var(--app-bar-h)+1rem)]">
           <ConfessionSidebar
             scope={scope}
             onScopeChange={handleScopeToggle}

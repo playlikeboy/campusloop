@@ -275,7 +275,7 @@ export default async function CourseLandingPage({ params }: Props) {
           </div>
 
           <aside className="hidden lg:block">
-            <div className="sticky top-6 space-y-4">
+            <div className="sticky top-[calc(var(--app-bar-h)+1rem)] space-y-4">
               {c.thumbnailUrl && (
                 <img
                   src={c.thumbnailUrl}
