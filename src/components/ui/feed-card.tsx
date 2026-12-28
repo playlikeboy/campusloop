@@ -12,6 +12,7 @@ import { FeedCardHeader } from "@/components/feed/feed-card-header";
 import { FeedCardRepostModal } from "@/components/feed/feed-card-repost-modal";
 import { FeedSocialContextBar } from "@/components/feed/feed-social-context";
 import { PostLikesModal } from "@/components/post/post-likes-modal";
+import { StarterBadge } from "@/components/post/starter-badge";
 import { RedditGallery } from "@/components/reddit/reddit-gallery";
 import { RedditVideo } from "@/components/reddit/reddit-video";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -506,9 +507,9 @@ export function FeedCard({ post, currentUserId, disableNavigation, confession = 
         {/* Body sits under the name column on wider screens (avatar 40px + 12px gap). */}
         <div className={cn("w-full min-w-0", !confession && "sm:pl-13")}>
           {post.isSeeded && (
-            <span className="mb-1 inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-fg-muted">
-              Starter post
-            </span>
+            <div className="mb-1">
+              <StarterBadge />
+            </div>
           )}
         {/* 2. CONTENT BODY */}
         <div className="w-full min-w-0 space-y-1.5 pt-1.5 pb-0.5">

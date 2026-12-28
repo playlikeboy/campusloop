@@ -1,5 +1,6 @@
 import { ArrowRight, Building2, MessageCircle, VenetianMask } from "lucide-react";
 import Link from "next/link";
+import { StarterBadge } from "@/components/post/starter-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { RichText } from "@/components/ui/rich-text";
 import { formatTimeAgo, getAvatarUrl, initialOf } from "@/lib/utils";
@@ -11,6 +12,7 @@ export interface ParentPostContextProps {
   type: string;
   scope?: string;
   isAnonymous: boolean;
+  isSeeded?: boolean;
   pseudonym?: string | null;
   createdAt: Date | string;
   commentsCount?: number;
@@ -92,6 +94,7 @@ export function ParentPostContextCard({ post }: { post: ParentPostContextProps }
 
       {/* Title & Body Preview */}
       <div className="space-y-1">
+        {post.isSeeded && <StarterBadge />}
         {post.title && (
           <h2 className="text-sm sm:text-base font-bold text-foreground leading-snug break-words">
             {post.title}

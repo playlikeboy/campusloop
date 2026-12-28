@@ -23,6 +23,7 @@ import { usePostOwnerMenu } from "@/components/feed/use-post-owner-menu";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { FeedSocialContextBar } from "@/components/feed/feed-social-context";
+import { StarterBadge } from "@/components/post/starter-badge";
 import { AnimatedIcon } from "@/components/ui/animated-icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -1143,6 +1144,8 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
         data-no-pull-refresh
         className="flex-1 min-h-0 flex flex-col justify-start overflow-y-auto no-scrollbar space-y-3 sm:space-y-4 py-3 pb-2"
       >
+        {post.isSeeded && <StarterBadge />}
+
         {headline && (
           <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-foreground tracking-tight leading-snug">
             {headline}

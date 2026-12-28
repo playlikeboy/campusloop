@@ -206,6 +206,7 @@ export default async function CommentPermalinkPage({ params }: CommentPageProps)
             type: post.type,
             scope: post.scope,
             isAnonymous: post.isAnonymous,
+            isSeeded: post.isSeeded,
             pseudonym: post.pseudonym,
             createdAt: post.createdAt,
             commentsCount: post.comments?.length || 0,
