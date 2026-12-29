@@ -19,6 +19,7 @@ import { IsolateCache } from "@/lib/isolate-cache";
 import { getRedis } from "@/lib/redis";
 import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
 import { trackUserBehavior } from "@/lib/user-behavior";
+import { type CertificateCheck, checkCertificate } from "./certificate-rule";
 import { CATALOG_PAGE_SIZE, type CatalogDuration, type CatalogParams } from "./catalog-params";
 import { fieldCategories } from "./recommend-signals";
 import { shouldBeListed, trendScore } from "./promotion";
@@ -325,6 +326,44 @@ async function loadViewerState(courseId: string, profileId: string | null | unde
 
 export const getViewerState = cache(loadViewerState);
 
+/** Whether this member can get the course certificate now, and what is missing if not. */
+export async function certificateStatus(courseId: string, profileId: string): Promise<CertificateCheck> {
+  const db = getDb();
+  const [lectures, progress, [enrollment]] = await Promise.all([
+    db
+      .select({
+        id: courseLectures.id,
+        kind: courseLectures.kind,
+        videoProvider: courseLectures.videoProvider,
+        videoRef: courseLectures.videoRef,
+        durationSec: courseLectures.durationSec,
+      })
+      .from(courseLectures)
+      .where(eq(courseLectures.courseId, courseId)),
+    db
+      .select({
+        lectureId: courseLectureProgress.lectureId,
+        completed: courseLectureProgress.completed,
+        positionSec: courseLectureProgress.positionSec,
+      })
+      .from(courseLectureProgress)
+      .where(and(eq(courseLectureProgress.courseId, courseId), eq(courseLectureProgress.profileId, profileId))),
+    db
+      .select({ createdAt: courseEnrollments.createdAt })
+      .from(courseEnrollments)
+      .where(and(eq(courseEnrollments.courseId, courseId), eq(courseEnrollments.profileId, profileId)))
+      .limit(1),
+  ]);
+  const now = new Date();
+  return checkCertificate({
+    lectures,
+    completedIds: progress.filter((p) => p.completed).map((p) => p.lectureId),
+    positions: Object.fromEntries(progress.map((p) => [p.lectureId, p.positionSec])),
+    enrolledAt: enrollment?.createdAt ?? now,
+    now,
+  });
+}
+
 /** Recount denormalised totals after curriculum, enrolment or review changes, then re-check promotion. */
 export async function refreshCourseStats(courseId: string) {
   const db = getDb();
@@ -394,18 +433,19 @@ export async function trackCourseInterest(profileId: string, course: Course, kin
   }).catch(() => {});
 }
 
-/** Enrol if not already (idempotent). Returns the enrolment row. */
-export async function ensureEnrollment(courseId: string, profileId: string) {
+/** Enrol if not already. True when this call created the enrolment. */
+export async function ensureEnrollment(courseId: string, profileId: string): Promise<boolean> {
   const db = getDb();
   const existing = await db.query.courseEnrollments.findFirst({
+    columns: { id: true },
     where: and(eq(courseEnrollments.courseId, courseId), eq(courseEnrollments.profileId, profileId)),
   });
-  if (existing) return existing;
-  const [row] = await db
+  if (existing) return false;
+  const created = await db
     .insert(courseEnrollments)
     .values({ courseId, profileId })
     .onConflictDoNothing()
-    .returning();
+    .returning({ id: courseEnrollments.id });
   await refreshCourseStats(courseId);
-  return row ?? (await db.query.courseEnrollments.findFirst({ where: and(eq(courseEnrollments.courseId, courseId), eq(courseEnrollments.profileId, profileId)) }));
+  return created.length > 0;
 }

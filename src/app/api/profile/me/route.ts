@@ -123,7 +123,7 @@ export async function PATCH(req: Request) {
     }
 
     if (body.username !== undefined) {
-      const val = validateUsername(body.username);
+      const val = validateUsername(body.username, existingProfile.username);
       if (!val.isValid) {
         return NextResponse.json({ error: val.error }, { status: 400 });
       }

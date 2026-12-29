@@ -14,31 +14,41 @@ describe("MOBILE_BOTTOM_ITEMS", () => {
   it("gives every tab a unique href and a short label", () => {
     const hrefs = MOBILE_BOTTOM_ITEMS.map((i) => i.href);
     expect(new Set(hrefs).size).toBe(hrefs.length);
-    // "Confessions" is the longest label; it fits a 72px column at 360px.
     for (const item of MOBILE_BOTTOM_ITEMS) expect(item.label.length).toBeLessThanOrEqual(11);
   });
 
-  it("is Home, Explore, Confessions, Learn, Chat", () => {
-    expect(MOBILE_BOTTOM_ITEMS.map((i) => i.href)).toEqual([
-      ROUTES.home,
-      ROUTES.explore,
-      ROUTES.confessions,
-      ROUTES.courses,
-      ROUTES.chat,
-    ]);
+  it("is Courses, Notes, Feed, Chat", () => {
+    expect(MOBILE_BOTTOM_ITEMS.map((i) => i.href)).toEqual([ROUTES.courses, ROUTES.academics, ROUTES.home, ROUTES.chat]);
   });
 
-  it("gives /confessions to its own tab, not Home", () => {
-    const owners = MOBILE_BOTTOM_ITEMS.filter(
-      (i) => i.href === ROUTES.confessions || i.match?.includes(ROUTES.confessions)
-    );
-    expect(owners.map((i) => i.href)).toEqual([ROUTES.confessions]);
+  it("lights up exactly one tab for the social pages that have none", () => {
+    for (const href of [ROUTES.explore, ROUTES.confessions, ROUTES.communities, ROUTES.events, ROUTES.play]) {
+      const owners = MOBILE_BOTTOM_ITEMS.filter((i) => i.href === href || i.match?.includes(href));
+      expect(owners.map((i) => i.href), href).toEqual([ROUTES.home]);
+    }
+  });
+});
+
+describe("menus", () => {
+  const drawer = new Set(DRAWER_SECTIONS.flatMap((g) => g.items.map((i) => i.href)));
+
+  it("reaches every bottom tab from the drawer, the sidebar and the More page", () => {
+    const sidebar = new Set(DESKTOP_NAV_ITEMS.map((i) => i.href));
+    const more = new Set(MORE_HUB_SECTIONS.flatMap((g) => g.items.map((i) => i.href)));
+    for (const { href } of MOBILE_BOTTOM_ITEMS) {
+      expect(drawer.has(href), href).toBe(true);
+      expect(sidebar.has(href), href).toBe(true);
+      expect(more.has(href), href).toBe(true);
+    }
   });
 
-  it("keeps Events reachable outside the bar", () => {
-    expect(MOBILE_BOTTOM_ITEMS.some((i) => i.href === ROUTES.events)).toBe(false);
-    expect(DRAWER_SECTIONS.some((g) => g.items.some((i) => i.href === ROUTES.events))).toBe(true);
-    expect(DESKTOP_NAV_ITEMS.some((i) => i.href === ROUTES.events)).toBe(true);
-    expect(MORE_HUB_SECTIONS.some((g) => g.items.some((i) => i.href === ROUTES.events))).toBe(true);
+  it("lists every place once", () => {
+    expect(drawer.size).toBe(DRAWER_SECTIONS.flatMap((g) => g.items).length);
+  });
+
+  it("leaves out the places almost nobody used", () => {
+    for (const href of [ROUTES.stories, ROUTES.crush, ROUTES.birthdays, ROUTES.board]) {
+      expect(drawer.has(href), href).toBe(false);
+    }
   });
 });

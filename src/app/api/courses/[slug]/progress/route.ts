@@ -1,9 +1,9 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { courseEnrollments, courseLectureProgress, courseLectures } from "@/db/schema";
 import { runInBackground } from "@/lib/background";
-import { ensureEnrollment, findPublishedCourse, getViewerState, refreshCourseStats, requireProfile } from "@/lib/courses/server";
+import { certificateStatus, ensureEnrollment, findPublishedCourse, getViewerState, refreshCourseStats, requireProfile } from "@/lib/courses/server";
 import { recordStreakActivity } from "@/lib/streaks/streak-service";
 
 export const dynamic = "force-dynamic";
@@ -48,7 +48,10 @@ export async function POST(req: Request, { params }: Ctx) {
     : true;
   const positionSec = Number.isFinite(body?.positionSec) ? Math.max(0, Math.round(Number(body?.positionSec))) : undefined;
   const set: Record<string, unknown> = { updatedAt: new Date() };
-  if (positionSec !== undefined) set.positionSec = positionSec;
+  // A finished lecture keeps its furthest point, so watching a part again never undoes it (certificates need it).
+  if (positionSec !== undefined) {
+    set.positionSec = sql`case when ${courseLectureProgress.completed} then greatest(${courseLectureProgress.positionSec}, ${positionSec}) else ${positionSec} end`;
+  }
   if (typeof body?.completed === "boolean") {
     set.completed = body.completed;
     set.completedAt = body.completed ? new Date() : null;
@@ -88,5 +91,6 @@ export async function POST(req: Request, { params }: Ctx) {
     .where(and(eq(courseEnrollments.courseId, course.id), eq(courseEnrollments.profileId, auth.profile.id)));
   // Completions feed catalog promotion; position-only saves skip the recount.
   if (typeof body?.completed === "boolean") await refreshCourseStats(course.id);
-  return NextResponse.json({ ok: true, completedIds: state.completedIds, courseComplete: complete });
+  const certificate = complete && body?.completed === true ? await certificateStatus(course.id, auth.profile.id) : null;
+  return NextResponse.json({ ok: true, completedIds: state.completedIds, courseComplete: complete, certificate });
 }

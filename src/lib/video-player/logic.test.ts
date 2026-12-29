@@ -8,6 +8,7 @@ import {
   fractionAt,
   type KeyValueStore,
   pickStart,
+  resumePoint,
   RESUME_MAX_ENTRIES,
   RESUME_STORAGE_KEY,
   readResume,
@@ -154,6 +155,15 @@ describe("resume storage", () => {
     clearResume(s, "a");
     expect(readResume(s, "a")).toBe(0);
     expect(readResume(s, "b")).toBe(60);
+  });
+});
+
+describe("resumePoint", () => {
+  it("resumes a half-watched video and restarts a finished one", () => {
+    expect(resumePoint(300, 1000)).toBe(300);
+    expect(resumePoint(950, 1000)).toBe(0);
+    expect(resumePoint(undefined, 1000)).toBe(0);
+    expect(resumePoint(300, 0)).toBe(300);
   });
 });
 

@@ -7,10 +7,7 @@ import {
   BellRing,
   Bookmark,
   BookOpen,
-  Cake,
   Calendar,
-  CircleDashed,
-  ClipboardList,
   Compass,
   FileText,
   Flame,
@@ -25,7 +22,6 @@ import {
   KeyRound,
   LayoutGrid,
   Link2,
-  Lock,
   Mail,
   Megaphone,
   MessageCircle,
@@ -56,7 +52,7 @@ import {
 /**
  * Single source of truth for app navigation.
  * Every nav surface (sidebar, bottom bar, drawer, More page) reads from this file.
- * The app is five places: Home, Events, Learn, Chat and You.
+ * The app is three places: Learn, Campus and You.
  */
 
 /** Semantic badge tones, rendered through the Badge primitive's variants. */
@@ -78,7 +74,7 @@ export interface NavItem {
   match?: string[];
 }
 
-export type NavGroupId = "home" | "events" | "learn" | "chat" | "you" | "more";
+export type NavGroupId = "home" | "learn" | "you" | "more";
 
 export interface NavGroup {
   id?: NavGroupId | "other";
@@ -123,28 +119,12 @@ export const ROUTES = {
   more: "/more",
 } as const;
 
+/**
+ * Left out of every menu on purpose, because almost nobody used them: stories,
+ * Secret Crush, birthdays and the campus board. Their pages, data and links
+ * (profile, search, notifications) still work. See docs/APP_UI_REBUILD.md.
+ */
 export const NAV_GROUPS: NavGroup[] = [
-  {
-    id: "home",
-    group: "Home",
-    items: [
-      { icon: Home, href: ROUTES.home, label: "Feed", desc: "Posts from your campus" },
-      { icon: Ghost, href: ROUTES.confessions, label: "Confessions", desc: "Say it without your name" },
-      {
-        icon: Users,
-        href: ROUTES.communities,
-        label: "Communities",
-        desc: "Clubs and groups at your college",
-      },
-      { icon: CircleDashed, href: ROUTES.stories, label: "Stories", desc: "Post a story for 24 hours" },
-      { icon: Gamepad2, href: ROUTES.play, label: "Play", desc: "DP Battle, Meme War, quizzes and badges" },
-    ],
-  },
-  {
-    id: "events",
-    group: "Events",
-    items: [{ icon: Calendar, href: ROUTES.events, label: "Events", desc: "Fests, hackathons and workshops" }],
-  },
   {
     id: "learn",
     group: "Learn",
@@ -165,9 +145,21 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    id: "chat",
-    group: "Chat",
-    items: [{ icon: MessageCircle, href: ROUTES.chat, label: "Chat", desc: "Your messages" }],
+    id: "home",
+    group: "Campus",
+    items: [
+      { icon: Home, href: ROUTES.home, label: "Feed", desc: "Posts from your campus" },
+      { icon: Compass, href: ROUTES.explore, label: "Explore", desc: "Trending posts, tags and people" },
+      { icon: Ghost, href: ROUTES.confessions, label: "Confessions", desc: "Say it without your name" },
+      {
+        icon: Users,
+        href: ROUTES.communities,
+        label: "Communities",
+        desc: "Clubs and groups at your college",
+      },
+      { icon: Calendar, href: ROUTES.events, label: "Events", desc: "Fests, hackathons and workshops" },
+      { icon: MessageCircle, href: ROUTES.chat, label: "Chat", desc: "Your messages" },
+    ],
   },
   {
     id: "you",
@@ -178,30 +170,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { icon: Bookmark, href: ROUTES.saved, label: "Saved", desc: "Posts you saved" },
       { icon: Flame, href: ROUTES.streaks, label: "Streaks", desc: "Your daily streak and Loop Points" },
       { icon: UserPlus, href: ROUTES.invites, label: "Invite friends", desc: "Your link and top inviters" },
-      {
-        icon: MessageCircleQuestion,
-        href: ROUTES.ask,
-        label: "Anonymous messages",
-        desc: "Your ask-me link and inbox",
-      },
-      {
-        icon: Lock,
-        href: ROUTES.crush,
-        label: "Secret Crush",
-        desc: "You both find out only if it's mutual",
-      },
-      {
-        icon: Heart,
-        href: ROUTES.match,
-        label: "Campus Match",
-        desc: "Meet students who like what you like",
-      },
-      {
-        icon: ClipboardList,
-        href: ROUTES.board,
-        label: "Campus board",
-        desc: "Rides, rooms, lost and found, buy and sell",
-      },
       { icon: Settings, href: ROUTES.settings, label: "Settings", desc: "Account, privacy and alerts" },
     ],
   },
@@ -212,9 +180,20 @@ export const MORE_GROUP: NavGroup = {
   id: "more",
   group: "More",
   items: [
-    { icon: Compass, href: ROUTES.explore, label: "Explore", desc: "Trending posts, tags and people" },
+    { icon: Gamepad2, href: ROUTES.play, label: "Play", desc: "DP Battle, Meme War, quizzes and badges" },
+    {
+      icon: Heart,
+      href: ROUTES.match,
+      label: "Campus Match",
+      desc: "Meet students who like what you like",
+    },
+    {
+      icon: MessageCircleQuestion,
+      href: ROUTES.ask,
+      label: "Anonymous messages",
+      desc: "Your ask-me link and inbox",
+    },
     { icon: School, href: ROUTES.colleges, label: "Colleges", desc: "Find any college on CampusLoop" },
-    { icon: Cake, href: ROUTES.birthdays, label: "Birthdays", desc: "Wish people born today" },
     {
       icon: Terminal,
       href: ROUTES.developer,
@@ -240,7 +219,7 @@ export const EXTERNAL_PRODUCTS: NavItem[] = OTHER_PRODUCTS.map((p) => ({
 
 const ALL_ITEMS = [...NAV_GROUPS, MORE_GROUP].flatMap((g) => g.items);
 
-/** Desktop sidebar: the five groups, then More. */
+/** Desktop sidebar: the three groups, then More. */
 export const DESKTOP_NAV_SECTIONS: NavGroup[] = [
   ...NAV_GROUPS,
   { id: "more", group: "", items: [{ icon: LayoutGrid, href: ROUTES.more, label: "More" }] },
@@ -250,33 +229,31 @@ export const DESKTOP_NAV_SECTIONS: NavGroup[] = [
 export const DESKTOP_NAV_ITEMS: NavItem[] = DESKTOP_NAV_SECTIONS.flatMap((g) => g.items);
 
 /**
- * Mobile bottom tab bar. Exactly five: Home, Explore, Confessions, Learn, Chat.
- * Your profile (and everything the old You tab held) is the avatar in the top
- * bar. Events left the bar but stays in the sidebar, drawer, More page and
- * Home's chip rail. Posting lives in the top bar.
+ * Mobile bottom tab bar: Courses, Notes, Feed, Chat. Most people come for a
+ * course, so that is the first tab. Everything else social (Explore,
+ * Confessions, Communities, Events) is in the Feed tab's chip rail; your own
+ * pages are under the avatar in the top bar. Guests do not see Chat.
  * `match` lists the other pages that belong to each tab.
  */
 export const MOBILE_BOTTOM_ITEMS: NavItem[] = [
+  { icon: PlayCircle, href: ROUTES.courses, label: "Courses" },
+  { icon: GraduationCap, href: ROUTES.academics, label: "Notes", match: [ROUTES.articles] },
   {
     icon: Home,
     href: ROUTES.home,
-    label: "Home",
-    // Home's own pages. Confessions has its own tab now, so it is not here.
-    match: [ROUTES.communities, "/posts", ROUTES.play],
+    label: "Feed",
+    match: [ROUTES.explore, "/search", "/hashtag", ROUTES.confessions, ROUTES.communities, ROUTES.events, "/posts", ROUTES.play],
   },
-  { icon: Compass, href: ROUTES.explore, label: "Explore", match: ["/search", "/hashtag"] },
-  { icon: Ghost, href: ROUTES.confessions, label: "Confessions" },
-  { icon: GraduationCap, href: ROUTES.courses, label: "Learn", match: [ROUTES.academics, ROUTES.articles] },
   { icon: MessageCircle, href: ROUTES.chat, label: "Chat" },
 ];
 
 /** Mobile drawer: every group, in order. */
 export const DRAWER_SECTIONS: NavGroup[] = [...NAV_GROUPS, MORE_GROUP];
 
-/** More page: every group except Home, plus other apps. */
+/** More page: the less used places first, then every group, plus other apps. */
 export const MORE_HUB_SECTIONS: NavGroup[] = [
-  ...NAV_GROUPS.filter((g) => g.id !== "home"),
   MORE_GROUP,
+  ...NAV_GROUPS,
   { id: "other", group: "Other apps", items: EXTERNAL_PRODUCTS },
 ];
 

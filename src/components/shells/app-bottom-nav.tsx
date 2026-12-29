@@ -8,7 +8,7 @@ import useSWR from "swr";
 import type { IconHandle } from "@/components/ui/animated-icon";
 import { MOBILE_BOTTOM_ITEMS, type NavItem, ROUTES } from "@/constants/navigation";
 import { cn } from "@/lib/utils";
-import { BOTTOM_NAV_ICON_OVERRIDES, NavIcon } from "./nav-icons";
+import { NavIcon } from "./nav-icons";
 import { formatCount, HERE_STICKER, isPathActive, navPress, shouldHideBottomNav } from "./nav-utils";
 
 interface AppBottomNavProps {
@@ -44,8 +44,8 @@ export function isBottomTabActive(pathname: string, item: NavItem) {
 }
 
 /**
- * Mobile tab bar: Home, Explore, Confessions, Learn, Chat. Your profile lives
- * on the avatar in the top bar.
+ * Mobile tab bar: Courses, Notes, Feed, Chat (no Chat for guests). Your profile
+ * lives on the avatar in the top bar.
  *
  * Every tab has the same anatomy, so nothing moves when the selection changes:
  * a 24px icon at one stroke weight inside a 64x32 slot, then an 11px label.
@@ -157,7 +157,6 @@ function BottomTab({ item, active, exact, badge }: BottomTabProps) {
             icon={item.icon}
             size={24}
             strokeWidth={2}
-            override={BOTTOM_NAV_ICON_OVERRIDES[item.href]}
             className={cn("relative transition-colors", active && "text-bg")}
           />
           {badge > 0 && (

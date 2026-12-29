@@ -115,7 +115,7 @@ export function useEditProfileForm() {
     setError(null);
     const nameCheck = validateDisplayName(values.displayName);
     if (!nameCheck.isValid) return setError(nameCheck.error || "Add your name.");
-    const userCheck = validateUsername(values.username);
+    const userCheck = validateUsername(values.username, profile?.username);
     if (!userCheck.isValid) return setError(userCheck.error || "Pick a valid username.");
 
     setIsSaving(true);
@@ -158,6 +158,7 @@ export function useEditProfileForm() {
   return {
     values,
     set,
+    savedUsername: profile?.username ?? null,
     isLoading,
     isSaving,
     isUploadingPhoto,

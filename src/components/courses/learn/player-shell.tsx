@@ -1,13 +1,22 @@
 "use client";
 
+import { NotebookPen } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { CourseReviews } from "@/components/courses/course-reviews";
 import { LearningWithYou } from "@/components/courses/learning-with-you";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { type CourseDetailResponse, courseAction } from "@/hooks/use-courses";
-import { trackLectureComplete } from "@/lib/analytics/ga4";
+import { usePresenceHeartbeat } from "@/hooks/use-presence";
+import { trackCourseJoinClick, trackLectureComplete } from "@/lib/analytics/ga4";
+import { guestGate, joinHref, lectureHref, resumeLecture } from "@/lib/courses/door";
+import { resumePoint } from "@/lib/video-player/logic";
+import type { CertificateCheck } from "@/lib/courses/certificate-rule";
+import { rememberLiveProgress } from "@/lib/courses/live-progress";
 import { markMeaningfulAction } from "@/lib/notification-prompt";
 import { cn } from "@/lib/utils";
 import { CurriculumSidebar } from "./curriculum-sidebar";
@@ -20,18 +29,25 @@ import { QaPanel } from "./qa-panel";
 import { ShareProgress } from "./share-progress";
 import { ShortcutsHelp } from "./shortcuts-help";
 import { usePlayerKeys } from "./use-player-keys";
+import { useWatchEvents } from "./use-watch-events";
 import type { VideoPlayerHandle } from "@/components/video-player/video-player";
 
 type Tab = "content" | "overview" | "notes" | "qa" | "resources" | "reviews";
 
+/**
+ * The lecture page. Guests can watch the free lectures here too: nothing is
+ * saved for them, and the next lecture that needs an account leads to sign-up.
+ */
 export function PlayerShell({
   data,
   lectureId,
   startAt,
+  signedIn,
 }: {
   data: CourseDetailResponse;
   lectureId: string;
   startAt: number;
+  signedIn: boolean;
 }) {
   const router = useRouter();
   const { course, sections, lectures, viewer } = data;
@@ -40,6 +56,11 @@ export function PlayerShell({
   const lecture = lectures[index];
   const prev = lectures[index - 1];
   const next = lectures[index + 1];
+  const gateHref = guestGate(slug, next, signedIn);
+  const joinHere = signedIn ? null : joinHref(lectureHref(slug, lectureId));
+  const trackWatch = useWatchEvents(slug, lectureId, signedIn);
+  // This layout has no app shell, so watching has to report presence itself.
+  usePresenceHeartbeat(signedIn);
 
   const [completed, setCompleted] = useState<Set<string>>(() => new Set(viewer.completedIds));
   const [sidebar, setSidebar] = useState(true);
@@ -66,12 +87,18 @@ export function PlayerShell({
     lastSaved.current = 0;
   }, [lectureId]);
 
+  useEffect(() => {
+    if (!signedIn) return;
+    const resume = resumeLecture(lectures, completed, lectureId);
+    rememberLiveProgress(slug, { lectureId: resume?.id ?? lectureId, doneCount: completed.size });
+  }, [signedIn, slug, lectureId, lectures, completed]);
+
   const total = lectures.length;
   const lectureTitles = useMemo(() => Object.fromEntries(lectures.map((l) => [l.id, l.title])), [lectures]);
 
   const post = useCallback(
     (body: Record<string, unknown>) =>
-      courseAction<{ completedIds: string[]; courseComplete: boolean }>(
+      courseAction<{ completedIds: string[]; courseComplete: boolean; certificate?: CertificateCheck | null }>(
         `/api/courses/${slug}/progress`,
         body
       ),
@@ -80,11 +107,12 @@ export function PlayerShell({
 
   const saveProgress = useCallback(
     (sec: number) => {
-      if (Math.abs(sec - lastSaved.current) < 10) return;
+      trackWatch(sec);
+      if (!signedIn || Math.abs(sec - lastSaved.current) < 10) return;
       lastSaved.current = sec;
       post({ lectureId, positionSec: sec }).catch(() => {});
     },
-    [lectureId, post]
+    [lectureId, post, signedIn, trackWatch]
   );
 
   const setDone = useCallback(
@@ -96,6 +124,7 @@ export function PlayerShell({
         else n.delete(id);
         return n;
       });
+      if (!signedIn) return; // Shown in this visit only.
       try {
         const r = await post({ lectureId: id, completed: done });
         setCompleted(new Set(r.completedIds));
@@ -109,20 +138,28 @@ export function PlayerShell({
           // Lets the learn layout ask about streak reminders after a first finished lecture.
           markMeaningfulAction();
         }
-        if (r.courseComplete && done) toast.success("You finished the course. Your certificate is ready.");
+        if (r.courseComplete && done) {
+          if (!r.certificate || r.certificate.ready) toast.success("You finished the course. Your certificate is ready.");
+          else toast(r.certificate.message);
+        }
       } catch (e) {
         toast.error(
           e instanceof Error ? e.message : "Couldn't save your progress. Check your connection and try again."
         );
       }
     },
-    [completed, post, slug, lectures]
+    [completed, post, slug, lectures, signedIn]
   );
 
   const go = useCallback(
     (id?: string, t?: number) => id && router.replace(`/learn/${slug}/${id}${t ? `?t=${t}` : ""}`),
     [router, slug]
   );
+  const goNext = useCallback(() => {
+    if (!gateHref) return go(next?.id);
+    trackCourseJoinClick(slug, "player_next");
+    router.push(gateHref);
+  }, [gateHref, go, next, router, slug]);
 
   async function certificate() {
     setCertBusy(true);
@@ -139,13 +176,13 @@ export function PlayerShell({
 
   const keyActions = useMemo(
     () => ({
-      next: () => go(next?.id),
+      next: goNext,
       prev: () => go(prev?.id),
       toggleDone: () => lecture && setDone(lecture.id, !completed.has(lecture.id)),
       toggleSidebar: () => setSidebar((s) => !s),
       toggleHelp: () => setShowKeys((s) => !s),
     }),
-    [go, next, prev, lecture, completed, setDone]
+    [go, goNext, prev, lecture, completed, setDone]
   );
   usePlayerKeys(keyActions);
 
@@ -157,6 +194,7 @@ export function PlayerShell({
 
   if (!lecture) return null;
 
+  const nextLabel = gateHref ? `Join free for lecture ${index + 2}` : undefined;
   const stickyMedia = lecture.kind !== "ARTICLE" && lecture.kind !== "LINK";
 
   const tabs: { id: Tab; label: string; mobileOnly?: boolean }[] = [
@@ -177,6 +215,8 @@ export function PlayerShell({
         total={total}
         sidebar={sidebar}
         certBusy={certBusy}
+        joinHref={joinHere}
+        onJoin={() => trackCourseJoinClick(slug, "player_header")}
         onCertificate={certificate}
         onToggleKeys={() => setShowKeys((s) => !s)}
         onToggleSidebar={() => setSidebar((s) => !s)}
@@ -191,12 +231,14 @@ export function PlayerShell({
               key={lecture.id}
               lecture={lecture}
               startAt={startAt}
-              savedAt={viewer.positions[lecture.id] || 0}
+              savedAt={resumePoint(viewer.positions[lecture.id], lecture.durationSec)}
               playerRef={playerRef}
               nextTitle={next?.title}
+              gateHref={gateHref}
+              onGate={() => trackCourseJoinClick(slug, "player_gate")}
               onProgress={saveProgress}
               onComplete={() => setDone(lecture.id, true)}
-              onNext={() => go(next?.id)}
+              onNext={goNext}
             />
           </div>
           <LectureToolbar
@@ -206,8 +248,9 @@ export function PlayerShell({
             hasPrev={Boolean(prev)}
             hasNext={Boolean(next)}
             done={completed.has(lecture.id)}
+            nextLabel={nextLabel}
             onPrev={() => go(prev?.id)}
-            onNext={() => go(next?.id)}
+            onNext={goNext}
             onDone={(d) => setDone(lecture.id, d)}
           />
           {justFinished && (justFinished.id === lecture.id || justFinished.courseComplete) && (
@@ -260,13 +303,29 @@ export function PlayerShell({
                 <LectureOverview data={data} lecture={lecture} index={index} />
               </TabsContent>
               <TabsContent value="notes">
-                <NotesPanel
-                  slug={slug}
-                  lectureId={lecture.id}
-                  lectureTitles={lectureTitles}
-                  currentTime={() => playerRef.current?.currentTime() ?? 0}
-                  onSeek={(id, sec) => (id === lecture.id ? playerRef.current?.seek(sec) : go(id, sec))}
-                />
+                {joinHere ? (
+                  <EmptyState
+                    size="compact"
+                    icon={NotebookPen}
+                    title="Notes need an account"
+                    description="Join for free and each note is saved with its moment in the video."
+                    action={
+                      <Button asChild>
+                        <Link href={joinHere} onClick={() => trackCourseJoinClick(slug, "player_tab")}>
+                          Join for free
+                        </Link>
+                      </Button>
+                    }
+                  />
+                ) : (
+                  <NotesPanel
+                    slug={slug}
+                    lectureId={lecture.id}
+                    lectureTitles={lectureTitles}
+                    currentTime={() => playerRef.current?.currentTime() ?? 0}
+                    onSeek={(id, sec) => (id === lecture.id ? playerRef.current?.seek(sec) : go(id, sec))}
+                  />
+                )}
               </TabsContent>
               <TabsContent value="qa">
                 <QaPanel slug={slug} lectureId={lecture.id} />
@@ -275,7 +334,7 @@ export function PlayerShell({
                 <ResourcesList lecture={lecture} course={course} />
               </TabsContent>
               <TabsContent value="reviews">
-                <CourseReviews slug={slug} compact />
+                <CourseReviews slug={slug} compact enrolled={viewer.enrolled} myReview={viewer.myReview} />
               </TabsContent>
             </div>
           </Tabs>
@@ -300,8 +359,9 @@ export function PlayerShell({
       <LectureNavBar
         hasPrev={Boolean(prev)}
         hasNext={Boolean(next)}
+        nextLabel={nextLabel}
         onPrev={() => go(prev?.id)}
-        onNext={() => go(next?.id)}
+        onNext={goNext}
       />
     </div>
   );

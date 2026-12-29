@@ -1,6 +1,5 @@
 import { Award, Brain, CarFront, ChevronRight, Gamepad2, Laugh, type LucideIcon, Split, Swords, Users } from "lucide-react";
 import Link from "next/link";
-import { HomeTabs } from "@/app/(app)/(main)/feeds/home-tabs";
 import { GameGrid } from "@/components/games/game-ui";
 import { SeasonCard } from "@/components/seasons/season-card";
 import { Button } from "@/components/ui/button";
@@ -86,7 +85,6 @@ export function PlayHub({ data, featuredGames = [], gameCountLabel = "1,000+" }:
   if (!data) {
     return (
       <div className="board-bleed-out mx-auto w-full max-w-2xl space-y-6 pb-10">
-        <HomeTabs active="play" className="px-0 pt-3" />
         <PlayHeader backHref={null} title="Play" description="Games with your campus are almost ready. Check back soon." />
         <SeasonCard />
         <FreeGames games={featuredGames} countLabel={gameCountLabel} />
@@ -104,8 +102,6 @@ export function PlayHub({ data, featuredGames = [], gameCountLabel = "1,000+" }:
 
   return (
     <div className="board-bleed-out mx-auto w-full max-w-2xl space-y-6 pb-10">
-      <HomeTabs active="play" className="px-0 pt-3" />
-
       <PlayHeader
         backHref={null}
         title="Play"

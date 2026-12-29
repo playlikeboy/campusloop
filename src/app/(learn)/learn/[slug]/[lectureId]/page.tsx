@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { PlayerShell } from "@/components/courses/learn/player-shell";
+import { guestView } from "@/lib/courses/guest-view";
 import {
   canEditCourse,
   currentProfile,
   ensureEnrollment,
   getCourseDetail,
   getViewerState,
+  trackCourseInterest,
 } from "@/lib/courses/server";
 import { privateMetadata } from "@/lib/seo";
 
@@ -38,9 +40,17 @@ export default async function LecturePage({ params, searchParams }: Props) {
   if (!profile && !lecture.isPreview)
     redirect(`/sign-up?returnTo=${encodeURIComponent(`/learn/${slug}/${lectureId}`)}`);
   // Courses are free, so opening a lecture enrols you.
-  if (profile && d.course.status === "PUBLISHED") await ensureEnrollment(d.course.id, profile.id);
+  if (profile && d.course.status === "PUBLISHED" && (await ensureEnrollment(d.course.id, profile.id)))
+    await trackCourseInterest(profile.id, d.course, "COURSE_ENROLL");
 
   const viewer = await getViewerState(d.course.id, profile?.id);
   const startAt = Math.max(0, Number(t) || 0);
-  return <PlayerShell data={{ ...d, viewer, canEdit: editor }} lectureId={lecture.id} startAt={startAt} />;
+  return (
+    <PlayerShell
+      data={{ ...(profile ? d : guestView(d)), viewer, canEdit: editor }}
+      lectureId={lecture.id}
+      startAt={startAt}
+      signedIn={Boolean(profile)}
+    />
+  );
 }

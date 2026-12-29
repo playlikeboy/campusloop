@@ -14,10 +14,6 @@ export interface CourseDetailResponse {
   canEdit: boolean;
 }
 
-export function useCourse(slug: string, fallback?: CourseDetailResponse) {
-  return useSWR<CourseDetailResponse>(`/api/courses/${slug}`, fetcher, { fallbackData: fallback, revalidateOnFocus: false });
-}
-
 export interface MyLearningResponse {
   learning: { course: Course; enrolledAt: string; completedAt: string | null; lastLectureId: string | null; completedLectures: number }[];
   certificates: { id: string; courseTitle: string; issuedAt: string; slug: string }[];

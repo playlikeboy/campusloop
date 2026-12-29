@@ -68,11 +68,6 @@ export const NAV_ANIMATED_ICONS: Record<string, AnimateIconComponent> = {
   "/admin": ShieldCheckIcon,
 };
 
-/** The bottom bar's Learn tab opens /courses but reads as "Learn": a cap fits better than a play button. */
-export const BOTTOM_NAV_ICON_OVERRIDES: Record<string, AnimateIconComponent> = {
-  [ROUTES.courses]: GraduationCapIcon,
-};
-
 interface NavIconProps {
   href: string;
   /** lucide fallback when there is no animated match. */

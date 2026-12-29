@@ -16,6 +16,8 @@
  * filled from real data: see NUMERIC_VARS and TEXT_VARS.
  */
 
+import { COURSE_BACK_TEMPLATE_KEYS, COURSE_BACK_TEMPLATES } from "./course-templates";
+
 export const NUMERIC_VARS = [
   "days_away",
   "new_posts",
@@ -34,13 +36,15 @@ export const NUMERIC_VARS = [
   "birthdays_today",
   "posts_week",
   "lecture_num",
+  "lecture_min",
+  "course_idle_days",
   "replies",
   "classmates_new",
   "qa_answers",
 ] as const;
 export type NumericVar = (typeof NUMERIC_VARS)[number];
 
-export const TEXT_VARS = ["first_name", "college", "season", "course", "qa_course"] as const;
+export const TEXT_VARS = ["first_name", "college", "season", "course", "lecture_title", "qa_course"] as const;
 export type TextVar = (typeof TEXT_VARS)[number];
 
 export type NudgeVars = Partial<Record<NumericVar, number>> & Partial<Record<TextVar, string | null>>;
@@ -57,7 +61,8 @@ export type NudgeTrigger =
   | "ask"
   | "crush"
   | "events"
-  | "new_member";
+  | "new_member"
+  | "course";
 
 export type VariantId = "a" | "b" | "c";
 
@@ -100,6 +105,7 @@ export type NudgeCondition =
   | "day1"
   | "day2"
   | "new_member_week"
+  | "course_idle"
   | "none";
 
 export interface NudgeTemplate {
@@ -455,6 +461,9 @@ export const NUDGE_TEMPLATES: NudgeTemplate[] = [
     },
   },
 
+  // ─── Unfinished courses (3, 7 and 14 days quiet) ───────────────────────
+  ...COURSE_BACK_TEMPLATES,
+
   // ─── Season ──────────────────────────────────────────────────────────
   {
     key: "season_almost_done",
@@ -665,6 +674,9 @@ export const NUDGE_TEMPLATES: NudgeTemplate[] = [
 /** Templates the new-member autopilot may send (members 0 to 7 days old) while the main autopilot is off. */
 export const NEW_MEMBER_TEMPLATE_KEYS = ["day1_replies", "qa_answered", "day1_course_resume", "day2_classmates"] as const;
 
+/** Everything that may go out while the main autopilot is off: new members, plus reminders to go on with a course. */
+export const ALWAYS_ON_TEMPLATE_KEYS: readonly string[] = [...NEW_MEMBER_TEMPLATE_KEYS, ...COURSE_BACK_TEMPLATE_KEYS];
+
 export const TEMPLATE_BY_KEY: Record<string, NudgeTemplate> = Object.fromEntries(NUDGE_TEMPLATES.map((t) => [t.key, t]));
 
 const VAR_RE = /\{\{\s*([a-z_]+)\s*(?:\|\s*([^}]*?))?\s*\}\}/gi;
@@ -691,6 +703,7 @@ const TEXT_FALLBACKS: Record<TextVar, string> = {
   college: "your college",
   season: "this season",
   course: "your course",
+  lecture_title: "the next lecture",
   qa_course: "your course",
 };
 
@@ -756,6 +769,9 @@ export const SAMPLE_VARS: NudgeVars = {
   course: "CS50x",
   qa_course: "CS50x",
   lecture_num: 3,
+  lecture_title: "Algorithms",
+  lecture_min: 45,
+  course_idle_days: 4,
   replies: 2,
   classmates_new: 4,
   qa_answers: 1,

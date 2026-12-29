@@ -24,9 +24,9 @@
  * - Trigger pruning: see shouldPauseTrigger.
  */
 import {
+  ALWAYS_ON_TEMPLATE_KEYS,
   fillVariables,
   isNumericVar,
-  NEW_MEMBER_TEMPLATE_KEYS,
   NUDGE_TEMPLATES,
   type NudgeTemplate,
   type NudgeVariant,
@@ -315,6 +315,8 @@ export function conditionMet(template: NudgeTemplate, stats: UserNudgeStats, now
       return ageHours >= 36 && ageHours < 72 && offAppNow && stats.onboardingCompleted && !stats.collegeNotPicked;
     case "new_member_week":
       return ageHours >= 6 && ageHours < 7 * 24 && offAppNow;
+    case "course_idle":
+      return offAppNow && (stats.vars.course_idle_days ?? 0) > 0;
     case "none":
       return stats.onboardingCompleted;
   }
@@ -705,9 +707,9 @@ export function autopilotMode(
   return null;
 }
 
-/** The templates a mode may send. */
+/** The templates a mode may send. "new_members" also covers reminders about an unfinished course. */
 export function templatesForMode(mode: AutopilotMode) {
-  const keys = new Set<string>(NEW_MEMBER_TEMPLATE_KEYS);
+  const keys = new Set<string>(ALWAYS_ON_TEMPLATE_KEYS);
   return mode === "new_members" ? NUDGE_TEMPLATES.filter((t) => keys.has(t.key)) : NUDGE_TEMPLATES;
 }
 

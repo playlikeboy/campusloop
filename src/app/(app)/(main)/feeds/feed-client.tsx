@@ -4,6 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { CampusBroadcastBanner } from "@/components/feed/campus-broadcast-banner";
 import { CollegePromptCard } from "@/components/feed/college-prompt-card";
+import { ContinueCourseCard, useContinueCourse } from "@/components/feed/continue-course-card";
 import { FeedAcademicsSpotlight } from "@/components/feed/feed-academics-spotlight";
 import { FeedEventSpotlight } from "@/components/feed/feed-event-spotlight";
 import { FeedHeader } from "@/components/feed/feed-header";
@@ -16,8 +17,6 @@ import { CommunityFeedCard } from "@/components/growth/community-feed-card";
 import { SignupWallCard } from "@/components/growth/signup-wall-card";
 import { InviteMomentWatcher } from "@/components/invite/invite-nudge";
 import { GetStartedCard } from "@/components/onboarding/get-started-card";
-import { SocialProofChips } from "@/components/growth/social-proof-chips";
-import { SeasonBanner } from "@/components/seasons/season-banner";
 import { Button } from "@/components/ui/button";
 import { FeedCard } from "@/components/ui/feed-card";
 import { InlineCommunitiesWidget } from "@/components/ui/inline-feed-widgets";
@@ -25,6 +24,7 @@ import { RightSidebar } from "@/components/ui/right-sidebar";
 import { ScrollToTop } from "@/components/ui/scroll-to-top";
 import { FeedLoadingMoreSkeleton, FeedSkeleton } from "@/components/ui/skeleton-card";
 import { StoryRing } from "@/components/ui/story-ring";
+import { useMyLearning } from "@/hooks/use-courses";
 import { type FeedPost, useFeed, useStories } from "@/hooks/use-feed";
 import { useFeedImpressions } from "@/hooks/use-feed-impressions";
 import { useProfile } from "@/hooks/use-profile";
@@ -193,6 +193,9 @@ export function FeedClient({ forcedType }: { forcedType?: string }) {
 
   const visiblePosts = signedOut ? displayedPosts.slice(0, PREVIEW_POST_COUNT) : displayedPosts;
 
+  const learning = useMyLearning(!forcedType && Boolean(profile?.id));
+  const continueCourse = useContinueCourse(learning.data?.learning ?? []);
+
   const { stories, mutate: mutateStories, isLoading: storiesLoading } = useStories();
 
   // Infinite scroll trigger ref and observer with 600px prefetch rootMargin
@@ -249,14 +252,17 @@ export function FeedClient({ forcedType }: { forcedType?: string }) {
             isRefreshing={isValidating}
           />
 
-          {!forcedType && profile && <CollegePromptCard profile={profile} onJoined={handleCollegeJoined} />}
-
-          {!forcedType && <GetStartedCard enabled={Boolean(profile?.id)} className="min-w-0 overflow-hidden" />}
+          {/* One card at most asks for something before the first post: the course they are in, else first steps. */}
+          {!forcedType && continueCourse.next && (
+            <ContinueCourseCard next={continueCourse.next} onHide={continueCourse.hide} />
+          )}
+          {!forcedType && profile && !continueCourse.next && !learning.isLoading && (
+            <>
+              <CollegePromptCard profile={profile} onJoined={handleCollegeJoined} />
+              <GetStartedCard enabled={Boolean(profile.id)} className="min-w-0 overflow-hidden" />
+            </>
+          )}
           {!forcedType && <InviteMomentWatcher enabled={Boolean(profile?.id)} />}
-
-          {!forcedType && <SeasonBanner className="board-sheet overflow-hidden bg-brand-subtle" />}
-
-          {!signedOut && <SocialProofChips className="sm:px-1" />}
 
           {/* Stories only take space when someone has actually posted one. */}
           {!storiesLoading && storyUsers.length > 0 && (

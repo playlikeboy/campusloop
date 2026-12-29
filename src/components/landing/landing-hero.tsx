@@ -19,7 +19,7 @@ export function collegeCountHint(stats: PublicStats): string | undefined {
     : undefined;
 }
 
-/** First viewport: the headline across the page, join and college search side by side, then campuses fanned out below. */
+/** First viewport: the headline across the page, courses, join and college search side by side, then campuses fanned out below. */
 export function LandingHero({ stats }: { stats: PublicStats }) {
   return (
     <section className="story-field overflow-x-clip" aria-labelledby="hero-title">
@@ -40,13 +40,13 @@ export function LandingHero({ stats }: { stats: PublicStats }) {
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
               <Button asChild size="lg" variant="onField">
-                <Link href="/sign-up">{HERO.cta}</Link>
+                <Link href="/courses">{HERO.cta}</Link>
               </Button>
+              <Link href="/sign-up" className={HERO_LINK}>
+                {HERO.join}
+              </Link>
               <Link href="/sign-in" className={HERO_LINK}>
                 Already in? Log in
-              </Link>
-              <Link href="/download" className={HERO_LINK}>
-                Android app (beta)
               </Link>
             </div>
             {stats.students !== null && (

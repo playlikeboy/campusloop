@@ -70,6 +70,7 @@ const TRIGGER_LABEL: Record<NudgeTrigger, string> = {
   crush: "Crush",
   events: "Events",
   new_member: "New member",
+  course: "Course",
 };
 
 const pct = (n: number | null | undefined) => (n === null || n === undefined ? "–" : `${(n * 100).toFixed(1)}%`);
@@ -164,7 +165,7 @@ function AutopilotCard({ settings, lastRun, disabled }: { settings: NudgeSetting
       return;
     }
     setNewOn(next);
-    toast.success(next ? "New-member nudges are on." : "New-member nudges are off.");
+    toast.success(next ? "New-member and course reminders are on." : "New-member and course reminders are off.");
     router.refresh();
   }
 
@@ -217,17 +218,17 @@ function AutopilotCard({ settings, lastRun, disabled }: { settings: NudgeSetting
 
       <div className="flex items-center justify-between gap-4 rounded-md bg-surface-muted p-3">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-fg">New members (first 7 days)</p>
+          <p className="text-sm font-semibold text-fg">New members and unfinished courses</p>
           <p className="text-xs text-fg-muted">
             {on
-              ? "The autopilot above already covers them."
+              ? "The autopilot above already covers these."
               : newOn
-                ? "On: day 1 and day 2 nudges go out even with the autopilot off."
-                : "Off: new members get no automatic nudges."}
+                ? "On: day 1 and 2 nudges, and course reminders after 3, 7 and 14 quiet days, go out even with the autopilot off."
+                : "Off: no automatic nudges for new members or unfinished courses."}
           </p>
         </div>
         <Switch
-          aria-label="New-member nudges"
+          aria-label="New-member and course reminders"
           checked={newOn}
           disabled={toggling || disabled}
           onCheckedChange={(v: boolean) => toggleNewMembers(v)}

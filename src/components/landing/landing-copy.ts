@@ -7,22 +7,22 @@ import { ANONYMITY_STATEMENT, COMPLIANCE_LINE } from "@/constants/landing";
 
 export const HERO = {
   /** The headline is set in two lines; the second sits on a white sticker. */
-  titleLead: "Your campus.",
-  titleSticker: "Only your campus.",
-  lead: "Confessions, polls, event plans and notes from people at your college, all in one app. Free with any email. Real students get a verified badge.",
-  cta: "Join free",
+  titleLead: "Free courses.",
+  titleSticker: "And your campus.",
+  lead: "Full video courses, notes and past papers for your semester. Plus a feed with people from your own college. Free with any email.",
+  cta: "Start a free course",
+  join: "Join free",
 } as const;
 
 /** What lives on CampusLoop, as the running tape under the hero. Each word is a real section. */
 export const TAPE_WORDS = [
-  { label: "Confessions", href: "/confessions" },
-  { label: "Polls", href: "/feeds" },
-  { label: "Events", href: "/events" },
+  { label: "Free courses", href: "/courses" },
   { label: "Notes", href: "/academics" },
   { label: "Past papers", href: "/academics" },
+  { label: "Events", href: "/events" },
   { label: "Clubs", href: "/communities" },
-  { label: "Free courses", href: "/courses" },
-  { label: "Campus Match", href: "/matching" },
+  { label: "Confessions", href: "/confessions" },
+  { label: "Polls", href: "/feeds" },
 ] as const;
 
 /** The safety promise, one fact per line. Wording matches what the product does today. */
@@ -48,8 +48,12 @@ export const FAQS: ReadonlyArray<readonly [string, string]> = [
   ["Can anyone see who wrote an anonymous post?", ANONYMITY_STATEMENT],
   ["Is it free?", "Yes. Joining is free, and notes, past papers and courses are free to open too. No cap."],
   [
+    "Do I need an account to watch a course?",
+    "Not to start. The first lectures play right away. An account saves your place and your notes, and opens the rest.",
+  ],
+  [
     "Do courses give a certificate?",
-    "Yes. Finish every lecture and you get a CampusLoop certificate with a link you can add to LinkedIn. CampusLoop issues it, not the university or the creator.",
+    "Yes. Watch the course to the end and you get a CampusLoop certificate with a link you can add to LinkedIn. CampusLoop issues it, not the university or the creator.",
   ],
   [
     "Who can use Campus Match?",

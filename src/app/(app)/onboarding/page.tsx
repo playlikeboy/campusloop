@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, like } from "drizzle-orm";
 import { ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
@@ -17,9 +17,26 @@ import { readReturnToCookie, RETURN_TO_COOKIE } from "@/lib/return-to";
 import { getReturnToCourse } from "@/lib/return-to-course";
 import { privateMetadata } from "@/lib/seo";
 import { classifyEmailDomain } from "@/lib/trust";
+import { freeUsername, usernameBase } from "@/lib/usernames";
 import { OnboardingForm } from "./onboarding-form";
 
 export const metadata: Metadata = privateMetadata("Set up your profile");
+
+/** A handle from the email name that nobody has yet, so most people can just press the button. */
+async function suggestUsername(emailName: string): Promise<string> {
+  const base = usernameBase(emailName);
+  const rows = await getDb()
+    .select({ username: userProfiles.username })
+    .from(userProfiles)
+    // "_" is a wildcard in LIKE; a few extra matches do no harm here.
+    .where(like(userProfiles.username, `${base}%`))
+    .limit(500)
+    .catch(() => []);
+  return freeUsername(
+    base,
+    rows.map((row) => row.username)
+  );
+}
 
 export default async function OnboardingPage({
   searchParams,
@@ -94,13 +111,7 @@ export default async function OnboardingPage({
 
   const extractedName = parseNameFromEmail(rawEmailUser);
   const initialDisplayName = (user as { name?: string }).name || profile?.displayName || extractedName || "";
-  const initialUsername =
-    profile?.username ||
-    rawEmailUser
-      .toLowerCase()
-      .replace(/[^a-z0-9_]/g, "_")
-      .replace(/^_+|_+$/g, "") ||
-    "student";
+  const initialUsername = profile?.username || (await suggestUsername(rawEmailUser));
   const initialAvatarUrl = profile?.avatarUrl || (user as { picture?: string }).picture || "";
 
   // The college comes from the email domain, so the student never has to pick it.
@@ -131,7 +142,7 @@ export default async function OnboardingPage({
           </div>
         </header>
 
-        {memberMode && (
+        {memberMode && !course && (
           <p className="mb-3 flex gap-3 rounded-lg bg-brand-subtle p-4 text-sm text-fg">
             <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-text" aria-hidden="true" />
             <span>

@@ -8,9 +8,9 @@ import { cn } from "@/lib/utils";
 
 /** Section anchors on the landing page, in page order. Each id must exist in a landing component. */
 const SECTION_LINKS = [
+  { id: "learn", label: "Courses" },
   { id: "video", label: "Video" },
   { id: "features", label: "Features" },
-  { id: "learn", label: "Learn" },
   { id: "events", label: "Events" },
   { id: "safety", label: "Safety" },
 ] as const;

@@ -13,6 +13,7 @@ import { lectureCount } from "@/components/courses/lecture-kind";
 import { RatingStars } from "@/components/courses/rating-stars";
 import { BoardPage } from "@/components/shells/board-page";
 import { categorySlug } from "@/lib/courses/catalog-params";
+import { courseDoor } from "@/lib/courses/door";
 import { attributionNote, formatDuration, LEVEL_LABEL } from "@/lib/courses/format";
 import { shareCardTitle } from "@/lib/courses/share-card";
 import { canEditCourse, currentProfile, getCourseDetail, getViewerState } from "@/lib/courses/server";
@@ -65,6 +66,18 @@ export default async function CourseLandingPage({ params }: Props) {
   const { course: c, sections } = d;
   const viewer = await getViewerState(c.id, profile?.id);
   const provider = c.source === "CS50" ? "Harvard CS50" : c.provider;
+  const signedIn = Boolean(profile);
+  const canEdit = canEditCourse(c, profile);
+  const panel = {
+    slug: c.slug,
+    title: c.title,
+    door: courseDoor({ slug: c.slug, lectures: d.lectures, viewer, signedIn }),
+    durationSec: c.durationSec,
+    lecturesCount: c.lecturesCount,
+    wishlisted: viewer.wishlisted,
+    cover: c.thumbnailUrl,
+    editHref: canEdit && c.source === "COMMUNITY" ? `/courses/${c.slug}/edit` : null,
+  };
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -117,7 +130,7 @@ export default async function CourseLandingPage({ params }: Props) {
           }),
         }}
       />
-      {c.status === "PUBLISHED" && <CourseViewBeacon slug={c.slug} />}
+      {c.status === "PUBLISHED" && <CourseViewBeacon slug={c.slug} signedIn={signedIn} />}
       <BoardPage
         title={c.title}
         description={c.subtitle || undefined}
@@ -164,10 +177,10 @@ export default async function CourseLandingPage({ params }: Props) {
             </section>
 
             <div className="lg:hidden">
-              <EnrollPanel slug={c.slug} cover={c.thumbnailUrl} stickyBar />
+              <EnrollPanel {...panel} stickyBar />
             </div>
 
-            {canEditCourse(c, profile) && <CourseListingStatus course={c} />}
+            {canEdit && <CourseListingStatus course={c} />}
             {c.status === "PUBLISHED" && <LearningWithYou slug={c.slug} />}
 
             {c.outcomes.length > 0 && (
@@ -186,7 +199,17 @@ export default async function CourseLandingPage({ params }: Props) {
 
             <CourseCurriculum
               slug={c.slug}
-              sections={sections}
+              sections={sections.map((s) => ({
+                id: s.id,
+                title: s.title,
+                lectures: s.lectures.map(({ id, title, kind, isPreview, durationSec }) => ({
+                  id,
+                  title,
+                  kind,
+                  isPreview,
+                  durationSec,
+                })),
+              }))}
               completedIds={viewer.completedIds}
               enrolled={viewer.enrolled}
               summary={`${sections.length} section${sections.length === 1 ? "" : "s"}, ${lectureCount(c.lecturesCount)}, ${formatDuration(c.durationSec)}`}
@@ -243,14 +266,14 @@ export default async function CourseLandingPage({ params }: Props) {
             <section className="board-sheet p-4 sm:p-5">
               <h2 className="text-lg text-fg">Reviews</h2>
               <div className="mt-3">
-                <CourseReviews slug={c.slug} />
+                <CourseReviews slug={c.slug} enrolled={viewer.enrolled} myReview={viewer.myReview} />
               </div>
             </section>
           </div>
 
           <aside className="hidden lg:block">
             <div className="sticky top-[calc(var(--app-bar-h)+1rem)]">
-              <EnrollPanel slug={c.slug} cover={c.thumbnailUrl} />
+              <EnrollPanel {...panel} />
             </div>
           </aside>
         </div>

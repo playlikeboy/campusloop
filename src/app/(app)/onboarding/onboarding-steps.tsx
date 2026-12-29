@@ -2,8 +2,10 @@
 
 import { Camera } from "lucide-react";
 import type * as React from "react";
+import { useState } from "react";
 import { AvatarPicker } from "@/components/profile/avatar-picker";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
@@ -49,9 +51,6 @@ export interface StepProps {
   isMember?: boolean;
 }
 
-/** Which parts of the first screen to show. Course arrivals see basics, then college, on two screens. */
-export type StepYouPart = "all" | "basics" | "college";
-
 export const YEARS = [1, 2, 3, 4, 5] as const;
 
 function ChoiceGroup({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
@@ -83,9 +82,10 @@ export function StepYou({
   usernameInvalid,
   uploading,
   onPickPhoto,
-  part = "all",
+  compact = false,
 }: StepProps & {
-  part?: StepYouPart;
+  /** Course arrivals: just the name and username, with the picture behind a button. */
+  compact?: boolean;
   collegeName: string | null;
   avatarSrc: string;
   nameError?: string;
@@ -94,97 +94,125 @@ export function StepYou({
   uploading: boolean;
   onPickPhoto: () => void;
 }) {
-  const showBasics = part !== "college";
-  const showCollege = part !== "basics";
+  const [pickingLook, setPickingLook] = useState(false);
   const isLearner = isMember && values.collegeStatus === "learner";
+  const nameFields = (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <FormField label="Your name" required error={nameError}>
+        <Input
+          value={values.displayName}
+          onChange={(e) => set("displayName", e.target.value)}
+          placeholder="Aarav Sharma"
+          autoComplete="name"
+          required
+        />
+      </FormField>
+
+      <FormField label="Username" required hint={usernameHint}>
+        <div className="relative">
+          <span
+            className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-base text-fg-subtle"
+            aria-hidden="true"
+          >
+            @
+          </span>
+          <Input
+            value={values.username}
+            onChange={(e) => set("username", e.target.value)}
+            placeholder="aarav_sharma"
+            autoComplete="username"
+            autoCapitalize="none"
+            required
+            aria-invalid={usernameInvalid || undefined}
+            className="pl-8"
+          />
+        </div>
+      </FormField>
+    </div>
+  );
+  const avatarPicker = (
+    <AvatarPicker
+      heading="Pick your look"
+      helper="You can change it any time."
+      value={values.avatarUrl}
+      onChange={(url) => set("avatarUrl", url)}
+      onUpload={onPickPhoto}
+      uploading={uploading}
+    />
+  );
+
+  if (compact) {
+    return (
+      <div className="space-y-5">
+        {nameFields}
+        <div className="flex items-center gap-3">
+          <Avatar className="size-12">
+            <AvatarImage src={avatarSrc} className="object-cover" alt="" />
+            <AvatarFallback className="bg-brand-subtle font-bold text-brand-text">
+              {initialOf(values.displayName)}
+            </AvatarFallback>
+          </Avatar>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            aria-expanded={pickingLook}
+            onClick={() => setPickingLook((open) => !open)}
+          >
+            {pickingLook ? "Keep this picture" : "Change picture"}
+          </Button>
+        </div>
+        {pickingLook && avatarPicker}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
-      {showBasics && (
-        <>
-          <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={onPickPhoto}
-              className="relative shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-              aria-label="Upload my own photo"
-            >
-              <Avatar className="size-16">
-                <AvatarImage src={avatarSrc} className="object-cover" alt="" />
-                <AvatarFallback className="bg-brand-subtle text-xl font-bold text-brand-text">
-                  {initialOf(values.displayName)}
-                </AvatarFallback>
-              </Avatar>
-              <span className="absolute -right-1 -bottom-1 grid size-7 place-items-center rounded-full bg-brand text-brand-fg shadow-sticker">
-                <Camera className="size-3.5" aria-hidden="true" />
-              </span>
-            </button>
-            <div className="min-w-0 space-y-1.5">
-              {collegeName ? (
-                <VerifiedSticker variant="flat" size="sm" label="Your college" college={collegeName} />
-              ) : (
-                <p className="text-sm font-semibold text-fg">
-                  {isLearner ? "Learner" : isViewer ? "Campus Preview" : "Member"}
-                </p>
-              )}
-              <p className="text-sm text-fg-muted">
-                {uploading
-                  ? "Uploading your photo…"
-                  : collegeName
-                    ? "We matched you from your college email."
-                    : isLearner
-                      ? "Learn now, add your college any time."
-                      : isViewer
-                        ? "Look around now, join your college later."
-                      : "Verify your student status any time to get the verified badge."}
-              </p>
-            </div>
-          </div>
+      <div className="flex items-center gap-4">
+        <button
+          type="button"
+          onClick={onPickPhoto}
+          className="relative shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+          aria-label="Upload my own photo"
+        >
+          <Avatar className="size-16">
+            <AvatarImage src={avatarSrc} className="object-cover" alt="" />
+            <AvatarFallback className="bg-brand-subtle text-xl font-bold text-brand-text">
+              {initialOf(values.displayName)}
+            </AvatarFallback>
+          </Avatar>
+          <span className="absolute -right-1 -bottom-1 grid size-7 place-items-center rounded-full bg-brand text-brand-fg shadow-sticker">
+            <Camera className="size-3.5" aria-hidden="true" />
+          </span>
+        </button>
+        <div className="min-w-0 space-y-1.5">
+          {collegeName ? (
+            <VerifiedSticker variant="flat" size="sm" label="Your college" college={collegeName} />
+          ) : (
+            <p className="text-sm font-semibold text-fg">
+              {isLearner ? "Learner" : isViewer ? "Campus Preview" : "Member"}
+            </p>
+          )}
+          <p className="text-sm text-fg-muted">
+            {uploading
+              ? "Uploading your photo…"
+              : collegeName
+                ? "We matched you from your college email."
+                : isLearner
+                  ? "Learn now, add your college any time."
+                  : isViewer
+                    ? "Look around now, join your college later."
+                  : "Verify your student status any time to get the verified badge."}
+          </p>
+        </div>
+      </div>
 
-          <AvatarPicker
-            heading="Pick your look"
-            helper="You can change it any time."
-            value={values.avatarUrl}
-            onChange={(url) => set("avatarUrl", url)}
-            onUpload={onPickPhoto}
-            uploading={uploading}
-          />
+      {avatarPicker}
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FormField label="Your name" required error={nameError}>
-              <Input
-                value={values.displayName}
-                onChange={(e) => set("displayName", e.target.value)}
-                placeholder="Aarav Sharma"
-                autoComplete="name"
-                required
-              />
-            </FormField>
+      {nameFields}
 
-            <FormField label="Username" required hint={usernameHint}>
-              <div className="relative">
-                <span
-                  className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-base text-fg-subtle"
-                  aria-hidden="true"
-                >
-                  @
-                </span>
-                <Input
-                  value={values.username}
-                  onChange={(e) => set("username", e.target.value)}
-                  placeholder="aarav_sharma"
-                  autoComplete="username"
-                  autoCapitalize="none"
-                  required
-                  aria-invalid={usernameInvalid || undefined}
-                  className="pl-8"
-                />
-              </div>
-            </FormField>
-          </div>
-        </>
-      )}
-
-      {showCollege && isMember && (
+      {isMember && (
         <fieldset className="space-y-2">
           <legend className="text-sm font-semibold text-fg">Where are you right now?</legend>
           <div className="grid gap-2">
@@ -217,7 +245,7 @@ export function StepYou({
         </fieldset>
       )}
 
-      {showCollege && isMember && values.collegeStatus === "college" && (
+      {isMember && values.collegeStatus === "college" && (
         <CollegePicker
           value={values.college}
           onChange={(college) => set("college", college)}
@@ -225,7 +253,7 @@ export function StepYou({
         />
       )}
 
-      {!showCollege || isLearner ? null : isViewer ? (
+      {isLearner ? null : isViewer ? (
         <>
           <ChoiceGroup label="What stage are you at?">
             {PROSPECTIVE_STAGES.map((stage) => (

@@ -29,6 +29,8 @@ import { getSeasonCounts } from "@/lib/seasons/progress";
 import { getServerSeason } from "@/lib/seasons/server";
 import { calculateCurrentStreakFromDates, getYesterdayDateString } from "@/lib/streaks/streak-service";
 import { isCollegeVerifiedUser } from "@/lib/user-verification";
+import { type CourseResume, loadCourseResume } from "./course-stats";
+import { COURSE_BACK_TEMPLATE_KEYS } from "./course-templates";
 import { istDayStart, istInfo, type SendRecord, type UserNudgeStats } from "./engine";
 import { NUDGE_TEMPLATES, type NudgeTemplate } from "./templates";
 
@@ -139,6 +141,8 @@ export interface Needs {
   streak: boolean;
   season: boolean;
   posted: boolean;
+  /** Members who stopped in the middle of a course (any age). */
+  courseBack: boolean;
   /** New-member templates (members up to 7 days old). */
   courseResume: boolean;
   replies: boolean;
@@ -159,6 +163,7 @@ export function needsFor(templates: NudgeTemplate[]): Needs {
     streak: any("streak_at_risk", "streak_big"),
     season: any("season_almost_done", "season_last_days"),
     posted: any("first_week"),
+    courseBack: any(...COURSE_BACK_TEMPLATE_KEYS),
     courseResume: any("day1_course_resume"),
     replies: any("day1_replies"),
     classmates: any("day2_classmates"),
@@ -472,37 +477,24 @@ export async function loadNudgeStats(db: Db, rows: CandidateRow[], opts: LoadOpt
     const ageOf = (r: CandidateRow) => (now.getTime() - r.createdAt.getTime()) / 3_600_000;
     const partRows = rows.filter((r) => part.includes(r.id));
 
-    // The next unfinished lecture of their most recently touched unfinished course.
-    const resumeIds = needs.courseResume ? partRows.filter((r) => ageOf(r) >= 18 && ageOf(r) < 48).map((r) => r.id) : [];
+    // The next unfinished lecture of the course they touched last, when that one is unfinished.
+    const resumeIds = needs.courseBack
+      ? part
+      : needs.courseResume
+        ? partRows.filter((r) => ageOf(r) >= 18 && ageOf(r) < 48).map((r) => r.id)
+        : [];
     if (resumeIds.length > 0) {
-      const res = await safe("course resume", [] as Record<string, unknown>[], async () =>
-        rowsOf(
-          await db.execute(sql`
-            select distinct on (e.profile_id) e.profile_id, c.title, c.slug, nx.id as lecture_id, nx.num
-            from course_enrollments e
-            join courses c on c.id = e.course_id and c.status = 'PUBLISHED'
-            cross join lateral (
-              select x.id, x.num from (
-                select l.id, row_number() over (order by s.position, l.position, l.id)::int as num,
-                  exists (select 1 from course_lecture_progress lp
-                          where lp.lecture_id = l.id and lp.profile_id = e.profile_id and lp.completed) as done
-                from course_lectures l join course_sections s on s.id = l.section_id
-                where l.course_id = e.course_id
-              ) x where not x.done order by x.num limit 1
-            ) nx
-            where e.profile_id in ${idList(resumeIds)} and e.completed_at is null
-            order by e.profile_id, e.updated_at desc
-          `)
-        )
-      );
-      for (const r of res) {
-        const id = String(r.profile_id);
-        const title = cleanCourseTitle(r.title as string | null);
-        const num = Number(r.num) || 0;
-        if (!title || num < 1 || !r.slug || !r.lecture_id) continue;
-        bump(id, "lecture_num", num);
-        setText(id, "course", title);
-        setUrl(id, "day1_course_resume", `/learn/${encodeURIComponent(String(r.slug))}/${encodeURIComponent(String(r.lecture_id))}`);
+      const resumes = await safe("course resume", [] as CourseResume[], () => loadCourseResume(db, idList(resumeIds), now));
+      for (const r of resumes) {
+        const title = cleanCourseTitle(r.courseTitle);
+        if (!title) continue;
+        const lecture = cleanCourseTitle(r.lectureTitle);
+        bump(r.profileId, "lecture_num", r.lectureNum);
+        bump(r.profileId, "lecture_min", r.lectureMin);
+        bump(r.profileId, "course_idle_days", r.idleDays);
+        setText(r.profileId, "course", title);
+        if (lecture) setText(r.profileId, "lecture_title", lecture);
+        for (const key of ["day1_course_resume", ...COURSE_BACK_TEMPLATE_KEYS]) setUrl(r.profileId, key, r.url);
       }
     }
 
@@ -735,10 +727,13 @@ export async function loadNudgeStats(db: Db, rows: CandidateRow[], opts: LoadOpt
           ? 0
           : Math.max(0, (inst.birthdays_today ?? 0) - (birthdayToday && !r.isDobPrivate ? 1 : 0)),
         lecture_num: c.lecture_num ?? 0,
+        lecture_min: c.lecture_min ?? 0,
+        course_idle_days: c.course_idle_days ?? 0,
         replies: c.replies ?? 0,
         qa_answers: c.qa_answers ?? 0,
         classmates_new: notPicked ? 0 : (c.classmates_new ?? 0),
         course: texts.get(r.id)?.course ?? null,
+        lecture_title: texts.get(r.id)?.lecture_title ?? null,
         qa_course: texts.get(r.id)?.qa_course ?? null,
       },
       urls: urls.get(r.id),

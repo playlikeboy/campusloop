@@ -25,6 +25,7 @@ export function EditProfileClient() {
   const {
     values,
     set,
+    savedUsername,
     addGalleryPhoto,
     error,
     galleryInputRef,
@@ -41,7 +42,7 @@ export function EditProfileClient() {
   const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
 
   const nameCheck = values.displayName ? validateDisplayName(values.displayName) : null;
-  const userCheck = values.username ? validateUsername(values.username) : null;
+  const userCheck = values.username ? validateUsername(values.username, savedUsername) : null;
   const usernameStatus = useUsernameAvailability(values.username);
 
   function readFile(e: React.ChangeEvent<HTMLInputElement>, mode: CropMode) {

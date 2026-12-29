@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { FAQS } from "@/components/landing/landing-copy";
+import { LANDING_COURSE_COUNT } from "@/components/landing/landing-courses";
 import { LandingNav } from "@/components/landing/landing-nav";
 import { LandingPage } from "@/components/landing/landing-page";
 import { LAUNCH_VIDEO } from "@/components/landing/launch-video-meta";
@@ -13,10 +14,10 @@ import { buildMetadata, SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
 
 const DESCRIPTION =
-  "A social app for college students, started in India and open worldwide. Confessions, polls, events, clubs and notes from your own college. Join free, then verify as a student.";
+  "Free video courses, notes and past papers for college students, plus a feed, events and clubs from your own college. Start a course without an account.";
 
 const base = buildMetadata({
-  title: "CampusLoop: Your campus. Only your campus.",
+  title: "CampusLoop: free courses, notes and your campus",
   absoluteTitle: true,
   description: DESCRIPTION,
   path: "/",
@@ -46,8 +47,7 @@ export default async function HomePage() {
 
   // Real catalog picks; the page still renders if the catalog is unreachable.
   const [browse, stats] = await Promise.all([getBrowseRows().catch(() => null), getPublicStats()]);
-  const showcase =
-    browse?.rows.find((r) => r.key === "universities")?.courses ?? browse?.rows[0]?.courses ?? [];
+  const showcase = browse?.rows.find((r) => r.key === "popular")?.courses ?? browse?.rows[0]?.courses ?? [];
 
   const jsonLd = [
     {
@@ -89,7 +89,7 @@ export default async function HomePage() {
             "@type": "ItemList",
             "@id": `${SITE_URL}/#courses`,
             name: "Free courses on CampusLoop",
-            itemListElement: showcase.slice(0, 3).map((c, i) => ({
+            itemListElement: showcase.slice(0, LANDING_COURSE_COUNT).map((c, i) => ({
               "@type": "ListItem",
               position: i + 1,
               url: `${SITE_URL}/courses/${c.slug}`,

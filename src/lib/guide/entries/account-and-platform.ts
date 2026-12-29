@@ -46,7 +46,7 @@ export const ACCOUNT_AND_PLATFORM: GuideEntry[] = [
     purpose: "Campus networks grow person to person. Referrals reward students who bring their friends.",
     whyUse: ["Your friends make your feed better.", "Earn LP for every verified signup."],
     howToUse: [
-      "Open Invite friends from the More menu, or the Points tab on your profile.",
+      "Open Invite friends from the menu, or the Points tab on your profile.",
       "Copy your link, send it on WhatsApp, or show the QR code.",
       "You earn 50 LP when a friend joins with a verified college email.",
       "See who invited the most students in your college under Top inviters.",
@@ -63,7 +63,7 @@ export const ACCOUNT_AND_PLATFORM: GuideEntry[] = [
     ],
     related: ["loop-points-and-streaks", "getting-started"],
     keywords: ["invite friends", "referral"],
-    updated: U,
+    updated: "2026-12-29",
   },
   {
     slug: "share-to-stories",
@@ -508,11 +508,11 @@ export const ACCOUNT_AND_PLATFORM: GuideEntry[] = [
     whyUse: [
       "Practise DSA problems on DSALoop.",
       "Keep a private journal on baby.",
-      "Find the campus board and developer tools from one page.",
+      "Find Play, Campus Match, colleges and developer tools from one page.",
     ],
     howToUse: [
       "Tap More in the menu, or open /more.",
-      "Scroll the groups: Campus, Connect, Utilities, Learn and You.",
+      "Scroll the groups: Learn, Campus, You and More.",
       "Tap a tool to open it. Other apps open in a new tab.",
     ],
     useCases: [
@@ -531,6 +531,6 @@ export const ACCOUNT_AND_PLATFORM: GuideEntry[] = [
     ],
     related: ["developer-mcp", "getting-started"],
     keywords: ["more apps", "DSALoop", "baby", "campus apps", "campus tools"],
-    updated: "2026-10-22",
+    updated: "2026-12-29",
   },
 ];

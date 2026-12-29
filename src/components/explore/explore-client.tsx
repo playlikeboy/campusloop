@@ -4,6 +4,7 @@ import { WifiOff } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState, useTransition } from "react";
 import useSWR from "swr";
+import { HomeTabs } from "@/app/(app)/(main)/feeds/home-tabs";
 import { ExploreHeader, ExploreSearchField } from "@/components/explore/explore-header";
 import { ExploreHome, ExploreHomeSkeleton } from "@/components/explore/explore-home";
 import { UnifiedSearchView } from "@/components/explore/unified-search-view";
@@ -77,7 +78,8 @@ export function ExploreClient({ initialQuery = "", initialScope = "CAMPUS", init
   const data = home.data;
 
   return (
-    <div className="mx-auto w-full max-w-5xl pt-4 pb-28 lg:pb-12">
+    <div className="mx-auto w-full max-w-5xl pt-2 pb-28 lg:pt-4 lg:pb-12">
+      <HomeTabs active="explore" className="-mx-[var(--gutter)] mb-2" />
       <ExploreHeader
         scope={data?.scope ?? scope}
         onScopeChange={(s) => updateUrl({ scope: s })}

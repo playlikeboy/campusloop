@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { courses } from "@/db/schema";
+import { guestView } from "@/lib/courses/guest-view";
 import { importPlaylist } from "@/lib/courses/playlist-importer";
 import { canEditCourse, currentProfile, getCourseDetail, getViewerState, requireProfile } from "@/lib/courses/server";
 import { validateCourse } from "@/lib/courses/validate";
@@ -38,7 +39,7 @@ export async function GET(_req: Request, { params }: Ctx) {
     return NextResponse.json({ error: "Course not found" }, { status: 404 });
   }
   const viewer = await getViewerState(detail.course.id, profile?.id);
-  return NextResponse.json({ ...detail, viewer, canEdit: canEditCourse(detail.course, profile) });
+  return NextResponse.json({ ...(profile ? detail : guestView(detail)), viewer, canEdit: canEditCourse(detail.course, profile) });
 }
 
 export async function PATCH(req: Request, { params }: Ctx) {

@@ -215,7 +215,6 @@ export function LandingFeatures({ courses, stats }: { courses: Course[]; stats: 
         />
         <Panel
           id="feature-notes"
-          anchor="learn"
           field="deep"
           className="lg:col-span-5"
           tilt="rotate-1"

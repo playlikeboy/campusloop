@@ -8,6 +8,11 @@ import { formatClock, formatDuration } from "@/lib/courses/format";
 import { cn } from "@/lib/utils";
 import { lectureCount, lectureIcon } from "./lecture-kind";
 
+/** Only what the list shows, so the page does not carry every lecture's video, text and files. */
+export type CurriculumSection = Pick<CourseSection, "id" | "title"> & {
+  lectures: Pick<CourseLecture, "id" | "title" | "kind" | "isPreview" | "durationSec">[];
+};
+
 /** Section-by-section lecture list for the course page. */
 export function CourseCurriculum({
   slug,
@@ -17,7 +22,7 @@ export function CourseCurriculum({
   summary,
 }: {
   slug: string;
-  sections: (CourseSection & { lectures: CourseLecture[] })[];
+  sections: CurriculumSection[];
   completedIds?: string[];
   enrolled: boolean;
   /** Sections, lectures and total time, under the heading. */

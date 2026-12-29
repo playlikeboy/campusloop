@@ -2,6 +2,8 @@
  * Shared validation utilities for User Profiles, Names, and Handles.
  */
 
+import { RESERVED_USERNAMES } from "@/lib/usernames";
+
 export type ValidationResult = {
   isValid: boolean;
   error?: string;
@@ -92,7 +94,7 @@ export function validateDisplayName(name: string | null | undefined): Validation
  * - Lowercase alphanumeric and underscores only
  * - Cannot claim reserved platform or desk handles like 'tech'
  */
-export function validateUsername(username: string | null | undefined): ValidationResult {
+export function validateUsername(username: string | null | undefined, current?: string | null): ValidationResult {
   if (!username || typeof username !== "string") {
     return { isValid: false, error: "Username is required." };
   }
@@ -114,17 +116,9 @@ export function validateUsername(username: string | null | undefined): Validatio
     };
   }
 
-  // Rule: None can name "tech" as their handle / username
-  if (
-    trimmed === "tech" ||
-    trimmed === "loop_tech" ||
-    trimmed === "campusloop_tech" ||
-    trimmed === "tech_desk"
-  ) {
-    return {
-      isValid: false,
-      error: "The username 'tech' is reserved and cannot be claimed.",
-    };
+  // Names that look like staff or collide with a page. A member who already has one keeps it.
+  if (RESERVED_USERNAMES.has(trimmed) && trimmed !== current?.toLowerCase()) {
+    return { isValid: false, error: `The username '${trimmed}' is reserved. Pick another one.` };
   }
 
   return { isValid: true };

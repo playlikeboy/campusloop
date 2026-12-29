@@ -1,13 +1,11 @@
-import { BarChart3, Bell, Bookmark, ClipboardList, Flame, Lock, Settings, Smartphone } from "lucide-react";
+import { BarChart3, Bell, Bookmark, Flame, Settings, Smartphone } from "lucide-react";
 import Link from "next/link";
 
 const YOU_LINKS = [
   { href: "/streaks", label: "Streaks", icon: Flame },
   { href: "/saved", label: "Saved", icon: Bookmark },
   { href: "/settings", label: "Settings", icon: Settings },
-  { href: "/crush", label: "Secret Crush", icon: Lock },
   { href: "/insights", label: "Insights", icon: BarChart3 },
-  { href: "/board", label: "Campus board", icon: ClipboardList },
   { href: "/notifications", label: "Notifications", icon: Bell },
   { href: "/download", label: "Android app (beta)", icon: Smartphone },
 ] as const;

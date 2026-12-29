@@ -180,6 +180,12 @@ export function clearResume(store: KeyValueStore | null | undefined, id: string)
   writeMap(store, map);
 }
 
+/** A saved point near the end means the video was finished, so opening it again starts it over. */
+export function resumePoint(savedSec: number | undefined, durationSec: number): number {
+  if (!savedSec || savedSec < 0) return 0;
+  return durationSec > 0 && savedSec >= durationSec * 0.9 ? 0 : savedSec;
+}
+
 /**
  * Where playback should start: an explicit start (a ?t= link, a note's
  * timestamp) wins, then this device's saved spot, then a fallback such as the

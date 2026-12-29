@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, Lock, VenetianMask } from "lucide-react";
+import { Loader2, Lock, SlidersHorizontal, VenetianMask } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -20,6 +20,7 @@ import { ConfessionsFeedSkeleton } from "@/components/ui/skeleton-card";
 import { type FeedPost, useFeed } from "@/hooks/use-feed";
 import { useProfile } from "@/hooks/use-profile";
 import { PREVIEW_POST_COUNT } from "@/lib/growth/constants";
+import { cn } from "@/lib/utils";
 import { HomeTabs } from "../feeds/home-tabs";
 
 const CONFESSION_SORTS = [
@@ -51,6 +52,7 @@ export function ConfessionsFeed() {
   const rawSort = searchParams.get("sort") || "latest";
   const [currentSort, setCurrentSort] = useState<string>(rawSort);
   const [randomSeed, setRandomSeed] = useState<number>(0);
+  const [showFilters, setShowFilters] = useState(false);
 
   // Keep the selected sort in sync with browser back/forward navigation.
   useEffect(() => {
@@ -59,6 +61,7 @@ export function ConfessionsFeed() {
 
   // Active hashtag filter
   const activeTag = searchParams.get("tag") || "";
+  const isFiltered = Boolean(activeTag) || currentSort !== "latest";
   const [optimisticPosts, setOptimisticPosts] = useState<FeedPost[]>([]);
 
   const { feed, isLoading, isLoadingMore, isReachingEnd, setSize, mutate } = useFeed(
@@ -161,57 +164,75 @@ export function ConfessionsFeed() {
               </p>
             </div>
 
-            <div className="px-4 pb-2">
-              <CollegeScopeControl
-                value={scope}
-                onChange={handleScopeToggle}
-                values={{ campus: "CAMPUS", all: "GLOBAL" }}
-                collegeName={profile?.institution?.name}
-                aria-label="Show confessions from"
-              />
+            <div className="flex items-center gap-2 px-4 pb-2">
+              <div className="min-w-0 flex-1">
+                <CollegeScopeControl
+                  value={scope}
+                  onChange={handleScopeToggle}
+                  values={{ campus: "CAMPUS", all: "GLOBAL" }}
+                  collegeName={profile?.institution?.name}
+                  aria-label="Show confessions from"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowFilters((open) => !open)}
+                aria-expanded={showFilters}
+                aria-controls="confession-filters"
+                aria-label="Sort and topics"
+                className={cn(
+                  "relative flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:hidden",
+                  showFilters ? "bg-fg text-bg" : "text-fg-muted hover:bg-surface-muted hover:text-fg"
+                )}
+              >
+                <SlidersHorizontal className="size-4" aria-hidden />
+                {isFiltered && <span className="absolute right-2 top-2 size-2 rounded-full bg-brand" />}
+              </button>
             </div>
 
-            {/* Sort and topic are two separate controls that combine: "Trending" + "Hostel". */}
-            <div className="flex items-center gap-2 px-4 pb-2">
-              <span className="text-xs font-medium text-fg-muted">Sort</span>
-              <SegmentedControl
-                size="sm"
-                value={currentSort}
-                onChange={handleSortChange}
-                aria-label="Sort confessions"
-                options={CONFESSION_SORTS.map((item) => ({ value: item.id, label: item.label }))}
-              />
-            </div>
-            <ScrollRail aria-label="Filter by topic" className="gap-1.5 pb-2.5 select-none">
-              <Chip size="sm" tone="soft" selected={!activeTag} onClick={() => handleTagSelect("")}>
-                All topics
-              </Chip>
-              {activeTag && !TOPIC_CHIPS.some((chip) => chip.tag === activeTag) && (
-                <Chip
+            {/* Sort and topic are two separate controls that combine: "Trending" + "Hostel". Phones fold them away. */}
+            <div id="confession-filters" className={cn(!showFilters && "hidden sm:block")}>
+              <div className="flex items-center gap-2 px-4 pb-2">
+                <span className="text-xs font-medium text-fg-muted">Sort</span>
+                <SegmentedControl
                   size="sm"
-                  tone="soft"
-                  selected
-                  onClick={() => handleTagSelect("")}
-                  onRemove={() => handleTagSelect("")}
-                >
-                  {activeTag}
+                  value={currentSort}
+                  onChange={handleSortChange}
+                  aria-label="Sort confessions"
+                  options={CONFESSION_SORTS.map((item) => ({ value: item.id, label: item.label }))}
+                />
+              </div>
+              <ScrollRail aria-label="Filter by topic" className="gap-1.5 pb-2.5 select-none">
+                <Chip size="sm" tone="soft" selected={!activeTag} onClick={() => handleTagSelect("")}>
+                  All topics
                 </Chip>
-              )}
-              {TOPIC_CHIPS.map((chip) => {
-                const selected = chip.tag === activeTag;
-                return (
+                {activeTag && !TOPIC_CHIPS.some((chip) => chip.tag === activeTag) && (
                   <Chip
-                    key={chip.label}
                     size="sm"
                     tone="soft"
-                    selected={selected}
-                    onClick={() => handleTagSelect(selected ? "" : chip.tag)}
+                    selected
+                    onClick={() => handleTagSelect("")}
+                    onRemove={() => handleTagSelect("")}
                   >
-                    {chip.label}
+                    {activeTag}
                   </Chip>
-                );
-              })}
-            </ScrollRail>
+                )}
+                {TOPIC_CHIPS.map((chip) => {
+                  const selected = chip.tag === activeTag;
+                  return (
+                    <Chip
+                      key={chip.label}
+                      size="sm"
+                      tone="soft"
+                      selected={selected}
+                      onClick={() => handleTagSelect(selected ? "" : chip.tag)}
+                    >
+                      {chip.label}
+                    </Chip>
+                  );
+                })}
+              </ScrollRail>
+            </div>
           </div>
 
           {/* Phones: one compact trigger opens the full composer. */}

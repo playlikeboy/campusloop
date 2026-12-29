@@ -11,6 +11,8 @@ interface Props {
   hasPrev: boolean;
   hasNext: boolean;
   done: boolean;
+  /** Replaces "Next" when the next lecture needs an account. */
+  nextLabel?: string;
   onPrev: () => void;
   onNext: () => void;
   onDone: (done: boolean) => void;
@@ -28,6 +30,7 @@ export function LectureToolbar({
   hasPrev,
   hasNext,
   done,
+  nextLabel,
   onPrev,
   onNext,
   onDone,
@@ -56,7 +59,7 @@ export function LectureToolbar({
         </Button>
         {doneToggle}
         <Button variant="secondary" size="sm" className="ml-auto h-11 px-4" onClick={onNext} disabled={!hasNext}>
-          Next <ChevronRight aria-hidden />
+          {nextLabel ?? "Next"} <ChevronRight aria-hidden />
         </Button>
       </div>
     </div>
@@ -67,9 +70,10 @@ export function LectureToolbar({
 export function LectureNavBar({
   hasPrev,
   hasNext,
+  nextLabel,
   onPrev,
   onNext,
-}: Pick<Props, "hasPrev" | "hasNext" | "onPrev" | "onNext">) {
+}: Pick<Props, "hasPrev" | "hasNext" | "nextLabel" | "onPrev" | "onNext">) {
   return (
     <nav
       aria-label="Lecture navigation"
@@ -79,7 +83,7 @@ export function LectureNavBar({
         <ChevronLeft aria-hidden /> Previous
       </Button>
       <Button className="h-11 flex-1" onClick={onNext} disabled={!hasNext}>
-        Next lecture <ChevronRight aria-hidden />
+        {nextLabel ?? "Next lecture"} <ChevronRight aria-hidden />
       </Button>
     </nav>
   );

@@ -135,11 +135,12 @@ export const ACADEMICS_AND_MARKETPLACE: GuideEntry[] = [
     howToUse: [
       "Open /courses (or Academics, then Courses). The home shows Continue learning, then rows for Most popular, Trending, Top rated, New and the biggest topics, then every course with page numbers.",
       "Search from the bar (suggestions appear as you type) or tap a topic chip. Narrow results by topic, level, video duration, language (English or Hindi) and source (Harvard CS50, universities, YouTube educators, community), and sort by relevance, popularity, trending, rating, newest or shortest. On phones, filters open in a bottom sheet. Every search, filter, sort and page has its own URL (for example /courses/category/web-development?level=beginner&page=2), so you can bookmark or share it.",
-      "Open a course to see what you'll learn, the full curriculum with lecture lengths, the instructor and reviews. Free previews play without enrolling.",
-      "Tap Enrol for free. The player opens in a focused view with no feed, chat or notifications.",
+      "Open a course to see what you'll learn, the full curriculum with lecture lengths, the instructor and reviews. Tap Watch lecture 1: the first lectures play right away, without an account.",
+      "Create a free account to watch the rest and save your progress. The player is a focused view with no feed, chat or notifications.",
       "Watch. Progress saves automatically; lectures complete at 90% watched, or tick them yourself. Use the speed control, Previous/Next, and keyboard shortcuts (Space, arrows, N, P, M, [ and ?).",
       "Use the tabs under the video: Overview, Notes, Q&A for this lecture, Resources (slides, code, course site) and Reviews.",
-      "Finish every lecture and tap Get certificate. Find all your courses, wishlist and certificates in My learning.",
+      "Watch every lecture, then tap Get certificate. Find all your courses, wishlist and certificates in My learning.",
+      "Stopped halfway? The feed shows a Continue card with your next lecture. If you stay away, we remind you after 3, 7 and 14 days, with at most one email a week.",
       "To teach, open /courses/new: use Quick Import from Playlist (paste any YouTube, Dailymotion, Archive.org, or Google Drive link) to auto-fill the curriculum, or build manually. Edit titles, attach notes or problem sheets, and publish once the checklist is complete.",
       "New community courses are unlisted: they appear in the campus feed under Rising courses by students and work by direct link, but are not in the /courses catalog or search engines yet. The course page shows its creator progress toward listing: at least 3 lectures, 150 views, 10 learners, and a rating of 3.8 or more once it has 3 reviews. When every bar is met the course joins the catalog automatically.",
     ],
@@ -198,7 +199,15 @@ export const ACADEMICS_AND_MARKETPLACE: GuideEntry[] = [
         q: "How are courses ranked?",
         a: "Harvard CS50 and university courses get a head start in ranking, YouTube educators a smaller one, and student-made courses none. After that, CampusLoop students decide: enrolments, completions, wishlists and ratings move courses up or down. Star ratings shown are always real student ratings.",
       },
-      { q: "When do I get a certificate?", a: "When every lecture in the course is marked complete." },
+      { q: "When do I get a certificate?", a: "When every lecture is marked complete, you have watched most of them past the middle, and enough time has passed since you enrolled to have watched the course. Ticking lectures without watching does not count. Links and videos from sites that do not report playback only need the tick. Certificates issued before this rule stay valid." },
+      {
+        q: "Do I need an account to watch?",
+        a: "Not for the first lectures of a course. After those, a free account opens the rest and saves your place, notes and certificate.",
+      },
+      {
+        q: "How do I stop the course reminders?",
+        a: "Use the unsubscribe link in any reminder email. For push alerts, change your notification settings.",
+      },
       {
         q: "Can I edit my course after publishing?",
         a: "Yes. Edits keep learners' progress on lectures that still exist.",
@@ -241,7 +250,7 @@ export const ACADEMICS_AND_MARKETPLACE: GuideEntry[] = [
       "dailymotion import",
       "google drive course",
     ],
-    updated: "2026-11-15",
+    updated: "2026-12-29",
   },
   {
     slug: "buy-and-sell",

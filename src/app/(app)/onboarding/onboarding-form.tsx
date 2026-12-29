@@ -18,7 +18,7 @@ import { validateDisplayName, validateUsername } from "@/lib/validation";
 import { completeOnboarding, followSuggested, saveTasteQuiz } from "./actions";
 import { InvitedByField } from "./invited-by-field";
 import { PROSPECTIVE_FIELDS, PROSPECTIVE_STAGES } from "./onboarding-options";
-import { onboardingDestination, onboardingScreens, type OnboardingScreen } from "./onboarding-flow";
+import { initialCollegeStatus, onboardingDestination, onboardingScreens, type OnboardingScreen } from "./onboarding-flow";
 import { type OnboardingValues, StepYou } from "./onboarding-steps";
 import { StepFirstPost } from "./step-first-post";
 import { StepFollow } from "./step-follow";
@@ -41,7 +41,7 @@ interface OnboardingFormProps {
   variant?: "student" | "member";
   /** A sanitized in-app path to open when onboarding ends, e.g. /ask/setup. */
   returnTo?: string | null;
-  /** Set when returnTo is a course page: the short flow, ending on "Continue <course>". */
+  /** Set when returnTo is a course page: one short screen, then straight to the lecture. */
   course?: ReturnToCourse | null;
   /** The inviter's username from the invite cookie, prefilled in "Who invited you?". */
   initialInvitedBy?: string | null;
@@ -56,7 +56,6 @@ function forgetReturnTo() {
 
 const TITLES: Record<Screen, string> = {
   you: "First, you",
-  college: "Where do you study?",
   taste: "What are you into?",
   follow: "Find your people",
   post: "Say hi to your campus",
@@ -66,6 +65,7 @@ const TITLES: Record<Screen, string> = {
 /**
  * Onboarding in three quick screens plus a first-post moment:
  * who you are, a taste swipe on real posts, follow your campus, then post.
+ * Someone who came for a course gets one screen and lands on the lecture.
  * The profile is saved after the first screen, so leaving early still works.
  */
 export function OnboardingForm({
@@ -81,6 +81,7 @@ export function OnboardingForm({
 }: OnboardingFormProps) {
   const router = useRouter();
   const isMember = variant === "member";
+  const fromCourse = Boolean(course) || isCourseReturnTo(returnTo);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [screen, setScreen] = useState<Screen>("you");
   const [uploading, setUploading] = useState(false);
@@ -101,12 +102,11 @@ export function OnboardingForm({
     prospectiveStage: PROSPECTIVE_STAGES[0],
     dreamCampusIds: [],
     college: null,
-    collegeStatus: "college",
+    collegeStatus: initialCollegeStatus({ isMember, fromCourse }),
   });
   // Aspirants (preparing for college) fill the Campus Preview fields.
   const isViewer = isMember && values.collegeStatus === "aspirant";
   const isLearner = isMember && values.collegeStatus === "learner";
-  const fromCourse = Boolean(course) || isCourseReturnTo(returnTo);
   const flow = { isMember, collegeStatus: values.collegeStatus, fromCourse };
   const screens = onboardingScreens(flow);
   const destination = onboardingDestination({ ...flow, returnTo });
@@ -120,9 +120,7 @@ export function OnboardingForm({
   const basicsReady =
     Boolean(nameVal?.isValid) && Boolean(userVal?.isValid) && !isUsernameBlocking(usernameStatus) && !uploading;
   const collegeReady = !isMember || values.collegeStatus !== "college" || Boolean(values.college);
-  // Course arrivals answer the college question on its own screen after this one.
-  const splitCollege = screens.includes("college");
-  const profileReady = basicsReady && (splitCollege || collegeReady);
+  const profileReady = basicsReady && collegeReady;
 
   async function handlePhoto(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -141,6 +139,11 @@ export function OnboardingForm({
 
   function finish(posted: boolean) {
     trackOnboardingComplete();
+    if (fromCourse) {
+      toast.success("You're in. Your progress is saved from here.");
+      leave();
+      return;
+    }
     toast.success(posted ? "Posted. You're officially in." : "You're in. Welcome to CampusLoop.");
     // One last optional screen with the community links; the button below leaves.
     setScreen("done");
@@ -228,23 +231,18 @@ export function OnboardingForm({
           progress={1}
           aria-label={`Step ${index + 1} of ${screens.length}`}
         />
-        <h1 className="mt-6 text-3xl text-fg">{TITLES[screen]}</h1>
+        <h1 className="mt-6 text-3xl text-fg">{fromCourse ? "Pick your name" : TITLES[screen]}</h1>
 
         <div className="mt-5">
-          {(screen === "you" || screen === "college") && (
+          {screen === "you" && (
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                if (screen === "you" && splitCollege) {
-                  if (basicsReady) setScreen("college");
-                  return;
-                }
-                const ready = screen === "college" ? collegeReady : profileReady;
-                if (ready && !saving) void saveProfile();
+                if (profileReady && !saving) void saveProfile();
               }}
             >
               <StepYou
-                part={splitCollege ? (screen === "college" ? "college" : "basics") : "all"}
+                compact={fromCourse}
                 values={values}
                 set={set}
                 isViewer={isViewer}
@@ -257,7 +255,8 @@ export function OnboardingForm({
                 uploading={uploading}
                 onPickPhoto={() => fileInputRef.current?.click()}
               />
-              {screen === "you" && (
+              {/* Someone here for a lecture only sees this when an invite brought them. */}
+              {(!fromCourse || initialInvitedBy) && (
                 <div className="mt-6">
                   <InvitedByField value={invitedBy} onChange={setInvitedBy} />
                 </div>
@@ -273,9 +272,9 @@ export function OnboardingForm({
                   size="lg"
                   className="w-full"
                   loading={saving}
-                  disabled={screen === "college" ? !collegeReady : !profileReady}
+                  disabled={!profileReady}
                 >
-                  Continue
+                  {fromCourse ? "Start learning" : "Continue"}
                 </Button>
               </div>
             </form>
@@ -297,25 +296,13 @@ export function OnboardingForm({
 
           {screen === "done" && (
             <div className="space-y-6">
-              {fromCourse ? (
-                <p className="text-base text-fg-muted">Your profile is set. Your course progress now saves to your account.</p>
-              ) : (
-                <p className="text-base text-fg-muted">
-                  Your profile is set. Want to meet students from other colleges too? Join the group or follow us. You can
-                  do this later from More.
-                </p>
-              )}
-              {!fromCourse && <CommunityLinks placement="onboarding" showConnect />}
+              <p className="text-base text-fg-muted">
+                Your profile is set. Want to meet students from other colleges too? Join the group or follow us. You can
+                do this later from More.
+              </p>
+              <CommunityLinks placement="onboarding" showConnect />
               <Button type="button" size="lg" className="w-full" onClick={leave}>
-                {fromCourse
-                  ? course?.title
-                    ? `Continue ${course.title}`
-                    : "Continue learning"
-                  : returnTo
-                    ? "Continue"
-                    : isLearner
-                      ? "Browse courses"
-                      : "Go to my feed"}
+                {returnTo ? "Continue" : isLearner ? "Browse courses" : "Go to my feed"}
               </Button>
             </div>
           )}

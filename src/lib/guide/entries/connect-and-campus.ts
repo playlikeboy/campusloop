@@ -28,7 +28,7 @@ export const CONNECT_AND_CAMPUS: GuideEntry[] = [
       "Badges pay Loop Points and can be shared to your story as an image.",
     ],
     howToUse: [
-      "Open Home and tap the Play chip, or find Play in the menu.",
+      "Open More and tap Play.",
       "Take the daily quiz: 5 questions, 20 seconds each. Faster right answers score more.",
       "In DP Battle, tick the box and enter your current profile photo, then tap the better DP in each pair.",
       "In Meme War, post one meme a week on the theme. Upvote the ones you like.",
@@ -60,7 +60,7 @@ export const CONNECT_AND_CAMPUS: GuideEntry[] = [
     ],
     related: ["loop-points-and-streaks", "share-to-stories", "privacy-and-anonymity"],
     keywords: ["dp battle", "meme war", "campus quiz", "this or that", "branch wars", "college games", "badges"],
-    updated: "2026-11-22",
+    updated: "2026-12-29",
   },
   {
     slug: "chat-and-calls",

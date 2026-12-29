@@ -442,6 +442,29 @@ export function trackCourseEnroll(course_id: string) {
   markMeaningfulAction();
 }
 
+/** Custom: course_view. A course page was opened. */
+export function trackCourseView(course_id: string, signed_in: boolean) {
+  gtagEvent("course_view", { course_id, signed_in, content_type: "course" });
+}
+
+/** Where a "join" button or link was tapped. */
+export type CourseJoinPlacement = "course_panel" | "course_bar" | "player_header" | "player_gate" | "player_next" | "player_tab";
+
+/** Custom: course_join_click. A guest went from a course or lecture to sign-up. */
+export function trackCourseJoinClick(course_id: string, placement: CourseJoinPlacement) {
+  gtagEvent("course_join_click", { course_id, placement, content_type: "course" });
+}
+
+/** Custom: lecture_start. The video has really played, not only loaded. */
+export function trackLectureStart(course_id: string, lecture_id: string, signed_in: boolean) {
+  gtagEvent("lecture_start", { course_id, lecture_id, signed_in, content_type: "lecture" });
+}
+
+/** Custom: lecture_watch_5min. Five minutes watched in one visit, the step most new learners miss. */
+export function trackLectureWatch5Min(course_id: string, lecture_id: string, signed_in: boolean) {
+  gtagEvent("lecture_watch_5min", { course_id, lecture_id, signed_in, content_type: "lecture" });
+}
+
 /** Custom: lecture_complete. */
 export function trackLectureComplete(course_id: string, lecture_id: string) {
   gtagEvent("lecture_complete", { course_id, lecture_id, content_type: "lecture" });

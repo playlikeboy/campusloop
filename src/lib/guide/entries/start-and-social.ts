@@ -25,9 +25,9 @@ export const START_AND_SOCIAL: GuideEntry[] = [
     howToUse: [
       "Open campusloop.space and tap Join free.",
       "Sign up with any email. Use your college email (for example name@college.ac.in) to get the green tick straight away.",
-      "In onboarding, pick your college, course, branch, year and a few interests. These tune your feed, notes and matches.",
+      "In onboarding, pick your college, course, branch, year and a few interests. These tune your feed, notes and matches. If you signed up from a course, it is one short screen and then your lecture opens.",
       "Set a display name, username and photo. You can change them later in Settings.",
-      "You land on /feeds. Use the bottom bar on mobile (Home, Colleges, Post, Chat, Dating) or the sidebar on desktop.",
+      "You land on /feeds. Use the bottom bar on mobile (Courses, Notes, Feed, Chat) or the sidebar on desktop. More has Play, Campus Match and everything else.",
     ],
     useCases: [
       {
@@ -67,7 +67,7 @@ export const START_AND_SOCIAL: GuideEntry[] = [
     related: ["aspirant-viewer-mode", "campus-feed", "colleges-directory", "verification-and-safety", "verify-student-status"],
     keywords: ["sign up", "college email verification", "onboarding", "student network India"],
     essaySlug: "verification-safety",
-    updated: "2026-11-26",
+    updated: "2026-12-29",
   },
   {
     slug: "aspirant-viewer-mode",

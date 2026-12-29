@@ -6,7 +6,9 @@ import { MarkdownContent } from "@/components/common/markdown-content";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { CourseLecture } from "@/db/schema";
+import { playableSource } from "@/lib/courses/format";
 import { VideoPlayer, type VideoPlayerHandle } from "@/components/video-player/video-player";
+import { JoinGate } from "./join-gate";
 import { UpNext } from "./up-next";
 
 interface Props {
@@ -17,6 +19,9 @@ interface Props {
   savedAt: number;
   playerRef: RefObject<VideoPlayerHandle | null>;
   nextTitle?: string;
+  /** Guests only: sign-up for the next lecture when that one needs an account. */
+  gateHref: string | null;
+  onGate: () => void;
   onProgress: (sec: number) => void;
   onComplete: () => void;
   onNext: () => void;
@@ -28,6 +33,8 @@ export function LectureMedia({
   savedAt,
   playerRef,
   nextTitle,
+  gateHref,
+  onGate,
   onProgress,
   onComplete,
   onNext,
@@ -101,19 +108,16 @@ export function LectureMedia({
     );
   }
 
-  const upNext = ended && nextTitle && (
-    <UpNext title={nextTitle} onGo={onNext} onCancel={() => setEnded(false)} />
-  );
+  const upNext =
+    ended &&
+    nextTitle &&
+    (gateHref ? (
+      <JoinGate href={gateHref} nextTitle={nextTitle} onJoin={onGate} onCancel={() => setEnded(false)} />
+    ) : (
+      <UpNext title={nextTitle} onGo={onNext} onCancel={() => setEnded(false)} />
+    ));
   const ref = lecture.videoRef;
-  const playable =
-    ref && lecture.videoProvider === "youtube"
-      ? ({ kind: "youtube", videoId: ref } as const)
-      : ref &&
-          (lecture.videoProvider === "archiveorg" || lecture.videoProvider === "file") &&
-          ref.startsWith("http") &&
-          !ref.includes("/embed/")
-        ? ({ kind: "file", src: ref } as const)
-        : null;
+  const playable = playableSource(lecture.videoProvider, ref);
 
   if (playable) {
     return (

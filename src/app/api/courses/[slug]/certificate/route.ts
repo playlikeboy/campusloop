@@ -2,12 +2,12 @@ import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { courseCertificates } from "@/db/schema";
-import { findPublishedCourse, getViewerState, requireProfile } from "@/lib/courses/server";
+import { certificateStatus, findPublishedCourse, requireProfile } from "@/lib/courses/server";
 import { newId } from "@/lib/courses/write";
 
 export const dynamic = "force-dynamic";
 
-/** Issue (or return) the certificate once every lecture is complete. */
+/** Issue (or return) the certificate once the course was watched: see lib/courses/certificate-rule.ts. */
 export async function POST(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const auth = await requireProfile();
   if (auth.error) return auth.error;
@@ -18,13 +18,8 @@ export async function POST(_req: Request, { params }: { params: Promise<{ slug: 
     where: and(eq(courseCertificates.courseId, course.id), eq(courseCertificates.profileId, auth.profile.id)),
   });
   if (existing) return NextResponse.json({ id: existing.id });
-  const state = await getViewerState(course.id, auth.profile.id);
-  if (course.lecturesCount === 0 || state.completedIds.length < course.lecturesCount) {
-    return NextResponse.json(
-      { error: `Finish every lecture first (${state.completedIds.length}/${course.lecturesCount} done)` },
-      { status: 400 }
-    );
-  }
+  const check = await certificateStatus(course.id, auth.profile.id);
+  if (!check.ready) return NextResponse.json({ error: check.message }, { status: 400 });
   const id = newId("cert").replace("cert_", "CL-").toUpperCase();
   await db
     .insert(courseCertificates)

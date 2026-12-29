@@ -1,4 +1,4 @@
-import { desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { courseAnswers, courseQuestions, userProfiles } from "@/db/schema";
@@ -24,7 +24,7 @@ export async function GET(req: Request, { params }: Ctx) {
     .select({ id: courseQuestions.id, lectureId: courseQuestions.lectureId, title: courseQuestions.title, body: courseQuestions.body, createdAt: courseQuestions.createdAt, author })
     .from(courseQuestions)
     .innerJoin(userProfiles, eq(userProfiles.id, courseQuestions.profileId))
-    .where(lectureId ? eq(courseQuestions.lectureId, lectureId) : eq(courseQuestions.courseId, course.id))
+    .where(and(eq(courseQuestions.courseId, course.id), lectureId ? eq(courseQuestions.lectureId, lectureId) : undefined))
     .orderBy(desc(courseQuestions.createdAt))
     .limit(50);
   const answers = questions.length

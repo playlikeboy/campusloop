@@ -53,6 +53,13 @@ describe("Identity Validation Rules (validateDisplayName & validateUsername)", (
       expect(validateUsername("tech_desk").isValid).toBe(false);
     });
 
+    it("rejects names that look like staff, except for the member who already has one", () => {
+      expect(validateUsername("admin").isValid).toBe(false);
+      expect(validateUsername("Support").error).toContain("reserved");
+      expect(validateUsername("campusloop", "campusloop").isValid).toBe(true);
+      expect(validateUsername("admin", "campusloop").isValid).toBe(false);
+    });
+
     it("accepts legitimate student campus handles", () => {
       expect(validateUsername("aarav_sharma").isValid).toBe(true);
       expect(validateUsername("kunal8024").isValid).toBe(true);

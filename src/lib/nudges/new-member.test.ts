@@ -12,7 +12,7 @@ import {
 } from "./engine";
 import { normalizeSettings } from "./engine";
 import { parseNewMemberAutopilot } from "./settings";
-import { NEW_MEMBER_TEMPLATE_KEYS, TEMPLATE_BY_KEY } from "./templates";
+import { ALWAYS_ON_TEMPLATE_KEYS, NEW_MEMBER_TEMPLATE_KEYS, TEMPLATE_BY_KEY } from "./templates";
 
 const HOUR = 3_600_000;
 // Wednesday 2026-12-09, 18:00 IST.
@@ -124,12 +124,12 @@ describe("new-member templates", () => {
 });
 
 describe("new-member autopilot mode", () => {
-  it("runs only new-member templates while the main autopilot is off", () => {
+  it("runs only the always-on templates while the main autopilot is off", () => {
     expect(autopilotMode({ autopilot: false, newMemberAutopilot: true }, false)).toBe("new_members");
     expect(autopilotMode({ autopilot: false, newMemberAutopilot: false }, false)).toBeNull();
     expect(autopilotMode({ autopilot: true, newMemberAutopilot: false }, false)).toBe("all");
     expect(autopilotMode({ autopilot: false, newMemberAutopilot: false }, true)).toBe("all");
-    expect(templatesForMode("new_members").map((t) => t.key).sort()).toEqual([...NEW_MEMBER_TEMPLATE_KEYS].sort());
+    expect(templatesForMode("new_members").map((t) => t.key).sort()).toEqual([...ALWAYS_ON_TEMPLATE_KEYS].sort());
   });
 
   it("is on by default and off only when set to off", () => {

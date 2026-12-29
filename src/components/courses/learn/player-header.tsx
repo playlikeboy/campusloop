@@ -12,6 +12,9 @@ interface Props {
   total: number;
   sidebar: boolean;
   certBusy: boolean;
+  /** Guests only: sign-up that comes back to this lecture. */
+  joinHref: string | null;
+  onJoin: () => void;
   onCertificate: () => void;
   onToggleKeys: () => void;
   onToggleSidebar: () => void;
@@ -25,6 +28,8 @@ export function PlayerHeader({
   total,
   sidebar,
   certBusy,
+  joinHref,
+  onJoin,
   onCertificate,
   onToggleKeys,
   onToggleSidebar,
@@ -40,11 +45,19 @@ export function PlayerHeader({
       <h1 className="min-w-0 flex-1 truncate font-sans text-sm font-semibold text-fg sm:text-base">
         {title}
       </h1>
-      <span className="shrink-0 text-xs font-semibold tabular-nums text-fg-muted">
-        {done}/{total}
-        <span className="hidden sm:inline"> done</span>
-      </span>
-      {progress === 100 && (
+      {joinHref ? (
+        <Button asChild size="header">
+          <Link href={joinHref} onClick={onJoin}>
+            Join free
+          </Link>
+        </Button>
+      ) : (
+        <span className="shrink-0 text-xs font-semibold tabular-nums text-fg-muted">
+          {done}/{total}
+          <span className="hidden sm:inline"> done</span>
+        </span>
+      )}
+      {!joinHref && progress === 100 && (
         <Button onClick={onCertificate} loading={certBusy} aria-label="Get your certificate">
           {!certBusy && <Award aria-hidden />}
           <span className="hidden sm:inline">Get certificate</span>

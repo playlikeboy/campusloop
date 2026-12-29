@@ -156,6 +156,20 @@ export function parseVideoUrl(raw: string): VideoRef | null {
   return null;
 }
 
+/**
+ * What our own player can play, or null when the video is shown in the other
+ * site's embed. Only our player reports how far someone has watched.
+ */
+export function playableSource(
+  provider?: string | null,
+  ref?: string | null
+): { kind: "youtube"; videoId: string } | { kind: "file"; src: string } | null {
+  if (!ref) return null;
+  if (provider === "youtube") return { kind: "youtube", videoId: ref };
+  const isFile = provider === "file" || provider === "archiveorg";
+  return isFile && ref.startsWith("http") && !ref.includes("/embed/") ? { kind: "file", src: ref } : null;
+}
+
 export function videoThumbnail(provider?: string | null, ref?: string | null): string | null {
   if (!ref) return null;
   if (provider === "youtube") return `https://i.ytimg.com/vi/${ref}/hqdefault.jpg`;

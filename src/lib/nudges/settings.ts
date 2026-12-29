@@ -9,9 +9,10 @@ import { DEFAULT_SETTINGS, type NudgeSettings, normalizeSettings } from "./engin
  * - nudges_config: JSON caps, quiet hours, per-template switches, paused triggers.
  * - nudges_last_run: ISO time of the last autopilot pass (run lock, see claimAutopilotRun).
  * - nudges_new_member_autopilot: "on" | "off" (missing = ON). Lets the
- *   autopilot send the new-member templates (NEW_MEMBER_TEMPLATE_KEYS) to
- *   members 0 to 7 days old while nudges_autopilot is off. Same caps, quiet
- *   hours, dedupe and real-count rules.
+ *   autopilot send the always-on templates (ALWAYS_ON_TEMPLATE_KEYS) while
+ *   nudges_autopilot is off: new members up to 7 days old, and members who
+ *   stopped in the middle of a course. Same caps, quiet hours, dedupe and
+ *   real-count rules.
  */
 export const AUTOPILOT_KEY = "nudges_autopilot";
 export const CONFIG_KEY = "nudges_config";

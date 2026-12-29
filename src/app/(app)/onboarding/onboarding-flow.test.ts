@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { onboardingDestination, onboardingScreens } from "./onboarding-flow";
+import { initialCollegeStatus, onboardingDestination, onboardingScreens } from "./onboarding-flow";
 
 describe("onboardingScreens", () => {
-  it("gives course arrivals the short flow", () => {
-    expect(onboardingScreens({ isMember: true, collegeStatus: "college", fromCourse: true })).toEqual(["you", "college"]);
-    expect(onboardingScreens({ isMember: true, collegeStatus: "learner", fromCourse: true })).toEqual(["you", "college"]);
+  it("gives course arrivals one screen, whoever they are", () => {
+    expect(onboardingScreens({ isMember: true, collegeStatus: "college", fromCourse: true })).toEqual(["you"]);
+    expect(onboardingScreens({ isMember: true, collegeStatus: "learner", fromCourse: true })).toEqual(["you"]);
     expect(onboardingScreens({ isMember: false, collegeStatus: "college", fromCourse: true })).toEqual(["you"]);
   });
 
@@ -20,6 +20,16 @@ describe("onboardingScreens", () => {
     const full = ["you", "taste", "follow", "post"];
     expect(onboardingScreens({ isMember: true, collegeStatus: "college", fromCourse: false })).toEqual(full);
     expect(onboardingScreens({ isMember: false, collegeStatus: "learner", fromCourse: false })).toEqual(full);
+  });
+});
+
+describe("initialCollegeStatus", () => {
+  it("does not ask course arrivals for a college", () => {
+    expect(initialCollegeStatus({ isMember: true, fromCourse: true })).toBe("learner");
+  });
+  it("asks everyone else, and keeps a confirmed college", () => {
+    expect(initialCollegeStatus({ isMember: true, fromCourse: false })).toBe("college");
+    expect(initialCollegeStatus({ isMember: false, fromCourse: true })).toBe("college");
   });
 });
 

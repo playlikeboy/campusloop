@@ -84,6 +84,7 @@ function probe() {
     unnamed: controls
       .filter(
         (el) =>
+          !el.closest("[aria-hidden=true]") &&
           !el.getAttribute("aria-label") &&
           !el.getAttribute("aria-labelledby") &&
           !el.innerText?.trim() &&

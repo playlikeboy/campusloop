@@ -25,6 +25,7 @@ import {
   type UserNudgeStats,
   windowOpen,
 } from "./engine";
+import { COURSE_BACK_DAYS } from "./course-templates";
 import { deliverEmail, deliverPush } from "./send";
 import { claimAutopilotRun, getNudgeSettings, type StoredNudgeSettings, saveNudgeConfig } from "./settings";
 import {
@@ -74,7 +75,7 @@ export interface AutopilotResult {
   ok: boolean;
   dryRun: boolean;
   ran: boolean;
-  /** "all": the main autopilot. "new_members": only new-member templates to members up to 7 days old. */
+  /** "all": the main autopilot. "new_members": only the always-on templates (new members, unfinished courses). */
   mode: AutopilotMode | null;
   reason?: string;
   istTime: string;
@@ -321,6 +322,17 @@ function seedFor(now: Date): number {
   return h >>> 0;
 }
 
+/** Has an unfinished course and last opened one inside the reminder days. */
+function stoppedMidCourse(now: Date) {
+  const from = new Date(now.getTime() - COURSE_BACK_DAYS.last[1] * DAY_MS).toISOString();
+  const to = new Date(now.getTime() - COURSE_BACK_DAYS.first[0] * DAY_MS).toISOString();
+  return sql`exists (
+    select 1 from course_enrollments ce
+    where ce.profile_id = ${userProfiles.id} and ce.completed_at is null
+      and ce.updated_at between ${from}::timestamptz and ${to}::timestamptz
+  )`;
+}
+
 // ─── Autopilot ───────────────────────────────────────────────────────────
 
 export async function runAutopilot({
@@ -399,7 +411,10 @@ export async function runAutopilot({
       and(
         ...realUserConditions(),
         mode === "new_members"
-          ? gte(userProfiles.createdAt, new Date(now.getTime() - NEW_MEMBER_MAX_DAYS * DAY_MS))
+          ? or(
+              gte(userProfiles.createdAt, new Date(now.getTime() - NEW_MEMBER_MAX_DAYS * DAY_MS)),
+              stoppedMidCourse(now)
+            )
           : or(
               gte(userProfiles.lastSeenAt, new Date(now.getTime() - 46 * DAY_MS)),
               gte(userProfiles.createdAt, new Date(now.getTime() - 31 * DAY_MS))

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
-import { courseAction, useCourse } from "@/hooks/use-courses";
+import { courseAction } from "@/hooks/use-courses";
 import { fetcher } from "@/lib/api";
 import { cn, formatTimeAgo, initialOf } from "@/lib/utils";
 import { RatingStars } from "./rating-stars";
@@ -23,13 +23,23 @@ interface Review {
 }
 
 /** Rating summary, review list and, for learners who joined, a review form. */
-export function CourseReviews({ slug, compact }: { slug: string; compact?: boolean }) {
+export function CourseReviews({
+  slug,
+  compact,
+  enrolled,
+  myReview,
+}: {
+  slug: string;
+  compact?: boolean;
+  /** Only people who joined the course can review it. */
+  enrolled: boolean;
+  myReview: { rating: number; body: string | null } | null;
+}) {
   const { data, error, mutate } = useSWR<{ reviews: Review[]; ratingAvg: number; ratingCount: number }>(
     `/api/courses/${slug}/reviews`,
     fetcher
   );
-  const { data: course, mutate: refreshCourse } = useCourse(slug);
-  const mine = course?.viewer.myReview;
+  const [mine, setMine] = useState(myReview);
   const [rating, setRating] = useState(0);
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
@@ -37,12 +47,14 @@ export function CourseReviews({ slug, compact }: { slug: string; compact?: boole
 
   async function submit() {
     setBusy(true);
+    const review = { rating: current, body: body || mine?.body || "" };
     try {
-      await courseAction(`/api/courses/${slug}/reviews`, { rating: current, body: body || mine?.body || "" });
+      await courseAction(`/api/courses/${slug}/reviews`, review);
+      setMine(review);
       toast.success("Thanks for your review");
       setRating(0);
       setBody("");
-      await Promise.all([mutate(), refreshCourse()]);
+      await mutate();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Couldn't save your review. Try again.");
     } finally {
@@ -66,7 +78,7 @@ export function CourseReviews({ slug, compact }: { slug: string; compact?: boole
         </div>
       )}
 
-      {course?.viewer.enrolled && (
+      {enrolled && (
         <div className="board-sheet p-4">
           <fieldset>
             <legend className="text-sm font-semibold text-fg">
