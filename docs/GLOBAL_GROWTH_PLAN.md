@@ -39,6 +39,8 @@ Every step exists today. The work is to make each one land outside India.
 
 ## Phase 2: win five campuses (weeks 1 to 4)
 
+> Paused on 2026-12-29. Most new members come for a course and leave within a day, so keeping them comes first. Start this phase when a week of joiners keeps clearly more people after 7 days (`campusloop-growth` skill).
+
 Pick the five colleges abroad that already have a real member, or where the team knows someone. Do not start with the most famous names.
 
 For each one:

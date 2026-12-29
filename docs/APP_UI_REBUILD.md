@@ -32,3 +32,9 @@ The app is a pinboard. The page is a tinted ground, and what people post sits on
 | 5 | Courses, player, study material, articles | Done |
 | 6 | Chat, calls, Campus Match, Secret Crush | Done |
 | 7 | Admin | Done |
+
+## Menus (2026-12-29)
+
+Phone tabs are Courses, Notes, Feed and Chat, because studying is what most members come for. Guests do not see Chat. The menu has three groups, Learn, Campus and You, and everything used less is under More.
+
+Stories, Secret Crush, birthdays and the campus board are not in the menus, because almost nobody opened them. Their pages, links and data are unchanged. To bring one back, add it to `src/constants/navigation.ts`.

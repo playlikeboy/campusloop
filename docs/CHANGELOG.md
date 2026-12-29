@@ -6,6 +6,19 @@ A log of significant product updates, UI decisions, and architectural commits.
 
 ### Recent Updates
 
+- **Easier to start, easier to come back (2026-12-29)**:
+  - Course pages open with "Watch lecture 1". The first lectures play without an account; the sign-up comes after them, and returns to the same lecture.
+  - The sign-in SDK is loaded only on the sign-in form and `/handler`. Every other page is about half the size.
+  - Fixed: the email sign-in link, email check and password reset pages answered 500, because the SDK had no Suspense boundary above it.
+  - People who sign up from a course get one short onboarding screen, then their lecture.
+  - Members who stop in the middle of a course are reminded after 3, 7 and 14 days, with one email a week at most. The feed shows a Continue card.
+  - A certificate now needs watching, not only ticking. See `src/lib/courses/certificate-rule.ts`. Issued certificates stay.
+  - Phone tabs are Courses, Notes, Feed, Chat. The menu is Learn, Campus, You and More. Stories, Secret Crush, birthdays and the campus board left the menus; their pages stay.
+  - The feed has at most one card above the first post.
+  - The landing page leads with free courses.
+  - New skills: `campusloop-growth`, `campusloop-ship`, `campusloop-ui-check`.
+  - Removed: the unused `plugins/` copy, duplicate skill folders, unreferenced images and videos in `public/`, unused components and old notes in `docs/archive`. All of it is in git history.
+
 - **App board, stage 7: admin (2026-12-29)**:
   - The staff console sits on the same board as the app: the sidebar is printed on it, the open page is a solid sticker, and tables, charts and forms are sheets.
   - Every admin page has one title style and one totals strip (`AdminPageHeader`, `AdminStatStrip`).

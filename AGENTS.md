@@ -52,7 +52,7 @@ CampusLoop is designed to empower college students with a safe, engaging, and fe
 - If Qdrant is unavailable, times out, or encounters network errors, the application **MUST gracefully fallback 100% to PostgreSQL relational queries** with zero interruption to users.
 
 ### 6. Mobile Bottom Navigation Bar & Anonymity Mode Switcher
-- **Mobile Bottom Navigation**: The mobile bottom bar has 5 tabs: **Home (`/feeds`)**, **Explore (`/explore`)**, **Confessions (`/confessions`)**, **Learn (`/courses`)** and **Chat (`/chat`)**. They come from `MOBILE_BOTTOM_ITEMS` in `src/constants/navigation.ts`, the single source for every nav surface.
+- **Mobile Bottom Navigation**: The mobile bottom bar has 4 tabs: **Courses (`/courses`)**, **Notes (`/academics`)**, **Feed (`/feeds`)** and **Chat (`/chat`)**. Guests do not see Chat. They come from `MOBILE_BOTTOM_ITEMS` in `src/constants/navigation.ts`, the single source for every nav surface.
 - **Anonymity Mode Switcher**: Desktop sidebar and mobile drawer feature a quick switcher between **All Posts & Anon 🎭** and **Public Only (No Anon) 🛡️**. Switching dispatches `campusloop_feed_visibility_change` on the window and saves to `localStorage` + `/api/profile/me` for instant zero-reload timeline filtering.
 
 ### 7. Dedicated Full-Page Routes (`page.tsx`) with Maximum SEO Over Popups for Creation & Editing
@@ -158,10 +158,17 @@ campusloop/
 │   └── lib/                   # API client (api.ts), utils, moderation, gamification
 │       ├── qdrant/            # Qdrant client, embeddings, collections, async indexer
 │       └── recommendations/   # Semantic related posts & deep compatibility matching
+├── scripts/
+│   ├── growth/weekly-report.ts    # Read-only growth numbers
+│   └── qa/page-audit.mjs          # Browser audit of any page
 └── .agents/
-    └── skills/
-        └── campusloop-guide/
-            └── SKILL.md       # Comprehensive AI Agent skill handbook
+    └── skills/                    # One real copy of each skill; .claude/skills links here
+        ├── campusloop-guide/      # Architecture, conventions, workflows: read first
+        ├── campusloop-design-qa/  # Design, trust and accessibility review
+        ├── campusloop-ui-check/   # Open the screens in a browser, phone and desktop
+        ├── campusloop-growth/     # Who joins, where they stop, what to change next
+        ├── campusloop-ship/       # Checks, commit, push, watch the deploy, look at the live site
+        └── add-courses/           # Import and publish courses
 ```
 
 ## graphify

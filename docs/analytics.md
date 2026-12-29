@@ -36,6 +36,10 @@ GA4 recommended events keep their standard names so GA4 reports pick them up.
 | `select_content` | recommended | `content_type`, `item_id` | Content picked from a list | `trackSelectContent` |
 | `event_register` | custom, **key event** | `event_id`, `content_type` | Event registration confirmed | `trackEventRegister` |
 | `course_enroll` | custom, **key event** | `course_id` (course slug), `content_type` | Course enrolled | `trackCourseEnroll` |
+| `course_view` | custom | `course_id`, `signed_in` | Course page opened | `trackCourseView` |
+| `course_join_click` | custom | `course_id`, `placement` | Sign-up button on a course page or at the end of the free lectures | `trackCourseJoinClick` |
+| `lecture_start` | custom | `course_id`, `lecture_id`, `signed_in` | A lecture starts playing | `trackLectureStart` |
+| `lecture_watch_5min` | custom, **key event** | `course_id`, `lecture_id`, `signed_in` | Five minutes of one lecture watched | `trackLectureWatch5Min` |
 | `lecture_complete` | custom | `course_id`, `lecture_id`, `content_type` | Lecture marked done | `trackLectureComplete` |
 | `chat_send` | custom | `scope` (`dm`/`group`/`story_reply`), `content_type` | Chat message sent | `trackChatSend` |
 | `community_join` | custom | `community_id`, `content_type` | Joined a community | `trackCommunityJoin` |
@@ -70,15 +74,16 @@ Set on every profile load by `GoogleAnalyticsTracker`.
 
 ## Manual steps in GA4 Admin
 
-Composio's GA connection is read-only, so a human has to do these once in GA4 → Admin → property `552908204`.
+Composio's Google sign-in does not ask for the `analytics.edit` permission, so its write tools fail with `ACCESS_TOKEN_SCOPE_INSUFFICIENT` (last tried 2026-12-28). Reconnecting does not help. A person has to do these once in GA4 → Admin → property `552908204`.
 
 1. **Custom definitions → Create custom dimension**, scope **User**, user property name = dimension name:
    `cl_user_type`, `cl_institution`, `cl_branch`, `cl_semester`, `cl_points_tier`, `cl_anon_mode`, `cl_verified`, `cl_grad_year`, `cl_platform`, `cl_signup_week`.
 2. **Custom definitions → Create custom dimension**, scope **Event**, event parameter = dimension name:
-   `content_type`, `method`, `feature`, `content_group`, `anonymous`, `scope`, `placement`, `tab`.
-3. **Key events → New key event** (or star the event once it has fired): `sign_up`, `post_create`, `event_register`, `course_enroll`, `apk_download`.
-4. Optional: **Data streams → Web → Configure tag settings → Define internal traffic** for your own IP, and **Data filters** to exclude it.
-5. Optional: **Data settings → Data collection → User-ID** reporting identity "Blended" so `user_id` merges devices.
+   `content_type`, `method`, `feature`, `content_group`, `anonymous`, `scope`, `placement`, `tab`, `course_id`, `lecture_id`, `signed_in`.
+3. **Key events → New key event** (or star the event once it has fired): `sign_up`, `course_enroll`, `lecture_watch_5min`, `post_create`, `event_register`, `apk_download`. Remove the star from `close_convert_lead` and `qualify_lead`, which this site never sends.
+4. **Property details → Industry category**: change Real estate to Jobs & education.
+5. Optional: **Data streams → Web → Configure tag settings → Define internal traffic** for your own IP, and **Data filters** to exclude it.
+6. Optional: **Data settings → Data collection → User-ID** reporting identity "Blended" so `user_id` merges devices.
 
 Custom dimensions only show data from the moment they are created; nothing is backfilled.
 

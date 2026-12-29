@@ -140,7 +140,7 @@ src/
 - Ranking terms keyed on `posts.authorId` (such as the follow-affinity multiplier) are naturally inert for anonymous posts — keep it that way.
 
 ### Rule 9: Mobile Bottom Navigation & Anonymity Mode Switcher
-- **Mobile Bottom Navigation**: 5 tabs — **Home (`/feeds`)**, **Explore (`/explore`)**, **Confessions (`/confessions`)**, **Learn (`/courses`)**, **Chat (`/chat`)**. Source: `MOBILE_BOTTOM_ITEMS` in `src/constants/navigation.ts`.
+- **Mobile Bottom Navigation**: 4 tabs — **Courses (`/courses`)**, **Notes (`/academics`)**, **Feed (`/feeds`)**, **Chat (`/chat`)**. Guests do not see Chat. Source: `MOBILE_BOTTOM_ITEMS` in `src/constants/navigation.ts`.
 - **Anonymity Mode Switcher**: Desktop sidebar and mobile drawer switch between **All Posts & Anon 🎭** and **Public Only (No Anon) 🛡️**. Switching dispatches `campusloop_feed_visibility_change` on `window` and saves to `localStorage` + `/api/profile/me` for instant zero-reload filtering.
 
 ### Rule 10: Official Social Media Channels Priority

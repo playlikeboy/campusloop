@@ -8,11 +8,26 @@ This repository uses workspace-level Agent Skills in `.agents/skills/`, the proj
 | --- | --- | --- |
 | `campusloop-guide` | Product architecture, coding conventions, and safe workflows | Maintained in this repository |
 | `campusloop-design-qa` | CampusLoop-specific design, trust, responsive, and accessibility QA | Maintained in this repository |
+| `campusloop-ui-check` | Opens pages in a real browser on phone and desktop sizes and reports what is broken | Maintained in this repository |
+| `campusloop-growth` | Measures who joins, where they stop and whether they come back, then picks the next change | Maintained in this repository |
+| `campusloop-ship` | Checks, commits, one push, deploy watch and a look at the live pages | Maintained in this repository |
+| `add-courses` | Imports, checks and publishes courses | Maintained in this repository |
 | `impeccable` | Frontend design critique, audit, polishing, and design-system work | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) |
 | `web-design-guidelines` | Web interface and accessibility review | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) |
 | `vercel-react-best-practices` | React/Next.js performance and implementation patterns | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) |
 | `playwright-cli` | Browser interaction, page inspection, screenshots, and test workflows | [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli) |
 | `performance` | Evidence-led web performance investigation | Existing repository skill |
+
+Each skill has one real copy in `.agents/skills/<name>`. `.claude/skills/<name>` is a relative link to it, so Claude Code finds the same text. Two are real folders in both places because their versions differ: `graphify` and `impeccable`.
+
+A new skill:
+
+```bash
+mkdir .agents/skills/<name>          # write SKILL.md with `name` and `description` in the front matter
+ln -s ../../.agents/skills/<name> .claude/skills/<name>
+```
+
+Put commands in the skill, not long explanations, and add a row to the table above.
 
 ## Updating Impeccable
 
