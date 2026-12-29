@@ -30,7 +30,7 @@ import { getServerSeason } from "@/lib/seasons/server";
 import { calculateCurrentStreakFromDates, getYesterdayDateString } from "@/lib/streaks/streak-service";
 import { isCollegeVerifiedUser } from "@/lib/user-verification";
 import { type CourseResume, loadCourseResume } from "./course-stats";
-import { COURSE_BACK_TEMPLATE_KEYS } from "./course-templates";
+import { COURSE_BACK_TEMPLATE_KEYS, STUDY_PLAN_KEY } from "./course-templates";
 import { istDayStart, istInfo, type SendRecord, type UserNudgeStats } from "./engine";
 import { NUDGE_TEMPLATES, type NudgeTemplate } from "./templates";
 
@@ -163,7 +163,7 @@ export function needsFor(templates: NudgeTemplate[]): Needs {
     streak: any("streak_at_risk", "streak_big"),
     season: any("season_almost_done", "season_last_days"),
     posted: any("first_week"),
-    courseBack: any(...COURSE_BACK_TEMPLATE_KEYS),
+    courseBack: any(...COURSE_BACK_TEMPLATE_KEYS, STUDY_PLAN_KEY),
     courseResume: any("day1_course_resume"),
     replies: any("day1_replies"),
     classmates: any("day2_classmates"),
@@ -280,7 +280,8 @@ export async function loadNudgeStats(db: Db, rows: CandidateRow[], opts: LoadOpt
         .where(
           and(
             inArray(nudgeSends.profileId, part),
-            inArray(nudgeSends.status, ["SENT", "SENDING"]),
+            // SCHEDULED: a reminder the member asked for takes the place of our own this week.
+            inArray(nudgeSends.status, ["SENT", "SENDING", "SCHEDULED"]),
             or(
               gte(nudgeSends.createdAt, new Date(now.getTime() - 15 * DAY_MS)),
               and(eq(nudgeSends.templateKey, "inactive_30d"), gte(nudgeSends.createdAt, new Date(now.getTime() - 120 * DAY_MS)))
@@ -494,7 +495,7 @@ export async function loadNudgeStats(db: Db, rows: CandidateRow[], opts: LoadOpt
         bump(r.profileId, "course_idle_days", r.idleDays);
         setText(r.profileId, "course", title);
         if (lecture) setText(r.profileId, "lecture_title", lecture);
-        for (const key of ["day1_course_resume", ...COURSE_BACK_TEMPLATE_KEYS]) setUrl(r.profileId, key, r.url);
+        for (const key of ["day1_course_resume", ...COURSE_BACK_TEMPLATE_KEYS, STUDY_PLAN_KEY]) setUrl(r.profileId, key, r.url);
       }
     }
 

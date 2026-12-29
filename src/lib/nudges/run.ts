@@ -27,6 +27,7 @@ import {
 } from "./engine";
 import { COURSE_BACK_DAYS } from "./course-templates";
 import { deliverEmail, deliverPush } from "./send";
+import { releaseStudyReminders } from "./study-plan-server";
 import { claimAutopilotRun, getNudgeSettings, type StoredNudgeSettings, saveNudgeConfig } from "./settings";
 import {
   type CandidateRow,
@@ -549,6 +550,8 @@ export async function drainNudgeQueue({
     .returning({ id: nudgeSends.id });
   result.staleFailed = stale.length;
 
+  await releaseStudyReminders(db, now).catch((e) => console.error("[nudges] study reminders failed:", e));
+
   const res = await db.execute(sql`
     update nudge_sends as r set status = 'SENDING', updated_at = now()
     where r.id in (
@@ -621,6 +624,9 @@ export async function drainNudgeQueue({
           return;
         }
 
+        if (TEMPLATE_BY_KEY[r.templateKey]?.requested && (settings.disabledTemplates.includes(r.templateKey) || settings.paused[r.templateKey])) {
+          return skip(r.id, "Switched off");
+        }
         const plan = planNudge(s, {
           now,
           settings,

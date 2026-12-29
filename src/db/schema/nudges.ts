@@ -27,11 +27,11 @@ export const nudgeSends = pgTable(
     variant: text("variant"),
     /** push | email */
     channel: text("channel").notNull(),
-    /** autopilot | manual | test */
+    /** autopilot | manual | test | member (a study reminder they asked for) */
     source: text("source").notNull(),
     /** Groups the rows of one manual send. */
     batchId: text("batch_id"),
-    /** QUEUED | SENDING | SENT | SKIPPED | FAILED */
+    /** SCHEDULED (due at local_date + send_hour, see src/lib/nudges/study-plan.ts) | QUEUED | SENDING | SENT | SKIPPED | FAILED */
     status: text("status").notNull(),
     /** YYYY-MM-DD in Asia/Kolkata; part of the one-per-day unique index. */
     localDate: text("local_date").notNull(),

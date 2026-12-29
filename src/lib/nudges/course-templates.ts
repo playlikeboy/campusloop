@@ -95,3 +95,31 @@ export const COURSE_BACK_TEMPLATES: NudgeTemplate[] = [
 ];
 
 export const COURSE_BACK_TEMPLATE_KEYS: readonly string[] = COURSE_BACK_TEMPLATES.map((t) => t.key);
+
+/** The reminder a member asked for after a finished lecture. See ./study-plan.ts. */
+export const STUDY_PLAN_KEY = "study_plan";
+
+export const STUDY_PLAN_TEMPLATE: NudgeTemplate = {
+  key: STUDY_PLAN_KEY,
+  name: "Course: the time they picked",
+  trigger: "course",
+  description: "Sent only to members who chose a day under \"When do you study next?\". They asked for it, so the weekly cap does not hold it back.",
+  priority: 55,
+  url: "/courses/my",
+  condition: "none",
+  missedYou: false,
+  requested: true,
+  window: [9 * 60, 22 * 60],
+  requires: ["lecture_num"],
+  variants: [
+    { id: "a", title: "Time for {{course}}", body: "Lecture {{lecture_num}} is ready, as you planned." },
+    { id: "b", title: "You picked this time", body: "Lecture {{lecture_num}} of {{course}} opens where you stopped." },
+  ],
+  email: {
+    subject: "You planned this: {{course}}, lecture {{lecture_num}}",
+    preheader: "It opens right where you stopped.",
+    heading: "Lecture {{lecture_num}} is ready",
+    body: "Hey {{first_name|there}},\n\nYou asked us to remind you about {{course}} today. Next is:\n\n**{{lecture_title}}**\n\nWhen you finish it, you can pick the next day.",
+    buttonLabel: "Watch lecture",
+  },
+};

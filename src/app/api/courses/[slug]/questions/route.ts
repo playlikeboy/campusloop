@@ -6,6 +6,8 @@ import { runInBackground } from "@/lib/background";
 import { courseAnswerNotification } from "@/lib/courses/learn-social";
 import { findPublishedCourse, requireProfile } from "@/lib/courses/server";
 import { createNotification } from "@/lib/notifications";
+import { sendAdminLog } from "@/lib/telegram/admin-log";
+import { escapeHtml } from "@/lib/telegram/messages";
 import { requireCapability } from "@/lib/trust-server";
 
 export const dynamic = "force-dynamic";
@@ -67,5 +69,13 @@ export async function POST(req: Request, { params }: Ctx) {
     title,
     body: (b?.body ?? "").trim().slice(0, 4000) || null,
   });
+  // Lecture questions are rare and need a person's answer, so the team hears about each one.
+  const page = b?.lectureId ? `/learn/${course.slug}/${encodeURIComponent(b.lectureId)}` : `/courses/${course.slug}`;
+  runInBackground(
+    sendAdminLog(
+      `<b>Lecture question, needs an answer</b>\n${escapeHtml(title)}\n${escapeHtml(course.title)}\nhttps://campusloop.space${page}`
+    ),
+    "lecture question alert"
+  );
   return NextResponse.json({ ok: true }, { status: 201 });
 }

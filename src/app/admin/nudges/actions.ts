@@ -210,7 +210,7 @@ function normalizeMessage(input: unknown): ManualMessage | string {
   const raw = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
   if (raw.kind === "template") {
     const key = text(raw.templateKey, 60);
-    return TEMPLATE_BY_KEY[key] ? { kind: "template", templateKey: key } : "Pick a template.";
+    return TEMPLATE_BY_KEY[key] && !TEMPLATE_BY_KEY[key].requested ? { kind: "template", templateKey: key } : "Pick a template.";
   }
   const custom = normalizeCustom(raw.content);
   return typeof custom === "string" ? custom : { kind: "custom", content: custom };

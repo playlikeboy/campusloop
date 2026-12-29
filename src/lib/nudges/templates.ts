@@ -16,7 +16,7 @@
  * filled from real data: see NUMERIC_VARS and TEXT_VARS.
  */
 
-import { COURSE_BACK_TEMPLATE_KEYS, COURSE_BACK_TEMPLATES } from "./course-templates";
+import { COURSE_BACK_TEMPLATE_KEYS, COURSE_BACK_TEMPLATES, STUDY_PLAN_TEMPLATE } from "./course-templates";
 
 export const NUMERIC_VARS = [
   "days_away",
@@ -120,6 +120,8 @@ export interface NudgeTemplate {
   condition: NudgeCondition;
   /** A "missed you" type: never within 20h of the student's last visit. */
   missedYou: boolean;
+  /** The member asked for it: never sent by the autopilot or an admin, and exempt from caps and repeats. */
+  requested?: boolean;
   /** IST send window in minutes from midnight, [start, end). */
   window: [number, number];
   /** IST weekdays (0 = Sunday) the template may go out on. All days when absent. */
@@ -463,6 +465,7 @@ export const NUDGE_TEMPLATES: NudgeTemplate[] = [
 
   // ─── Unfinished courses (3, 7 and 14 days quiet) ───────────────────────
   ...COURSE_BACK_TEMPLATES,
+  STUDY_PLAN_TEMPLATE,
 
   // ─── Season ──────────────────────────────────────────────────────────
   {

@@ -706,7 +706,7 @@ function ManualSendCard({
                 onChange={(e) => setTemplateKey(e.target.value)}
                 className={cn(fieldClassName, "h-11")}
               >
-                {NUDGE_TEMPLATES.map((t) => (
+                {NUDGE_TEMPLATES.filter((t) => !t.requested).map((t) => (
                   <option key={t.key} value={t.key}>
                     {t.name}
                     {t.email ? " (push + email)" : ""}

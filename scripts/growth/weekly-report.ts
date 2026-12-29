@@ -57,6 +57,19 @@ const REPORTS: { title: string; text: string }[] = [
       from nudge_sends where sent_at > now() - interval '28 days' group by 1 order by 2 desc limit 20`,
   },
   {
+    title: "Members who picked a study day, last 28 days (goal: 40% of those who finished a lecture)",
+    text: `with f as (select distinct lp.profile_id as id from course_lecture_progress lp join user_profiles p on p.id = lp.profile_id
+          where ${REAL} and lp.completed_at > now() - interval '28 days')
+      select count(*)::int as finished_a_lecture,
+        count(*) filter (where exists (select 1 from nudge_sends n where n.profile_id = f.id and n.template_key = 'study_plan'
+          and n.created_at > now() - interval '28 days'))::int as picked_a_day from f`,
+  },
+  {
+    title: "Lecture questions without an answer",
+    text: `select count(*)::int as waiting, coalesce(max(extract(day from now() - q.created_at))::int, 0) as oldest_days
+      from course_questions q where not exists (select 1 from course_answers a where a.question_id = q.id)`,
+  },
+  {
     title: "What members did in the last 28 days (people, not actions)",
     text: `select 'study' as what, count(distinct lp.profile_id)::int as people from course_lecture_progress lp join user_profiles p on p.id = lp.profile_id
         where ${REAL} and lp.updated_at > now() - interval '28 days'

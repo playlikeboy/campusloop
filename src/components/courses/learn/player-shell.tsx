@@ -17,6 +17,7 @@ import { guestGate, joinHref, lectureHref, resumeLecture } from "@/lib/courses/d
 import { resumePoint } from "@/lib/video-player/logic";
 import type { CertificateCheck } from "@/lib/courses/certificate-rule";
 import { rememberLiveProgress } from "@/lib/courses/live-progress";
+import { openStudyQuestion, shouldAskStudyDay, studyQuestion } from "@/lib/courses/study-prompt";
 import { markMeaningfulAction } from "@/lib/notification-prompt";
 import { cn } from "@/lib/utils";
 import { CurriculumSidebar } from "./curriculum-sidebar";
@@ -28,6 +29,7 @@ import { PlayerHeader } from "./player-header";
 import { QaPanel } from "./qa-panel";
 import { ShareProgress } from "./share-progress";
 import { ShortcutsHelp } from "./shortcuts-help";
+import { StudyNext } from "./study-next";
 import { usePlayerKeys } from "./use-player-keys";
 import { useWatchEvents } from "./use-watch-events";
 import type { VideoPlayerHandle } from "@/components/video-player/video-player";
@@ -71,6 +73,8 @@ export function PlayerShell({
   const [justFinished, setJustFinished] = useState<{ id: string; number: number; courseComplete: boolean } | null>(
     null
   );
+  /** The lecture number the open "When do you study next?" is about. It stays when the next lecture starts. */
+  const [askStudyDay, setAskStudyDay] = useState<number | null>(() => (signedIn ? studyQuestion(slug) : null));
   const playerRef = useRef<VideoPlayerHandle | null>(null);
   const lastSaved = useRef(0);
   const isMobile = useRef(false);
@@ -130,13 +134,15 @@ export function PlayerShell({
         setCompleted(new Set(r.completedIds));
         if (done) {
           trackLectureComplete(slug, id);
-          setJustFinished({
-            id,
-            number: lectures.findIndex((l) => l.id === id) + 1,
-            courseComplete: r.courseComplete,
-          });
-          // Lets the learn layout ask about streak reminders after a first finished lecture.
-          markMeaningfulAction();
+          const number = lectures.findIndex((l) => l.id === id) + 1;
+          setJustFinished({ id, number, courseComplete: r.courseComplete });
+          if (!r.courseComplete && shouldAskStudyDay()) {
+            openStudyQuestion(slug, number);
+            setAskStudyDay(number);
+          } else {
+            // Lets the learn layout ask about streak reminders. Never together with the study day question.
+            markMeaningfulAction();
+          }
         }
         if (r.courseComplete && done) {
           if (!r.certificate || r.certificate.ready) toast.success("You finished the course. Your certificate is ready.");
@@ -253,7 +259,17 @@ export function PlayerShell({
             onNext={goNext}
             onDone={(d) => setDone(lecture.id, d)}
           />
-          {justFinished && (justFinished.id === lecture.id || justFinished.courseComplete) && (
+          {askStudyDay !== null && (
+            <StudyNext
+              slug={slug}
+              lectureNumber={askStudyDay}
+              onClose={() => {
+                setAskStudyDay(null);
+                setJustFinished(null);
+              }}
+            />
+          )}
+          {askStudyDay === null && justFinished && (justFinished.id === lecture.id || justFinished.courseComplete) && (
             <ShareProgress
               slug={slug}
               courseTitle={course.title}

@@ -23,6 +23,7 @@
  * - Send time: the student's usual active IST hours, else the global ones.
  * - Trigger pruning: see shouldPauseTrigger.
  */
+import { type IstInfo, istDayStart, istInfo } from "./ist";
 import {
   ALWAYS_ON_TEMPLATE_KEYS,
   fillVariables,
@@ -37,7 +38,6 @@ import {
 
 export type NudgeChannel = "push" | "email";
 
-const IST_OFFSET_MIN = 5 * 60 + 30;
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
@@ -68,30 +68,7 @@ export const PRUNING = {
 
 // ─── Time ──────────────────────────────────────────────────────────────────
 
-export interface IstInfo {
-  /** Minutes since IST midnight, 0 to 1439. */
-  minute: number;
-  hour: number;
-  /** 0 = Sunday. */
-  weekday: number;
-  /** YYYY-MM-DD */
-  date: string;
-  /** MM-DD */
-  monthDay: string;
-}
-
-export function istInfo(now: Date): IstInfo {
-  const shifted = new Date(now.getTime() + IST_OFFSET_MIN * 60_000);
-  const minute = shifted.getUTCHours() * 60 + shifted.getUTCMinutes();
-  const date = shifted.toISOString().slice(0, 10);
-  return { minute, hour: Math.floor(minute / 60), weekday: shifted.getUTCDay(), date, monthDay: date.slice(5) };
-}
-
-/** The instant IST midnight started the day containing `now`. */
-export function istDayStart(now: Date): Date {
-  const shifted = now.getTime() + IST_OFFSET_MIN * 60_000;
-  return new Date(Math.floor(shifted / DAY_MS) * DAY_MS - IST_OFFSET_MIN * 60_000);
-}
+export { type IstInfo, istDayStart, istInfo };
 
 /** "HH:MM" to minutes, or null. */
 export function parseClock(value: unknown): number | null {
@@ -318,7 +295,8 @@ export function conditionMet(template: NudgeTemplate, stats: UserNudgeStats, now
     case "course_idle":
       return offAppNow && (stats.vars.course_idle_days ?? 0) > 0;
     case "none":
-      return stats.onboardingCompleted;
+      // A member who asked for a reminder gets it, onboarded or not.
+      return stats.onboardingCompleted || Boolean(template.requested);
   }
 }
 
@@ -605,14 +583,14 @@ function pickChannel(template: NudgeTemplate, stats: UserNudgeStats, ctx: PlanCo
     if (!stats.pushable) reason = "not_pushable";
     else if (!stats.remindersEnabled) reason = "reminders_off";
     else {
-      const cap = capBlocker(stats.history, "push", ctx.now);
+      const cap = template.requested ? null : capBlocker(stats.history, "push", ctx.now);
       if (!cap) return "push";
       reason = cap;
     }
   }
   if (ctx.channels.email && ctx.settings.emailEnabled && template.email) {
     if (!stats.emailable) return ctx.channels.push ? reason : "not_emailable";
-    const cap = capBlocker(stats.history, "email", ctx.now);
+    const cap = template.requested ? null : capBlocker(stats.history, "email", ctx.now);
     if (!cap) return "email";
     return cap;
   }
@@ -632,7 +610,7 @@ export function planNudge(stats: UserNudgeStats, ctx: PlanContext): NudgePlan {
   const pool = manual
     ? all.filter((t) => t.key === ctx.onlyTemplate)
     : all
-        .filter((t) => !ctx.settings.disabledTemplates.includes(t.key) && !ctx.settings.paused[t.key])
+        .filter((t) => !t.requested && !ctx.settings.disabledTemplates.includes(t.key) && !ctx.settings.paused[t.key])
         .sort((a, b) => b.priority - a.priority);
   if (pool.length === 0) return { ok: false, reason: manual ? "unknown_template" : "no_templates" };
 
@@ -647,7 +625,7 @@ export function planNudge(stats: UserNudgeStats, ctx: PlanContext): NudgePlan {
       note("window_closed");
       continue;
     }
-    if (isDuplicate(stats.history, template.key, ctx.now)) {
+    if (!template.requested && isDuplicate(stats.history, template.key, ctx.now)) {
       note("duplicate");
       continue;
     }
@@ -710,7 +688,7 @@ export function autopilotMode(
 /** The templates a mode may send. "new_members" also covers reminders about an unfinished course. */
 export function templatesForMode(mode: AutopilotMode) {
   const keys = new Set<string>(ALWAYS_ON_TEMPLATE_KEYS);
-  return mode === "new_members" ? NUDGE_TEMPLATES.filter((t) => keys.has(t.key)) : NUDGE_TEMPLATES;
+  return NUDGE_TEMPLATES.filter((t) => (mode === "new_members" ? keys.has(t.key) : !t.requested));
 }
 
 // ─── Trigger pruning ─────────────────────────────────────────────────────

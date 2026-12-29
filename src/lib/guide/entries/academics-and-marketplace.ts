@@ -140,6 +140,7 @@ export const ACADEMICS_AND_MARKETPLACE: GuideEntry[] = [
       "Watch. Progress saves automatically; lectures complete at 90% watched, or tick them yourself. Use the speed control, Previous/Next, and keyboard shortcuts (Space, arrows, N, P, M, [ and ?).",
       "Use the tabs under the video: Overview, Notes, Q&A for this lecture, Resources (slides, code, course site) and Reviews.",
       "Watch every lecture, then tap Get certificate. Find all your courses, wishlist and certificates in My learning.",
+      "After a finished lecture, pick the day you study next (tomorrow, in two days or in a week). You get one reminder at about the same time of day, unless you are already studying again.",
       "Stopped halfway? The feed shows a Continue card with your next lecture. If you stay away, we remind you after 3, 7 and 14 days, with at most one email a week.",
       "To teach, open /courses/new: use Quick Import from Playlist (paste any YouTube, Dailymotion, Archive.org, or Google Drive link) to auto-fill the curriculum, or build manually. Edit titles, attach notes or problem sheets, and publish once the checklist is complete.",
       "New community courses are unlisted: they appear in the campus feed under Rising courses by students and work by direct link, but are not in the /courses catalog or search engines yet. The course page shows its creator progress toward listing: at least 3 lectures, 150 views, 10 learners, and a rating of 3.8 or more once it has 3 reviews. When every bar is met the course joins the catalog automatically.",
@@ -250,7 +251,7 @@ export const ACADEMICS_AND_MARKETPLACE: GuideEntry[] = [
       "dailymotion import",
       "google drive course",
     ],
-    updated: "2026-12-29",
+    updated: "2026-12-30",
   },
   {
     slug: "buy-and-sell",

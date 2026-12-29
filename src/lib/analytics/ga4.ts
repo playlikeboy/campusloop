@@ -470,6 +470,11 @@ export function trackLectureComplete(course_id: string, lecture_id: string) {
   gtagEvent("lecture_complete", { course_id, lecture_id, content_type: "lecture" });
 }
 
+/** Custom: study_reminder_set. The member picked the day they study next (1, 2 or 7 days on). */
+export function trackStudyReminderSet(course_id: string, days: number) {
+  gtagEvent("study_reminder_set", { course_id, days, content_type: "lecture" });
+}
+
 /** Custom: chat_send. */
 export function trackChatSend(params: { scope?: "dm" | "group" | "community" | string; content_type?: string } = {}) {
   gtagEvent("chat_send", { scope: params.scope ?? "dm", content_type: params.content_type ?? "text" });

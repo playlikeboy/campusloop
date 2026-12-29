@@ -511,7 +511,7 @@ async function getAttention(db: Db): Promise<Attention> {
         (select count(*)::int from email_campaign_recipients where status = 'QUEUED') as queued_emails,
         (select max(updated_at) from email_campaign_recipients) as email_last,
         (select max(created_at) from engagement_sends) as engagement_last,
-        (select max(created_at) from nudge_sends) as nudges_last,
+        (select max(created_at) from nudge_sends where source <> 'member') as nudges_last,
         (select max(created_at) from ai_buddy_actions) as ai_last,
         (select max(updated_at) from platform_settings where key like '%last_run%') as settings_last_run,
         (select max(created_at) from telegram_point_events) as telegram_last
