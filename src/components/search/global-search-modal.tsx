@@ -131,7 +131,8 @@ export function GlobalSearchModal({ isOpen, onClose }: GlobalSearchModalProps) {
   const [recent, setRecent] = useState<string[]>([]);
   const [active, setActive] = useState(-1);
   const [seed, setSeed] = useState<string | null>(null);
-  const [wasOpen, setWasOpen] = useState(isOpen);
+  // Starts false: the first tap can come before this code has loaded, so it may mount already open.
+  const [wasOpen, setWasOpen] = useState(false);
 
   const { mounted, state } = usePresence(isOpen);
   const keyboardInset = useKeyboardInset(isOpen);

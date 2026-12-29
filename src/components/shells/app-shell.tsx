@@ -1,22 +1,29 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { MobileDrawer } from "@/components/navigation/mobile-drawer";
 import { PreviewModeBanner } from "@/components/preview/preview-mode-banner";
 import { SeasonDecoration } from "@/components/seasons/season-decoration";
 import { TrustProvider } from "@/components/trust/trust-provider";
-import { GlobalSearchModal } from "@/components/search/global-search-modal";
 import { ROUTES } from "@/constants/navigation";
 import { useClientShellProfile } from "@/hooks/use-client-shell-profile";
 import type { ShellProfile } from "@/lib/server-cache";
 import type { ClientTrust } from "@/lib/trust";
+import { useIdle } from "@/hooks/use-idle";
 import { useUnreadNotificationsCount } from "@/hooks/use-notifications";
 import { cn } from "@/lib/utils";
 import { AppBottomNav } from "./app-bottom-nav";
 import { AppSidebar } from "./app-sidebar";
 import { AppTopBar } from "./app-top-bar";
 import { navPress } from "./nav-utils";
+
+// Closed until someone searches, so its code waits until the page is usable.
+const GlobalSearchModal = dynamic(
+  () => import("@/components/search/global-search-modal").then((m) => m.GlobalSearchModal),
+  { ssr: false }
+);
 
 type AnonMode = "ALL" | "NON_ANONYMOUS";
 
@@ -58,6 +65,7 @@ export function AppChrome({ topBar = "full", children, trust, ...server }: AppCh
   const unreadCount = useUnreadNotificationsCount();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const idle = useIdle();
   const [anonMode, setAnonMode] = useState<AnonMode>("ALL");
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
   const openSearch = useCallback(() => setSearchOpen(true), []);
@@ -164,7 +172,9 @@ export function AppChrome({ topBar = "full", children, trust, ...server }: AppCh
         onOpenSearch={openSearch}
       />
       <AppBottomNav restricted={!profile} />
-      <GlobalSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+      {(idle || searchOpen) && (
+        <GlobalSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+      )}
       <SeasonDecoration />
     </TrustProvider>
   );

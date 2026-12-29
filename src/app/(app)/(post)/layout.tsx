@@ -4,6 +4,7 @@ import { AppShell } from "@/components/shells/app-shell";
 import { getCachedAuthUser, getCachedUserProfile, toShellProfile } from "@/lib/server-cache";
 import { isViewerProfile } from "@/lib/viewer";
 import { getClientTrust } from "@/lib/trust-server";
+import { MotionProvider } from "@/components/ui/motion-provider";
 
 // Each post page sets its own title, canonical and robots with buildMetadata().
 export const metadata: Metadata = {
@@ -32,7 +33,7 @@ export default async function PostLayout({ children }: { children: React.ReactNo
       isViewer={viewerMode}
       fullBleed
     >
-      {children}
+      <MotionProvider>{children}</MotionProvider>
     </AppShell>
   );
 }

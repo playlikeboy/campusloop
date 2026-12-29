@@ -1,8 +1,15 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useIdle } from "@/hooks/use-idle";
 import { type Capability, type ClientTrust, isVerifyToUnlockBody } from "@/lib/trust";
-import { VerifyToUnlockSheet } from "./verify-to-unlock-sheet";
+
+// Closed until a locked action is tapped, so its code waits until the page is usable.
+const VerifyToUnlockSheet = dynamic(
+  () => import("./verify-to-unlock-sheet").then((m) => m.VerifyToUnlockSheet),
+  { ssr: false }
+);
 
 /** Fired by anything that hits a locked action; the provider opens the sheet. */
 export const VERIFY_TO_UNLOCK_EVENT = "campusloop:verify-to-unlock";
@@ -63,6 +70,7 @@ function useVerifyFetchWatcher() {
 
 export function TrustProvider({ trust, children }: { trust?: ClientTrust; children: React.ReactNode }) {
   const [locked, setLocked] = useState<Capability | null | undefined>(undefined);
+  const idle = useIdle();
   useVerifyFetchWatcher();
 
   useEffect(() => {
@@ -88,11 +96,13 @@ export function TrustProvider({ trust, children }: { trust?: ClientTrust; childr
   return (
     <TrustContext.Provider value={value}>
       {children}
-      <VerifyToUnlockSheet
-        open={locked !== undefined}
-        capability={locked ?? undefined}
-        onClose={() => setLocked(undefined)}
-      />
+      {(idle || locked !== undefined) && (
+        <VerifyToUnlockSheet
+          open={locked !== undefined}
+          capability={locked ?? undefined}
+          onClose={() => setLocked(undefined)}
+        />
+      )}
     </TrustContext.Provider>
   );
 }

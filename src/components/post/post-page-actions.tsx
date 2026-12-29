@@ -2,7 +2,7 @@
 
 import { Bookmark, Flame, MessageCircle, Repeat2, Share2 } from "lucide-react";
 import { motion } from "motion/react";
-import { AnimatedIcon } from "@/components/ui/animated-icon";
+import { AnimatedIcon } from "@/components/ui/motion-icon";
 import { cn } from "@/lib/utils";
 
 const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";

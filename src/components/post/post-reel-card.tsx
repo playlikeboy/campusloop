@@ -27,7 +27,7 @@ import { FeedCardHeader } from "@/components/feed/feed-card-header";
 import { FeedSocialContextBar } from "@/components/feed/feed-social-context";
 import { PostPageActions } from "@/components/post/post-page-actions";
 import { StarterBadge } from "@/components/post/starter-badge";
-import { AnimatedIcon } from "@/components/ui/animated-icon";
+import { AnimatedIcon } from "@/components/ui/motion-icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,

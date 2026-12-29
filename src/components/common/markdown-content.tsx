@@ -1,18 +1,9 @@
-"use client";
-
-import dynamic from "next/dynamic";
 import type React from "react";
 import { isStandaloneEmbedLine, standaloneUrl } from "@/lib/articles/article-embeds";
 import { HeadingIds } from "@/lib/articles/headings";
 import { isSmartBlockType } from "@/lib/articles/smart-blocks";
 import { cn } from "@/lib/utils";
-import { CodeBlock } from "./code-block";
-
-// Smart blocks (charts, calculators...) load as their own chunk so plain posts
-// and event descriptions never pay for chart code.
-const SmartBlock = dynamic(() => import("@/components/articles/smart-blocks/smart-block"), {
-  loading: () => <div className="my-6 h-40 animate-pulse rounded-lg bg-surface-muted" aria-hidden />,
-});
+import { LazyCodeBlock, LazySmartBlock } from "./markdown-lazy";
 
 /**
  * CampusLoop Markdown Renderer
@@ -367,11 +358,11 @@ export function MarkdownContent({
       }
       index++; // consume the closing fence
       if (isSmartBlockType(language)) {
-        blocks.push(<SmartBlock key={key++} type={language.toLowerCase()} body={body.join("\n")} />);
+        blocks.push(<LazySmartBlock key={key++} type={language.toLowerCase()} body={body.join("\n")} />);
         continue;
       }
       blocks.push(
-        <CodeBlock
+        <LazyCodeBlock
           key={key++}
           code={body.join("\n")}
           language={language || "typescript"}
@@ -512,7 +503,7 @@ export function MarkdownContent({
     }
 
     if (autoEmbed && paragraph.length === 1 && isStandaloneEmbedLine(paragraph[0])) {
-      blocks.push(<SmartBlock key={key++} type="embed" body={standaloneUrl(paragraph[0]) ?? paragraph[0]} />);
+      blocks.push(<LazySmartBlock key={key++} type="embed" body={standaloneUrl(paragraph[0]) ?? paragraph[0]} />);
       continue;
     }
 

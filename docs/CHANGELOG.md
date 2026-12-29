@@ -6,6 +6,13 @@ A log of significant product updates, UI decisions, and architectural commits.
 
 ### Recent Updates
 
+- **A study day to come back to, lighter pages (2026-12-30)**:
+  - After a finished lecture the player asks "When do you study next?": tomorrow, in two days or in a week. One reminder goes out at that time, by email, or by push when there is no email. Nobody is asked again while a day is booked, and members who already studied that day get no reminder.
+  - A new question under a lecture sends the team a Telegram message. The weekly report lists questions without an answer.
+  - Course pages load 352 KB of script (was 464 KB) and lecture pages 350 KB (was 479 KB). The menu, tab bar and icons use the browser's own animation instead of the `motion` library, and the search window, the verify sheet, the code highlighter and the smart blocks load only when they are needed.
+  - Fixed: toasts stayed light in dark mode.
+  - Removed: the fade-out of the offline notice. It now closes at once.
+
 - **Easier to start, easier to come back (2026-12-29)**:
   - Course pages open with "Watch lecture 1". The first lectures play without an account; the sign-up comes after them, and returns to the same lecture.
   - The sign-in SDK is loaded only on the sign-in form and `/handler`. Every other page is about half the size.

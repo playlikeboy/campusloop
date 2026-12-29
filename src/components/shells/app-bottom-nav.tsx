@@ -1,11 +1,10 @@
 "use client";
 
-import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type MouseEvent, useEffect, useRef } from "react";
 import useSWR from "swr";
-import type { IconHandle } from "@/components/ui/animated-icon";
+import type { IconHandle } from "@/components/ui/motion-icon";
 import { MOBILE_BOTTOM_ITEMS, type NavItem, ROUTES } from "@/constants/navigation";
 import { cn } from "@/lib/utils";
 import { NavIcon } from "./nav-icons";
@@ -40,7 +39,9 @@ function useUnreadChats(enabled: boolean) {
 }
 
 export function isBottomTabActive(pathname: string, item: NavItem) {
-  return isPathActive(pathname, item.href) || Boolean(item.match?.some((href) => isPathActive(pathname, href)));
+  return (
+    isPathActive(pathname, item.href) || Boolean(item.match?.some((href) => isPathActive(pathname, href)))
+  );
 }
 
 /**
@@ -59,37 +60,53 @@ export function AppBottomNav({ restricted }: AppBottomNavProps) {
   const unreadChats = useUnreadChats(!restricted);
   const items = MOBILE_BOTTOM_ITEMS.filter((item) => !(restricted && item.href === ROUTES.chat));
 
+  const activeIndex = items.findIndex((item) => isBottomTabActive(pathname, item));
+
   return (
-    <MotionConfig reducedMotion="user">
-      <AnimatePresence initial={false}>
-        {!hidden && (
-          <motion.nav
-            key="bottom-nav"
-            aria-label="Primary"
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "100%" }}
-            transition={{ type: "spring", stiffness: 520, damping: 42, mass: 0.8 }}
-            className="fixed inset-x-0 bottom-0 z-[var(--z-sticky-nav)] border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:hidden"
-          >
-            <ul
-              className="mx-auto grid h-[var(--nav-mobile-h)] max-w-lg items-stretch px-1"
-              style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
-            >
-              {items.map((item) => (
-                <BottomTab
-                  key={item.href}
-                  item={item}
-                  active={isBottomTabActive(pathname, item)}
-                  exact={pathname === item.href || (item.href === ROUTES.home && pathname === "/")}
-                  badge={item.href === ROUTES.chat ? unreadChats : 0}
-                />
-              ))}
-            </ul>
-          </motion.nav>
-        )}
-      </AnimatePresence>
-    </MotionConfig>
+    <nav
+      aria-label="Primary"
+      inert={hidden}
+      className={cn(
+        "fixed inset-x-0 bottom-0 z-[var(--z-sticky-nav)] border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:hidden",
+        "transition-[translate,visibility] duration-[var(--dur-slow)] ease-out",
+        hidden && "invisible translate-y-full"
+      )}
+    >
+      <div className="relative mx-auto h-[var(--nav-mobile-h)] max-w-lg px-1">
+        {activeIndex >= 0 && <ActivePill index={activeIndex} count={items.length} />}
+        <ul
+          className="relative grid h-full items-stretch"
+          style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
+        >
+          {items.map((item, index) => (
+            <BottomTab
+              key={item.href}
+              item={item}
+              active={index === activeIndex}
+              exact={pathname === item.href || (item.href === ROUTES.home && pathname === "/")}
+              badge={item.href === ROUTES.chat ? unreadChats : 0}
+            />
+          ))}
+        </ul>
+      </div>
+    </nav>
+  );
+}
+
+/**
+ * The "you are here" sticker. One element that slides from tab to tab. It
+ * repeats the tab's own layout (slot, gap, label line) so it lands on the slot.
+ */
+function ActivePill({ index, count }: { index: number; count: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute inset-y-0 left-1 flex flex-col items-center justify-center gap-1 transition-transform duration-[var(--dur-slow)] ease-spring"
+      style={{ width: `calc((100% - 0.5rem) / ${count})`, transform: `translateX(${index * 100}%)` }}
+    >
+      <span className={cn("h-8 w-16 max-w-full rounded-full", HERE_STICKER)} />
+      <span className="h-[0.6875rem]" />
+    </span>
   );
 }
 
@@ -103,7 +120,6 @@ interface BottomTabProps {
 
 function BottomTab({ item, active, exact, badge }: BottomTabProps) {
   const iconRef = useRef<IconHandle>(null);
-  const reduceMotion = useReducedMotion();
   const wasActive = useRef(active);
 
   // Play once when the tab becomes active (tap, back button, deep link inside the tab).
@@ -117,6 +133,7 @@ function BottomTab({ item, active, exact, badge }: BottomTabProps) {
     iconRef.current?.startAnimation();
     if (active && exact && window.scrollY > 0) {
       event.preventDefault();
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
     }
   };
@@ -143,14 +160,6 @@ function BottomTab({ item, active, exact, badge }: BottomTabProps) {
             "group-focus-visible:ring-2 group-focus-visible:ring-ring"
           )}
         >
-          {active && (
-            <motion.span
-              layoutId="bottom-nav-pill"
-              aria-hidden="true"
-              className={cn("absolute inset-0 rounded-full", HERE_STICKER)}
-              transition={{ type: "spring", stiffness: 500, damping: 38 }}
-            />
-          )}
           <NavIcon
             ref={iconRef}
             href={item.href}

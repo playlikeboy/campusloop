@@ -8,7 +8,7 @@ import { SeasonProvider } from "@/components/seasons/season-provider";
 import { PWAInstallBanner } from "@/components/pwa/pwa-install-banner";
 import { OfflineIndicator } from "@/components/ui/offline-indicator";
 import { RouteProgress } from "@/components/ui/route-progress";
-import { AppToaster, MotionProvider } from "@/components/ui/toaster";
+import { AppToaster } from "@/components/ui/toaster";
 import { buildSeasonBootScript, buildSeasonCss } from "@/lib/seasons/css";
 import { organizationJsonLd, SITE_URL, websiteJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
@@ -279,9 +279,7 @@ export default function RootLayout({
             {/* Clip sideways overflow here, not on html/body: Android Chrome ignores clip on
                 the root and zooms the whole page out when one element is too wide.
                 clip (not hidden) keeps position: sticky working. */}
-            <div className="overflow-x-clip">
-              <MotionProvider>{children}</MotionProvider>
-            </div>
+            <div className="overflow-x-clip">{children}</div>
             <PWAInstallBanner />
             <AppToaster />
           </SeasonProvider>

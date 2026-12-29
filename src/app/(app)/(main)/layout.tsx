@@ -5,6 +5,7 @@ import { AppShell } from "@/components/shells/app-shell";
 import { getCachedAuthUser, getCachedUserProfile, toShellProfile } from "@/lib/server-cache";
 import { isViewerProfile } from "@/lib/viewer";
 import { getClientTrust } from "@/lib/trust-server";
+import { MotionProvider } from "@/components/ui/motion-provider";
 
 export const metadata: Metadata = {
   // A plain string here would drop the root "%s · CampusLoop" template for every child page.
@@ -42,7 +43,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
       isAdmin={profile?.role === "ADMIN"}
       isViewer={viewerMode}
     >
-      {children}
+      <MotionProvider>{children}</MotionProvider>
       <FirstVisitNotificationPrompt />
     </AppShell>
   );

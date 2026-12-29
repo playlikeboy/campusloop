@@ -1,8 +1,16 @@
 "use client";
 
-import { MotionConfig } from "motion/react";
-import type * as React from "react";
+import { useSyncExternalStore } from "react";
 import { Toaster as SonnerToaster } from "sonner";
+
+/** The theme is the `dark` class on <html>, set by the head script and ThemeToggle. */
+function watchTheme(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => observer.disconnect();
+}
+
+const isDarkNow = () => document.documentElement.classList.contains("dark");
 
 /**
  * App-wide toast stack. Short, quiet and out of the way: three visible at
@@ -11,8 +19,10 @@ import { Toaster as SonnerToaster } from "sonner";
  * prefers-reduced-motion on its own.
  */
 export function AppToaster() {
+  const isDark = useSyncExternalStore(watchTheme, isDarkNow, () => false);
   return (
     <SonnerToaster
+      theme={isDark ? "dark" : "light"}
       position="top-center"
       richColors
       duration={3200}
@@ -24,12 +34,4 @@ export function AppToaster() {
       toastOptions={{ className: "font-sans" }}
     />
   );
-}
-
-/**
- * Makes every `motion` animation in the app honour the OS "reduce motion"
- * setting: transforms are skipped, opacity still fades.
- */
-export function MotionProvider({ children }: { children: React.ReactNode }) {
-  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }

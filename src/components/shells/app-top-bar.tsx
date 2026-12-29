@@ -1,14 +1,11 @@
 "use client";
 
-import { BellIcon } from "@animateicons/react/lucide/bell-icon";
-import { MenuIcon } from "@animateicons/react/lucide/menu-icon";
-import { PlusIcon } from "@animateicons/react/lucide/plus-icon";
-import { SearchIcon } from "@animateicons/react/lucide/search-icon";
+import { Bell, Menu, Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { SeasonLogoEmblem } from "@/components/seasons/season-logo-emblem";
-import { type IconHandle, useIconHandle } from "@/components/ui/animated-icon";
+import { AnimatedIcon, type IconHandle, useIconHandle } from "@/components/ui/motion-icon";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { ROUTES } from "@/constants/navigation";
 import type { ShellProfile } from "@/lib/server-cache";
@@ -37,7 +34,14 @@ const iconButton =
  * tab). Signed out, Sign in takes the avatar's place. It is a solid strip of
  * the board, so sheets slide under it.
  */
-export function AppTopBar({ profile, collegeName, isAdmin, canPost, onOpenDrawer, onOpenSearch }: AppTopBarProps) {
+export function AppTopBar({
+  profile,
+  collegeName,
+  isAdmin,
+  canPost,
+  onOpenDrawer,
+  onOpenSearch,
+}: AppTopBarProps) {
   const pathname = usePathname() || ROUTES.home;
   const unreadCount = useUnreadNotificationsCount();
   const campus =
@@ -65,7 +69,14 @@ export function AppTopBar({ profile, collegeName, isAdmin, canPost, onOpenDrawer
           className={cn(iconButton, "-ml-2.5 lg:hidden")}
           aria-label="Open menu"
         >
-          <MenuIcon ref={menuIcon.ref} size={20} aria-hidden="true" />
+          <AnimatedIcon
+            icon={Menu}
+            animation="nudge-right"
+            animateOnHover={false}
+            ref={menuIcon.ref}
+            size={20}
+            aria-hidden="true"
+          />
         </button>
 
         <div className="flex min-w-0 items-center gap-2 lg:hidden">
@@ -87,9 +98,18 @@ export function AppTopBar({ profile, collegeName, isAdmin, canPost, onOpenDrawer
           className="hidden h-11 w-full max-w-md items-center gap-2.5 rounded-full bg-surface px-4 text-sm text-fg-subtle shadow-xs transition-ui hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:flex"
           aria-label="Search people, posts and colleges"
         >
-          <SearchIcon ref={desktopSearchIcon.ref} size={16} className="shrink-0" aria-hidden="true" />
+          <AnimatedIcon
+            icon={Search}
+            animateOnHover={false}
+            ref={desktopSearchIcon.ref}
+            size={16}
+            className="shrink-0"
+            aria-hidden="true"
+          />
           <span className="flex-1 text-left">Search people, posts, colleges</span>
-          <kbd className="rounded-sm bg-surface-muted px-1.5 py-0.5 font-mono text-xs text-fg-subtle">Ctrl K</kbd>
+          <kbd className="rounded-sm bg-surface-muted px-1.5 py-0.5 font-mono text-xs text-fg-subtle">
+            Ctrl K
+          </kbd>
         </button>
 
         <div className="ml-auto flex items-center gap-0.5 lg:gap-1">
@@ -103,7 +123,13 @@ export function AppTopBar({ profile, collegeName, isAdmin, canPost, onOpenDrawer
             className={cn(iconButton, "lg:hidden")}
             aria-label="Search"
           >
-            <SearchIcon ref={searchIcon.ref} size={20} aria-hidden="true" />
+            <AnimatedIcon
+              icon={Search}
+              animateOnHover={false}
+              ref={searchIcon.ref}
+              size={20}
+              aria-hidden="true"
+            />
           </button>
 
           {/* Phones give this slot to Post and the avatar; points stay in the avatar menu and on your profile. */}
@@ -123,7 +149,15 @@ export function AppTopBar({ profile, collegeName, isAdmin, canPost, onOpenDrawer
               className="group flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-none lg:hidden"
             >
               <span className="flex size-9 items-center justify-center rounded-full bg-brand text-brand-fg transition-ui group-hover:bg-brand-hover group-focus-visible:ring-2 group-focus-visible:ring-ring group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-bg group-active:scale-95">
-                <PlusIcon ref={postIcon.ref} size={18} className="[&_svg]:[stroke-width:2.5]" aria-hidden="true" />
+                <AnimatedIcon
+                  icon={Plus}
+                  animation="spin"
+                  animateOnHover={false}
+                  ref={postIcon.ref}
+                  size={18}
+                  className="[&_svg]:[stroke-width:2.5]"
+                  aria-hidden="true"
+                />
               </span>
             </Link>
           )}
@@ -139,7 +173,14 @@ export function AppTopBar({ profile, collegeName, isAdmin, canPost, onOpenDrawer
               aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
               aria-current={notificationsActive ? "page" : undefined}
             >
-              <BellIcon ref={bellIcon.ref} size={20} aria-hidden="true" />
+              <AnimatedIcon
+                icon={Bell}
+                animation="bell"
+                animateOnHover={false}
+                ref={bellIcon.ref}
+                size={20}
+                aria-hidden="true"
+              />
               {unreadCount > 0 && (
                 <span
                   // Anchored to the bell glyph's top-right (icon is 20px in a 44px button), ring = bar colour.

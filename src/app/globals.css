@@ -630,6 +630,18 @@
       animation-name: cl-scale-out;
     }
   }
+  /* Left slide-over (app and admin menus on phones). */
+  .cl-drawer {
+    animation: cl-slide-in var(--dur-slow) var(--ease-out-expo) both;
+  }
+  .cl-drawer[data-state="closed"] {
+    animation: cl-slide-out var(--dur-exit) var(--ease-in) both;
+    pointer-events: none;
+  }
+  /* Notices that drop in from the top edge. */
+  .cl-drop-in {
+    animation: cl-drop-in var(--dur-enter) var(--ease-out) both;
+  }
   @keyframes cl-fade-in {
     from {
       opacity: 0;
@@ -650,6 +662,22 @@
     to {
       opacity: 0;
       transform: translate3d(0, 16px, 0);
+    }
+  }
+  @keyframes cl-slide-in {
+    from {
+      transform: translate3d(-100%, 0, 0);
+    }
+  }
+  @keyframes cl-slide-out {
+    to {
+      transform: translate3d(-100%, 0, 0);
+    }
+  }
+  @keyframes cl-drop-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, -20px, 0) scale(0.95);
     }
   }
   @keyframes cl-scale-in {

@@ -11,6 +11,7 @@ import { ProfileClientView } from "@/app/(app)/(main)/profile/profile-client";
 import { toProfileView } from "@/components/profile/profile-view-model";
 import { PublicProfileView } from "@/components/profile/public/public-profile-view";
 import { AppShell } from "@/components/shells/app-shell";
+import { MotionProvider } from "@/components/ui/motion-provider";
 import { ProfileSkeleton } from "@/components/ui/skeleton-card";
 import { getDb } from "@/db";
 import { academicPlaylists, academicResources, articles, institutions, userProfiles } from "@/db/schema";
@@ -116,18 +117,20 @@ export default async function VanityProfilePage({ params, searchParams }: Vanity
         isAdmin={viewer.role === "ADMIN"}
       >
         <div className="py-4 sm:py-6">
-          <Suspense fallback={<ProfileSkeleton />}>
-            <ProfileClientView
-              profile={profile}
-              formattedPosts={toFeedPosts(postRows, external, viewer.id)}
-              isOwnProfile={false}
-              currentUserId={viewer.id}
-              followersCount={followState.followersCount}
-              followingCount={followState.followingCount}
-              friendsCount={followState.friendsCount}
-              isFollowedByViewer={followState.isFollowedByViewer}
-            />
-          </Suspense>
+          <MotionProvider>
+            <Suspense fallback={<ProfileSkeleton />}>
+              <ProfileClientView
+                profile={profile}
+                formattedPosts={toFeedPosts(postRows, external, viewer.id)}
+                isOwnProfile={false}
+                currentUserId={viewer.id}
+                followersCount={followState.followersCount}
+                followingCount={followState.followingCount}
+                friendsCount={followState.friendsCount}
+                isFollowedByViewer={followState.isFollowedByViewer}
+              />
+            </Suspense>
+          </MotionProvider>
         </div>
       </AppShell>
     );

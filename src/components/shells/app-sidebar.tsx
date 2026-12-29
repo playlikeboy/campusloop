@@ -1,10 +1,9 @@
 "use client";
 
-import { PlusIcon } from "@animateicons/react/lucide/plus-icon";
-import { ShieldCheck } from "lucide-react";
+import { Plus, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useIconHandle } from "@/components/ui/animated-icon";
+import { AnimatedIcon, useIconHandle } from "@/components/ui/motion-icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { SeasonLogoEmblem } from "@/components/seasons/season-logo-emblem";
 import { BrandLogo } from "@/components/ui/brand-logo";
@@ -54,7 +53,15 @@ export function AppSidebar({ profile, isAdmin, isViewer }: AppSidebarProps) {
             {...postIcon.handlers}
             className="sticker-caption mb-5 flex h-13 w-full items-center justify-center gap-2 rounded-md bg-brand text-xl text-brand-fg shadow-sticker transition-ui hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg active:scale-[0.98]"
           >
-            <PlusIcon ref={postIcon.ref} size={20} className="[&_svg]:[stroke-width:2.5]" aria-hidden="true" />
+            <AnimatedIcon
+              icon={Plus}
+              animation="spin"
+              animateOnHover={false}
+              ref={postIcon.ref}
+              size={20}
+              className="[&_svg]:[stroke-width:2.5]"
+              aria-hidden="true"
+            />
             Post
           </Link>
         )}
@@ -67,7 +74,10 @@ export function AppSidebar({ profile, isAdmin, isViewer }: AppSidebarProps) {
             const showHeading = items.length > 1 && section.group;
             const headingId = `sidebar-${section.id ?? section.group}`;
             return (
-              <section key={section.id ?? section.group} aria-labelledby={showHeading ? headingId : undefined}>
+              <section
+                key={section.id ?? section.group}
+                aria-labelledby={showHeading ? headingId : undefined}
+              >
                 {showHeading && (
                   <h2 id={headingId} className="px-3.5 pb-1 text-xs font-semibold text-fg-subtle">
                     {section.group}
@@ -93,7 +103,6 @@ export function AppSidebar({ profile, isAdmin, isViewer }: AppSidebarProps) {
             </ul>
           )}
         </div>
-
       </nav>
 
       <div className="shrink-0 p-3">
@@ -138,7 +147,15 @@ function SidebarRow({ item, active }: { item: NavItem; active: boolean }) {
 }
 
 /** One sidebar link. The icon plays its animation on row hover or focus and on click. */
-function SidebarLink({ item, active, prefetch = true }: { item: NavItem; active: boolean; prefetch?: boolean }) {
+function SidebarLink({
+  item,
+  active,
+  prefetch = true,
+}: {
+  item: NavItem;
+  active: boolean;
+  prefetch?: boolean;
+}) {
   const icon = useIconHandle();
   return (
     <Link

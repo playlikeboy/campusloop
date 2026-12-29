@@ -80,6 +80,7 @@ CampusLoop is designed to empower college students with a safe, engaging, and fe
 ### 11. Iconography Standard: Zero Raw Emojis & Professionally Creative Form UX
 - **NEVER** use raw emoji characters in UI labels, badges, tabs, buttons, or toast notifications. Emojis look amateurish and inconsistent across platforms.
 - **ALWAYS** use `lucide-react` icons or custom animated SVGs (`@/components/ui/animated-icon`).
+- The root layout and the app shell (`src/components/shells`, `src/components/navigation`) are on every page, so they must not import `motion/react`, `@animateicons/react` or `@/components/ui/animated-icon` (about 70 KB). Use `AnimatedIcon` from `@/components/ui/motion-icon` and the `cl-*` classes in `globals.css`. A route that uses `motion` wraps its layout in `MotionProvider`. Closed dialogs in the shell load after `useIdle()`.
 - **NO Primitive Form UI**: Avoid generic, plain forms with bare inputs. Form experiences must be creatively professional: visual category cards, drag-and-drop file upload with live previews, auto-detection (e.g. Drive permissions), tag generators, and sticky live preview cards with real-time validation checklists.
 
 ### 12. Link & Music Embed Engine & Sanitization
