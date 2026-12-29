@@ -1,16 +1,14 @@
 "use client";
 
-import { HexclaveTheme, SignIn, SignUp } from "@hexclave/next";
 import { BookOpen, Building2 } from "lucide-react";
 import Link from "next/link";
-import { type ReactNode, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { BrandLogo } from "@/components/ui/brand-logo";
-import { Skeleton } from "@/components/ui/skeleton";
 import { VerifiedSticker } from "@/components/ui/stickers";
 import { SOCIAL_LINKS } from "@/constants/social";
 import { returnToCookie } from "@/lib/return-to";
 import type { ReturnToCourse } from "@/lib/return-to-course";
-import { AUTH_THEME } from "./auth-theme";
+import { AuthOptions } from "./auth-options";
 
 interface AuthSplitLayoutProps {
   mode: "sign-in" | "sign-up";
@@ -45,62 +43,6 @@ function courseCopy(mode: "sign-in" | "sign-up", title: string | null) {
 
 const TEXT_LINK =
   "font-semibold text-brand-text underline underline-offset-4 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
-
-/** Same shape as the SDK form (provider buttons, divider, tabs, email field, button), so nothing jumps when it loads. */
-function AuthLoadingSkeleton() {
-  return (
-    <div className="space-y-3 py-1" role="status" aria-label="Loading sign-in options">
-      {["github", "google", "microsoft", "passkey"].map((key) => (
-        <Skeleton key={key} className="h-[49px] rounded-md" />
-      ))}
-      <Skeleton className="mx-auto my-4 h-3 w-28" />
-      <Skeleton className="h-11 rounded-full" />
-      <Skeleton className="h-3 w-12" />
-      <Skeleton className="h-11 rounded-md" />
-      <Skeleton className="h-11 rounded-full" />
-    </div>
-  );
-}
-
-/**
- * The Hexclave form renders nothing (it does not suspend) while it fetches the
- * project's sign-in settings, which left a blank gap for ~3 s on mobile. Show
- * the skeleton until the form has put a field or button on the page.
- */
-function SdkFormWithSkeleton({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const hasForm = () => Boolean(el.querySelector("form, input, button"));
-    if (hasForm()) {
-      setReady(true);
-      return;
-    }
-    const observer = new MutationObserver(() => {
-      if (hasForm()) {
-        setReady(true);
-        observer.disconnect();
-      }
-    });
-    observer.observe(el, { childList: true, subtree: true });
-    // Never leave the skeleton up for good if the SDK renders something unexpected.
-    const timeout = window.setTimeout(() => setReady(true), 15_000);
-    return () => {
-      observer.disconnect();
-      window.clearTimeout(timeout);
-    };
-  }, []);
-
-  return (
-    <>
-      {!ready && <AuthLoadingSkeleton />}
-      <div ref={ref}>{children}</div>
-    </>
-  );
-}
 
 /** Sign-in and sign-up: a violet story panel on wide screens, a calm form everywhere. */
 export function AuthSplitLayout({ mode, returnTo, collegeHint, course }: AuthSplitLayoutProps) {
@@ -158,13 +100,7 @@ export function AuthSplitLayout({ mode, returnTo, collegeHint, course }: AuthSpl
           )}
 
           <div className="hexclave-auth-scope mt-6 w-full min-w-0">
-            <HexclaveTheme theme={AUTH_THEME}>
-              <Suspense fallback={<AuthLoadingSkeleton />}>
-                <SdkFormWithSkeleton>
-                  {mode === "sign-in" ? <SignIn fullPage={false} /> : <SignUp fullPage={false} />}
-                </SdkFormWithSkeleton>
-              </Suspense>
-            </HexclaveTheme>
+            <AuthOptions mode={mode} />
           </div>
 
           <p className="mt-6 text-sm text-fg-muted">

@@ -1,6 +1,8 @@
 import { HexclaveHandler, HexclaveTheme } from "@hexclave/next";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { AuthFormSkeleton } from "@/components/auth/auth-form-skeleton";
 import { AuthStateCleaner } from "@/components/auth/auth-state-cleaner";
 import { AUTH_THEME } from "@/components/auth/auth-theme";
 import { sanitizeReturnTo } from "@/lib/auth-redirect";
@@ -70,12 +72,24 @@ export default async function Handler({
     redirect(`${targetPath}${qs}`);
   }
 
+  // The SDK reads the session in the browser and suspends on the server. Without this
+  // boundary the email sign-in link, email check and password reset pages answer 500.
   return (
     <>
       <AuthStateCleaner />
       <HexclaveTheme theme={AUTH_THEME}>
-        <HexclaveHandler fullPage />
+        <Suspense fallback={<HandlerFallback />}>
+          <HexclaveHandler fullPage />
+        </Suspense>
       </HexclaveTheme>
     </>
+  );
+}
+
+function HandlerFallback() {
+  return (
+    <div className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center px-4">
+      <AuthFormSkeleton />
+    </div>
   );
 }

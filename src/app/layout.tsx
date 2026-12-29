@@ -1,4 +1,3 @@
-import { HexclaveProvider } from "@hexclave/next";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Suspense } from "react";
@@ -13,7 +12,6 @@ import { AppToaster, MotionProvider } from "@/components/ui/toaster";
 import { buildSeasonBootScript, buildSeasonCss } from "@/lib/seasons/css";
 import { organizationJsonLd, SITE_URL, websiteJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
-import { hexclaveServerApp } from "@/hexclave/server";
 import "./globals.css";
 
 // Display: heavy, slightly condensed captions (sticker headlines). Body/UI: Figtree.
@@ -268,9 +266,10 @@ export default function RootLayout({
       </head>
       <body className="antialiased font-sans" suppressHydrationWarning>
         <GoogleAnalyticsScripts />
-        <HexclaveProvider app={hexclaveServerApp}>
-          <SWRProvider>
-            <SeasonProvider seasonId={null} now={0}>
+        {/* No auth SDK here: it is about 400 KB of JavaScript, and only the sign-in form and /handler
+            need it (src/components/auth/sdk-auth-form.tsx, src/app/handler/layout.tsx). */}
+        <SWRProvider>
+          <SeasonProvider seasonId={null} now={0}>
             <Suspense fallback={null}>
               <ReferralTracker />
               <GoogleAnalyticsTracker />
@@ -285,9 +284,8 @@ export default function RootLayout({
             </div>
             <PWAInstallBanner />
             <AppToaster />
-            </SeasonProvider>
-          </SWRProvider>
-        </HexclaveProvider>
+          </SeasonProvider>
+        </SWRProvider>
       </body>
     </html>
   );

@@ -23,6 +23,9 @@ const nextConfig: NextConfig = {
     webpackBuildWorker: true,
     memoryBasedWorkersCount: true,
     optimizePackageImports: [
+      // Server code imports only `HexclaveServerApp`. Without this, every page that checks the
+      // session also shipped the SDK's whole client UI (about 400 KB compressed).
+      "@hexclave/next",
       "lucide-react",
       "framer-motion",
       "motion",
