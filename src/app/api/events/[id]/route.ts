@@ -2,6 +2,8 @@ import { and, desc, eq, ne, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { eventRegistrations, events, userProfiles } from "@/db/schema";
+import { refuseMemberLink } from "@/lib/moderation/member-spam";
+import { requireProfile } from "@/lib/require-profile";
 import { getCachedAuthUser } from "@/lib/server-cache";
 
 export const dynamic = "force-dynamic";
@@ -174,19 +176,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const user = await getCachedAuthUser();
-    if (!user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
+    const auth = await requireProfile();
+    if (!auth.ok) return auth.response;
+    const { profile } = auth;
     const db = getDb();
-    const profile = await db.query.userProfiles.findFirst({
-      where: eq(userProfiles.userId, user.id),
-    });
-
-    if (!profile) {
-      return NextResponse.json({ error: "Profile not found" }, { status: 404 });
-    }
 
     const event = await db.query.events.findFirst({
       where: or(eq(events.id, id), eq(events.slug, id)),
@@ -213,19 +206,10 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const user = await getCachedAuthUser();
-    if (!user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
+    const auth = await requireProfile();
+    if (!auth.ok) return auth.response;
+    const { profile } = auth;
     const db = getDb();
-    const profile = await db.query.userProfiles.findFirst({
-      where: eq(userProfiles.userId, user.id),
-    });
-
-    if (!profile) {
-      return NextResponse.json({ error: "Profile not found" }, { status: 404 });
-    }
 
     const event = await db.query.events.findFirst({
       where: or(eq(events.id, id), eq(events.slug, id)),
@@ -241,6 +225,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     }
 
     const body = ((await req.json().catch(() => ({}))) || {}) as Record<string, any>;
+    const linkRefused = refuseMemberLink(profile, body.title, body.tagline, body.description, body.prizesDescription);
+    if (linkRefused) return linkRefused;
 
     const [updatedEvent] = await db
       .update(events)

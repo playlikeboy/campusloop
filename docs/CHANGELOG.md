@@ -6,6 +6,17 @@ A log of significant product updates, UI decisions, and architectural commits.
 
 ### Recent Updates
 
+- **Link spam stops itself, and forms check for bots (2026-12-30)**:
+  - One account had posted 101 adverts, because only an unverified member's first posts were reviewed. Now every post, edit and comment of an unverified member is checked: short links, free page hosts and scam wording wait for a moderator, and so does the third link in a week to an unknown site. With 5 posts waiting, new ones are refused. Verified students are not affected. The rules are in `src/lib/moderation/link-spam.ts`.
+  - Links written by members carry `ugc nofollow`, so they are worth nothing to a search ranking.
+  - The MCP tools follow the same member rules as the website.
+  - The same check covers reposts with a comment, anonymous comments, reel comments, stories, study material, playlists, lost and found, courses, events, communities and community webhooks. Where there is no review queue, the text is refused with the reason.
+  - Fixed: archiving a post that waited for review, or that a moderator had hidden, and taking it back out published it.
+  - Fixed: the test button of a community webhook could be used by people who do not run the community, and a webhook kept working after its maker lost the role.
+  - Banned members can no longer publish articles, reel comments, course questions, courses, communities or events, and their public page is gone. The Ban window can also hide their posts, comments on posts, and articles; nothing is deleted.
+  - The admin log on Telegram names the reason when a post is held, with a link to the review queue.
+  - Cloudflare Turnstile checks joining, anonymous messages and college requests. It is invisible for most people. If Cloudflare is down, the forms still work.
+
 - **Every open plan worked through (2026-12-30)**. [PLANS.md](PLANS.md) lists the state of each plan.
   - **Courses:** a "Before you start" part answers who a course is for, how long it takes and what to know first. Pages link to notes on the same topic. Finishing 25%, 50% or all of a course gives a card to share, checked against real progress. A course shows how many people started it this week, from 3.
   - **Sharing:** College vs college polls, a result image for polls with 3 votes, the invite board per country, and words that fit the country ("dorm" instead of "hostel" outside India). State pages for countries with many colleges.

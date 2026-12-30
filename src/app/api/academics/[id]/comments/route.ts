@@ -2,6 +2,7 @@ import { and, desc, eq, lt } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { academicResourceComments } from "@/db/schema";
+import { refuseMemberLink } from "@/lib/moderation/member-spam";
 import { pageOf, parseBefore, parseLimit } from "@/lib/pagination";
 import { requireProfile } from "@/lib/require-profile";
 import { requireCapability } from "@/lib/trust-server";
@@ -68,6 +69,8 @@ export async function POST(req: Request, { params }: RouteParams) {
     if (!commentBody) {
       return NextResponse.json({ error: "Comment text is required" }, { status: 400 });
     }
+    const linkRefused = refuseMemberLink(profile, commentBody);
+    if (linkRefused) return linkRefused;
 
     const [comment] = await db
       .insert(academicResourceComments)

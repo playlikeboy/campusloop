@@ -4,6 +4,7 @@ import { ChevronUp, Plus } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { SocialPlatformIcon } from "@/components/ui/social-icons";
+import { MEMBER_LINK_REL } from "@/lib/member-link-rel";
 import { type CustomLink, displayValueFor, PLATFORM_MAP, resolvePlatformUrl } from "@/lib/social-links";
 import { cn } from "@/lib/utils";
 
@@ -104,7 +105,7 @@ export function ProfileSocialLinks({
               <a
                 href={item.href}
                 target="_blank"
-                rel="me noopener noreferrer"
+                rel={`me ${MEMBER_LINK_REL}`}
                 title={titleText}
                 aria-label={titleText}
                 className={cn(circle, "outline-none focus-visible:ring-2 focus-visible:ring-ring")}

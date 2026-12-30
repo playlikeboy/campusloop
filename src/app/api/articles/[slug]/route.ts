@@ -9,6 +9,8 @@ import { awardPoints } from "@/lib/gamification-server";
 import { smartifyMarkdown } from "@/lib/articles/smart-blocks";
 import { calculateReadingTime, createExcerpt } from "@/lib/articles/text";
 import { pingArticleIndexNow } from "@/lib/articles/indexnow";
+import { refuseMemberLink } from "@/lib/moderation/member-spam";
+import { requireProfile } from "@/lib/require-profile";
 
 export const dynamic = "force-dynamic";
 
@@ -93,20 +95,11 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
 async function handleUpdate(req: NextRequest, paramsPromise: Promise<{ slug: string }>) {
   try {
     const { slug } = await paramsPromise;
-    const user = await hexclaveServerApp.getUser();
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await requireProfile();
+    if (!auth.ok) return auth.response;
+    const currentProfile = auth.profile;
 
     const db = getDb();
-    const currentProfile = await db.query.userProfiles.findFirst({
-      where: eq(userProfiles.userId, user.id),
-    });
-
-    if (!currentProfile) {
-      return NextResponse.json({ error: "Profile required" }, { status: 404 });
-    }
-
     const article = await db.query.articles.findFirst({
       where: or(eq(articles.slug, slug), eq(articles.id, slug)),
     });
@@ -125,6 +118,15 @@ async function handleUpdate(req: NextRequest, paramsPromise: Promise<{ slug: str
     // Plain Markdown tables and Note/Tip quotes become smart blocks (idempotent).
     const nextContent = typeof content === "string" ? smartifyMarkdown(content).markdown : undefined;
     const targetContent = nextContent !== undefined ? nextContent : article.content;
+    if ((status || article.status) === "PUBLISHED") {
+      const linkRefused = refuseMemberLink(
+        currentProfile,
+        title || article.title,
+        subtitle !== undefined ? subtitle : article.subtitle,
+        targetContent
+      );
+      if (linkRefused) return linkRefused;
+    }
     const readingTime = calculateReadingTime(targetContent);
     const excerpt = createExcerpt(targetContent);
 

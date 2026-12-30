@@ -5,6 +5,8 @@ import { getDb } from "@/db";
 import { institutions } from "@/db/schema";
 import { collegeSearch } from "@/lib/colleges/search";
 import { countryName, normalizeCountryCode } from "@/lib/country";
+import { getCachedBareProfile } from "@/lib/server-cache";
+import { checkProfileAccess } from "@/lib/user-sanctions";
 import { hexclaveServerApp } from "@/hexclave/server";
 
 export const dynamic = "force-dynamic";
@@ -132,6 +134,13 @@ export async function POST(request: Request) {
     const user = await hexclaveServerApp.getUser();
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    // Someone still joining has no profile yet, so only an existing one is checked.
+    const profile = await getCachedBareProfile(user.id);
+    const access = profile ? await checkProfileAccess(profile) : null;
+    if (access && !access.ok) {
+      return NextResponse.json({ error: access.message, code: access.status }, { status: 403 });
     }
 
     const db = getDb();

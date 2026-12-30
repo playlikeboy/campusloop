@@ -4,7 +4,7 @@ import { count, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { platformSettings, posts } from "@/db/schema";
-import { isShadowLimited } from "@/lib/user-sanctions";
+import { checkProfileAccess, isShadowLimited } from "@/lib/user-sanctions";
 import { MEMBER_HOURLY_LIMITS } from "@/lib/rate-limits";
 import { getRedis } from "@/lib/redis";
 import {
@@ -73,6 +73,8 @@ export function clearMemberAccessCache() {
 
 export interface CapabilityProfile extends TrustSubject {
   id: string;
+  userId?: string;
+  status?: string | null;
 }
 
 export type CapabilityCheck =
@@ -113,8 +115,10 @@ async function consumeMemberBudget(profileId: string, capability: Capability): P
 }
 
 /**
- * The one guard for writes. Verified students always pass. Unverified members
- * pass when the admin allows the capability, within their hourly budget.
+ * The one guard for writes. Banned and suspended members never pass, also on
+ * routes that load the profile themselves instead of through requireProfile.
+ * Verified students always pass. Unverified members pass when the admin allows
+ * the capability, within their hourly budget.
  */
 export async function checkCapability(
   profile: CapabilityProfile | null | undefined,
@@ -123,6 +127,10 @@ export async function checkCapability(
 ): Promise<CapabilityCheck> {
   if (!profile) {
     return { ok: false, status: 403, ...verifyToUnlockBody(capability) };
+  }
+  if (profile.status && profile.status !== "ACTIVE") {
+    const access = await checkProfileAccess({ id: profile.id, userId: profile.userId ?? "", status: profile.status });
+    if (!access.ok) return { ok: false, status: 403, error: access.message, code: access.status, capability };
   }
   if (resolveTrustTier(profile) === "verified") return { ok: true };
 

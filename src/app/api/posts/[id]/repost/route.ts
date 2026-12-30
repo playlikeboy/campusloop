@@ -2,11 +2,14 @@ import { isCampusOnlyPost, viewerCanReadPost } from "@/lib/post-visibility";
 import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
+import { MAX_POST_CHARS } from "@/constants/feed";
 import { getDb } from "@/db";
 import { posts } from "@/db/schema";
 import { requireProfile } from "@/lib/require-profile";
 import { runInBackground } from "@/lib/background";
 import { isConfession } from "@/lib/confession-privacy";
+import { decidePostStatus } from "@/lib/moderation/post-status";
+import { runSafetyCheck } from "@/lib/moderation/rules";
 import { createNotification } from "@/lib/notifications";
 import { requireCapability } from "@/lib/trust-server";
 
@@ -23,7 +26,11 @@ export async function POST(req: Request, { params }: RouteParams) {
     const { profile } = auth;
 
     const { id } = await params;
-    const { commentary } = (await req.json()) as { commentary?: string };
+    const data = (await req.json().catch(() => ({}))) as { commentary?: unknown };
+    const commentary = typeof data.commentary === "string" ? data.commentary.trim() : "";
+    if (commentary.length > MAX_POST_CHARS) {
+      return NextResponse.json({ error: `A repost cannot exceed ${MAX_POST_CHARS} characters` }, { status: 400 });
+    }
 
     const db = getDb();
 
@@ -52,24 +59,37 @@ export async function POST(req: Request, { params }: RouteParams) {
       return NextResponse.json({ error: "Only students at that college can repost this" }, { status: 403 });
     }
 
+    // Words added to a repost are a post of their own, so they get the same checks.
+    const safety = runSafetyCheck({ body: commentary });
+    if (safety.blocked) {
+      return NextResponse.json({ error: safety.messages.join(" "), messages: safety.messages }, { status: 400 });
+    }
+    const decision = commentary
+      ? await decidePostStatus(profile, { text: commentary, safety, anonymous: false })
+      : ({ ok: true, status: "PUBLISHED", riskScore: 0 } as const);
+    if (!decision.ok) {
+      return NextResponse.json({ error: decision.message, code: "POSTS_WAITING" }, { status: 429 });
+    }
+
     // Insert new post into DB with repostOfId DB flag
     const [repostedPost] = await db
       .insert(posts)
       .values({
         authorId: profile.id,
         institutionId: profile.institutionId || originalPost.institutionId,
-        body: commentary && commentary.trim().length > 0 ? commentary.trim() : originalPost.body,
+        body: commentary || originalPost.body,
         type: originalPost.type,
         scope: campusOnly ? "CAMPUS" : "GLOBAL",
         repostOfId: originalPost.id,
-        repostComment: commentary && commentary.trim().length > 0 ? commentary.trim() : null,
+        repostComment: commentary || null,
         isAnonymous: false,
-        status: "PUBLISHED",
+        status: decision.status,
+        riskScore: decision.riskScore,
       })
       .returning();
 
     // Trigger REPOST notification to original author
-    if (originalPost.authorId && originalPost.authorId !== profile.id) {
+    if (decision.status === "PUBLISHED" && originalPost.authorId && originalPost.authorId !== profile.id) {
       runInBackground(
         createNotification({
           userId: originalPost.authorId,

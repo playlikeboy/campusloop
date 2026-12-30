@@ -6,6 +6,7 @@ import { hexclaveServerApp } from "@/hexclave/server";
 import { requireProfile } from "@/lib/require-profile";
 import { runInBackground } from "@/lib/background";
 import { recordStreakActivity } from "@/lib/streaks/streak-service";
+import { refuseMemberLink } from "@/lib/moderation/member-spam";
 import { requireCapability } from "@/lib/trust-server";
 
 export const dynamic = "force-dynamic";
@@ -158,6 +159,8 @@ export async function POST(req: NextRequest) {
     if (!location || !location.trim()) {
       return NextResponse.json({ error: "Campus location is required" }, { status: 400 });
     }
+    const linkRefused = refuseMemberLink(profile, title, description, location, contactInfo, reward);
+    if (linkRefused) return linkRefused;
 
     const rawTitle = title.trim();
     const baseSlug = rawTitle

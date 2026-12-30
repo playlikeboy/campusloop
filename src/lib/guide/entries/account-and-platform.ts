@@ -196,6 +196,7 @@ export const ACCOUNT_AND_PLATFORM: GuideEntry[] = [
       "Report any post, comment, profile or chat from its menu.",
       "Choose a reason; moderators review the queue.",
       "Block immediately if you feel unsafe.",
+      "If your post is held, it is waiting for a moderator. Posts with too many links, short links or scam wording are held this way until you verify.",
     ],
     useCases: [
       { who: "Student", scenario: "Reports a harassing confession; it is removed and the author actioned." },
@@ -203,6 +204,7 @@ export const ACCOUNT_AND_PLATFORM: GuideEntry[] = [
     privacy: [
       "Reports are confidential.",
       "Members under 18 stay out of Campus Match, Secret Crush, birthdays and people suggestions.",
+      "Joining, sending an anonymous message and asking for a college run a Cloudflare check that you are a person. Most people never see it.",
     ],
     investorAngle:
       "Safety infrastructure (verification, filters, review queue, audit log) is costly to build and is a durable barrier to entry.",
@@ -211,9 +213,13 @@ export const ACCOUNT_AND_PLATFORM: GuideEntry[] = [
         q: "What happens after I report?",
         a: "Automated filters act first; a moderator reviews and can remove content or restrict accounts.",
       },
+      {
+        q: "How does CampusLoop stop spam accounts?",
+        a: "An unverified member can post two links a week to sites we don't know, and six links in total. After that a moderator checks each post first. Links in posts carry no search ranking value, and a banned account loses its public page.",
+      },
     ],
     related: ["privacy-and-anonymity", "admin-console", "verify-student-status"],
-    keywords: ["safety", "report", "moderation"],
+    keywords: ["safety", "report", "moderation", "spam", "held post"],
     essaySlug: "verification-safety",
     updated: "2026-12-30",
   },
@@ -270,7 +276,7 @@ export const ACCOUNT_AND_PLATFORM: GuideEntry[] = [
       },
       {
         q: "Are there other limits on members?",
-        a: "Yes. Members have hourly limits on posts, comments, messages and votes, and their first posts may wait in the moderation queue before going live.",
+        a: "Yes. Members have hourly limits on posts, comments, messages and votes, and their first posts may wait in the moderation queue before going live. Posts can hold two links a week to sites we don't know and six links in total; more than that waits for a moderator. Articles and comments with a link to an unknown site need a verified account.",
       },
       {
         q: "How does GitHub Student Pack verification work?",
@@ -280,7 +286,7 @@ export const ACCOUNT_AND_PLATFORM: GuideEntry[] = [
     related: ["verification-and-safety", "settings", "admin-console"],
     keywords: ["verified badge", "verify student", "github student developer pack", "gmail", "unverified member"],
     essaySlug: "verification-safety",
-    updated: "2026-11-26",
+    updated: "2026-12-30",
   },
   {
     slug: "settings",

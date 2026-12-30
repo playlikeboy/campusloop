@@ -8,6 +8,7 @@ import { deriveAnonHandle, sealIdentity } from "@/lib/anonymity";
 import { runInBackground } from "@/lib/background";
 import { logAdminEvent } from "@/lib/telegram/admin-log";
 import { assertCanCreateCommunityPost, CommunityPostAuthError } from "@/lib/communities";
+import { decidePostStatus } from "@/lib/moderation/post-status";
 import { runSafetyCheck } from "@/lib/moderation/rules";
 import { notifyMentions } from "@/lib/notifications";
 import { notifyFollowersOfNewPost } from "@/lib/post-notifications";
@@ -16,7 +17,7 @@ import { recordStreakActivity } from "@/lib/streaks/streak-service";
 import { isVerifiedStudent } from "@/lib/trust";
 import { awardPoints } from "@/lib/gamification-server";
 import { adjustCommunityPoints, COMMUNITY_POST_POINTS, POST_CREATE_POINTS } from "@/lib/social-points";
-import { requireCapability, shouldHoldMemberPost } from "@/lib/trust-server";
+import { requireCapability } from "@/lib/trust-server";
 
 const ALLOWED_POST_TYPES = new Set([
   "NORMAL",
@@ -162,11 +163,17 @@ export async function POST(req: Request) {
 
     const postId = randomUUID();
 
-    // An unverified member's first few named posts wait in the admin review
-    // queue (the count is set on /admin/access). A post the safety filter
-    // already held stays held either way.
-    const holdForReview = !anonymous && safety.status === "PUBLISHED" && (await shouldHoldMemberPost(profile));
-    const postStatus = holdForReview ? "PENDING_REVIEW" : safety.status;
+    // Link spam, first posts of unverified members and the safety filter can
+    // each send a post to the admin review queue.
+    const decision = await decidePostStatus(profile, {
+      text: [trimmedTitle ?? "", trimmedBody, ...pollTexts].join("\n"),
+      safety,
+      anonymous,
+    });
+    if (!decision.ok) {
+      return NextResponse.json({ error: decision.message, code: "POSTS_WAITING" }, { status: 429 });
+    }
+    const postStatus = decision.status;
 
     // Anonymous posts carry NO author foreign key. The real profile id is
     // AES-sealed into the identity vault; the post row holds the student's custom
@@ -199,7 +206,7 @@ export async function POST(req: Request) {
         title: trimmedTitle,
         communityId: targetCommunity ? targetCommunity.id : null,
         status: postStatus,
-        riskScore: safety.riskScore,
+        riskScore: decision.riskScore,
       })
       .returning();
 
@@ -266,7 +273,14 @@ export async function POST(req: Request) {
     logAdminEvent(
       postType === "CONFESSION"
         ? { type: "confession", profileId: profile.id, postId: newPost.id, preview: trimmedBody, institutionId: profile.institutionId }
-        : { type: "post", profileId: profile.id, postId: newPost.id, preview: trimmedBody, anonymous }
+        : {
+            type: "post",
+            profileId: profile.id,
+            postId: newPost.id,
+            preview: trimmedBody,
+            anonymous,
+            heldFor: decision.heldFor,
+          }
     );
 
     return NextResponse.json(newPost, { status: 201 });

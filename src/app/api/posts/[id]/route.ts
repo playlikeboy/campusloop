@@ -9,6 +9,7 @@ import { anonIdentityVault, comments, pollOptions, pollVotes, posts, userProfile
 import { requireProfile } from "@/lib/require-profile";
 import { deriveAnonHandle, openSealedIdentity } from "@/lib/anonymity";
 import { hidesAuthor, isConfession } from "@/lib/confession-privacy";
+import { decideEditedPost } from "@/lib/moderation/post-status";
 import { runSafetyCheck } from "@/lib/moderation/rules";
 import { indexPostVector } from "@/lib/qdrant/indexer";
 import { getCachedAuthUser } from "@/lib/server-cache";
@@ -357,6 +358,16 @@ export async function PATCH(req: Request, { params }: RouteParams) {
       );
     }
 
+    const decision = await decideEditedPost(profile, {
+      text: `${trimmedTitle ?? ""}\n${trimmedBody}`,
+      safety,
+      anonymous: targetPost.isAnonymous,
+      postId: targetPost.id,
+    });
+    if (!decision.ok) {
+      return NextResponse.json({ error: decision.message, code: "POSTS_WAITING" }, { status: 429 });
+    }
+
     const [updatedPost] = await db
       .update(posts)
       .set({
@@ -367,8 +378,8 @@ export async function PATCH(req: Request, { params }: RouteParams) {
         updatedAt: new Date(),
         // Keep moderation's decision: an edit never republishes a hidden, held
         // or archived post. It can only send a live post into review.
-        status: editedPostStatus(targetPost.status, safety.status) as typeof posts.$inferSelect.status,
-        riskScore: safety.riskScore,
+        status: editedPostStatus(targetPost.status, decision.status) as typeof posts.$inferSelect.status,
+        riskScore: decision.riskScore,
       })
       .where(eq(posts.id, id))
       .returning();

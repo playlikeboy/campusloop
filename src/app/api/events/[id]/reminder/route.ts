@@ -5,27 +5,18 @@ import { NextResponse } from "next/server";
 const nanoid = (len = 12) => randomUUID().replace(/-/g, "").slice(0, len);
 
 import { getDb } from "@/db";
-import { eventRegistrations, events, userProfiles } from "@/db/schema";
-import { getCachedAuthUser } from "@/lib/server-cache";
+import { eventRegistrations, events } from "@/db/schema";
+import { requireProfile } from "@/lib/require-profile";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const user = await getCachedAuthUser();
-    if (!user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
+    const auth = await requireProfile();
+    if (!auth.ok) return auth.response;
+    const { profile } = auth;
     const db = getDb();
-    const profile = await db.query.userProfiles.findFirst({
-      where: eq(userProfiles.userId, user.id),
-    });
-
-    if (!profile) {
-      return NextResponse.json({ error: "Profile not found" }, { status: 404 });
-    }
 
     const event = await db.query.events.findFirst({
       where: or(eq(events.id, id), eq(events.slug, id)),

@@ -1,9 +1,9 @@
 import { eq, or } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
-import { events, userProfiles } from "@/db/schema";
+import { events } from "@/db/schema";
 import { createNotification } from "@/lib/notifications";
-import { getCachedAuthUser } from "@/lib/server-cache";
+import { requireProfile } from "@/lib/require-profile";
 
 export const dynamic = "force-dynamic";
 
@@ -14,19 +14,10 @@ interface RouteParams {
 export async function POST(req: Request, { params }: RouteParams) {
   try {
     const { id } = await params;
-    const user = await getCachedAuthUser();
-    if (!user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
+    const auth = await requireProfile();
+    if (!auth.ok) return auth.response;
+    const { profile } = auth;
     const db = getDb();
-    const profile = await db.query.userProfiles.findFirst({
-      where: eq(userProfiles.userId, user.id),
-    });
-
-    if (!profile) {
-      return NextResponse.json({ error: "Profile not found" }, { status: 404 });
-    }
 
     const event = await db.query.events.findFirst({
       where: or(eq(events.id, id), eq(events.slug, id)),

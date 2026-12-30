@@ -19,6 +19,7 @@ import { IsolateCache } from "@/lib/isolate-cache";
 import { getRedis } from "@/lib/redis";
 import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
 import { trackUserBehavior } from "@/lib/user-behavior";
+import { checkProfileAccess } from "@/lib/user-sanctions";
 import { type CertificateCheck, checkCertificate } from "./certificate-rule";
 import { CATALOG_PAGE_SIZE, type CatalogDuration, type CatalogParams } from "./catalog-params";
 import { fieldCategories } from "./recommend-signals";
@@ -32,12 +33,14 @@ export async function currentProfile() {
   return (await getCachedUserProfile(user.id)) ?? null;
 }
 
-/** For API routes: the signed-in profile, or a 401 response. */
+/** For API routes: the signed-in profile, or a 401 response. Banned and suspended members get a 403. */
 export async function requireProfile(): Promise<
   { profile: NonNullable<Awaited<ReturnType<typeof currentProfile>>>; error?: undefined } | { profile?: undefined; error: NextResponse }
 > {
   const profile = await currentProfile();
   if (!profile) return { error: NextResponse.json({ error: "Sign in to continue" }, { status: 401 }) };
+  const access = await checkProfileAccess(profile);
+  if (!access.ok) return { error: NextResponse.json({ error: access.message, code: access.status }, { status: 403 }) };
   return { profile };
 }
 

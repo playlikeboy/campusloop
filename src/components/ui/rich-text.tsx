@@ -22,6 +22,7 @@ import { VideoPlayer } from "@/components/media/video-player";
 import { hasAttachedVideoContent, isMediaImageUrl, isMediaVideoUrl } from "@/lib/embeds";
 import { extractMediaAttachments } from "@/lib/media-attachments";
 import { cleanPostHtml } from "@/lib/html-sanitize";
+import { MEMBER_LINK_REL } from "@/lib/member-link-rel";
 import {
   internalPath,
   isSafeHref,
@@ -190,7 +191,7 @@ export function RichText({
               key={`link-${tokenMatch.index}`}
               href={href}
               target="_blank"
-              rel="noopener noreferrer"
+              rel={MEMBER_LINK_REL}
               onClick={(e) => e.stopPropagation()}
               className="text-brand-text font-semibold hover:underline"
             >
@@ -304,7 +305,7 @@ export function RichText({
                 key={`url-${tokenMatch.index}`}
                 href={raw}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel={MEMBER_LINK_REL}
                 onClick={(e) => e.stopPropagation()}
                 title={raw}
                 className="text-brand-text font-semibold hover:underline [overflow-wrap:anywhere]"

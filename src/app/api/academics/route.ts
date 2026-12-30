@@ -14,6 +14,7 @@ import {
 } from "@/lib/recommendations/academic-recommendations";
 import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
 import { recordStreakActivity } from "@/lib/streaks/streak-service";
+import { refuseMemberLink } from "@/lib/moderation/member-spam";
 import { requireCapability } from "@/lib/trust-server";
 import { logAdminEvent } from "@/lib/telegram/admin-log";
 
@@ -386,6 +387,18 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
+
+    // Not the preview image: a Google Drive file brings a thumbnail from another Google address.
+    const linkRefused = refuseMemberLink(
+      profile,
+      title,
+      description,
+      fileUrl,
+      driveUrl,
+      ...cleanAttachments.flatMap((att) => [att.title, att.description, att.url]),
+      ...cleanModules.flatMap((mod) => [mod.title, mod.description])
+    );
+    if (linkRefused) return linkRefused;
 
     // Active health check: verify URL is reachable and not returning 404 or 500
     const check = await validateResourceUrl(targetUrl);

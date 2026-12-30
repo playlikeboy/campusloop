@@ -1,16 +1,38 @@
 import { randomUUID } from "node:crypto";
-import { eq, or, sql } from "drizzle-orm";
+import { and, eq, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
-import { communities, communityWebhooks, posts, userProfiles } from "@/db/schema";
+import { communities, communityMembers, communityWebhooks, posts, userProfiles } from "@/db/schema";
 import { runInBackground } from "@/lib/background";
+import { isMemberAdvert, LOOKS_LIKE_ADVERT } from "@/lib/moderation/member-spam";
+import { decidePostStatus } from "@/lib/moderation/post-status";
 import { runSafetyCheck } from "@/lib/moderation/rules";
 import { notifyMentions } from "@/lib/notifications";
 import { indexPostVector } from "@/lib/qdrant/indexer";
 import { timingSafeCompare } from "@/lib/security/timing";
+import { checkProfileAccess } from "@/lib/user-sanctions";
 
 interface RouteProps {
   params: Promise<{ id: string }>;
+}
+
+/** A webhook token outlives its maker's role, so check both the account and the role on every call. */
+async function mayStillPost(
+  db: ReturnType<typeof getDb>,
+  creator: typeof userProfiles.$inferSelect,
+  comm: typeof communities.$inferSelect
+): Promise<boolean> {
+  if (!(await checkProfileAccess(creator)).ok) return false;
+  if (comm.creatorId === creator.id || creator.role === "ADMIN") return true;
+  const membership = await db.query.communityMembers.findFirst({
+    where: and(
+      eq(communityMembers.communityId, comm.id),
+      eq(communityMembers.userId, creator.id),
+      eq(communityMembers.role, "ADMIN"),
+      eq(communityMembers.status, "ACTIVE")
+    ),
+  });
+  return Boolean(membership);
 }
 
 export async function GET(req: Request, { params }: RouteProps) {
@@ -151,7 +173,25 @@ export async function POST(req: Request, { params }: RouteProps) {
       where: eq(userProfiles.id, webhook.createdById),
     });
 
-    let targetInstitutionId = creator?.institutionId;
+    if (!creator || !(await mayStillPost(db, creator, comm))) {
+      return NextResponse.json(
+        { error: "Forbidden", message: "The person who made this webhook no longer runs this community." },
+        { status: 403 }
+      );
+    }
+    if (isMemberAdvert(creator, botName)) {
+      return NextResponse.json({ error: "Forbidden", message: LOOKS_LIKE_ADVERT }, { status: 403 });
+    }
+    const decision = await decidePostStatus(creator, {
+      text: `${title ?? ""}\n${body}`,
+      safety,
+      anonymous: false,
+    });
+    if (!decision.ok) {
+      return NextResponse.json({ error: "Too many posts waiting", message: decision.message }, { status: 429 });
+    }
+
+    let targetInstitutionId: string | null | undefined = creator.institutionId;
     if (!targetInstitutionId) {
       const commCreator = await db.query.userProfiles.findFirst({
         where: eq(userProfiles.id, comm.creatorId),
@@ -178,8 +218,8 @@ export async function POST(req: Request, { params }: RouteProps) {
         title: title || null,
         body: body.trim(),
         communityId: comm.id,
-        status: safety.status,
-        riskScore: safety.riskScore,
+        status: decision.status,
+        riskScore: decision.riskScore,
       })
       .returning();
 

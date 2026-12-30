@@ -88,6 +88,7 @@ export function UserActions({ user }: { user: U }) {
   const [message, setMessage] = useState("");
   const [subject, setSubject] = useState("");
   const [link, setLink] = useState("");
+  const [hideContent, setHideContent] = useState(false);
 
   const close = () => {
     if (pending) return;
@@ -227,13 +228,22 @@ export function UserActions({ user }: { user: U }) {
       <ConfirmDialog
         isOpen={open === "ban"}
         title={`Ban @${user.username}?`}
-        description="They are signed out and refused on every request until unbanned. Their posts stay up; hide them from Moderation if needed."
+        description="They are signed out and refused on every request until unbanned. Their profile page goes away. Their posts stay up unless you tick the box."
         variant="danger"
         confirmText="Ban"
         isLoading={pending}
         onClose={close}
-        onConfirm={() => exec(() => sanctionUser(user.id, "ban", reason))}
+        onConfirm={() => exec(() => sanctionUser(user.id, "ban", reason, 0, hideContent))}
       >
+        <label className="flex min-h-11 items-center gap-2.5 text-sm text-fg">
+          <input
+            type="checkbox"
+            checked={hideContent}
+            onChange={(e) => setHideContent(e.target.checked)}
+            className="size-4 accent-brand"
+          />
+          Also hide their posts, comments on posts, and articles
+        </label>
         {reasonField(true)}
       </ConfirmDialog>
 

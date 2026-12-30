@@ -9,6 +9,8 @@ import { hexclaveServerApp } from "@/hexclave/server";
 import { notifyCommunityJoinApproved, notifyCommunityJoinRequest } from "@/lib/community-notifications";
 import { assertCapability } from "@/lib/trust-server";
 import { adjustCommunityPoints, COMMUNITY_JOIN_POINTS } from "@/lib/social-points";
+import { isMemberAdvert, LOOKS_LIKE_ADVERT } from "@/lib/moderation/member-spam";
+import { assertNotSanctioned } from "@/lib/user-sanctions";
 
 export interface CreateCommunityInput {
   name: string;
@@ -60,7 +62,9 @@ export async function createCommunity(input: CreateCommunityInput) {
   });
 
   if (!profile) throw new Error("Profile not found");
+  await assertNotSanctioned(profile);
   await assertCapability(profile, "create_community");
+  if (isMemberAdvert(profile, name, input.description, input.rules)) throw new Error(LOOKS_LIKE_ADVERT);
 
   const baseSlug = input.slug?.trim() ? slugify(input.slug) : slugify(name);
   const randomSuffix = Math.random().toString(36).substring(2, 6);
@@ -120,6 +124,7 @@ export async function updateCommunitySettings(input: UpdateCommunitySettingsInpu
   });
 
   if (!profile) throw new Error("Profile not found");
+  await assertNotSanctioned(profile);
 
   // Verify that user is the creator or an ADMIN
   const membership = await db.query.communityMembers.findFirst({
@@ -139,6 +144,7 @@ export async function updateCommunitySettings(input: UpdateCommunitySettingsInpu
   if (comm.creatorId !== profile.id && !membership) {
     throw new Error("Only community admins can modify community settings");
   }
+  if (isMemberAdvert(profile, input.name, input.description, input.rules)) throw new Error(LOOKS_LIKE_ADVERT);
 
   const [updated] = await db
     .update(communities)
@@ -172,6 +178,7 @@ export async function joinCommunity(communityId: string) {
   });
 
   if (!profile) throw new Error("Profile not found");
+  await assertNotSanctioned(profile);
   await assertCapability(profile, "join_community");
 
   const comm = await db.query.communities.findFirst({
@@ -240,6 +247,7 @@ export async function approveJoinRequest(communityId: string, targetUserId: stri
   });
 
   if (!profile) throw new Error("Profile not found");
+  await assertNotSanctioned(profile);
 
   // Verify caller is ADMIN or creator
   const comm = await db.query.communities.findFirst({
@@ -301,6 +309,7 @@ export async function rejectJoinRequest(communityId: string, targetUserId: strin
   });
 
   if (!profile) throw new Error("Profile not found");
+  await assertNotSanctioned(profile);
 
   // Same rule as approving: only the creator or an admin may decline.
   const comm = await db.query.communities.findFirst({ where: eq(communities.id, communityId) });
@@ -373,6 +382,7 @@ export async function getCommunityWebhooks(communityId: string) {
     where: eq(userProfiles.userId, user.id),
   });
   if (!profile) throw new Error("Profile not found");
+  await assertNotSanctioned(profile);
 
   const comm = await db.query.communities.findFirst({
     where: or(eq(communities.id, communityId), eq(communities.slug, communityId)),
@@ -413,6 +423,7 @@ export async function createCommunityWebhook(input: CreateCommunityWebhookInput)
     where: eq(userProfiles.userId, user.id),
   });
   if (!profile) throw new Error("Profile not found");
+  await assertNotSanctioned(profile);
 
   const comm = await db.query.communities.findFirst({
     where: or(eq(communities.id, input.communityId), eq(communities.slug, input.communityId)),
@@ -462,6 +473,7 @@ export async function toggleCommunityWebhook(webhookId: string, isActive: boolea
     where: eq(userProfiles.userId, user.id),
   });
   if (!profile) throw new Error("Profile not found");
+  await assertNotSanctioned(profile);
 
   const webhook = await db.query.communityWebhooks.findFirst({
     where: eq(communityWebhooks.id, webhookId),
@@ -509,6 +521,7 @@ export async function regenerateCommunityWebhookToken(webhookId: string) {
     where: eq(userProfiles.userId, user.id),
   });
   if (!profile) throw new Error("Profile not found");
+  await assertNotSanctioned(profile);
 
   const webhook = await db.query.communityWebhooks.findFirst({
     where: eq(communityWebhooks.id, webhookId),
@@ -558,6 +571,7 @@ export async function deleteCommunityWebhook(webhookId: string) {
     where: eq(userProfiles.userId, user.id),
   });
   if (!profile) throw new Error("Profile not found");
+  await assertNotSanctioned(profile);
 
   const webhook = await db.query.communityWebhooks.findFirst({
     where: eq(communityWebhooks.id, webhookId),
@@ -598,6 +612,7 @@ export async function sendTestCommunityWebhookPost(webhookId: string) {
     where: eq(userProfiles.userId, user.id),
   });
   if (!profile) throw new Error("Profile not found");
+  await assertNotSanctioned(profile);
 
   const webhook = await db.query.communityWebhooks.findFirst({
     where: eq(communityWebhooks.id, webhookId),
@@ -608,6 +623,17 @@ export async function sendTestCommunityWebhookPost(webhookId: string) {
     where: eq(communities.id, webhook.communityId),
   });
   if (!comm) throw new Error("Community not found");
+
+  const adminMembership = await db.query.communityMembers.findFirst({
+    where: and(
+      eq(communityMembers.communityId, comm.id),
+      eq(communityMembers.userId, profile.id),
+      eq(communityMembers.role, "ADMIN"),
+      eq(communityMembers.status, "ACTIVE")
+    ),
+  });
+  if (comm.creatorId !== profile.id && !adminMembership) throw new Error("Unauthorized");
+  if (isMemberAdvert(profile, webhook.name, webhook.botName)) throw new Error(LOOKS_LIKE_ADVERT);
 
   const postId = randomUUID();
 

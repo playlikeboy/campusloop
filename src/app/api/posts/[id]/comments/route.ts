@@ -15,6 +15,7 @@ import { requireProfile } from "@/lib/require-profile";
 import { deriveAnonHandle, openSealedIdentity, sealIdentity } from "@/lib/anonymity";
 import { hidesAuthor, hidesCommentActor } from "@/lib/confession-privacy";
 import { runInBackground } from "@/lib/background";
+import { refuseMemberLink, refuseSpamComment } from "@/lib/moderation/member-spam";
 import { runSafetyCheck } from "@/lib/moderation/rules";
 import { cleanNotificationSnippet, createNotification, notifyMentions } from "@/lib/notifications";
 import { recordStreakActivity } from "@/lib/streaks/streak-service";
@@ -250,6 +251,9 @@ export async function POST(req: Request, { params }: RouteParams) {
     }
 
     const anonymous = Boolean(isAnonymous);
+    const spamRefused = await refuseSpamComment(profile, body, anonymous);
+    if (spamRefused) return spamRefused;
+
     const commentId = randomUUID();
     let anonHandle: string | null = null;
 
@@ -278,6 +282,10 @@ export async function POST(req: Request, { params }: RouteParams) {
       });
 
       if (targetReel) {
+        // Reel comments are in their own table, which the weekly link count doesn't read.
+        const linkRefused = refuseMemberLink(profile, body);
+        if (linkRefused) return linkRefused;
+
         const [newReelComment] = await db
           .insert(reelComments)
           .values({

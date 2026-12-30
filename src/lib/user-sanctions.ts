@@ -45,6 +45,15 @@ export function decideAccess(
 }
 
 /**
+ * For server actions, which load the profile themselves: throws when a banned
+ * or suspended member calls one. API routes use requireProfile instead.
+ */
+export async function assertNotSanctioned(profile: { id: string; userId: string; status: string }): Promise<void> {
+  const access = await checkProfileAccess(profile);
+  if (!access.ok) throw new Error(access.message);
+}
+
+/**
  * Check a non-ACTIVE profile. ACTIVE profiles never reach the database here,
  * so the cost is paid only by banned or suspended members.
  */

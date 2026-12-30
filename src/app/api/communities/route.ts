@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { communities, communityMembers, userProfiles } from "@/db/schema";
 import { getCachedAuthUser } from "@/lib/server-cache";
+import { refuseMemberLink } from "@/lib/moderation/member-spam";
 import { requireCapability } from "@/lib/trust-server";
 import { pingIndexNow } from "@/lib/seo/indexnow";
 
@@ -144,6 +145,9 @@ export async function POST(request: Request) {
       avatarUrl,
       bannerUrl,
     } = body;
+
+    const linkRefused = refuseMemberLink(profile, name, description, JSON.stringify(rules ?? ""));
+    if (linkRefused) return linkRefused;
 
     const trimmedName = typeof name === "string" ? name.trim() : "";
     if (!trimmedName || trimmedName.length < 2 || trimmedName.length > 50) {

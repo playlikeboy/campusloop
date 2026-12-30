@@ -39,11 +39,13 @@ function parseHandle(raw: string) {
   return { hasAt: decoded.startsWith("@"), username: decoded.replace(/^@/, "") };
 }
 
+/** A banned member has no public page. */
 async function findProfile(username: string) {
-  return getDb().query.userProfiles.findFirst({
+  const row = await getDb().query.userProfiles.findFirst({
     where: or(eq(userProfiles.username, username), sql`lower(${userProfiles.username}) = lower(${username})`),
     with: { institution: true },
   });
+  return row?.status === "BANNED" ? undefined : row;
 }
 
 export async function generateMetadata({ params }: VanityProfileProps): Promise<Metadata> {

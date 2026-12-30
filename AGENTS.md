@@ -101,6 +101,8 @@ CampusLoop is designed to empower college students with a safe, engaging, and fe
   - **Settings**: Platform settings, Seasons, System health and the audit log.
   - Never add placeholder pages or hardcoded "healthy/99.9%" stats; every number shown must come from the database.
 - **Rate limits**: all public endpoint limits live in `src/lib/rate-limits.ts` and are enforced by `src/middleware.ts`. Add a rule there instead of limiting inside a route.
+- **Member spam**: a new way to publish text calls `decidePostStatus` (posts), `refuseSpamComment` (comments) or `refuseMemberLink` (no review queue) after `requireProfile` and `requireCapability`. Rules and limits are in `src/lib/moderation/link-spam.ts`. Links written by members use `MEMBER_LINK_REL`.
+- **Bot check**: a form that works without an account, or creates one, uses `useHumanCheck` in the browser and `verifyHuman` on the server with the same action name (`src/lib/security/`).
 
 ### 14. Impeccable Design Guidelines & Quality Floor (https://impeccable.style/#why)
 - **Eliminate AI Slop & Cookie-Cutter Layouts**: Never generate repetitive same-size 3-card rows, cheesy gradient-text hero metrics, or faux-brutalist zero-blur block shadows. Interfaces must feel custom-crafted, intentional, and production-grade.

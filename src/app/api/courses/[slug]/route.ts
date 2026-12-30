@@ -7,6 +7,7 @@ import { importPlaylist } from "@/lib/courses/playlist-importer";
 import { canEditCourse, currentProfile, getCourseDetail, getViewerState, requireProfile } from "@/lib/courses/server";
 import { validateCourse } from "@/lib/courses/validate";
 import { courseColumns, saveCurriculum } from "@/lib/courses/write";
+import { refuseMemberLink } from "@/lib/moderation/member-spam";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +56,10 @@ export async function PATCH(req: Request, { params }: Ctx) {
     const body = (await req.json().catch(() => null)) as { status?: string } | null;
     const v = validateCourse(body, body?.status === "PUBLISHED" ? "PUBLISHED" : "DRAFT");
     if (!v.ok) return NextResponse.json({ error: v.errors[0], errors: v.errors }, { status: 400 });
+    if (body?.status === "PUBLISHED") {
+      const linkRefused = refuseMemberLink(auth.profile, v.value.title, v.value.subtitle, v.value.description);
+      if (linkRefused) return linkRefused;
+    }
     await db
       .update(courses)
       .set({ ...courseColumns(v.value), instructorName: v.value.instructorName || course.instructorName, updatedAt: new Date() })

@@ -1,4 +1,5 @@
 import { logMcpAudit } from "./auth";
+import { assertToolAllowed } from "./member-guard";
 import { MCP_TOOL_EXECUTORS } from "./tool-executors";
 import { CAMPUSLOOP_MCP_TOOLS } from "./tools-catalog";
 import type { JsonRpcRequest, JsonRpcResponse, McpContext, McpPermission } from "./types";
@@ -175,6 +176,7 @@ export async function handleMcpJsonRpc(
 
         const startTime = Date.now();
         try {
+          await assertToolAllowed(context, toolName);
           const result = await executor(context, args);
           const latencyMs = Date.now() - startTime;
           await logMcpAudit(context, toolName, "SUCCESS", latencyMs);

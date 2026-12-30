@@ -6,6 +6,8 @@ import { importPlaylist } from "@/lib/courses/playlist-importer";
 import { listCourses, requireProfile } from "@/lib/courses/server";
 import { validateCourse } from "@/lib/courses/validate";
 import { courseColumns, newId, saveCurriculum, uniqueCourseSlug } from "@/lib/courses/write";
+import { refuseMemberLink } from "@/lib/moderation/member-spam";
+import { requireCapability } from "@/lib/trust-server";
 
 export const dynamic = "force-dynamic";
 
@@ -48,6 +50,13 @@ export async function POST(req: Request) {
     const intent = body?.status === "PUBLISHED" ? "PUBLISHED" : "DRAFT";
     const v = validateCourse(body, intent);
     if (!v.ok) return NextResponse.json({ error: v.errors[0], errors: v.errors }, { status: 400 });
+
+    const capabilityBlocked = await requireCapability(auth.profile, "post");
+    if (capabilityBlocked) return capabilityBlocked;
+    if (intent === "PUBLISHED") {
+      const linkRefused = refuseMemberLink(auth.profile, v.value.title, v.value.subtitle, v.value.description);
+      if (linkRefused) return linkRefused;
+    }
 
     const id = newId("crs");
     const slug = await uniqueCourseSlug(v.value.title);

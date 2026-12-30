@@ -1,9 +1,9 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { emailUnsubscribes, institutions, userProfiles } from "@/db/schema";
+import { articles, comments, emailUnsubscribes, institutions, posts, userProfiles } from "@/db/schema";
 import { userSanctions } from "@/db/schema/admin";
 import { hexclaveServerApp } from "@/hexclave/server";
 import { type AdminAction, recordAdminAction } from "@/lib/admin/audit";
@@ -149,13 +149,15 @@ const MAX_SUSPEND_DAYS = 365;
 /**
  * status = BANNED, or SUSPENDED for `days` (0 = until lifted). Enforced in
  * requireProfile (src/lib/user-sanctions.ts); the member's sessions are also
- * revoked so the change bites at once.
+ * revoked so the change bites at once. `hideContent` also takes down
+ * everything they published; nothing is deleted, so it can be put back.
  */
 export async function sanctionUser(
   profileId: string,
   kind: "ban" | "suspend",
   reason: string,
-  days = 0
+  days = 0,
+  hideContent = false
 ): Promise<ActionResult> {
   let why: string | null;
   try {
@@ -182,10 +184,13 @@ export async function sanctionUser(
         set: { suspendedUntil: until, reason: why, updatedBy: admin.id, updatedAt: new Date() },
       });
     const revoked = await revokeSessions(target.userId);
+    const hidden = kind === "ban" && hideContent === true ? await hideMemberContent(db, target.id) : null;
     return {
       before: { status: target.status, until: before?.suspendedUntil ?? null },
-      after: { status: kind === "ban" ? "BANNED" : "SUSPENDED", until: until?.toISOString() ?? null, sessionsRevoked: revoked },
-      message: kind === "ban" ? "Banned" : until ? `Suspended for ${d} day${d === 1 ? "" : "s"}` : "Suspended until lifted",
+      after: { status: kind === "ban" ? "BANNED" : "SUSPENDED", until: until?.toISOString() ?? null, sessionsRevoked: revoked, hidden },
+      message: hidden
+        ? `Banned. Hid ${hidden.posts} posts, ${hidden.comments} comments and ${hidden.articles} articles`
+        : kind === "ban" ? "Banned" : until ? `Suspended for ${d} day${d === 1 ? "" : "s"}` : "Suspended until lifted",
     };
   });
 }
@@ -220,6 +225,29 @@ export async function setShadowLimit(profileId: string, on: boolean, reason?: st
       message: on ? "Shadow limit on: new posts wait for review" : "Shadow limit removed",
     };
   });
+}
+
+/** Hides every live post and comment and archives every live article of one member. */
+async function hideMemberContent(db: Ctx["db"], profileId: string) {
+  const now = new Date();
+  const [hiddenPosts, hiddenComments, archivedArticles] = await Promise.all([
+    db
+      .update(posts)
+      .set({ status: "HIDDEN", updatedAt: now })
+      .where(and(eq(posts.authorId, profileId), inArray(posts.status, ["PUBLISHED", "PENDING_REVIEW"])))
+      .returning({ id: posts.id }),
+    db
+      .update(comments)
+      .set({ status: "HIDDEN", updatedAt: now })
+      .where(and(eq(comments.authorId, profileId), inArray(comments.status, ["PUBLISHED", "PENDING_REVIEW"])))
+      .returning({ id: comments.id }),
+    db
+      .update(articles)
+      .set({ status: "ARCHIVED", updatedAt: now })
+      .where(and(eq(articles.authorId, profileId), eq(articles.status, "PUBLISHED")))
+      .returning({ id: articles.id }),
+  ]);
+  return { posts: hiddenPosts.length, comments: hiddenComments.length, articles: archivedArticles.length };
 }
 
 async function currentSanction(db: Ctx["db"], profileId: string) {

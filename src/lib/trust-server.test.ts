@@ -41,6 +41,15 @@ describe("requireCapability", () => {
     expect(state.reads).toBe(0);
   });
 
+  it("refuses banned and suspended members, also verified ones", async () => {
+    const banned = await requireCapability({ ...verified, userId: "u1", status: "BANNED" }, "post");
+    expect(banned?.status).toBe(403);
+    expect(await banned?.json()).toMatchObject({ code: "BANNED" });
+    const suspended = await requireCapability({ ...member, userId: "u2", status: "SUSPENDED" }, "comment");
+    expect(await suspended?.json()).toMatchObject({ code: "SUSPENDED" });
+    expect(await requireCapability({ ...verified, userId: "u1", status: "ACTIVE" }, "post")).toBeNull();
+  });
+
   it("returns a VERIFY_TO_UNLOCK 403 for a locked capability", async () => {
     const res = await requireCapability(member, "campus_match");
     expect(res?.status).toBe(403);

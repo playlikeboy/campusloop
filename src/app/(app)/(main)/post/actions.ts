@@ -6,7 +6,9 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/db";
 import { comments, pollOptions, pollVotes, posts, userProfiles, votes } from "@/db/schema";
 import { hexclaveServerApp } from "@/hexclave/server";
+import { ARCHIVE_REFUSED, toggledArchiveStatus } from "@/lib/post-rules";
 import { postPointsHolder, reversePostPoints } from "@/lib/social-points";
+import { assertNotSanctioned } from "@/lib/user-sanctions";
 
 export async function deletePost(postId: string) {
   const user = await hexclaveServerApp.getUser();
@@ -18,6 +20,7 @@ export async function deletePost(postId: string) {
   });
 
   if (!profile) throw new Error("Profile not found");
+  await assertNotSanctioned(profile);
 
   const post = await db.query.posts.findFirst({
     where: eq(posts.id, postId),
@@ -82,6 +85,7 @@ export async function archivePost(postId: string) {
   });
 
   if (!profile) throw new Error("Profile not found");
+  await assertNotSanctioned(profile);
 
   const post = await db.query.posts.findFirst({
     where: eq(posts.id, postId),
@@ -96,8 +100,8 @@ export async function archivePost(postId: string) {
     throw new Error("You can only archive your own posts");
   }
 
-  const isCurrentlyArchived = post.status === "ARCHIVED";
-  const newStatus = isCurrentlyArchived ? "PUBLISHED" : "ARCHIVED";
+  const newStatus = toggledArchiveStatus(post.status);
+  if (!newStatus) throw new Error(ARCHIVE_REFUSED);
 
   await db.update(posts).set({ status: newStatus }).where(eq(posts.id, postId));
 

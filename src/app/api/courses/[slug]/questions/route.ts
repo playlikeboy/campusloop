@@ -5,6 +5,7 @@ import { courseAnswers, courseQuestions, userProfiles } from "@/db/schema";
 import { runInBackground } from "@/lib/background";
 import { courseAnswerNotification } from "@/lib/courses/learn-social";
 import { findPublishedCourse, requireProfile } from "@/lib/courses/server";
+import { refuseMemberLink } from "@/lib/moderation/member-spam";
 import { createNotification } from "@/lib/notifications";
 import { sendAdminLog } from "@/lib/telegram/admin-log";
 import { escapeHtml } from "@/lib/telegram/messages";
@@ -48,6 +49,8 @@ export async function POST(req: Request, { params }: Ctx) {
   const course = await findPublishedCourse((await params).slug);
   if (!course) return NextResponse.json({ error: "Course not found" }, { status: 404 });
   const b = (await req.json().catch(() => null)) as { title?: string; body?: string; lectureId?: string; questionId?: string } | null;
+  const linkRefused = refuseMemberLink(auth.profile, b?.title, b?.body);
+  if (linkRefused) return linkRefused;
   const db = getDb();
   if (b?.questionId) {
     const q = await db.query.courseQuestions.findFirst({ where: eq(courseQuestions.id, b.questionId) });

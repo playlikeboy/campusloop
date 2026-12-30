@@ -30,6 +30,7 @@ import { runSafetyCheck } from "@/lib/moderation/rules";
 import { campusOnlyVisibleSql, communityPostVisibleSql } from "@/lib/post-visibility";
 import { getUserStreakState, recordStreakActivity } from "@/lib/streaks/streak-service";
 import { pingArticleIndexNow } from "@/lib/articles/indexnow";
+import { assertCommentAllowed, assertNoAdvert, mcpPostStatus } from "./member-guard";
 import type { McpContext } from "./types";
 
 /**
@@ -339,6 +340,8 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
       throw new Error(`Content Blocked: ${safety.messages.join(" ")}`);
     }
 
+    const decision = await mcpPostStatus(context, `${title ?? ""}\n${body}`, safety);
+
     const [newPost] = await db
       .insert(posts)
       .values({
@@ -349,8 +352,8 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
         type: "NORMAL",
         scope,
         isAnonymous: false,
-        status: safety.status,
-        riskScore: safety.riskScore,
+        status: decision.status,
+        riskScore: decision.riskScore,
       })
       .returning();
 
@@ -375,6 +378,8 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
       throw new Error(`Confession Blocked: ${safety.messages.join(" ")}`);
     }
 
+    const decision = await mcpPostStatus(context, `${title ?? ""}\n${body}`, safety, true);
+
     // A caller-chosen pseudonym is not honoured: it could mimic another student's handle.
     const pseudonym = await sealAnonymousAuthor(db, context);
 
@@ -389,8 +394,8 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
         scope: "CAMPUS",
         isAnonymous: true,
         pseudonym,
-        status: safety.status,
-        riskScore: safety.riskScore,
+        status: decision.status,
+        riskScore: decision.riskScore,
       })
       .returning();
 
@@ -426,6 +431,8 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
       throw new Error(`Poll Blocked: ${safety.messages.join(" ")}`);
     }
 
+    const decision = await mcpPostStatus(context, `${question}\n${body}\n${options.join("\n")}`, safety);
+
     const [newPost] = await db
       .insert(posts)
       .values({
@@ -436,7 +443,8 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
         type: "POLL",
         scope: "CAMPUS",
         isAnonymous: false,
-        status: safety.status,
+        status: decision.status,
+        riskScore: decision.riskScore,
       })
       .returning();
 
@@ -561,6 +569,8 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
     if (safety.blocked) {
       throw new Error(`Comment Blocked: ${safety.messages.join(" ")}`);
     }
+
+    await assertCommentAllowed(context, body, isAnonymous);
 
     const pseudonym = isAnonymous ? await sealAnonymousAuthor(db, context) : null;
 
@@ -866,6 +876,10 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
       throw new Error(`Content Blocked: ${safety.messages.join(" ")}`);
     }
 
+    // No author id is stored here, so these posts can't be counted per member.
+    assertNoAdvert(context, title, body);
+    const decision = await mcpPostStatus(context, `${title ?? ""}\n${body}`, safety);
+
     const [newPost] = await db
       .insert(posts)
       .values({
@@ -878,7 +892,8 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
         type: "NORMAL",
         scope: "CAMPUS",
         isAnonymous: false,
-        status: safety.status,
+        status: decision.status,
+        riskScore: decision.riskScore,
       })
       .returning();
 
@@ -1457,6 +1472,9 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
       throw new Error(`Content Blocked: ${safety.messages.join(" ")}`);
     }
 
+    assertNoAdvert(context, title, body, botName);
+    const decision = await mcpPostStatus(context, `${title ?? ""}\n${body}`, safety);
+
     const [newPost] = await db
       .insert(posts)
       .values({
@@ -1470,8 +1488,8 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
         scope: "CAMPUS",
         isAnonymous: true,
         pseudonym: `🤖 ${botName}`,
-        status: safety.status,
-        riskScore: safety.riskScore,
+        status: decision.status,
+        riskScore: decision.riskScore,
       })
       .returning();
 
@@ -1818,6 +1836,7 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
     if (!title || !content) {
       throw new Error("title and content are required");
     }
+    assertNoAdvert(context, title, subtitle, content);
 
     const id = `art_${randomUUID().replace(/-/g, "").slice(0, 16)}`;
     const slug = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${id.slice(-6)}`;

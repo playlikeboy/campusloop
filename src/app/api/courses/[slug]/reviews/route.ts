@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { courseEnrollments, courseReviews, userProfiles } from "@/db/schema";
 import { findPublishedCourse, refreshCourseStats, requireProfile } from "@/lib/courses/server";
+import { refuseMemberLink } from "@/lib/moderation/member-spam";
 import { requireCapability } from "@/lib/trust-server";
 
 export const dynamic = "force-dynamic";
@@ -45,6 +46,8 @@ export async function POST(req: Request, { params }: Ctx) {
   const rating = Math.round(Number(b?.rating));
   if (!(rating >= 1 && rating <= 5)) return NextResponse.json({ error: "Pick 1 to 5 stars" }, { status: 400 });
   const body = (b?.body ?? "").trim().slice(0, 2000) || null;
+  const linkRefused = refuseMemberLink(auth.profile, body);
+  if (linkRefused) return linkRefused;
   await db
     .insert(courseReviews)
     .values({ courseId: course.id, profileId: auth.profile.id, rating, body })

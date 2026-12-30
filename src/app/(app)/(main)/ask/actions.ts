@@ -8,6 +8,7 @@ import { ASK_ANSWER_MAX, isAskPromptId, validateAskBody } from "@/lib/ask/rules"
 import { ensureAskSettings } from "@/lib/ask/server";
 import { runSafetyCheck } from "@/lib/moderation/rules";
 import { getCachedAuthUser, getCachedBareProfile } from "@/lib/server-cache";
+import { checkProfileAccess } from "@/lib/user-sanctions";
 
 type Result = { ok: true } | { ok: false; error: string };
 
@@ -15,7 +16,8 @@ async function owner() {
   const user = await getCachedAuthUser();
   if (!user) return null;
   const profile = await getCachedBareProfile(user.id);
-  return profile?.onboardingCompleted ? profile : null;
+  if (!profile?.onboardingCompleted) return null;
+  return (await checkProfileAccess(profile)).ok ? profile : null;
 }
 
 /** The message, only when it belongs to the signed-in student. */

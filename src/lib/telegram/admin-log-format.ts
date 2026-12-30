@@ -50,6 +50,8 @@ export interface ResolvedAdminEvent {
   telegramUsername?: string | null;
   link?: string | null;
   anonymous?: boolean;
+  /** Set when the spam check sent the post to the review queue. */
+  heldFor?: string | null;
 }
 
 const fmt = (n: number) => n.toLocaleString("en-IN");
@@ -124,6 +126,9 @@ export function formatAdminEvent(e: ResolvedAdminEvent): string {
       if (e.anonymous) lines.push("🎭 Anonymous");
       else if (p) lines.push(personLine(p));
       if (e.preview) lines.push(`💭 ${escapeHtml(previewText(e.preview))}`);
+      if (e.heldFor) {
+        lines.push(`⏳ Held: ${escapeHtml(e.heldFor)} · <a href="${SITE}/admin/moderation?view=held">review</a>`);
+      }
       break;
     case "confession":
       // Never the author.

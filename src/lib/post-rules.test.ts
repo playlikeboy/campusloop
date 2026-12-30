@@ -7,6 +7,7 @@ import {
   isPostScope,
   postEditRefusal,
   replyToUserIdIsValid,
+  toggledArchiveStatus,
 } from "./post-rules";
 
 describe("editedPostStatus", () => {
@@ -99,5 +100,15 @@ describe("replyToUserIdIsValid", () => {
     expect(replyToUserIdIsValid("eve", { authorId: "bob" })).toBe(false);
     expect(replyToUserIdIsValid("bob", null)).toBe(false);
     expect(replyToUserIdIsValid("bob", { authorId: null, isAnonymous: true })).toBe(false);
+  });
+});
+
+describe("toggledArchiveStatus", () => {
+  it("moves a live post in and out of the archive", () => {
+    expect(toggledArchiveStatus("PUBLISHED")).toBe("ARCHIVED");
+    expect(toggledArchiveStatus("ARCHIVED")).toBe("PUBLISHED");
+  });
+  it.each(["PENDING_REVIEW", "HIDDEN", "DELETED"])("never lets a %s post be published through the archive", (status) => {
+    expect(toggledArchiveStatus(status)).toBeNull();
   });
 });

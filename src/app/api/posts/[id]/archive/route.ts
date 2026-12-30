@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { posts } from "@/db/schema";
+import { ARCHIVE_REFUSED, toggledArchiveStatus } from "@/lib/post-rules";
 import { requireProfile } from "@/lib/require-profile";
 
 export const dynamic = "force-dynamic";
@@ -35,8 +36,8 @@ export async function POST(req: Request, { params }: RouteParams) {
       return NextResponse.json({ error: "Forbidden. You can only archive your own posts." }, { status: 403 });
     }
 
-    const isCurrentlyArchived = targetPost.status === "ARCHIVED";
-    const newStatus = isCurrentlyArchived ? "PUBLISHED" : "ARCHIVED";
+    const newStatus = toggledArchiveStatus(targetPost.status);
+    if (!newStatus) return NextResponse.json({ error: ARCHIVE_REFUSED }, { status: 409 });
 
     await db.update(posts).set({ status: newStatus }).where(eq(posts.id, id));
 

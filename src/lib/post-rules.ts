@@ -26,6 +26,19 @@ export function editedPostStatus(current: string, safetyStatus: string): string 
   return current;
 }
 
+/**
+ * The archive button: a live post goes to the archive and an archived post goes
+ * live again. Null for a post that is waiting for review, hidden or deleted:
+ * archiving it and taking it back out would publish it past the moderators.
+ */
+export function toggledArchiveStatus(current: string): "ARCHIVED" | "PUBLISHED" | null {
+  if (current === "PUBLISHED") return "ARCHIVED";
+  if (current === "ARCHIVED") return "PUBLISHED";
+  return null;
+}
+
+export const ARCHIVE_REFUSED = "Only a live post can be archived. This one is waiting for a moderator, hidden or deleted.";
+
 /** Why an edit is refused (status code + message), or null when it may go ahead. */
 export function postEditRefusal(
   status: string,

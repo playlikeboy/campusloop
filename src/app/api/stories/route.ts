@@ -4,6 +4,7 @@ import { stories } from "@/db/schema";
 import { requireProfile } from "@/lib/require-profile";
 import { getStoryTray } from "@/lib/stories-tray";
 import { requireCapability } from "@/lib/trust-server";
+import { refuseMemberLink } from "@/lib/moderation/member-spam";
 import { runSafetyCheck } from "@/lib/moderation/rules";
 import { isAllowedUploadUrl } from "@/lib/post-rules";
 import { storyLifetimeHours } from "@/lib/plans/perks";
@@ -58,6 +59,8 @@ export async function POST(req: Request) {
     }
 
     // Stories have no review queue, so anything the checker would hold or block is refused.
+    const linkRefused = refuseMemberLink(profile, text);
+    if (linkRefused) return linkRefused;
     if (typeof text === "string" && text.trim()) {
       const safety = runSafetyCheck({ body: text });
       if (safety.blocked || safety.status !== "PUBLISHED") {

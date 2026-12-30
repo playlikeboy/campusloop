@@ -4,6 +4,7 @@ import { ExternalLink, Globe } from "lucide-react";
 import useSWR from "swr";
 import { fetcher } from "@/lib/api";
 import { isMediaImageUrl } from "@/lib/embeds";
+import { MEMBER_LINK_REL } from "@/lib/member-link-rel";
 
 interface LinkPreviewEmbedProps {
   url: string;
@@ -67,7 +68,7 @@ export function LinkPreviewEmbed({ url }: LinkPreviewEmbedProps) {
     <a
       href={url}
       target="_blank"
-      rel="noopener noreferrer"
+      rel={MEMBER_LINK_REL}
       onClick={(e) => e.stopPropagation()}
       className="mt-3 block overflow-hidden rounded-lg border border-border bg-surface hover:bg-surface-muted transition-ui shadow-xs group"
     >

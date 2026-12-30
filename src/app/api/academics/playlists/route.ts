@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { academicPlaylistItems, academicPlaylists, institutions, userProfiles } from "@/db/schema";
 import { containsPattern } from "@/lib/academics/search-pattern";
+import { refuseMemberLink } from "@/lib/moderation/member-spam";
 import { requireProfile } from "@/lib/require-profile";
 import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
 import { requireCapability } from "@/lib/trust-server";
@@ -173,6 +174,8 @@ export async function POST(req: Request) {
     if (!title?.trim()) {
       return NextResponse.json({ error: "Playlist title is required" }, { status: 400 });
     }
+    const linkRefused = refuseMemberLink(profile, title, description);
+    if (linkRefused) return linkRefused;
 
     const slug = generateSlug(title.trim());
     const sem = semester && semester !== "all" ? parseInt(String(semester), 10) : null;

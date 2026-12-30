@@ -33,7 +33,7 @@ export type AdminEvent =
   | { type: "signup" | "onboarded"; profileId: string; source?: string | null }
   | { type: "verified"; profileId: string; method: string }
   | { type: "invite"; inviterId: string; invitedId: string }
-  | { type: "post"; profileId: string; postId: string; preview: string; anonymous?: boolean }
+  | { type: "post"; profileId: string; postId: string; preview: string; anonymous?: boolean; heldFor?: string | null }
   | { type: "confession"; profileId: string; postId: string; preview: string; institutionId?: string | null }
   | { type: "crush_match"; profileId: string; institutionId?: string | null }
   | { type: "ask"; recipientId: string }
@@ -172,6 +172,7 @@ async function resolve(e: AdminEvent): Promise<ResolvedAdminEvent | null> {
         // Anonymous posts never show who wrote them.
         person: e.anonymous ? null : await toPerson(actor),
         anonymous: Boolean(e.anonymous),
+        heldFor: e.heldFor ?? null,
         preview: e.preview,
         link: `https://campusloop.space/post/${e.postId}`,
       };

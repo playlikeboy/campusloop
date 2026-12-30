@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { communities, communityMembers, posts, userProfiles } from "@/db/schema";
+import { refuseMemberLink } from "@/lib/moderation/member-spam";
 import { requireProfile } from "@/lib/require-profile";
 import { getShowSeededPosts } from "@/lib/platform-config";
 import { getCachedAuthUser } from "@/lib/server-cache";
@@ -143,6 +144,8 @@ export async function PATCH(request: Request, { params }: RouteProps) {
     }
 
     const body = (await request.json().catch(() => ({}))) as Record<string, any>;
+    const linkRefused = refuseMemberLink(profile, body.name, body.description, JSON.stringify(body.rules ?? ""));
+    if (linkRefused) return linkRefused;
     const updatePayload: Record<string, unknown> = {
       updatedAt: new Date(),
     };

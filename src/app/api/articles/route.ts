@@ -9,6 +9,8 @@ import { awardPoints } from "@/lib/gamification-server";
 import { getViewerInstitutionId, VIEWER_INSTITUTION_SLUG } from "@/lib/viewer";
 import { smartifyMarkdown } from "@/lib/articles/smart-blocks";
 import { calculateReadingTime, createExcerpt } from "@/lib/articles/text";
+import { refuseMemberLink } from "@/lib/moderation/member-spam";
+import { requireProfile } from "@/lib/require-profile";
 import { requireCapability } from "@/lib/trust-server";
 import { pingIndexNow } from "@/lib/seo/indexnow";
 
@@ -238,20 +240,11 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const user = await hexclaveServerApp.getUser();
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await requireProfile();
+    if (!auth.ok) return auth.response;
+    const { profile } = auth;
 
     const db = getDb();
-    const profile = await db.query.userProfiles.findFirst({
-      where: eq(userProfiles.userId, user.id),
-      with: { institution: true },
-    });
-
-    if (!profile) {
-      return NextResponse.json({ error: "Profile required" }, { status: 404 });
-    }
     const capabilityBlocked = await requireCapability(profile, "post");
     if (capabilityBlocked) return capabilityBlocked;
 
@@ -272,6 +265,13 @@ export async function POST(req: NextRequest) {
 
     if (!content?.trim()) {
       return NextResponse.json({ error: "Article content is required" }, { status: 400 });
+    }
+
+    // Articles go live and to search engines at once, so an unverified member
+    // can keep one with outside links as a draft only.
+    if (status !== "DRAFT") {
+      const linkRefused = refuseMemberLink(profile, title, subtitle, content);
+      if (linkRefused) return linkRefused;
     }
 
     // Deterministic slug generation with collision avoidance

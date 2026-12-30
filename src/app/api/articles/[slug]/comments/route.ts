@@ -7,6 +7,7 @@ import { hexclaveServerApp } from "@/hexclave/server";
 import { requireProfile } from "@/lib/require-profile";
 import { runInBackground } from "@/lib/background";
 import { awardPoints } from "@/lib/gamification-server";
+import { refuseMemberLink } from "@/lib/moderation/member-spam";
 import { createNotification } from "@/lib/notifications";
 import { requireCapability } from "@/lib/trust-server";
 
@@ -133,6 +134,8 @@ export async function POST(req: NextRequest, { params }: RouteProps) {
     if (!commentBody || commentBody.length < 2) {
       return NextResponse.json({ error: "Comment text is too short." }, { status: 400 });
     }
+    const linkRefused = refuseMemberLink(profile, commentBody);
+    if (linkRefused) return linkRefused;
 
     // Validate parent comment integrity (must belong to the exact same article)
     let parentComment = null;

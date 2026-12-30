@@ -3,6 +3,7 @@ import { asc, eq, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { academicPlaylistItems, academicPlaylists, academicResources } from "@/db/schema";
+import { refuseMemberLink } from "@/lib/moderation/member-spam";
 import { requireProfile } from "@/lib/require-profile";
 import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
 
@@ -119,6 +120,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
     const body = (await req.json()) as Record<string, any>;
     const { title, description, category, branch, semester, coverGradient, visibility, tags } = body;
+
+    const linkRefused = refuseMemberLink(profile, title, description);
+    if (linkRefused) return linkRefused;
 
     const updates: Partial<typeof academicPlaylists.$inferInsert> = {};
     if (title && typeof title === "string") updates.title = title.trim();
