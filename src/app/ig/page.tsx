@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpen, CalendarDays, Ghost, GraduationCap, School, Smartphone, UserPlus } from "lucide-react";
+import { ArrowUpRight, BookOpen, CalendarDays, Clapperboard, Ghost, GraduationCap, School, Smartphone, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { MarketingShell } from "@/features/shell/components/marketing-shell";
 import { buttonVariants } from "@/ui/button";
@@ -18,6 +18,7 @@ const tag = (path: string, content: string) =>
   `${path}${path.includes("?") ? "&" : "?"}utm_source=instagram&utm_medium=bio&utm_content=${content}`;
 
 const LINKS = [
+  { href: tag("/originals", "originals"), icon: Clapperboard, title: "Daksha and Seventy-Five", body: "Every episode, free to watch" },
   { href: tag("/confessions", "confessions"), icon: Ghost, title: "Confessions", body: "No names" },
   { href: tag("/colleges", "find-college"), icon: School, title: "Find your college", body: "In 190+ countries" },
   { href: tag("/events", "events"), icon: CalendarDays, title: "Fests and events", body: "With reminders" },

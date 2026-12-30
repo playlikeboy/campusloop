@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpen, Bot, Calendar, Compass, FileText, HelpCircle, Info, LineChart, Mail, MapPin, Shield, Users } from "lucide-react";
+import { ArrowUpRight, BookOpen, Bot, Calculator, Calendar, Clapperboard, Compass, FileText, HelpCircle, Info, LineChart, Mail, MapPin, Shield, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingShell } from "@/features/shell/components/marketing-shell";
@@ -80,6 +80,8 @@ const COMPANY_ROUTES = [
 ];
 
 const RESOURCE_ROUTES = [
+  { label: "Originals", href: "/originals", description: "Our animated series, free to watch", icon: Clapperboard },
+  { label: "Attendance calculator", href: "/tools/attendance", description: "Classes you need for 75%, or can skip", icon: Calculator },
   { label: "Product guide", href: "/guide", description: "Every feature, how to use it and why", icon: BookOpen },
   { label: "For investors", href: "/investors", description: "Problem, product, moats, revenue and growth", icon: LineChart },
   { label: "AI-readable overview", href: "/llms-full.txt", description: "The whole app as plain text", icon: Bot },

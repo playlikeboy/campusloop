@@ -156,12 +156,9 @@ export function inferContentGroup(pathname: string): string {
   if (pathname.startsWith("/courses")) return "courses";
   if (pathname.startsWith("/events")) return "events";
   if (pathname.startsWith("/articles") || pathname.startsWith("/app/articles") || pathname.startsWith("/a/")) return "articles";
-  if (
-    pathname.startsWith("/app/college") ||
-    pathname.startsWith("/colleges") ||
-    pathname.startsWith("/college/")
-  )
-    return "colleges";
+  if (["/app/college", "/colleges", "/college/"].some((path) => pathname.startsWith(path))) return "colleges";
+  if (pathname.startsWith("/originals")) return "originals";
+  if (pathname.startsWith("/tools")) return "tools";
   if (pathname.startsWith("/communities") || pathname.startsWith("/app/communities") || pathname.startsWith("/c/")) return "communities";
   if (pathname.startsWith("/post") || pathname.startsWith("/app/post")) return "post_detail";
   if (pathname.startsWith("/profile") || pathname.startsWith("/app/profile") || pathname.startsWith("/@")) return "student_profile";
