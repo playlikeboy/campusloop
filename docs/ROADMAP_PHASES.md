@@ -1,5 +1,7 @@
 # CampusLoop Feature & Development Roadmap
 
+> A record of finished phases. What is open now is in [PLANS.md](PLANS.md).
+
 This document maps out the core feature roadmap, architectural milestones, and development phases for CampusLoop.
 
 ---
@@ -73,6 +75,8 @@ This document maps out the core feature roadmap, architectural milestones, and d
 ---
 
 ## Phase 9: Campus Time Capsule & Batch Legacy Vaults
+> Retired in November 2026. The boxes below record what was built, not what the product has now.
+
 - [x] **Time Capsule Sealing Engine (`/app/capsule`):** Cryptographic batch letter and prediction locks until convocation day.
 - [x] **Countdown Ticker & Museum Showcase:** Dynamic live countdown and responsive alumni celebration wall.
 
@@ -86,6 +90,8 @@ This document maps out the core feature roadmap, architectural milestones, and d
 ---
 
 ## Phase 11: Full CampusLoop Gaming Ecosystem (/gaming)
+> Retired in November 2026. The boxes below record what was built, not what the product has now.
+
 - [x] **Normalized Membership & Atomic Concurrency:** `gaming_lobby_members` with database-enforced unique constraints, conditional atomic slot acquisition, host controls (Start Match, Complete, Cancel), and instant real-time join/leave.
 - [x] **Gamer Profiles & Teammate Discovery (LFT):** Custom gamer cards (`gamer_profiles`), game-specific tags, skill bands, platforms (PC, Mobile, Console), availability, voice preferences, and privacy controls.
 - [x] **Campus Tournaments & Interactive Brackets:** `gaming_tournaments`, `gaming_tournament_entries`, and `gaming_tournament_matches` supporting single-elimination bracket generation, score reporting, mutual result confirmation, dispute resolution, and automated championship bracket progression.

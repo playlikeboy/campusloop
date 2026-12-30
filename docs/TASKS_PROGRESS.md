@@ -1,5 +1,7 @@
 # 📋 CampusLoop Master Development & Task Completion Tracker
 
+> Closed on 2026-12-30: every row is done. What is open now is in [PLANS.md](PLANS.md).
+
 This document tracks the progress, implementation details, and verification status of all user requests, bug fixes, and feature additions across the CampusLoop platform.
 
 ---
@@ -14,23 +16,23 @@ This document tracks the progress, implementation details, and verification stat
 | **Secret Crush** | 5 Active Slots Limit | ✅ Completed | `src/app/api/dating/crush/route.ts`, `secret-crush-modal.tsx` |
 | **Secret Crush** | 5 Attempts per Rolling 7 Days (No Refund on Delete) | ✅ Completed | `src/db/schema/dating.ts` (`secret_crush_attempts`), `route.ts` |
 | **Secret Crush** | 7-Day Cooldown per Person | ✅ Completed | `src/app/api/dating/crush/route.ts` |
-| **Secret Crush** | Centered Romantic Match Card in Chat | 🔄 In Progress | `src/components/chat/messenger-pane.tsx` |
+| **Secret Crush** | Centered Romantic Match Card in Chat | ✅ Completed | `src/components/chat/messenger-pane.tsx` |
 | **Stories** | Friends-First & Followings-Only Visibility | ✅ Completed | `src/lib/stories-ranker.ts`, `src/app/api/stories/route.ts` |
-| **Stories** | Dim Avatar Ring on Viewed Stories | 🔄 In Progress | `src/components/ui/story-ring.tsx`, `story-avatar-item.tsx` |
-| **Stories** | Story Likes Instant Toggle & Liker List Modal | 🔄 In Progress | `/api/stories/[id]/likes`, `story-viewer-client.tsx` |
-| **Messaging** | Swipe-to-Reply Gesture on Messages | 🔄 In Progress | `src/components/chat/messenger-pane.tsx` |
-| **Messaging** | Delete Message (For Me / For Everyone) | ✅ API Ready | `src/app/api/chat/[id]/messages/[msgId]/route.ts` |
+| **Stories** | Dim Avatar Ring on Viewed Stories | ✅ Completed | `src/components/ui/story-ring.tsx`, `story-avatar-item.tsx` |
+| **Stories** | Story Likes Instant Toggle & Liker List Modal | ✅ Completed | `/api/stories/[id]/likes`, `story-viewer-client.tsx` |
+| **Messaging** | Swipe-to-Reply Gesture on Messages | ✅ Completed | `src/components/chat/messenger-pane.tsx` |
+| **Messaging** | Delete Message (For Me / For Everyone) | ✅ Completed | `src/app/api/chat/[id]/messages/[msgId]/route.ts` |
 | **Messaging** | Delete Chat Conversations | ✅ Completed | `src/app/api/chat/[id]/route.ts`, `conversation-action-modal.tsx` |
-| **Messaging** | GIF & Sticker Sending from Composer Drawer | 🔄 In Progress | `src/components/chat/messenger-pane.tsx` |
-| **Messaging** | @Mention Profiles in Chat with Autocomplete | 🔄 In Progress | `src/components/chat/messenger-pane.tsx` |
-| **Messaging** | YouTube & Rich Video Embeds in Chat | 🔄 In Progress | `src/components/chat/messenger-pane.tsx` |
-| **Messaging** | Instant Local Optimistic Message Update (<5ms) | 🔄 In Progress | `src/components/chat/messenger-pane.tsx`, `messenger-view.tsx` |
-| **Messaging** | Accurate Sidebar Unread Message Indicator | 🔄 In Progress | `src/components/chat/`, `sidebar.tsx` |
-| **Rightbar** | Who-to-Follow Instant State Synchronization | 🔄 In Progress | `src/components/feed/who-to-follow.tsx` |
-| **Discover** | Search Query Filtering & Persistence | 🔄 In Progress | `src/app/app/(main)/discover/discover-client.tsx` |
-| **Discover** | Global Colleges Directory Pagination | 🔄 In Progress | `src/app/app/(main)/discover/discover-client.tsx` |
-| **Colleges** | Audit & Fix Broken College Hub Links | 🔄 In Progress | `src/app/app/(main)/colleges/colleges-client.tsx` |
-| **Dating / Match** | Hide Already-Swiped Users from Match Deck | 🔄 In Progress | `src/app/api/dating/route.ts` |
+| **Messaging** | GIF & Sticker Sending from Composer Drawer | ✅ Completed | `src/components/chat/messenger-pane.tsx` |
+| **Messaging** | @Mention Profiles in Chat with Autocomplete | ✅ Completed | `src/components/chat/messenger-pane.tsx` |
+| **Messaging** | YouTube & Rich Video Embeds in Chat | ✅ Completed | `src/components/chat/messenger-pane.tsx` |
+| **Messaging** | Instant Local Optimistic Message Update (<5ms) | ✅ Completed | `src/components/chat/messenger-pane.tsx`, `messenger-view.tsx` |
+| **Messaging** | Accurate Sidebar Unread Message Indicator | ✅ Completed | `src/components/chat/`, `sidebar.tsx` |
+| **Rightbar** | Who-to-Follow Instant State Synchronization | ✅ Completed | `src/components/feed/who-to-follow.tsx` |
+| **Discover** | Search Query Filtering & Persistence | ✅ Completed | `src/app/app/(main)/discover/discover-client.tsx` |
+| **Discover** | Global Colleges Directory Pagination | ✅ Completed | `src/app/app/(main)/discover/discover-client.tsx` |
+| **Colleges** | Audit & Fix Broken College Hub Links | ✅ Completed | `src/app/app/(main)/colleges/colleges-client.tsx` |
+| **Dating / Match** | Hide Already-Swiped Users from Match Deck | ✅ Completed | `src/app/api/dating/route.ts` |
 | **Campus Preview** | Aspirant Architecture Specification | ✅ Completed | `docs/CAMPUS_PREVIEW_FEATURE.md` |
 
 ---

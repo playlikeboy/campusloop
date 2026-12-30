@@ -2,6 +2,21 @@
 
 Executed 2026-11-02 → 2026-11-05 directly on `main`, in one pass with eleven parallel agents and a coordinator. Phases from `FIX_PLAN.md`: 1 (claims), 4 (SEO), 5 (foundations), 6 (shells + migration), 7 (landing), plus the backend items from `docs/archive/AUDIT.md` and a dead-code sweep. Phases 2 (privacy/age gating) and 3 (seed marking) need schema migrations and are **not** done; see the founder to-do.
 
+## Update, 2026-12-30: phase 2 and 3
+
+Built without a database change:
+
+- 18+ check on every Campus Match and Secret Crush route and page (`src/lib/age.ts`, `src/lib/dating-age.ts`). A member without a birth date is asked for one.
+- Members under 18 only start chats and calls with people who follow them back, and nobody else can start one with them (`src/lib/minor-contact.ts`). The plan asked for a proven age of 18 here. A missing birth date does not block chat, because many members never gave one.
+- Under-18s are left out of birthdays, birthday reminders and people suggestions. They cannot change a saved date to become adults.
+- Birthdays send the day and month only, and are private for new members.
+- Revealing an anonymous author needs a written reason. Comments can be reported and reviewed.
+- Reddit import is off unless `REDDIT_INGEST_ENABLED` is "true".
+
+Waiting for a database change that the founder approves: stored consent (`consented_at`, `policy_version`), `authorship_tag` with an access log for anonymous posts, and private birthdays as the column default and for existing members.
+
+Decided against later: the cookie banner. The privacy page says which analytics run.
+
 ## Before → after
 
 | Metric (`src/**/*.tsx` unless noted) | Baseline (2026-10-09) | Now |

@@ -5,6 +5,16 @@ CampusLoop introduces high-fidelity, privacy-preserving 1-to-1 WebRTC audio and 
 1. **Messenger Calling (`/app/chat`)**: Direct video and audio calls with verified classmates and mutual campus connections.
 2. **Random Loop Video (`/app/random`)**: Serendipitous, Omegle-style video conversations starting anonymously, with mutual video consent, mutual identity reveal, and transition to persistent friends.
 
+## Status (2026-12-30)
+
+One-to-one calls from a chat are built and in use. Read the code in `src/lib/calls/` before this document: where they differ, the code is right.
+
+**Works:** voice and video calls, ringing on every chat page, 45 seconds to answer, 30 seconds to connect, microphone, camera and camera switch, reconnecting, hang-up noticed by both sides, block and report during a call. Members under 18 only call, and are only called by, people they mutually follow.
+
+**Servers:** `NEXT_PUBLIC_ICE_SERVERS` takes a JSON list of STUN and TURN servers. Without it the app uses public STUN servers, so calls fail on networks that block direct connections, such as many college networks. That needs a TURN server. The value is part of the browser bundle and anyone can read it, so use credentials with a traffic limit.
+
+**Not built:** Random Loop Video (section 6; random chat was removed in November 2026), the camera preview before a call, the draggable self view, and the `NEXT_PUBLIC_PEERJS_*` variables. Signaling uses the public PeerJS server.
+
 ---
 
 ## 2. Separation of Concerns: Control Plane vs. Media Plane

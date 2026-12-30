@@ -1,5 +1,7 @@
 # CampusLoop Gaming Ecosystem — Product Plan & Build Prompt
 
+> **Retired (November 2026).** The gaming section (`/gaming`) was removed from the product to make it smaller. This document is kept as history. Do not build from it. Current plans: [PLANS.md](PLANS.md).
+
 ## Product direction
 
 Make /gaming the default home for campus gaming: discover a match, recruit a squad, organize a scrim or campus cup, coordinate with verified students, then share results and return for the next session. The goal is to keep the coordination layer inside CampusLoop—not to pretend CampusLoop replaces the games themselves.

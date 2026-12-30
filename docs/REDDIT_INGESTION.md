@@ -45,6 +45,7 @@ Add the following keys to `.env`:
 
 ```env
 # Official Reddit OAuth API Credentials
+REDDIT_INGEST_ENABLED="true" # Import is off without this. Read Reddit's developer terms before turning it on.
 REDDIT_CLIENT_ID="your_client_id_here"
 REDDIT_CLIENT_SECRET="your_client_secret_here"
 REDDIT_REFRESH_TOKEN="" # Optional: for user-scoped tokens

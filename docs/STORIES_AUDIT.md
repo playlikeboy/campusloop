@@ -1,5 +1,8 @@
 # 📖 CampusLoop Ephemeral Stories System — Comprehensive Audit & Architecture Specification
 
+> **Status (2026-12-30).** The security and query findings in section 3 are fixed: stories and highlights check who may see them, expired stories do not open, and responses carry no private profile fields. Still open: the new tables of phase 2 (views, stickers, slides) need a database change, and phases 5 and 6 wait until stories are used. Stories show in the menus only at colleges with 10 active members in a week (`src/lib/campus-unlock.ts`).
+
+
 **Status**: Phase 1 Audit Complete · Migration Plan Drafted  
 **Scope**: Stories, Story Highlights, Story Likes, Story Viewer, Story Creator, Story Tray (`StoryRing`), and Storage/Ingestion APIs  
 **Target Invariant**: Ephemeral, Instagram/Threads-grade campus vibe stories with strictly enforced 24-hour expiration, college-first privacy, audience scoping, rich interactive stickers, and 60fps gesture-driven navigation.

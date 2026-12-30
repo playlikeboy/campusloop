@@ -6,6 +6,14 @@ A log of significant product updates, UI decisions, and architectural commits.
 
 ### Recent Updates
 
+- **Every open plan worked through (2026-12-30)**. [PLANS.md](PLANS.md) lists the state of each plan.
+  - **Courses:** a "Before you start" part answers who a course is for, how long it takes and what to know first. Pages link to notes on the same topic. Finishing 25%, 50% or all of a course gives a card to share, checked against real progress. A course shows how many people started it this week, from 3.
+  - **Sharing:** College vs college polls, a result image for polls with 3 votes, the invite board per country, and words that fit the country ("dorm" instead of "hostel" outside India). State pages for countries with many colleges.
+  - **Safety:** Campus Match and Secret Crush ask for a birth date and are closed to anyone under 18. Under-18s only chat and call with people who follow them back, and are not suggested to others. Birthdays show day and month only. Comments can be reported. Stories and highlights check who may open them.
+  - **Calls:** calls connect, ring on every chat page and end on both sides. Block and report work during a call.
+  - **Menus:** Chat shows unread messages in the sidebar. The campus board and stories appear once a college has 10 active members in a week.
+  - Fixed: a comment or post its author deleted could come back when an admin pressed Keep on a report. An old birth date in a wrong format blocked every profile save. A draft that held only a poll was not restored.
+
 - **A study day to come back to, lighter pages (2026-12-30)**:
   - After a finished lecture the player asks "When do you study next?": tomorrow, in two days or in a week. One reminder goes out at that time, by email, or by push when there is no email. Nobody is asked again while a day is booked, and members who already studied that day get no reminder.
   - A new question under a lecture sends the team a Telegram message. The weekly report lists questions without an answer.

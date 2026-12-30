@@ -133,6 +133,7 @@ campusloop/
 ├── docs/                      # Architectural docs & design guidelines
 │   ├── ARCHITECTURE.md
 │   ├── DESIGN_SYSTEM.md
+│   ├── PLANS.md               # State of every plan. Read it before starting planned work
 │   ├── ROADMAP_PHASES.md
 │   ├── RECOMMENDATION_ALGORITHMS_DEEP_DIVE.md
 │   └── CHANGELOG.md

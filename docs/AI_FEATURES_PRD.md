@@ -1,5 +1,7 @@
 # 🤖 Campus AI & Intelligent Campus Systems PRD
 
+> **Retired (November 2026).** Campus AI (`/ai`) was removed from the product to make it smaller. This document is kept as history. Do not build from it. Current plans: [PLANS.md](PLANS.md).
+
 ## 1. Overview & Vision
 CampusLoop AI is the native conversational intelligence layer built directly into the student experience at [`/app/ai`](https://campusloop.space/app/ai). Rather than a generic chatbot, Campus AI is context-aware of the student's campus, course, student feed velocity, marketplace deals, and academic schedule.
 

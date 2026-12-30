@@ -1,6 +1,6 @@
 # Academics: Study Material + Courses — Plan
 
-Status: in progress (Oct 2026). Owner: CampusLoop team.
+Status: sections 1 to 6 are built (Dec 2026); section 7 says what is not. Owner: CampusLoop team.
 
 ## 1. Information architecture
 
@@ -61,7 +61,14 @@ Why a separate `(learn)` group: study must be distraction-free. The player rende
 
 ## 7. Later
 
-- Transcripts (YouTube captions), quizzes and coding exercises between lectures, learning reminders, streak integration, instructor analytics, paid courses via Razorpay.
+Built since: learning reminders, a study day after a lecture, and lectures that count for the daily streak.
+
+Not built, with the reason:
+
+- **Quizzes and coding exercises:** they need new tables and someone to write the questions.
+- **Transcripts:** YouTube's API gives a video's captions only to its owner.
+- **Instructor analytics:** worth it when more than a few members publish courses.
+- **Paid courses:** taking money needs a registered company first.
 
 ## Catalog listing and discovery (added 2026-10-22)
 

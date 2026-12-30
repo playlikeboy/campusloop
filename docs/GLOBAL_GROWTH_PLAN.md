@@ -54,6 +54,8 @@ Stop working on a campus that has not reached 5 members after three weeks, and m
 
 ## Phase 3: things people share (weeks 3 to 8)
 
+> Items 1 to 4 were built on 2026-12-30. Result images need 3 votes. Translation waits for its condition: no country abroad has 100 active members.
+
 In order of expected effect for the work involved:
 
 1. **College against college polls.** One question, two campuses, a result image that names the winner. People share to win, and every share needs votes from classmates.
@@ -63,6 +65,8 @@ In order of expected effect for the work involved:
 5. **Translation**, only when a country passes 100 active members and people there post in that language.
 
 ## Phase 4: search (starts now, pays off over months)
+
+> State pages exist for countries with 300 or more colleges, for each state with at least 10. Most colleges abroad have no state saved, so few pages qualify until that data is filled in. The articles need students who live there, so nobody else should write them.
 
 - Country pages are live. Add state or city pages only for countries with 300 or more colleges listed, so no page is thin.
 - Write one honest article per target country about student life there, by a student there.
@@ -99,4 +103,4 @@ bun run scripts/db/seed-global-starters.ts --apply      # posts the next 6
 bun run scripts/db/seed-global-starters.ts --rollback   # removes the unanswered ones
 ```
 
-Run `--apply` every two or three days until the 40 are used. Stop when a country has real posts.
+Paused on 2026-12-29: starter posts get almost no replies. Do not run `--apply` before phase 2 starts again.
