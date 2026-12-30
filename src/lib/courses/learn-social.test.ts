@@ -4,12 +4,16 @@ import {
   courseAnswerNotification,
   courseShareText,
   courseShareUrl,
+  crossedMilestone,
   type LearningCandidate,
   learningStripText,
+  milestoneMessage,
   parseShareLecture,
+  parseShareMilestone,
   STRIP_AVATARS,
   studyGroupName,
   studyGroupSlug,
+  verifiedShareText,
 } from "./learn-social";
 
 const person = (id: string, institutionId = "other"): LearningCandidate => ({
@@ -43,11 +47,20 @@ describe("buildLearningStrip", () => {
 
   it("shows only the count to signed-out visitors", () => {
     const strip = buildLearningStrip({ total: 5, candidates: [person("a"), person("b")], showPeople: false });
-    expect(strip).toEqual({ count: 5, people: [] });
+    expect(strip).toEqual({ count: 5, people: [], started: 0 });
   });
 
-  it("writes short copy", () => {
-    expect(learningStripText(12)).toBe("12 members were here this week");
+  it("hides the weekly starts below 3", () => {
+    expect(buildLearningStrip({ total: 5, started: 2, candidates: [] })?.started).toBe(0);
+    expect(buildLearningStrip({ total: 5, started: 3, candidates: [] })?.started).toBe(3);
+  });
+
+  it("writes one short sentence", () => {
+    expect(learningStripText({ count: 12, started: 0 })).toBe("12 members were here this week");
+    expect(learningStripText({ count: 12, started: 5 })).toBe(
+      "12 members were here this week, and 5 of them started the course"
+    );
+    expect(learningStripText({ count: 5, started: 5 })).toBe("5 students started this course this week");
   });
 });
 
@@ -110,5 +123,75 @@ describe("share text", () => {
     expect(parseShareLecture("0", 10)).toBeNull();
     expect(parseShareLecture("2.5", 10)).toBeNull();
     expect(parseShareLecture(null, 10)).toBeNull();
+  });
+});
+
+describe("milestones", () => {
+  it("fires once, on the lecture that takes the member past the mark", () => {
+    const hits = Array.from({ length: 10 }, (_, i) => crossedMilestone(i + 1, 10));
+    expect(hits).toEqual([null, null, 25, null, 50, null, null, null, null, null]);
+  });
+
+  it("names the higher mark when one lecture passes both", () => {
+    expect(crossedMilestone(1, 2)).toBe(50);
+    expect(crossedMilestone(1, 0)).toBeNull();
+  });
+
+  it("says how far the member is", () => {
+    expect(milestoneMessage(50)).toBe("You are halfway through.");
+    expect(courseShareText({ name: "Asha", courseTitle: "CS50x", lectureNumber: 5, milestone: 50 })).toBe(
+      "Asha is halfway through CS50x on CampusLoop"
+    );
+    expect(courseShareText({ name: "", courseTitle: "CS50x", milestone: 25 })).toBe(
+      "I am a quarter of the way through CS50x on CampusLoop"
+    );
+  });
+
+  it("puts the milestone in the link next to the lecture", () => {
+    const link = (courseComplete: boolean) =>
+      courseShareUrl("https://campusloop.space", "cs50x", { username: "asha", lectureNumber: 5, milestone: 50, courseComplete });
+    expect(link(false)).toBe("https://campusloop.space/courses/cs50x?by=asha&l=5&m=50");
+    expect(link(true)).toBe("https://campusloop.space/courses/cs50x?by=asha&l=all");
+  });
+
+  it("only accepts known milestones", () => {
+    expect([parseShareMilestone("25"), parseShareMilestone("50")]).toEqual([25, 50]);
+    expect([parseShareMilestone("75"), parseShareMilestone("050"), parseShareMilestone(undefined)]).toEqual([null, null, null]);
+  });
+});
+
+describe("verifiedShareText", () => {
+  const text = (over: Partial<Parameters<typeof verifiedShareText>[0]>) =>
+    verifiedShareText({
+      name: "Asha",
+      courseTitle: "CS50x",
+      lecturesCount: 10,
+      doneCount: 5,
+      courseComplete: false,
+      lecture: null,
+      lectureDone: true,
+      milestone: null,
+      ...over,
+    });
+
+  it("shows a milestone the member has reached", () => {
+    expect(text({ lecture: 5, milestone: 50 })).toBe("Asha is halfway through CS50x on CampusLoop");
+    expect(text({ milestone: 25 })).toBe("Asha is a quarter of the way through CS50x on CampusLoop");
+  });
+
+  it("never shows one they have not reached", () => {
+    expect(text({ doneCount: 4, milestone: 50 })).toBeNull();
+    expect(text({ doneCount: 4, milestone: 50, lecture: 4 })).toBe("Asha finished lecture 4 of CS50x on CampusLoop");
+    expect(text({ doneCount: 0, milestone: 25, lecture: 3, lectureDone: false })).toBeNull();
+  });
+
+  it("never names a lecture they have not finished", () => {
+    expect(text({ lecture: 9, lectureDone: false })).toBeNull();
+  });
+
+  it("keeps old links working", () => {
+    expect(text({ doneCount: 1, lecture: 3 })).toBe("Asha finished lecture 3 of CS50x on CampusLoop");
+    expect(text({ lecture: "all" })).toBeNull();
+    expect(text({ lecture: "all", courseComplete: true })).toBe("Asha finished CS50x on CampusLoop");
   });
 });

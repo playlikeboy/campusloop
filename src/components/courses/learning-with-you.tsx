@@ -86,8 +86,9 @@ export function StudyGroupButton({
 }
 
 /**
- * "Learning with you": how many real members studied this course in the last
- * 7 days, with a few faces (same college first). Hidden below 2 members.
+ * "Learning with you": how many real members were on this course in the last
+ * 7 days and how many started it, with a few faces (same college first).
+ * Hidden below 2 members.
  */
 export function LearningWithYou({
   slug,
@@ -136,9 +137,7 @@ export function LearningWithYou({
         )}
         <div className="min-w-0">
           <p className="text-sm font-semibold text-fg">Learning with you</p>
-          <p className="text-xs text-fg-muted">
-            {learningStripText(strip.count)}
-          </p>
+          <p className="text-xs text-fg-muted">{learningStripText(strip)}</p>
         </div>
       </div>
       <StudyGroupButton slug={slug} short={compact} className={compact ? "shrink-0" : "w-full sm:w-auto"} />

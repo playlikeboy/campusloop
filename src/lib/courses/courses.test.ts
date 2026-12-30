@@ -11,6 +11,7 @@ import { validateCourse } from "./validate";
 describe("course formatting", () => {
   it("formats durations and clocks", () => {
     expect(formatDuration(5400)).toBe("1h 30m");
+    expect(formatDuration(7199)).toBe("2h");
     expect(formatDuration(125)).toBe("2m");
     expect(formatClock(754)).toBe("12:34");
     expect(formatClock(3754)).toBe("1:02:34");

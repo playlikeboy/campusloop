@@ -65,9 +65,10 @@ export const COURSE_CATEGORIES = [
 
 /** 5432 -> "1h 30m"; 125 -> "2m" */
 export function formatDuration(totalSec: number): string {
-  const s = Math.max(0, Math.round(totalSec));
-  const h = Math.floor(s / 3600);
-  const m = Math.round((s % 3600) / 60);
+  // Rounded to minutes first, so 1:59:40 is "2h" and never "1h 60m".
+  const minutes = Math.round(Math.max(0, totalSec) / 60);
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
   if (h === 0) return `${Math.max(1, m)}m`;
   return m === 0 ? `${h}h` : `${h}h ${m}m`;
 }

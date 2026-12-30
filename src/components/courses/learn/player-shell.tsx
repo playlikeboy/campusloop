@@ -16,6 +16,7 @@ import { trackCourseJoinClick, trackLectureComplete } from "@/lib/analytics/ga4"
 import { guestGate, joinHref, lectureHref, resumeLecture } from "@/lib/courses/door";
 import { resumePoint } from "@/lib/video-player/logic";
 import type { CertificateCheck } from "@/lib/courses/certificate-rule";
+import { type CourseMilestone, crossedMilestone } from "@/lib/courses/learn-social";
 import { rememberLiveProgress } from "@/lib/courses/live-progress";
 import { openStudyQuestion, shouldAskStudyDay, studyQuestion } from "@/lib/courses/study-prompt";
 import { markMeaningfulAction } from "@/lib/notification-prompt";
@@ -70,9 +71,12 @@ export function PlayerShell({
   const [certBusy, setCertBusy] = useState(false);
   const [showKeys, setShowKeys] = useState(false);
   /** The lecture just finished in this visit, for the share prompt. */
-  const [justFinished, setJustFinished] = useState<{ id: string; number: number; courseComplete: boolean } | null>(
-    null
-  );
+  const [justFinished, setJustFinished] = useState<{
+    id: string;
+    number: number;
+    milestone: CourseMilestone | null;
+    courseComplete: boolean;
+  } | null>(null);
   /** The lecture number the open "When do you study next?" is about. It stays when the next lecture starts. */
   const [askStudyDay, setAskStudyDay] = useState<number | null>(() => (signedIn ? studyQuestion(slug) : null));
   const playerRef = useRef<VideoPlayerHandle | null>(null);
@@ -135,7 +139,8 @@ export function PlayerShell({
         if (done) {
           trackLectureComplete(slug, id);
           const number = lectures.findIndex((l) => l.id === id) + 1;
-          setJustFinished({ id, number, courseComplete: r.courseComplete });
+          const milestone = r.courseComplete ? null : crossedMilestone(r.completedIds.length, lectures.length);
+          setJustFinished({ id, number, milestone, courseComplete: r.courseComplete });
           if (!r.courseComplete && shouldAskStudyDay()) {
             openStudyQuestion(slug, number);
             setAskStudyDay(number);
@@ -200,6 +205,9 @@ export function PlayerShell({
 
   if (!lecture) return null;
 
+  const finishedHere = justFinished && (justFinished.id === lecture.id || justFinished.courseComplete) ? justFinished : null;
+  // One row at a time. A milestone goes before the study day question, which shows once it is closed.
+  const askNow = askStudyDay !== null && !finishedHere?.milestone;
   const nextLabel = gateHref ? `Join free for lecture ${index + 2}` : undefined;
   const stickyMedia = lecture.kind !== "ARTICLE" && lecture.kind !== "LINK";
 
@@ -259,7 +267,7 @@ export function PlayerShell({
             onNext={goNext}
             onDone={(d) => setDone(lecture.id, d)}
           />
-          {askStudyDay !== null && (
+          {askNow && (
             <StudyNext
               slug={slug}
               lectureNumber={askStudyDay}
@@ -269,12 +277,13 @@ export function PlayerShell({
               }}
             />
           )}
-          {askStudyDay === null && justFinished && (justFinished.id === lecture.id || justFinished.courseComplete) && (
+          {!askNow && finishedHere && (
             <ShareProgress
               slug={slug}
               courseTitle={course.title}
-              lectureNumber={justFinished.number}
-              courseComplete={justFinished.courseComplete}
+              lectureNumber={finishedHere.number}
+              milestone={finishedHere.milestone}
+              courseComplete={finishedHere.courseComplete}
               onClose={() => setJustFinished(null)}
             />
           )}

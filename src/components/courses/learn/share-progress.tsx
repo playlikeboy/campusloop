@@ -6,7 +6,7 @@ import { showInviteNudge } from "@/components/invite/invite-nudge";
 import { Button } from "@/components/ui/button";
 import { useProfile } from "@/hooks/use-profile";
 import { trackShare } from "@/lib/analytics/ga4";
-import { courseShareText, courseShareUrl } from "@/lib/courses/learn-social";
+import { type CourseMilestone, courseShareText, courseShareUrl, milestoneMessage } from "@/lib/courses/learn-social";
 
 /**
  * Shown after a lecture or the whole course is finished. Opens the phone's share
@@ -16,20 +16,24 @@ export function ShareProgress({
   slug,
   courseTitle,
   lectureNumber,
+  milestone,
   courseComplete,
   onClose,
 }: {
   slug: string;
   courseTitle: string;
   lectureNumber: number;
+  /** Set when this lecture took the member past a quarter or half of the course. */
+  milestone: CourseMilestone | null;
   courseComplete: boolean;
   onClose: () => void;
 }) {
   const { profile } = useProfile();
-  const text = courseShareText({ name: profile?.displayName ?? "I", courseTitle, lectureNumber, courseComplete });
+  const text = courseShareText({ name: profile?.displayName ?? "I", courseTitle, lectureNumber, milestone, courseComplete });
   const url = courseShareUrl(window.location.origin, slug, {
     username: profile?.username,
     lectureNumber,
+    milestone,
     courseComplete,
   });
 
@@ -64,7 +68,11 @@ export function ShareProgress({
       <div role="status" className="flex items-center gap-3 rounded-lg bg-brand-subtle py-2 pr-2 pl-4">
         <PartyPopper aria-hidden className="size-5 shrink-0 text-brand-text" />
         <p className="min-w-0 flex-1 text-sm font-semibold text-fg">
-          {courseComplete ? "You finished the course." : `Lecture ${lectureNumber} done.`}
+          {courseComplete
+            ? "You finished the course."
+            : milestone
+              ? milestoneMessage(milestone)
+              : `Lecture ${lectureNumber} done.`}
         </p>
         <Button size="sm" onClick={share}>
           <Share2 aria-hidden /> Share

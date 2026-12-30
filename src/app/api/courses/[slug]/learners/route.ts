@@ -6,8 +6,8 @@ import { findStudyGroup, getActiveLearners, isStudyGroupMember } from "@/lib/cou
 export const dynamic = "force-dynamic";
 
 /**
- * "Learning with you": real members active on this course in the last 7 days,
- * plus the course study group. `strip` is null when fewer than 2 are active.
+ * "Learning with you": real members active on this course in the last 7 days and
+ * how many of them joined it in that time, plus the course study group. `strip` is null when fewer than 2 are active.
  * Signed-out visitors get the count only, never faces.
  */
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
@@ -20,6 +20,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   ]);
   const strip = buildLearningStrip({
     total: learners.total,
+    started: learners.started,
     candidates: learners.candidates,
     viewerId: profile?.id,
     viewerInstitutionId: profile?.institutionId,

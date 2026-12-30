@@ -42,6 +42,20 @@ function reportsPosition(lecture: RuleLecture): boolean {
   return lecture.kind === "VIDEO" && lecture.durationSec > 0 && playableSource(lecture.videoProvider, lecture.videoRef) !== null;
 }
 
+/** What this course asks for, in numbers. The course page tells students the same numbers before they start. */
+export function certificateNeeds(lectures: RuleLecture[]) {
+  const playable = lectures.filter(reportsPosition);
+  const lengthSec = lectures.reduce((sum, l) => sum + l.durationSec, 0);
+  return {
+    playable,
+    /** How many of the playable lectures must be watched past `watchedShare`. */
+    watched: Math.ceil(playable.length * CERTIFICATE_RULE.lecturesShare),
+    lengthSec,
+    /** Least seconds between joining and the certificate. */
+    waitSec: Math.ceil(lengthSec * CERTIFICATE_RULE.timeShare),
+  };
+}
+
 export function checkCertificate({ lectures, completedIds, positions, enrolledAt, now }: CertificateInput): CertificateCheck {
   const completed = new Set(completedIds);
   const done = lectures.filter((l) => completed.has(l.id)).length;
@@ -49,9 +63,8 @@ export function checkCertificate({ lectures, completedIds, positions, enrolledAt
     return { ready: false, reason: "lectures", message: `Finish every lecture first (${done} of ${lectures.length} done).` };
   }
 
-  const playable = lectures.filter(reportsPosition);
+  const { playable, watched: needed, lengthSec, waitSec: leastSec } = certificateNeeds(lectures);
   const watched = playable.filter((l) => (positions[l.id] ?? 0) >= l.durationSec * CERTIFICATE_RULE.watchedShare).length;
-  const needed = Math.ceil(playable.length * CERTIFICATE_RULE.lecturesShare);
   if (watched < needed) {
     return {
       ready: false,
@@ -60,9 +73,8 @@ export function checkCertificate({ lectures, completedIds, positions, enrolledAt
     };
   }
 
-  const lengthSec = lectures.reduce((sum, l) => sum + l.durationSec, 0);
   const passedSec = Math.max(0, (now.getTime() - enrolledAt.getTime()) / 1000);
-  const waitSec = Math.ceil(lengthSec * CERTIFICATE_RULE.timeShare - passedSec);
+  const waitSec = Math.ceil(leastSec - passedSec);
   if (waitSec > 0) {
     return {
       ready: false,

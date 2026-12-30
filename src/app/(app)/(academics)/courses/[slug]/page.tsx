@@ -3,8 +3,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MarkdownContent } from "@/components/common/markdown-content";
+import { BeforeYouStart } from "@/components/courses/before-you-start";
 import { CourseCurriculum } from "@/components/courses/course-curriculum";
 import { CourseListingStatus } from "@/components/courses/course-listing-status";
+import { CourseNotes } from "@/components/courses/course-notes";
 import { CourseReviews } from "@/components/courses/course-reviews";
 import { CourseViewBeacon } from "@/components/courses/course-view-beacon";
 import { EnrollPanel } from "@/components/courses/enroll-panel";
@@ -13,6 +15,9 @@ import { lectureCount } from "@/components/courses/lecture-kind";
 import { RatingStars } from "@/components/courses/rating-stars";
 import { BoardPage } from "@/components/shells/board-page";
 import { categorySlug } from "@/lib/courses/catalog-params";
+import { courseFacts } from "@/lib/courses/course-facts";
+import { courseFaqJsonLd, courseJsonLd } from "@/lib/courses/course-json-ld";
+import { notesForCourse } from "@/lib/courses/course-notes";
 import { courseDoor } from "@/lib/courses/door";
 import { attributionNote, formatDuration, LEVEL_LABEL } from "@/lib/courses/format";
 import { shareCardTitle } from "@/lib/courses/share-card";
@@ -40,8 +45,9 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     };
   }
   const provider = c.source === "CS50" ? "Harvard CS50" : c.provider;
-  // A progress share (?by=<username>&l=<n|all>) gets its own card; checked against real progress.
-  const shared = await shareCardTitle(c, (await searchParams) ?? {}).catch(() => null);
+  // A progress share (?by=<username>&l=<n|all>&m=<25|50>) gets its own card; checked against real progress.
+  const lectureIds = d.lectures.map((l) => l.id);
+  const shared = await shareCardTitle(c, lectureIds, (await searchParams) ?? {}).catch(() => null);
   const thumbnail = c.thumbnailUrl?.startsWith("https://") ? c.thumbnailUrl : undefined;
   return buildMetadata({
     title: `${c.title}: free course`.length <= TITLE_MAX ? `${c.title}: free course` : fitTitle(c.title),
@@ -64,7 +70,7 @@ export default async function CourseLandingPage({ params }: Props) {
   const profile = await currentProfile();
   if (!d || (d.course.status !== "PUBLISHED" && !canEditCourse(d.course, profile))) notFound();
   const { course: c, sections } = d;
-  const viewer = await getViewerState(c.id, profile?.id);
+  const [viewer, notes] = await Promise.all([getViewerState(c.id, profile?.id), notesForCourse(c.title)]);
   const provider = c.source === "CS50" ? "Harvard CS50" : c.provider;
   const signedIn = Boolean(profile);
   const canEdit = canEditCourse(c, profile);
@@ -79,44 +85,12 @@ export default async function CourseLandingPage({ params }: Props) {
     editHref: canEdit && c.source === "COMMUNITY" ? `/courses/${c.slug}/edit` : null,
   };
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Course",
-    name: c.title,
-    description: c.subtitle ?? c.description.slice(0, 300),
-    url: `https://campusloop.space/courses/${c.slug}`,
-    provider:
-      c.source === "CS50"
-        ? { "@type": "Organization", name: "Harvard University (CS50)", sameAs: c.sourceUrl }
-        : c.provider
-          ? { "@type": "Organization", name: c.provider, ...(c.sourceUrl ? { sameAs: c.sourceUrl } : {}) }
-          : { "@type": "Organization", name: "CampusLoop", sameAs: "https://campusloop.space" },
-    isAccessibleForFree: true,
-    inLanguage: "en",
-    ...(c.license?.includes("BY-NC-SA")
-      ? { license: "https://creativecommons.org/licenses/by-nc-sa/4.0/" }
-      : {}),
-    ...(c.ratingCount > 0
-      ? {
-          aggregateRating: {
-            "@type": "AggregateRating",
-            ratingValue: c.ratingAvg.toFixed(1),
-            ratingCount: c.ratingCount,
-          },
-        }
-      : {}),
-    ...(c.thumbnailUrl?.startsWith("https://") ? { image: c.thumbnailUrl } : {}),
-    hasCourseInstance: {
-      "@type": "CourseInstance",
-      courseMode: "online",
-      courseWorkload: `PT${Math.max(1, Math.round(c.durationSec / 3600))}H`,
-    },
-    offers: { "@type": "Offer", price: 0, priceCurrency: "INR", category: "Free" },
-  };
+  const facts = courseFacts({ ...c, lectures: d.lectures });
+  const faqJsonLd = courseFaqJsonLd(c, facts);
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(courseJsonLd(c)) }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -130,6 +104,9 @@ export default async function CourseLandingPage({ params }: Props) {
           }),
         }}
       />
+      {faqJsonLd && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqJsonLd) }} />
+      )}
       {c.status === "PUBLISHED" && <CourseViewBeacon slug={c.slug} signedIn={signedIn} />}
       <BoardPage
         title={c.title}
@@ -180,6 +157,8 @@ export default async function CourseLandingPage({ params }: Props) {
               <EnrollPanel {...panel} stickyBar />
             </div>
 
+            <BeforeYouStart facts={facts} />
+
             {canEdit && <CourseListingStatus course={c} />}
             {c.status === "PUBLISHED" && <LearningWithYou slug={c.slug} />}
 
@@ -215,16 +194,7 @@ export default async function CourseLandingPage({ params }: Props) {
               summary={`${sections.length} section${sections.length === 1 ? "" : "s"}, ${lectureCount(c.lecturesCount)}, ${formatDuration(c.durationSec)}`}
             />
 
-            {c.requirements.length > 0 && (
-              <section className="board-sheet p-4 sm:p-5">
-                <h2 className="text-lg text-fg">Requirements</h2>
-                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-fg marker:text-fg-muted">
-                  {c.requirements.map((r) => (
-                    <li key={r}>{r}</li>
-                  ))}
-                </ul>
-              </section>
-            )}
+            {notes && <CourseNotes {...notes} />}
 
             {c.description && (
               <section className="board-sheet p-4 sm:p-5">

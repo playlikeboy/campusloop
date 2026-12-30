@@ -9,7 +9,7 @@ import { type LearningCandidate, STRIP_WINDOW_DAYS, studyGroupName, studyGroupSl
 /** Candidates kept per course; the strip picks 5 from these per viewer. */
 const CANDIDATE_LIMIT = 40;
 
-type ActiveLearners = { total: number; candidates: LearningCandidate[] };
+type ActiveLearners = { total: number; started: number; candidates: LearningCandidate[] };
 
 // The same course page is opened by many members; 5 minutes is fresh enough for "this week".
 const learnersCache = new IsolateCache<ActiveLearners>(5 * 60_000, 500);
@@ -17,8 +17,9 @@ const learnersCache = new IsolateCache<ActiveLearners>(5 * 60_000, 500);
 /**
  * Real members active on a course in the last 7 days: enrolment rows touched by a
  * progress save (course_enrollments_unique leads with course_id) plus signed-in
- * course page views (user_behavior_events_target_id_type_idx). Seeded and AI
- * accounts and suspended or banned members never count. One query, cached per course.
+ * course page views (user_behavior_events_target_id_type_idx), and how many of
+ * them joined it in that time. Seeded and AI accounts and suspended or banned
+ * members never count. One query, cached per course.
  */
 export async function getActiveLearners(courseId: string): Promise<ActiveLearners> {
   const hit = learnersCache.get(courseId);
@@ -27,23 +28,24 @@ export async function getActiveLearners(courseId: string): Promise<ActiveLearner
   try {
     const result = await getDb().execute(sql`
       WITH active AS (
-        SELECT profile_id AS pid, updated_at AS at
+        SELECT profile_id AS pid, updated_at AS at, created_at >= ${since} AS started
         FROM course_enrollments
         WHERE course_id = ${courseId} AND updated_at >= ${since}
         UNION ALL
-        SELECT user_id AS pid, created_at AS at
+        SELECT user_id AS pid, created_at AS at, false AS started
         FROM user_behavior_events
         WHERE target_id = ${courseId} AND event_type = 'COURSE_VIEW' AND created_at >= ${since}
       ),
       people AS (
-        SELECT a.pid, max(a.at) AS at
+        SELECT a.pid, max(a.at) AS at, bool_or(a.started) AS started
         FROM active a
         JOIN user_profiles p ON p.id = a.pid
         WHERE p.is_seeded = false AND p.is_ai = false AND p.status = 'ACTIVE'
         GROUP BY a.pid
       )
       SELECT p.id, p.username, p.display_name, p.avatar_url, p.institution_id,
-             (SELECT count(*) FROM people)::int AS total
+             (SELECT count(*) FROM people)::int AS total,
+             (SELECT count(*) FROM people WHERE started)::int AS started
       FROM people
       JOIN user_profiles p ON p.id = people.pid
       ORDER BY people.at DESC
@@ -56,9 +58,11 @@ export async function getActiveLearners(courseId: string): Promise<ActiveLearner
       avatar_url: string | null;
       institution_id: string;
       total: number;
+      started: number;
     }>;
     const value: ActiveLearners = {
       total: Number(rows[0]?.total ?? 0),
+      started: Number(rows[0]?.started ?? 0),
       candidates: rows.map((r) => ({
         id: r.id,
         username: r.username,
@@ -71,7 +75,7 @@ export async function getActiveLearners(courseId: string): Promise<ActiveLearner
     return value;
   } catch (error) {
     console.warn("[learn-social] active learners query failed:", error);
-    return { total: 0, candidates: [] };
+    return { total: 0, started: 0, candidates: [] };
   }
 }
 
