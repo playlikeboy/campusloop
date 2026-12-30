@@ -25,8 +25,8 @@ export function useEpisodeAccess(show: string, episode: (Timed & { number: numbe
   const asGuest = episode ? decideAccess({ ...episode, isMember: false, now }) : "wait";
   const inEarlyDay = episode !== null && asGuest !== "open" && now >= Date.parse(episode.at) - EARLY_MS;
   const ask = inEarlyDay && (signedIn || asGuest === "late");
-  const { data, isLoading } = useSWR<{ access: Access }>(ask ? accessPath(show, episode.number) : null, fetcher, {
+  const { data, error, isLoading } = useSWR<{ access: Access }>(ask ? accessPath(show, episode.number) : null, fetcher, {
     revalidateOnFocus: false,
   });
-  return { access: ask && data ? data.access : asGuest, checking: ask && isLoading };
+  return { access: ask && data ? data.access : asGuest, checking: ask && isLoading && !error };
 }

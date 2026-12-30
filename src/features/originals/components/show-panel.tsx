@@ -21,8 +21,8 @@ export function ShowPanel({ show, renderedAt, eager }: ShowPanelProps) {
   const page = showPath(show.slug);
   const facts = [show.genre, `${show.total} episodes`, rhythmLabel(show.episodes)?.toLowerCase()];
   return (
-    <article className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-x-8">
-      <header className="flex flex-col gap-1.5 lg:self-end">
+    <article className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:grid-rows-[auto_1fr] lg:gap-x-8">
+      <header className="flex flex-col gap-1.5">
         <h2 className="text-(length:--text-section) leading-none text-fg">{show.title}</h2>
         <p className="text-sm text-fg-muted">{facts.filter(Boolean).join(", ")}</p>
       </header>

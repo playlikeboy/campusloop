@@ -147,6 +147,11 @@ describe("the video route", () => {
     expect((await ask()).status).toBe(401);
   });
 
+  it("stays closed when the account cannot be checked", async () => {
+    vi.mocked(requireProfile).mockRejectedValue(new Error("auth is down"));
+    expect((await ask()).status).toBe(401);
+  });
+
   it("does not open a plan that shows the address too soon", async () => {
     published = plan({ video: FILE });
     member("riya");

@@ -19,7 +19,8 @@ export function mainStep(show: ShowView, now: number): MainStep {
   const next = show.episodes[states.indexOf("next")];
   const nextLine = next ? `Episode ${next.number} comes out ${whenLabel(next.at, now)}.` : "";
   if (!first || !latest) return { watch: null, line: nextLine, cover: next?.cover ?? null, latest: 0 };
-  const outLine = first === latest ? `Episode ${first.number} is out.` : `Episodes ${first.number} to ${latest.number} are out.`;
+  const join = latest.number - first.number === 1 ? "and" : "to";
+  const outLine = first === latest ? `Episode ${first.number} is out.` : `Episodes ${first.number} ${join} ${latest.number} are out.`;
   return {
     watch: { href: episodePath(show.slug, first.number), label: `Watch episode ${first.number}` },
     line: `${outLine} ${nextLine}`.trim(),

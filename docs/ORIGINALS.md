@@ -103,7 +103,7 @@ This keeps out visitors, not somebody who searches the repository on purpose. Fo
 
 ## Videos
 
-GitHub sends the files of a release as `application/octet-stream` with `Content-Disposition: attachment`. An iPhone does not play that reliably in a page. `/originals/<show>/<episode>/video` therefore passes the same bytes on as `video/mp4` and passes range requests through, which an iPhone needs. Covers go through the site too, because some networks in India block `raw.githubusercontent.com`.
+GitHub sends the files of a release as `application/octet-stream` with `Content-Disposition: attachment`. An iPhone does not play that reliably in a page. `/originals/<show>/<episode>/video` therefore passes the same bytes on as `video/mp4` and passes range requests through, which an iPhone needs. Covers go through the site too, because some networks in India have blocked `raw.githubusercontent.com`.
 
 Upload a web version of each episode for this, next to the one for Instagram. It starts faster and costs a student about a quarter of the data:
 

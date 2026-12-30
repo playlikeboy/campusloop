@@ -6,8 +6,14 @@ import { type EpisodeRecord, videoFile } from "./catalog";
 
 /** A member has a profile that is not blocked. The password of the demo account is public, so it is a guest here. */
 async function isMember(): Promise<boolean> {
-  const auth = await requireProfile();
-  return auth.ok && auth.profile.username !== DEMO_CREDENTIALS.username;
+  try {
+    const auth = await requireProfile();
+    return auth.ok && auth.profile.username !== DEMO_CREDENTIALS.username;
+  } catch (error) {
+    // Without an answer about the account the episode stays closed until its time.
+    console.error("[originals] the account could not be checked:", error);
+    return false;
+  }
 }
 
 export interface EpisodeAccess {
