@@ -3,12 +3,12 @@ import { inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
-import { institutionDomains, institutions } from "../src/db/schema";
-import { loadLocalEnv } from "../src/lib/load-env";
+import { institutionDomains, institutions } from "../src/server/db/schema";
+import { loadLocalEnv } from "../src/server/platform/load-env";
 import {
   VERIFIED_STUDENT_EMAIL_DOMAINS,
   INSTITUTION_EMAIL_FORMATS,
-} from "../src/lib/student-email-domains";
+} from "../src/lib/account/student-email-domains";
 
 loadLocalEnv();
 

@@ -41,7 +41,7 @@ import {
   titleKey,
   validateCurated,
 } from "../../src/lib/events/curated-import";
-import { loadLocalEnv } from "../../src/lib/load-env";
+import { loadLocalEnv } from "../../src/server/platform/load-env";
 
 const OFFICIAL_ORGANIZER_ID = "e446595b-d8fe-4376-9a53-d80f863dc3df";
 const OFFICIAL_ORGANIZERS = new Set([OFFICIAL_ORGANIZER_ID, "bit_user_shaswat_raj"]);

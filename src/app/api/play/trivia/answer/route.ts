@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { syncAchievementsSafe } from "@/lib/play/server/achievements";
-import { badRequest, requirePlayer, serverError } from "@/lib/play/server/context";
-import { answerQuestion } from "@/lib/play/server/trivia";
+import { syncAchievementsSafe } from "@/server/play/achievements";
+import { badRequest, requirePlayer, serverError } from "@/server/play/context";
+import { answerQuestion } from "@/server/play/trivia";
 
 export const dynamic = "force-dynamic";
 

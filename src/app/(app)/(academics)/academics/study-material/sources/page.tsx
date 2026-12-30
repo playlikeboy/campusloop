@@ -1,5 +1,5 @@
-import { AcademicSourcesDirectory } from "@/components/academics/academic-sources-directory";
-import { BoardPage } from "@/components/shells/board-page";
+import { AcademicSourcesDirectory } from "@/features/academics/components/academic-sources-directory";
+import { BoardPage } from "@/features/shell/components/board-page";
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/seo/constants";
 import { JsonLd } from "@/lib/seo/json-ld-script";

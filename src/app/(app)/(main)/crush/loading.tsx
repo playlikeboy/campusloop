@@ -1,5 +1,5 @@
-import { SecretCrushSkeleton } from "@/components/dating/secret-crush-panel";
-import { BoardPage } from "@/components/shells/board-page";
+import { SecretCrushSkeleton } from "@/features/dating/components/secret-crush-panel";
+import { BoardPage } from "@/features/shell/components/board-page";
 
 export default function CrushLoading() {
   return (

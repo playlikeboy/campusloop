@@ -5,7 +5,7 @@ description: Add or refresh free courses on CampusLoop /courses: import YouTube 
 
 # Adding courses to CampusLoop
 
-Courses live in Postgres (`src/db/schema/courses.ts`). There are four sources, set in `courses.source`:
+Courses live in Postgres (`src/server/db/schema/courses.ts`). There are four sources, set in `courses.source`:
 
 | source | What | Listed in /courses | rank_boost |
 |---|---|---|---|
@@ -63,7 +63,7 @@ Use the builder at `/courses/new` (signed in). It starts as an unlisted COMMUNIT
 
 ## 5. Schema changes
 
-Manual SQL goes in `drizzle/manual/NNNN_*.sql` (idempotent `IF NOT EXISTS`) and the matching Drizzle columns in `src/db/schema/courses.ts`. Apply with a small bun script using `@neondatabase/serverless` and `DB_URL` from `.env`.
+Manual SQL goes in `drizzle/manual/NNNN_*.sql` (idempotent `IF NOT EXISTS`) and the matching Drizzle columns in `src/server/db/schema/courses.ts`. Apply with a small bun script using `@neondatabase/serverless` and `DB_URL` from `.env`.
 
 ## Rules
 

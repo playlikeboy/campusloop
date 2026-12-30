@@ -2,7 +2,7 @@
 
 Shapes below come from the route code. Errors are `{ "error": string }` unless noted. Timestamps are ISO strings. IDs are text.
 
-Every `/api/*` route that works with the web cookie also works with the app's bearer token: auth goes through `getCachedAuthUser()` / `requireProfile()` (`src/lib/server-cache.ts`). Common auth errors: 401 `{error:"Unauthorized"}`; 404 or 403 `{error:"Profile not found"}`; 403 `{error, viewerMode:true}` for read-only (VIEWER) accounts on writes.
+Every `/api/*` route that works with the web cookie also works with the app's bearer token: auth goes through `getCachedAuthUser()` / `requireProfile()` (`src/server/platform/server-cache.ts`). Common auth errors: 401 `{error:"Unauthorized"}`; 404 or 403 `{error:"Profile not found"}`; 403 `{error, viewerMode:true}` for read-only (VIEWER) accounts on writes.
 
 Base URL: `https://campusloop.space` (local dev: `http://localhost:<port>`).
 
@@ -147,7 +147,7 @@ Query:
 
 Logged-out responses with no seen/exclude ids are edge-cached for 30s (`X-Feed-Cache` header).
 
-Item shape (`formatApiFeedPosts`, `src/lib/feed.ts:678`):
+Item shape (`formatApiFeedPosts`, `src/server/feed/feed.ts:678`):
 ```json
 [{
   "id":"str","authorId":"str|null","pseudonym":"str|null","institutionId":"str",

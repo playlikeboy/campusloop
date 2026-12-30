@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { DocsHubClient } from "@/components/docs/docs-hub-client";
-import { DocsJoinBand } from "@/components/docs/docs-join-band";
-import { MarketingShell } from "@/components/shells/marketing-shell";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { DOCS_FEATURES } from "@/lib/docs-features";
+import { DocsHubClient } from "@/features/docs/components/docs-hub-client";
+import { DocsJoinBand } from "@/features/docs/components/docs-join-band";
+import { MarketingShell } from "@/features/shell/components/marketing-shell";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { DOCS_FEATURES } from "@/lib/guide/docs-features";
 import { absoluteUrl, breadcrumbJsonLd, buildMetadata, SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { activePlan, hasPerk } from "./catalog";
-import { aiStudyDailyCap } from "./perks";
+import { aiStudyDailyCap } from "@/server/plans/perks";
 import { buildStudyText, isStudyKind, isStudySource, MAX_STUDY_TEXT, studySystemPrompt } from "./study";
 import { getProfileTheme, isProfileThemeKey, PROFILE_THEMES } from "./themes";
 

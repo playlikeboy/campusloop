@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { planPurchases } from "@/db/schema";
-import { createRazorpayOrder, getRazorpayKeyId, isRazorpayConfigured } from "@/lib/payments/razorpay";
+import { getDb } from "@/server/db";
+import { planPurchases } from "@/server/db/schema";
+import { createRazorpayOrder, getRazorpayKeyId, isRazorpayConfigured } from "@/server/payments/razorpay";
 import { isPaidPlan, isPlanPeriod, PLAN_LABEL } from "@/lib/plans/catalog";
-import { currencyForProfile, findReusableOrder, quote } from "@/lib/plans/checkout-server";
-import { requireProfile } from "@/lib/require-profile";
+import { currencyForProfile, findReusableOrder, quote } from "@/server/plans/checkout-server";
+import { requireProfile } from "@/server/auth/require-profile";
 
 export const dynamic = "force-dynamic";
 

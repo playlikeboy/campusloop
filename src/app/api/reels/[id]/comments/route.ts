@@ -1,10 +1,10 @@
 import { desc, eq, sql } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { reelComments, reels, userProfiles } from "@/db/schema";
-import { refuseMemberLink } from "@/lib/moderation/member-spam";
-import { requireProfile } from "@/lib/require-profile";
-import { requireCapability } from "@/lib/trust-server";
+import { getDb } from "@/server/db";
+import { reelComments, reels, userProfiles } from "@/server/db/schema";
+import { refuseMemberLink } from "@/server/moderation/member-spam";
+import { requireProfile } from "@/server/auth/require-profile";
+import { requireCapability } from "@/server/auth/trust-server";
 
 export async function GET(req: NextRequest, props: { params: Promise<{ id: string }> }) {
   try {

@@ -1,7 +1,7 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { nudgeSends } from "@/db/schema/nudges";
+import { getDb } from "@/server/db";
+import { nudgeSends } from "@/server/db/schema/nudges";
 
 export const dynamic = "force-dynamic";
 

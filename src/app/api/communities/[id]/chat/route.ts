@@ -1,9 +1,9 @@
 import { and, eq, or } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { communities, communityMembers, conversationParticipants, conversations } from "@/db/schema";
-import { requireProfile } from "@/lib/require-profile";
-import { requireCapability } from "@/lib/trust-server";
+import { getDb } from "@/server/db";
+import { communities, communityMembers, conversationParticipants, conversations } from "@/server/db/schema";
+import { requireProfile } from "@/server/auth/require-profile";
+import { requireCapability } from "@/server/auth/trust-server";
 
 interface RouteParams {
   params: Promise<{ id: string }>;

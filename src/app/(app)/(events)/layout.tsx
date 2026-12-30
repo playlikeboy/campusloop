@@ -1,8 +1,8 @@
-import { FirstVisitNotificationPrompt } from "@/components/notifications/first-visit-notification-prompt";
-import { AppShell } from "@/components/shells/app-shell";
-import { getCachedAuthUser, getCachedUserProfile, loadShellProfile } from "@/lib/server-cache";
-import { isViewerProfile } from "@/lib/viewer";
-import { getClientTrust } from "@/lib/trust-server";
+import { FirstVisitNotificationPrompt } from "@/features/notifications/components/first-visit-notification-prompt";
+import { AppShell } from "@/features/shell/components/app-shell";
+import { getCachedAuthUser, getCachedUserProfile, loadShellProfile } from "@/server/platform/server-cache";
+import { isViewerProfile } from "@/server/auth/viewer";
+import { getClientTrust } from "@/server/auth/trust-server";
 
 export default async function EventsLayout({ children }: { children: React.ReactNode }) {
   const user = await getCachedAuthUser();

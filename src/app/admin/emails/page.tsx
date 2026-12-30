@@ -1,12 +1,12 @@
 import { desc, eq, isNotNull, sql } from "drizzle-orm";
 import type { Metadata } from "next";
-import { Badge } from "@/components/ui/badge";
-import { emailCampaigns, emailTemplates, institutions, userProfiles } from "@/db/schema";
-import { isMissingEmailTable } from "@/lib/email-campaigns/queue";
+import { Badge } from "@/ui/badge";
+import { emailCampaigns, emailTemplates, institutions, userProfiles } from "@/server/db/schema";
+import { isMissingEmailTable } from "@/server/email-campaigns/queue";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "../_components/admin-page-header";
-import { resolveAdminSession } from "../_lib/guard";
-import { type CampaignListItem, EmailsClient, type SavedTemplate } from "./emails-client";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { type CampaignListItem, EmailsClient, type SavedTemplate } from "@/features/admin/components/emails/emails-client";
 
 export const metadata: Metadata = privateMetadata("Emails");
 

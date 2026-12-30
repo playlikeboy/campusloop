@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { CreateCommunityClient } from "@/components/communities/create-community-client";
-import { hexclaveServerApp } from "@/hexclave/server";
+import { CreateCommunityClient } from "@/features/communities/components/create-community-client";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { privateMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = privateMetadata("Start a community");

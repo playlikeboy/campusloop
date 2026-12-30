@@ -1,7 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { linkClicks, shortLinks, userProfiles } from "@/db/schema";
+import { getDb } from "@/server/db";
+import { linkClicks, shortLinks, userProfiles } from "@/server/db/schema";
 import { cleanInviteCode, REF_COOKIE } from "@/lib/referrals/invite";
 import { isUtmRefCode } from "@/lib/referrals/utm";
 

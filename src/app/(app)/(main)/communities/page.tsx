@@ -1,17 +1,17 @@
-import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
+import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
 import { and, count, desc, eq, exists, ilike, isNotNull, ne, or } from "drizzle-orm";
 import type { Metadata } from "next";
 import {
   CommunitiesIndexClient,
   type CommunityItem,
-} from "@/components/communities/communities-index-client";
-import { currentCommunityCategory, LEGACY_ARTS_CATEGORY } from "@/constants/community-categories";
-import { getDb } from "@/db";
-import { communities, communityMembers, posts } from "@/db/schema";
-import type { FeedPost } from "@/hooks/use-feed";
+} from "@/features/communities/components/communities-index-client";
+import { currentCommunityCategory, LEGACY_ARTS_CATEGORY } from "@/config/community-categories";
+import { getDb } from "@/server/db";
+import { communities, communityMembers, posts } from "@/server/db/schema";
+import type { FeedPost } from "@/lib/feed/feed-post";
 import { absoluteUrl, breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
-import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
+import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
 
 export async function generateMetadata({
   searchParams,

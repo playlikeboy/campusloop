@@ -1,14 +1,14 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { userProfiles } from "@/db/schema";
+import { getDb } from "@/server/db";
+import { userProfiles } from "@/server/db/schema";
 import {
   clampLeaderboardLimit,
   getInviteLeaderboard,
   inviteBoardsFor,
   parseLeaderboardScope,
-} from "@/lib/referrals/leaderboard";
-import { getCachedAuthUser } from "@/lib/server-cache";
+} from "@/server/referrals/leaderboard";
+import { getCachedAuthUser } from "@/server/platform/server-cache";
 
 export const dynamic = "force-dynamic";
 

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { currentProfile, findPublishedCourse } from "@/lib/courses/server";
+import { currentProfile, findPublishedCourse } from "@/server/courses/server";
 import { buildLearningStrip } from "@/lib/courses/learn-social";
-import { findStudyGroup, getActiveLearners, isStudyGroupMember } from "@/lib/courses/learn-social-server";
+import { findStudyGroup, getActiveLearners, isStudyGroupMember } from "@/server/courses/learn-social-server";
 
 export const dynamic = "force-dynamic";
 

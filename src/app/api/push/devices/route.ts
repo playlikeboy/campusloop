@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { deleteDeviceToken, isExpoPushToken, upsertDeviceToken } from "@/lib/expo-push";
-import { requireProfile } from "@/lib/require-profile";
+import { deleteDeviceToken, isExpoPushToken, upsertDeviceToken } from "@/server/notifications/expo-push";
+import { requireProfile } from "@/server/auth/require-profile";
 
 export const dynamic = "force-dynamic";
 

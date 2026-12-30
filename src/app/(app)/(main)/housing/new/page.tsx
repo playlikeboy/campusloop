@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { privateMetadata } from "@/lib/seo";
-import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
-import { HubCreateClient } from "../../hub/new/hub-create-client";
+import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
+import { HubCreateClient } from "@/features/board/components/create/hub-create-client";
 
 export const metadata: Metadata = privateMetadata("List a room");
 

@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const clicks = vi.hoisted(() => ({ logged: [] as string[] }));
-vi.mock("./clicks", () => ({
+vi.mock("@/server/referrals/clicks", () => ({
   logInviteClick: vi.fn(async (username: string) => {
     clicks.logged.push(username);
   }),

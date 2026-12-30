@@ -5,15 +5,15 @@ let db: FakeDb;
 const profile = fakeProfile({ id: "me" });
 const isBlockedEitherWay = vi.fn(async () => false);
 
-vi.mock("@/db", () => ({ getDb: () => db }));
-vi.mock("@/lib/require-profile", () => ({
+vi.mock("@/server/db", () => ({ getDb: () => db }));
+vi.mock("@/server/auth/require-profile", () => ({
   requireProfile: vi.fn(async () => ({ ok: true, user: { id: "user-me" }, profile })),
 }));
-vi.mock("@/lib/trust-server", () => ({ requireCapability: vi.fn(async () => null) }));
-vi.mock("@/lib/blocks", () => ({ isBlockedEitherWay }));
-vi.mock("@/lib/background", () => ({ runInBackground: vi.fn() }));
-vi.mock("@/lib/ai-buddy/chat", () => ({ handleBuddyChatMessage: vi.fn(async () => {}) }));
-vi.mock("@/lib/chat-notifications", () => ({ notifyNewMessage: vi.fn(async () => {}) }));
+vi.mock("@/server/auth/trust-server", () => ({ requireCapability: vi.fn(async () => null) }));
+vi.mock("@/server/social/blocks", () => ({ isBlockedEitherWay }));
+vi.mock("@/server/platform/background", () => ({ runInBackground: vi.fn() }));
+vi.mock("@/server/ai-buddy/chat", () => ({ handleBuddyChatMessage: vi.fn(async () => {}) }));
+vi.mock("@/server/chat/chat-notifications", () => ({ notifyNewMessage: vi.fn(async () => {}) }));
 
 const { GET, POST } = await import("./route");
 

@@ -1,15 +1,15 @@
 import { eq, isNotNull, sql } from "drizzle-orm";
 import type { Metadata } from "next";
-import { Badge } from "@/components/ui/badge";
-import { institutions, userProfiles } from "@/db/schema";
-import { getLearnedSummary, getNudgeResults, type LearnedSummary, type VariantResult } from "@/lib/nudges/analytics";
+import { Badge } from "@/ui/badge";
+import { institutions, userProfiles } from "@/server/db/schema";
+import { getLearnedSummary, getNudgeResults, type LearnedSummary, type VariantResult } from "@/server/nudges/analytics";
 import { formatClock } from "@/lib/nudges/engine";
-import { isMissingNudgeTable } from "@/lib/nudges/run";
-import { getLastAutopilotRun, getNudgeSettings } from "@/lib/nudges/settings";
+import { isMissingNudgeTable } from "@/server/nudges/run";
+import { getLastAutopilotRun, getNudgeSettings } from "@/server/nudges/settings";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "../_components/admin-page-header";
-import { resolveAdminSession } from "../_lib/guard";
-import { NudgesClient } from "./nudges-client";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { NudgesClient } from "@/features/admin/components/nudges/nudges-client";
 
 export const metadata: Metadata = privateMetadata("Nudges");
 

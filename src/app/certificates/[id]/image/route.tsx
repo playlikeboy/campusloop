@@ -1,10 +1,10 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { ImageResponse } from "next/og";
-import { getDb } from "@/db";
-import { courseCertificates } from "@/db/schema";
+import { getDb } from "@/server/db";
+import { courseCertificates } from "@/server/db/schema";
 import { hasPerk } from "@/lib/plans/catalog";
-import { getCachedAuthUser, getCachedBareProfile } from "@/lib/server-cache";
+import { getCachedAuthUser, getCachedBareProfile } from "@/server/platform/server-cache";
 
 export const dynamic = "force-dynamic";
 

@@ -1,15 +1,15 @@
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { toProfileView } from "@/components/profile/profile-view-model";
-import { ProfileSkeleton } from "@/components/ui/skeleton-card";
-import { getDb } from "@/db";
-import { userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { getFollowCounts } from "@/lib/follows";
+import { toProfileView } from "@/features/profile/lib/profile-view-model";
+import { ProfileSkeleton } from "@/ui/skeleton-card";
+import { getDb } from "@/server/db";
+import { userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { getFollowCounts } from "@/server/social/follows";
 import { privateMetadata } from "@/lib/seo";
-import { loadAuthorPosts, loadExternalPosts, toFeedPosts } from "./load-profile-posts";
-import { ProfileClientView } from "./profile-client";
+import { loadAuthorPosts, loadExternalPosts, toFeedPosts } from "@/server/posts/load-profile-posts";
+import { ProfileClientView } from "@/features/profile/components/profile-client";
 
 export const metadata = privateMetadata("Your profile");
 

@@ -1,11 +1,11 @@
 import { and, eq, gt, notInArray, or } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { callSessions } from "@/db/schema";
-import { isBlockedEitherWay } from "@/lib/blocks";
+import { getDb } from "@/server/db";
+import { callSessions } from "@/server/db/schema";
+import { isBlockedEitherWay } from "@/server/social/blocks";
 import { currentCallStatus, FINISHED_CALL_STATUSES, ringCutoff } from "@/lib/calls/call-rules";
-import { requireProfile } from "@/lib/require-profile";
-import { clearIncomingCall } from "../_incoming";
+import { requireProfile } from "@/server/auth/require-profile";
+import { clearIncomingCall } from "@/server/calls/incoming";
 
 export const dynamic = "force-dynamic";
 

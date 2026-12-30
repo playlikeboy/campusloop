@@ -1,10 +1,10 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { razorpayWebhookEvents } from "@/db/schema";
-import { verifyWebhookSignature, webhookEventId } from "@/lib/payments/razorpay";
-import { handleRazorpayWebhook } from "@/lib/payments/webhook";
-import { grantPurchase, markPaymentRefunded, markPurchaseFailed } from "@/lib/plans/server";
+import { getDb } from "@/server/db";
+import { razorpayWebhookEvents } from "@/server/db/schema";
+import { verifyWebhookSignature, webhookEventId } from "@/server/payments/razorpay";
+import { handleRazorpayWebhook } from "@/server/payments/webhook";
+import { grantPurchase, markPaymentRefunded, markPurchaseFailed } from "@/server/plans/server";
 
 export const dynamic = "force-dynamic";
 

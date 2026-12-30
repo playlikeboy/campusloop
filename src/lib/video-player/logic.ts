@@ -1,6 +1,6 @@
 /**
  * Pure helpers behind the shared lecture video player
- * (src/components/video-player). No DOM, no React: everything here is unit tested.
+ * (src/features/video-player). No DOM, no React: everything here is unit tested.
  */
 
 /** Playback speeds offered in the speed menu, slowest first. */

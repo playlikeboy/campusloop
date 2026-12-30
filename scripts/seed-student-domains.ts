@@ -6,9 +6,9 @@ import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
-import { institutionDomains, institutions, type NewInstitution } from "../src/db/schema";
-import { loadLocalEnv } from "../src/lib/load-env";
-import { VERIFIED_STUDENT_EMAIL_DOMAINS } from "../src/lib/student-email-domains";
+import { institutionDomains, institutions, type NewInstitution } from "../src/server/db/schema";
+import { loadLocalEnv } from "../src/server/platform/load-env";
+import { VERIFIED_STUDENT_EMAIL_DOMAINS } from "../src/lib/account/student-email-domains";
 
 loadLocalEnv();
 
@@ -66,7 +66,7 @@ async function main() {
   const db = drizzle(client);
 
   console.log("1. Reading colleges.csv to sync institutions & website domains...");
-  const csvPath = path.join(process.cwd(), "src/lib/colleges.csv");
+  const csvPath = path.join(process.cwd(), "src/server/colleges/colleges.csv");
   const csv = await readFile(csvPath, "utf8");
   const rows = parse(csv, {
     bom: true,

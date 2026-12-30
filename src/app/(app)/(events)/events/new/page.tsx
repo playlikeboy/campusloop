@@ -1,5 +1,5 @@
 import { privateMetadata } from "@/lib/seo";
-import { NewEventClient } from "./new-event-client";
+import { NewEventClient } from "@/features/events/components/form/new-event-client";
 
 export const metadata = privateMetadata("Host an event");
 

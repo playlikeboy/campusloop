@@ -1,9 +1,9 @@
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { anonIdentityVault, comments, posts } from "@/db/schema";
-import { requireProfile } from "@/lib/require-profile";
-import { openSealedIdentity } from "@/lib/anonymity";
+import { getDb } from "@/server/db";
+import { anonIdentityVault, comments, posts } from "@/server/db/schema";
+import { requireProfile } from "@/server/auth/require-profile";
+import { openSealedIdentity } from "@/server/posts/anonymity";
 
 interface RouteParams {
   params: Promise<{ id: string; commentId: string }>;

@@ -1,10 +1,10 @@
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
-import { withSitemapCache } from "@/app/sitemaps/cache-headers";
-import { getDb } from "@/db";
-import { comments, externalPosts, posts } from "@/db/schema";
-import { INDEXABLE_COMMENT_MIN_CHARS } from "@/lib/seo/public-comments";
-import { indexablePostsWhere } from "@/lib/seo/public-posts";
-import { sitemapFromQuery } from "@/lib/seo/sitemap";
+import { withSitemapCache } from "@/server/seo/sitemap-cache-headers";
+import { getDb } from "@/server/db";
+import { comments, externalPosts, posts } from "@/server/db/schema";
+import { INDEXABLE_COMMENT_MIN_CHARS } from "@/server/seo/public-comments";
+import { indexablePostsWhere } from "@/server/seo/public-posts";
+import { sitemapFromQuery } from "@/server/seo/sitemap";
 
 export const dynamic = "force-dynamic";
 

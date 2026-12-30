@@ -23,8 +23,8 @@
  */
 import { type NeonQueryFunction, neon } from "@neondatabase/serverless";
 
-import { loadLocalEnv } from "../../src/lib/load-env";
-import { runSafetyCheck } from "../../src/lib/moderation/rules";
+import { loadLocalEnv } from "../../src/server/platform/load-env";
+import { runSafetyCheck } from "../../src/server/moderation/rules";
 import { SEED_POSTS, type SeedLang, type SeedPostType } from "./seed-activity-content";
 
 const ID_PREFIX = "seedact_2611_";

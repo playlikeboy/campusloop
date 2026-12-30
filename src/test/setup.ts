@@ -4,7 +4,7 @@ import { vi } from "vitest";
 // which Vitest cannot resolve. No test needs the real SDK, so the server app is
 // replaced globally with a stub whose `getUser` resolves to null (signed out).
 // A test file's own `vi.mock("@/hexclave/server", ...)` still takes precedence.
-vi.mock("@/hexclave/server", () => ({
+vi.mock("@/server/auth/hexclave", () => ({
   hexclaveServerApp: {
     getUser: vi.fn(async () => null),
   },

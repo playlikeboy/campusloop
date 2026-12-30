@@ -1,12 +1,12 @@
 import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { BoardClient } from "@/components/board/board-client";
-import { parseBoardTab } from "@/components/board/board-tabs";
-import { getDb } from "@/db";
-import { lostAndFoundItems } from "@/db/schema";
+import { BoardClient } from "@/features/board/components/board-client";
+import { parseBoardTab } from "@/features/board/lib/board-tabs";
+import { getDb } from "@/server/db";
+import { lostAndFoundItems } from "@/server/db/schema";
 import { privateMetadata } from "@/lib/seo";
-import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
+import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
 
 // Signed-in only. Single lost-and-found reports (/lost-and-found/[slug]) stay public.
 export const metadata: Metadata = privateMetadata("Campus board");

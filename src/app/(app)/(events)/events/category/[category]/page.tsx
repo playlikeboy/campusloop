@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
-import { InitialEvents } from "../../initial-events";
-import { CategoryEventsClient } from "./category-events-client";
+import { InitialEvents } from "@/app/(app)/(events)/events/initial-events";
+import { CategoryEventsClient } from "@/features/events/components/category-events-client";
 
 interface CategoryPageProps {
   params: Promise<{ category: string }>;

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { StatusScreen } from "@/components/shells/status-screen";
-import { SignOutButton } from "@/components/ui/sign-out-button";
-import { hexclaveServerApp } from "@/hexclave/server";
+import { StatusScreen } from "@/features/shell/components/status-screen";
+import { SignOutButton } from "@/features/auth/components/sign-out-button";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { privateMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = privateMetadata("Use your college email");

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { syncAchievementsSafe } from "@/lib/play/server/achievements";
-import { badRequest, getBlockedIds, requirePlayer, serverError } from "@/lib/play/server/context";
-import { enterDp, getDpState, withdrawDp } from "@/lib/play/server/dp";
+import { syncAchievementsSafe } from "@/server/play/achievements";
+import { badRequest, getBlockedIds, requirePlayer, serverError } from "@/server/play/context";
+import { enterDp, getDpState, withdrawDp } from "@/server/play/dp";
 
 export const dynamic = "force-dynamic";
 

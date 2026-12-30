@@ -1,4 +1,4 @@
-import { StreaksClient } from "@/components/streaks/streaks-client";
+import { StreaksClient } from "@/features/streaks/components/streaks-client";
 import { privateMetadata } from "@/lib/seo";
 
 export const metadata = privateMetadata("Streak");

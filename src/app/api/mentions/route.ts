@@ -1,9 +1,9 @@
 import { desc, eq, ilike, or } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { getTrendingHashtags } from "@/lib/trending-hashtags";
+import { getDb } from "@/server/db";
+import { userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { getTrendingHashtags } from "@/server/feed/trending-hashtags";
 
 export const dynamic = "force-dynamic";
 

@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { runEngagement } from "@/lib/engagement/run";
-import { timingSafeCompare } from "@/lib/security/timing";
+import { runEngagement } from "@/server/engagement/run";
+import { timingSafeCompare } from "@/server/security/timing";
 
 export const dynamic = "force-dynamic";
 

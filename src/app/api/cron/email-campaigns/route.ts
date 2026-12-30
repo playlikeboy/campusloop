@@ -1,14 +1,14 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { sendEmail } from "@/lib/email";
+import { getDb } from "@/server/db";
+import { sendEmail } from "@/server/platform/email";
 import {
   createDbQueueStore,
   DEFAULT_BATCH_SIZE,
   DEFAULT_MAX_BATCHES,
   isMissingEmailTable,
   processCampaignQueue,
-} from "@/lib/email-campaigns/queue";
-import { timingSafeCompare } from "@/lib/security/timing";
+} from "@/server/email-campaigns/queue";
+import { timingSafeCompare } from "@/server/security/timing";
 
 export const dynamic = "force-dynamic";
 

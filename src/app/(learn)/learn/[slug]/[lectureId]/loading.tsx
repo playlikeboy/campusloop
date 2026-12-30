@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/ui/skeleton";
 
 /** Player skeleton: top bar, video frame, toolbar and tab row. */
 export default function LectureLoading() {

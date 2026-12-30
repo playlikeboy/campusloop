@@ -1,8 +1,8 @@
 import { and, desc, eq, gt, inArray, isNull, or } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
-import { requireAdminApi } from "@/app/admin/_lib/guard";
-import { feedBoosts, posts, userProfiles } from "@/db/schema";
-import { invalidateBoostCache } from "@/lib/feed-boosts";
+import { requireAdminApi } from "@/server/admin/guard";
+import { feedBoosts, posts, userProfiles } from "@/server/db/schema";
+import { invalidateBoostCache } from "@/server/feed/feed-boosts";
 
 export const dynamic = "force-dynamic";
 

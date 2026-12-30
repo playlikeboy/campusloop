@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/app/admin/_lib/guard", () => ({ requireAdminApi: vi.fn(async () => ({ authorized: true })) }));
+vi.mock("@/server/admin/guard", () => ({ requireAdminApi: vi.fn(async () => ({ authorized: true })) }));
 const ingestRedditContent = vi.fn(async () => ({ success: true }));
-vi.mock("@/lib/reddit", () => ({
+vi.mock("@/server/reddit", () => ({
   getAllRedditSources: () => [],
   ingestRedditContent,
   redditClient: { isConfigured: () => true },

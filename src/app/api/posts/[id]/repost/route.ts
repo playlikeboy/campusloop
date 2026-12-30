@@ -1,17 +1,17 @@
-import { isCampusOnlyPost, viewerCanReadPost } from "@/lib/post-visibility";
-import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
+import { isCampusOnlyPost, viewerCanReadPost } from "@/server/posts/post-visibility";
+import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { MAX_POST_CHARS } from "@/constants/feed";
-import { getDb } from "@/db";
-import { posts } from "@/db/schema";
-import { requireProfile } from "@/lib/require-profile";
-import { runInBackground } from "@/lib/background";
-import { isConfession } from "@/lib/confession-privacy";
-import { decidePostStatus } from "@/lib/moderation/post-status";
-import { runSafetyCheck } from "@/lib/moderation/rules";
-import { createNotification } from "@/lib/notifications";
-import { requireCapability } from "@/lib/trust-server";
+import { MAX_POST_CHARS } from "@/config/feed";
+import { getDb } from "@/server/db";
+import { posts } from "@/server/db/schema";
+import { requireProfile } from "@/server/auth/require-profile";
+import { runInBackground } from "@/server/platform/background";
+import { isConfession } from "@/lib/content/confession-privacy";
+import { decidePostStatus } from "@/server/moderation/post-status";
+import { runSafetyCheck } from "@/server/moderation/rules";
+import { createNotification } from "@/server/notifications/notifications";
+import { requireCapability } from "@/server/auth/trust-server";
 
 export const dynamic = "force-dynamic";
 

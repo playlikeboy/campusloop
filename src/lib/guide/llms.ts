@@ -1,4 +1,4 @@
-import { DOCS_FEATURES } from "@/lib/docs-features";
+import { DOCS_FEATURES } from "./docs-features";
 import {
   GUIDE_CATEGORIES,
   GUIDES,
@@ -7,7 +7,7 @@ import {
   latestGuideUpdate,
   PRODUCT_OVERVIEW,
   SITE_URL,
-} from "./index";
+} from "@/lib/guide";
 import type { GuideEntry } from "./types";
 
 /**

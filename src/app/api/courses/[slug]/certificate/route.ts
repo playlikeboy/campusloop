@@ -1,9 +1,9 @@
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { courseCertificates } from "@/db/schema";
-import { certificateStatus, findPublishedCourse, requireProfile } from "@/lib/courses/server";
-import { newId } from "@/lib/courses/write";
+import { getDb } from "@/server/db";
+import { courseCertificates } from "@/server/db/schema";
+import { certificateStatus, findPublishedCourse, requireProfile } from "@/server/courses/server";
+import { newId } from "@/server/courses/write";
 
 export const dynamic = "force-dynamic";
 

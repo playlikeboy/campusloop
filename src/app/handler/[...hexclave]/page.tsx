@@ -2,10 +2,10 @@ import { HexclaveHandler, HexclaveTheme } from "@hexclave/next";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { AuthFormSkeleton } from "@/components/auth/auth-form-skeleton";
-import { AuthStateCleaner } from "@/components/auth/auth-state-cleaner";
-import { AUTH_THEME } from "@/components/auth/auth-theme";
-import { sanitizeReturnTo } from "@/lib/auth-redirect";
+import { AuthFormSkeleton } from "@/features/auth/components/auth-form-skeleton";
+import { AuthStateCleaner } from "@/features/auth/components/auth-state-cleaner";
+import { AUTH_THEME } from "@/features/auth/lib/auth-theme";
+import { sanitizeReturnTo } from "@/lib/account/auth-redirect";
 import { privateMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = privateMetadata("Sign in");

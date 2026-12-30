@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { drainNudgeQueue, runAutopilot } from "@/lib/nudges/run";
-import { timingSafeCompare } from "@/lib/security/timing";
+import { drainNudgeQueue, runAutopilot } from "@/server/nudges/run";
+import { timingSafeCompare } from "@/server/security/timing";
 
 export const dynamic = "force-dynamic";
 

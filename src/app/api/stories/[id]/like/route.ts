@@ -1,12 +1,12 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { stories, storyLikes, userProfiles } from "@/db/schema";
-import { requireProfile } from "@/lib/require-profile";
-import { runInBackground } from "@/lib/background";
-import { createNotification } from "@/lib/notifications";
-import { requireCapability } from "@/lib/trust-server";
-import { canViewStoriesOf } from "../../_access";
+import { getDb } from "@/server/db";
+import { stories, storyLikes, userProfiles } from "@/server/db/schema";
+import { requireProfile } from "@/server/auth/require-profile";
+import { runInBackground } from "@/server/platform/background";
+import { createNotification } from "@/server/notifications/notifications";
+import { requireCapability } from "@/server/auth/trust-server";
+import { canViewStoriesOf } from "@/server/stories/access";
 
 export const dynamic = "force-dynamic";
 

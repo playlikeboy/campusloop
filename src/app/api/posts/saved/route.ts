@@ -1,10 +1,10 @@
-import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
+import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { comments, posts, savedPosts, userProfiles } from "@/db/schema";
-import { sanitizeAnonRow } from "@/lib/anonymity";
-import { getCachedAuthUser } from "@/lib/server-cache";
+import { getDb } from "@/server/db";
+import { comments, posts, savedPosts, userProfiles } from "@/server/db/schema";
+import { sanitizeAnonRow } from "@/server/posts/anonymity";
+import { getCachedAuthUser } from "@/server/platform/server-cache";
 
 export const dynamic = "force-dynamic";
 

@@ -1,4 +1,4 @@
-import { FeedSkeleton } from "@/components/ui/skeleton-card";
+import { FeedSkeleton } from "@/ui/skeleton-card";
 
 export default function FeedsLoading() {
   return (

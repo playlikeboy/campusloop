@@ -1,8 +1,8 @@
 import { ArrowUpRight, BookOpen, CalendarDays, Ghost, GraduationCap, School, Smartphone, UserPlus } from "lucide-react";
 import Link from "next/link";
-import { MarketingShell } from "@/components/shells/marketing-shell";
-import { buttonVariants } from "@/components/ui/button";
-import { SOCIAL_LINKS } from "@/constants/social";
+import { MarketingShell } from "@/features/shell/components/marketing-shell";
+import { buttonVariants } from "@/ui/button";
+import { SOCIAL_LINKS } from "@/config/social";
 import { buildMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 

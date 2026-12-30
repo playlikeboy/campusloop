@@ -26,7 +26,7 @@ import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { neon } from "@neondatabase/serverless";
 import dotenv from "dotenv";
-import { bucketCounts, type TriageInput, toCsv, triageArticles } from "../../src/lib/articles/triage";
+import { bucketCounts, type TriageInput, toCsv, triageArticles } from "../../src/server/articles/triage";
 
 dotenv.config();
 

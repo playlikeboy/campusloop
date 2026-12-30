@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { FeedClient } from "@/app/(app)/(main)/feeds/feed-client";
+import { FeedClient } from "@/features/feed/components/feed-client";
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
 

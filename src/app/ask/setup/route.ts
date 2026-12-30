@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { ensureAskSettings } from "@/lib/ask/server";
-import { getCachedAuthUser, getCachedBareProfile } from "@/lib/server-cache";
+import { ensureAskSettings } from "@/server/ask/server";
+import { getCachedAuthUser, getCachedBareProfile } from "@/server/platform/server-cache";
 
 export const dynamic = "force-dynamic";
 

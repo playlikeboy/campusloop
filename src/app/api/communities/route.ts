@@ -1,12 +1,12 @@
 import { and, desc, eq, ilike, ne, or, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { communities, communityMembers, userProfiles } from "@/db/schema";
-import { getCachedAuthUser } from "@/lib/server-cache";
-import { refuseMemberLink } from "@/lib/moderation/member-spam";
-import { requireCapability } from "@/lib/trust-server";
-import { pingIndexNow } from "@/lib/seo/indexnow";
+import { getDb } from "@/server/db";
+import { communities, communityMembers, userProfiles } from "@/server/db/schema";
+import { getCachedAuthUser } from "@/server/platform/server-cache";
+import { refuseMemberLink } from "@/server/moderation/member-spam";
+import { requireCapability } from "@/server/auth/trust-server";
+import { pingIndexNow } from "@/server/seo/indexnow";
 
 export const dynamic = "force-dynamic";
 

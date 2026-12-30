@@ -1,5 +1,5 @@
-import { buildSitemapIndex, xmlResponse } from "@/lib/seo/sitemap";
-import { withSitemapCache } from "@/app/sitemaps/cache-headers";
+import { buildSitemapIndex, xmlResponse } from "@/server/seo/sitemap";
+import { withSitemapCache } from "@/server/seo/sitemap-cache-headers";
 
 // Only surfaces that are public, indexable and non-anonymous belong here.
 // Profiles and reels are deliberately absent: profiles are noindex and /reels

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { AcademicDetailClient } from "@/components/academics/academic-detail-client";
-import { resolveAcademicResource } from "@/lib/academics/slug";
+import { AcademicDetailClient } from "@/features/academics/components/academic-detail-client";
+import { resolveAcademicResource } from "@/server/academics/slug";
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { fitDescription, fitTitle, TITLE_MAX } from "@/lib/seo/describe";
 import { absoluteUrl } from "@/lib/seo/constants";
 import { JsonLd } from "@/lib/seo/json-ld-script";
-import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
+import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
 import { stripEmptyParens } from "@/lib/academics/display";
 
 export const dynamic = "force-dynamic";

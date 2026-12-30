@@ -1,4 +1,4 @@
-import { LP_ACTION_REWARDS } from "@/constants/gamification";
+import { LP_ACTION_REWARDS } from "@/config/gamification";
 
 /** Loop Points for sharing notes or PYQs. Database-free, so client components can show it. */
 export const ACADEMIC_UPLOAD_REWARD = LP_ACTION_REWARDS.UPLOAD_ACADEMIC_NOTE;

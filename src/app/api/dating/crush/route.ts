@@ -1,20 +1,20 @@
-import { findOrCreateDirectConversation } from "@/lib/direct-conversation";
+import { findOrCreateDirectConversation } from "@/server/chat/direct-conversation";
 import { and, count, eq, gte } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/db";
+import { getDb } from "@/server/db";
 import {
   messages,
   secretCrushAttempts,
   secretCrushes,
   userProfiles,
-} from "@/db/schema";
-import { crushLimitsFor } from "@/lib/plans/perks";
-import { ageStatus } from "@/lib/age";
-import { isNotMinorSql, requireAdult } from "@/lib/dating-age";
-import { requireProfile } from "@/lib/require-profile";
-import { createNotification } from "@/lib/notifications";
-import { logAdminEvent } from "@/lib/telegram/admin-log";
-import { requireCapability } from "@/lib/trust-server";
+} from "@/server/db/schema";
+import { crushLimitsFor } from "@/server/plans/perks";
+import { ageStatus } from "@/lib/dates/age";
+import { isNotMinorSql, requireAdult } from "@/server/dating/dating-age";
+import { requireProfile } from "@/server/auth/require-profile";
+import { createNotification } from "@/server/notifications/notifications";
+import { logAdminEvent } from "@/server/telegram/admin-log";
+import { requireCapability } from "@/server/auth/trust-server";
 
 const COOLDOWN_DAYS = 7;
 

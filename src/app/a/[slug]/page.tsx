@@ -1,8 +1,8 @@
 import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getDb } from "@/db";
-import { articles } from "@/db/schema";
+import { getDb } from "@/server/db";
+import { articles } from "@/server/db/schema";
 import { buildMetadata, ogImageUrl, privateMetadata } from "@/lib/seo";
 
 interface ArticleShortLinkProps {

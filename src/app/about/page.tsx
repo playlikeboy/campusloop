@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { ExampleSticker } from "@/components/marketing/example-sticker";
-import { StoryHero } from "@/components/marketing/page-hero";
-import { MarketingShell } from "@/components/shells/marketing-shell";
-import { buttonVariants } from "@/components/ui/button";
-import { NAV_GROUPS } from "@/constants/navigation";
-import { getPublicStats } from "@/lib/public-stats";
+import { ExampleSticker } from "@/features/marketing/components/example-sticker";
+import { StoryHero } from "@/features/marketing/components/page-hero";
+import { MarketingShell } from "@/features/shell/components/marketing-shell";
+import { buttonVariants } from "@/ui/button";
+import { NAV_GROUPS } from "@/config/navigation";
+import { getPublicStats } from "@/server/platform/public-stats";
 import { breadcrumbJsonLd, buildMetadata, SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
 

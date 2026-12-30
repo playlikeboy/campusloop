@@ -1,11 +1,11 @@
-import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
-import { timingSafeCompare } from "@/lib/security/timing";
-import { MCP_DOCS_TAILWIND } from "../docs-theme";
+import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
+import { timingSafeCompare } from "@/server/security/timing";
+import { MCP_DOCS_TAILWIND } from "@/server/mcp/docs-theme";
 import { randomUUID } from "node:crypto";
 import { and, desc, eq, ilike, or } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { events, institutions, userProfiles } from "@/db/schema";
+import { getDb } from "@/server/db";
+import { events, institutions, userProfiles } from "@/server/db/schema";
 
 export const dynamic = "force-dynamic";
 

@@ -1,10 +1,10 @@
 import { eq, or } from "drizzle-orm";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { ArticleEditorClient } from "@/app/(app)/(articles)/articles/new/article-editor-client";
-import { getDb } from "@/db";
-import { articles, userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
+import { ArticleEditorClient } from "@/features/articles/components/article-editor-client";
+import { getDb } from "@/server/db";
+import { articles, userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { privateMetadata } from "@/lib/seo";
 
 interface ArticleEditPageProps {

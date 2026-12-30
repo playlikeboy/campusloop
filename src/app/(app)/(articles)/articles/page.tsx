@@ -1,20 +1,20 @@
-import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
+import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
 import { desc, eq, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArticleRowsSkeleton } from "@/components/articles/article-rows-skeleton";
-import { BoardPage } from "@/components/shells/board-page";
-import { getDb } from "@/db";
-import { articles, userProfiles } from "@/db/schema";
-import { getCategoryMeta } from "@/constants/articles";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { categoryCounts, indexableArticleWhere } from "@/lib/articles/hub-queries";
+import { ArticleRowsSkeleton } from "@/features/articles/components/article-rows-skeleton";
+import { BoardPage } from "@/features/shell/components/board-page";
+import { getDb } from "@/server/db";
+import { articles, userProfiles } from "@/server/db/schema";
+import { getCategoryMeta } from "@/config/articles";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { categoryCounts, indexableArticleWhere } from "@/server/articles/hub-queries";
 import { categoryPagePath } from "@/lib/articles/seo";
 import { absoluteUrl, breadcrumbJsonLd, buildMetadata, SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
-import { getViewerInstitutionId, VIEWER_INSTITUTION_SLUG } from "@/lib/viewer";
-import { ArticlesHubClient } from "./articles-hub-client";
+import { getViewerInstitutionId, VIEWER_INSTITUTION_SLUG } from "@/server/auth/viewer";
+import { ArticlesHubClient } from "@/features/articles/components/articles-hub-client";
 
 export const metadata: Metadata = buildMetadata({
   title: "Student articles",

@@ -7,11 +7,11 @@ import {
   DocSummary,
   DocTable,
   LegalDocHeader,
-} from "@/components/marketing/legal-doc";
-import { MarketingShell } from "@/components/shells/marketing-shell";
+} from "@/features/marketing/components/legal-doc";
+import { MarketingShell } from "@/features/shell/components/marketing-shell";
 import { breadcrumbJsonLd, buildMetadata, SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
-import { Helplines } from "./helplines";
+import { Helplines } from "@/features/site/components/helplines";
 
 export const metadata = buildMetadata({
   title: "Safety",

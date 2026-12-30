@@ -1,20 +1,20 @@
 import { desc, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import type { LoopDeckItem } from "@/components/post/deck/deck-types";
-import { PostReelsDeck } from "@/components/post/post-reels-deck";
-import { getDb } from "@/db";
-import { academicResources, posts } from "@/db/schema";
-import type { FeedPost } from "@/hooks/use-feed";
-import { slugifyAcademicResource } from "@/lib/academics/slug";
-import { sanitizeAnonRow } from "@/lib/anonymity";
-import { hidesAuthor } from "@/lib/confession-privacy";
-import { formatApiFeedPosts, resolveFeedPage } from "@/lib/feed";
-import { loadFollowedPostActivity } from "@/lib/feed-social-context";
-import { getRecommendedUsers } from "@/lib/recommendations/recommended-users";
-import { campusOnlyVisibleSql, communityPostVisibleSql, isCampusOnlyPost, viewerCanReadPost } from "@/lib/post-visibility";
-import { getRelatedPosts } from "@/lib/recommendations/related-posts";
-import { richTextToPlain } from "@/lib/rich-text-blocks";
+import type { LoopDeckItem } from "@/features/reels/lib/deck-types";
+import { PostReelsDeck } from "@/features/reels/components/post-reels-deck";
+import { getDb } from "@/server/db";
+import { academicResources, posts } from "@/server/db/schema";
+import type { FeedPost } from "@/lib/feed/feed-post";
+import { slugifyAcademicResource } from "@/server/academics/slug";
+import { sanitizeAnonRow } from "@/server/posts/anonymity";
+import { hidesAuthor } from "@/lib/content/confession-privacy";
+import { formatApiFeedPosts, resolveFeedPage } from "@/server/feed/feed";
+import { loadFollowedPostActivity } from "@/server/feed/feed-social-context";
+import { getRecommendedUsers } from "@/server/recommendations/recommended-users";
+import { campusOnlyVisibleSql, communityPostVisibleSql, isCampusOnlyPost, viewerCanReadPost } from "@/server/posts/post-visibility";
+import { getRelatedPosts } from "@/server/recommendations/related-posts";
+import { richTextToPlain } from "@/lib/content/rich-text-blocks";
 import {
   absoluteUrl,
   breadcrumbJsonLd,
@@ -24,7 +24,7 @@ import {
   serializeJsonLd,
 } from "@/lib/seo";
 import { fitDescription, fitTitle, TITLE_MAX } from "@/lib/seo/describe";
-import { getCachedAuthUser, getCachedPostDetail, getCachedUserProfile } from "@/lib/server-cache";
+import { getCachedAuthUser, getCachedPostDetail, getCachedUserProfile } from "@/server/platform/server-cache";
 import { cleanSnippet } from "@/lib/utils";
 
 interface PostPageProps {

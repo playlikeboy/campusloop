@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { trackUserBehavior, type UserEventPayload } from "@/lib/user-behavior";
+import { getDb } from "@/server/db";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { trackUserBehavior, type UserEventPayload } from "@/server/platform/user-behavior";
 
 export const dynamic = "force-dynamic";
 

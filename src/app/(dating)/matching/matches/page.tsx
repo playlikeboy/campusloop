@@ -1,5 +1,5 @@
 import { privateMetadata } from "@/lib/seo";
-import { MatchesClient } from "../../dating/matches/matches-client";
+import { MatchesClient } from "@/features/dating/components/matches-client";
 
 export const metadata = privateMetadata("Matches");
 

@@ -1,13 +1,13 @@
 import { and, count, eq, sql } from "drizzle-orm";
 import type { Metadata } from "next";
-import { userProfiles } from "@/db/schema";
+import { userProfiles } from "@/server/db/schema";
 import { privateMetadata } from "@/lib/seo";
-import { clearMemberAccessCache, getMemberAccess } from "@/lib/trust-server";
-import { getViewerInstitutionId } from "@/lib/viewer";
-import { AdminPageHeader } from "../_components/admin-page-header";
-import { AdminStatStrip } from "../_components/admin-stat-strip";
-import { resolveAdminSession } from "../_lib/guard";
-import { AccessClient } from "./access-client";
+import { clearMemberAccessCache, getMemberAccess } from "@/server/auth/trust-server";
+import { getViewerInstitutionId } from "@/server/auth/viewer";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { AdminStatStrip } from "@/features/admin/components/admin-stat-strip";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { AccessClient } from "@/features/admin/components/access/access-client";
 
 export const metadata: Metadata = privateMetadata("Member access");
 

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { buildLatestPushPayload } from "@/lib/push-dispatch";
-import { getCachedAuthUser, getCachedBareProfile } from "@/lib/server-cache";
+import { buildLatestPushPayload } from "@/server/notifications/push-dispatch";
+import { getCachedAuthUser, getCachedBareProfile } from "@/server/platform/server-cache";
 
 export const dynamic = "force-dynamic";
 

@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { type NextRequest, NextResponse } from "next/server";
-import { putR2Object } from "@/lib/r2";
-import { getCachedAuthUser, getCachedBareProfile } from "@/lib/server-cache";
-import { requireCapability } from "@/lib/trust-server";
-import { timingSafeCompare } from "@/lib/security/timing";
+import { putR2Object } from "@/server/platform/r2";
+import { getCachedAuthUser, getCachedBareProfile } from "@/server/platform/server-cache";
+import { requireCapability } from "@/server/auth/trust-server";
+import { timingSafeCompare } from "@/server/security/timing";
 
 export const dynamic = "force-dynamic";
 

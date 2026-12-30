@@ -9,11 +9,11 @@ CampusLoop measures two things in two places:
 
 | What | Where |
 | --- | --- |
-| gtag wrapper, user properties, event helpers | `src/lib/analytics/ga4.ts` |
-| Script tag, SPA page views, user properties, user_id, inferred sign_up/login | `src/components/analytics/google-analytics.tsx` |
+| gtag wrapper, user properties, event helpers | `src/lib/browser/ga4.ts` |
+| Script tag, SPA page views, user properties, user_id, inferred sign_up/login | `src/features/analytics/components/google-analytics.tsx` |
 | Admin page | `src/app/admin/analytics/` |
-| Product SQL (real users = `user_profiles.is_seeded = false`) | `src/app/admin/_lib/analytics-queries.ts` |
-| GA4 live fetch (Composio) and stored snapshot | `src/app/admin/_lib/ga4-report.ts` |
+| Product SQL (real users = `user_profiles.is_seeded = false`) | `src/server/admin/analytics-queries.ts` |
+| GA4 live fetch (Composio) and stored snapshot | `src/server/admin/ga4-report.ts` |
 | Store a snapshot by hand | `scripts/analytics/store-ga4-snapshot.ts` |
 
 Every event goes through `gtagEvent(name, params)`, which adds `is_pwa`, `theme` and `timestamp`. Call helpers only after the action succeeded on the server. There is no cookie banner or consent mechanism in the app today; if one is added, gate `GoogleAnalyticsScripts` on it and send `gtag('consent', ...)` before `config`.
@@ -109,5 +109,5 @@ Custom dimensions only show data from the moment they are created; nothing is ba
   bun run scripts/analytics/store-ga4-snapshot.ts path/to/ga4-snapshot.json
   ```
 
-  The script upserts that one key only. Snapshot shape is documented at the top of `src/app/admin/_lib/ga4-report.ts`.
+  The script upserts that one key only. Snapshot shape is documented at the top of `src/server/admin/ga4-report.ts`.
 - Bot note: most "Direct" desktop traffic from Singapore, Brazil, the US and China is bots. India is the real audience, so the page shows India users, India landing pages and India devices first.

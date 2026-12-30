@@ -1,5 +1,5 @@
 import { privateMetadata } from "@/lib/seo";
-import { FeedClient } from "./feed-client";
+import { FeedClient } from "@/features/feed/components/feed-client";
 
 export const metadata = privateMetadata("Home");
 

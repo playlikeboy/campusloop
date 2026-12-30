@@ -1,11 +1,11 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { HEARTBEAT_INTERVAL_MS } from "@/lib/presence";
-import { readRequestGeo, recordIpLocation } from "@/lib/geo/location";
-import { recordHeartbeat } from "@/lib/presence-server";
+import { getDb } from "@/server/db";
+import { userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { HEARTBEAT_INTERVAL_MS } from "@/lib/chat/presence";
+import { readRequestGeo, recordIpLocation } from "@/server/geo/location";
+import { recordHeartbeat } from "@/server/social/presence-server";
 
 export const dynamic = "force-dynamic";
 

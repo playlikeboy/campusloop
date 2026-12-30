@@ -4,14 +4,14 @@ import { NextResponse } from "next/server";
 
 const nanoid = (len = 12) => randomUUID().replace(/-/g, "").slice(0, len);
 
-import { getDb } from "@/db";
-import { eventRegistrations, events, userProfiles } from "@/db/schema";
-import { runInBackground } from "@/lib/background";
-import { createNotification } from "@/lib/notifications";
-import { doubledForPlan } from "@/lib/plans/perks";
-import { recordStreakActivity } from "@/lib/streaks/streak-service";
-import { getCachedAuthUser } from "@/lib/server-cache";
-import { requireCapability } from "@/lib/trust-server";
+import { getDb } from "@/server/db";
+import { eventRegistrations, events, userProfiles } from "@/server/db/schema";
+import { runInBackground } from "@/server/platform/background";
+import { createNotification } from "@/server/notifications/notifications";
+import { doubledForPlan } from "@/server/plans/perks";
+import { recordStreakActivity } from "@/server/streaks/streak-service";
+import { getCachedAuthUser } from "@/server/platform/server-cache";
+import { requireCapability } from "@/server/auth/trust-server";
 
 export const dynamic = "force-dynamic";
 

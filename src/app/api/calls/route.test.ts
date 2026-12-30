@@ -18,12 +18,12 @@ const redis = {
   del: vi.fn(async (key: string) => guard(() => void stored.delete(key))),
 };
 
-vi.mock("@/db", () => ({ getDb: () => db }));
-vi.mock("@/lib/redis", () => ({ getRedis: () => redis }));
-vi.mock("@/lib/blocks", () => ({ isBlockedEitherWay: vi.fn(async () => blocked) }));
-vi.mock("@/lib/trust-server", () => ({ requireCapability: vi.fn(async () => null) }));
-vi.mock("@/lib/user-behavior", () => ({ trackUserBehavior: vi.fn(async () => undefined) }));
-vi.mock("@/lib/require-profile", () => ({
+vi.mock("@/server/db", () => ({ getDb: () => db }));
+vi.mock("@/server/platform/redis", () => ({ getRedis: () => redis }));
+vi.mock("@/server/social/blocks", () => ({ isBlockedEitherWay: vi.fn(async () => blocked) }));
+vi.mock("@/server/auth/trust-server", () => ({ requireCapability: vi.fn(async () => null) }));
+vi.mock("@/server/platform/user-behavior", () => ({ trackUserBehavior: vi.fn(async () => undefined) }));
+vi.mock("@/server/auth/require-profile", () => ({
   requireProfile: vi.fn(async () => ({
     ok: true,
     user: { id: `user-${me}` },

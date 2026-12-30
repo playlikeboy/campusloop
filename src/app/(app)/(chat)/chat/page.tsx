@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { MessengerView } from "@/components/chat/messenger-view";
+import { MessengerView } from "@/features/chat/components/messenger-view";
 import { privateMetadata } from "@/lib/seo";
-import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
+import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
 
 export const metadata: Metadata = privateMetadata("Chats");
 

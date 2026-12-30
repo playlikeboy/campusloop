@@ -1,10 +1,10 @@
 import { and, desc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { courseEnrollments, courseReviews, userProfiles } from "@/db/schema";
-import { findPublishedCourse, refreshCourseStats, requireProfile } from "@/lib/courses/server";
-import { refuseMemberLink } from "@/lib/moderation/member-spam";
-import { requireCapability } from "@/lib/trust-server";
+import { getDb } from "@/server/db";
+import { courseEnrollments, courseReviews, userProfiles } from "@/server/db/schema";
+import { findPublishedCourse, refreshCourseStats, requireProfile } from "@/server/courses/server";
+import { refuseMemberLink } from "@/server/moderation/member-spam";
+import { requireCapability } from "@/server/auth/trust-server";
 
 export const dynamic = "force-dynamic";
 

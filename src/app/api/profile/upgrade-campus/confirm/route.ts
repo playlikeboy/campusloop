@@ -1,15 +1,15 @@
 import { and, count, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { savedPosts, userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { runInBackground } from "@/lib/background";
-import { checkCampusUpgradeEligibility } from "@/lib/campus-upgrade";
-import { sendEmail } from "@/lib/email";
-import { buildWelcomeEmail } from "@/lib/email-templates";
-import { creditInviteSafely } from "@/lib/referrals/credit";
-import { invalidateProfileCache } from "@/lib/server-cache";
-import { logAdminEvent } from "@/lib/telegram/admin-log";
+import { getDb } from "@/server/db";
+import { savedPosts, userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { runInBackground } from "@/server/platform/background";
+import { checkCampusUpgradeEligibility } from "@/server/colleges/campus-upgrade";
+import { sendEmail } from "@/server/platform/email";
+import { buildWelcomeEmail } from "@/lib/email/email-templates";
+import { creditInviteSafely } from "@/server/referrals/credit";
+import { invalidateProfileCache } from "@/server/platform/server-cache";
+import { logAdminEvent } from "@/server/telegram/admin-log";
 
 export const dynamic = "force-dynamic";
 

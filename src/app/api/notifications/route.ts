@@ -1,16 +1,16 @@
-import { HIDDEN_ACTOR, maskNotificationActor } from "@/lib/notification-anonymity";
+import { HIDDEN_ACTOR, maskNotificationActor } from "@/lib/notifications/notification-anonymity";
 import { and, desc, eq, gte, inArray, lt, notInArray, or, type SQL, sql } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { notifications, userProfiles } from "@/db/schema";
+import { getDb } from "@/server/db";
+import { notifications, userProfiles } from "@/server/db/schema";
 import {
   ACTOR_HIDDEN_TYPES,
   decodeNotificationCursor,
   encodeNotificationCursor,
   notificationTabTypes,
   parseNotificationLimit,
-} from "@/lib/notification-tabs";
-import { requireProfile } from "@/lib/require-profile";
+} from "@/server/notifications/notification-tabs";
+import { requireProfile } from "@/server/auth/require-profile";
 
 export const dynamic = "force-dynamic";
 

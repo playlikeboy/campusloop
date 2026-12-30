@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { AchievementsClient } from "@/components/play/achievements-client";
-import { requirePagePlayer } from "@/lib/play/server/page-player";
+import { AchievementsClient } from "@/features/play/components/achievements-client";
+import { requirePagePlayer } from "@/server/play/page-player";
 import { privateMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = privateMetadata("Badges");

@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { recordAdminAction } from "@/lib/admin/audit";
-import { assertAdminRateLimit } from "@/lib/admin/rate-limit";
-import { filtersToSearch, parseUserFilters, toCsv } from "@/lib/admin/user-filters";
-import { requireAdminApi } from "../../_lib/guard";
-import { exportUsers } from "../query";
+import { recordAdminAction } from "@/server/admin/audit";
+import { assertAdminRateLimit } from "@/server/admin/rate-limit";
+import { filtersToSearch, parseUserFilters, toCsv } from "@/server/admin/user-filters";
+import { requireAdminApi } from "@/server/admin/guard";
+import { exportUsers } from "@/server/admin/queries/users";
 
 export const dynamic = "force-dynamic";
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { MarketingShell } from "@/components/shells/marketing-shell";
-import { StatusScreen } from "@/components/shells/status-screen";
-import { buttonVariants } from "@/components/ui/button";
+import { MarketingShell } from "@/features/shell/components/marketing-shell";
+import { StatusScreen } from "@/features/shell/components/status-screen";
+import { buttonVariants } from "@/ui/button";
 import { cn } from "@/lib/utils";
 
 /**

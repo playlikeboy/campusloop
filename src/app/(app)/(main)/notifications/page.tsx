@@ -1,11 +1,11 @@
-import { HIDDEN_ACTOR, maskNotificationActor } from "@/lib/notification-anonymity";
+import { HIDDEN_ACTOR, maskNotificationActor } from "@/lib/notifications/notification-anonymity";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
-import { getDb } from "@/db";
-import { notifications, userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
+import { getDb } from "@/server/db";
+import { notifications, userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { privateMetadata } from "@/lib/seo";
-import { NotificationsClient } from "./notifications-client";
+import { NotificationsClient } from "@/features/notifications/components/notifications-client";
 
 export const dynamic = "force-dynamic";
 

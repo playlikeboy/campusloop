@@ -1,11 +1,11 @@
 import { AppWindow, Check, Globe, Zap } from "lucide-react";
 import Link from "next/link";
-import { PageIntro } from "@/components/marketing/page-hero";
-import { MarketingShell } from "@/components/shells/marketing-shell";
+import { PageIntro } from "@/features/marketing/components/page-hero";
+import { MarketingShell } from "@/features/shell/components/marketing-shell";
 import { breadcrumbJsonLd, buildMetadata, SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
-import type { ApkVariant } from "@/lib/analytics/ga4";
-import { ApkDownloadButton } from "./apk-download-button";
+import type { ApkVariant } from "@/lib/browser/ga4";
+import { ApkDownloadButton } from "@/features/site/components/apk-download-button";
 
 export const metadata = buildMetadata({
   title: "Android app (beta)",

@@ -32,8 +32,8 @@ import { join } from "node:path";
 
 import postgres from "postgres";
 
-import { loadLocalEnv } from "../src/lib/load-env";
-import { isPublicSuffix } from "../src/lib/student-email-domains";
+import { loadLocalEnv } from "../src/server/platform/load-env";
+import { isPublicSuffix } from "../src/lib/account/student-email-domains";
 
 loadLocalEnv();
 

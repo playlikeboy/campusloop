@@ -8,7 +8,7 @@
  */
 import { randomUUID } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
-import { loadLocalEnv } from "../src/lib/load-env";
+import { loadLocalEnv } from "../src/server/platform/load-env";
 
 const ACCOUNT = {
   username: "campusloop",

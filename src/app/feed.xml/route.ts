@@ -1,9 +1,9 @@
 import { desc, eq } from "drizzle-orm";
-import { getDb } from "@/db";
-import { externalPosts, posts, userProfiles } from "@/db/schema";
+import { getDb } from "@/server/db";
+import { externalPosts, posts, userProfiles } from "@/server/db/schema";
 import { SITE_NAME, SITE_URL } from "@/lib/seo/constants";
-import { indexablePostsWhere } from "@/lib/seo/public-posts";
-import { escapeXml } from "@/lib/seo/sitemap";
+import { indexablePostsWhere } from "@/server/seo/public-posts";
+import { escapeXml } from "@/server/seo/sitemap";
 
 type FeedItem = { id: string; title: string | null; body: string; createdAt: Date; username: string | null };
 

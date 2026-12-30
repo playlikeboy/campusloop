@@ -1,10 +1,10 @@
 import { eq, or } from "drizzle-orm";
 import { notFound, redirect } from "next/navigation";
-import { getDb } from "@/db";
-import { events, userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
+import { getDb } from "@/server/db";
+import { events, userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { privateMetadata } from "@/lib/seo";
-import { AnalyticsClient } from "./analytics-client";
+import { AnalyticsClient } from "@/features/events/components/manage/analytics-client";
 
 interface AnalyticsPageProps {
   params: Promise<{ id: string }>;

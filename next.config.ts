@@ -181,7 +181,7 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       // Old and duplicate app routes. Keep in sync with LEGACY_ROUTE_REDIRECTS
-      // in src/constants/navigation.ts. Query strings are passed through.
+      // in src/config/navigation.ts. Query strings are passed through.
       ...[
         ["/streak", "/streaks"],
         ["/ecosystem", "/more"],

@@ -1,8 +1,8 @@
 import { and, asc, eq, gt, inArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { comments, commentVotes, userProfiles } from "@/db/schema";
-import { getCachedAuthUser } from "@/lib/server-cache";
+import { getDb } from "@/server/db";
+import { comments, commentVotes, userProfiles } from "@/server/db/schema";
+import { getCachedAuthUser } from "@/server/platform/server-cache";
 
 interface RouteParams {
   params: Promise<{ id: string; commentId: string }>;

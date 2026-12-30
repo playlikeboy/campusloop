@@ -1,15 +1,15 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { LogIn } from "lucide-react";
 import { redirect } from "next/navigation";
-import { RevokeButton } from "@/components/oauth/revoke-button";
-import { BoardPage } from "@/components/shells/board-page";
-import { Badge } from "@/components/ui/badge";
-import { EmptyState } from "@/components/ui/empty-state";
-import { getDb } from "@/db";
-import { oauthClients, oauthGrants } from "@/db/schema";
+import { RevokeButton } from "@/features/oauth/components/revoke-button";
+import { BoardPage } from "@/features/shell/components/board-page";
+import { Badge } from "@/ui/badge";
+import { EmptyState } from "@/ui/empty-state";
+import { getDb } from "@/server/db";
+import { oauthClients, oauthGrants } from "@/server/db/schema";
 import { SCOPES } from "@/lib/oauth/config";
 import { privateMetadata } from "@/lib/seo";
-import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
+import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
 
 export const dynamic = "force-dynamic";
 export const metadata = privateMetadata("Connected apps");

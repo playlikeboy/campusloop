@@ -1,10 +1,10 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { userProfiles } from "@/db/schema";
-import { clearLocation, getLocation, isValidPoint, readRequestGeo, saveGpsLocation } from "@/lib/geo/location";
-import { invalidateViewerAffinity } from "@/lib/recommendations/viewer-affinity";
-import { getCachedAuthUser } from "@/lib/server-cache";
+import { getDb } from "@/server/db";
+import { userProfiles } from "@/server/db/schema";
+import { clearLocation, getLocation, isValidPoint, readRequestGeo, saveGpsLocation } from "@/server/geo/location";
+import { invalidateViewerAffinity } from "@/server/recommendations/viewer-affinity";
+import { getCachedAuthUser } from "@/server/platform/server-cache";
 
 export const dynamic = "force-dynamic";
 

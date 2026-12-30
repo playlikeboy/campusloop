@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getCampusStats } from "@/lib/growth/campus-stats";
-import { getCachedAuthUser, getCachedBareProfile } from "@/lib/server-cache";
+import { getCampusStats } from "@/server/growth/campus-stats";
+import { getCachedAuthUser, getCachedBareProfile } from "@/server/platform/server-cache";
 
 export const dynamic = "force-dynamic";
 

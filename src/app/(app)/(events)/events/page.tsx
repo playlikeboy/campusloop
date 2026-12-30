@@ -1,6 +1,6 @@
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
-import { EventsClient } from "./events-client";
+import { EventsClient } from "@/features/events/components/events-client";
 import { InitialEvents } from "./initial-events";
 
 export const metadata = buildMetadata({

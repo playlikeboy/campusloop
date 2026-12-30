@@ -1,8 +1,8 @@
 import { eq, inArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { institutions, userProfiles } from "@/db/schema";
-import { getCachedAuthUser, invalidateProfileCache } from "@/lib/server-cache";
+import { getDb } from "@/server/db";
+import { institutions, userProfiles } from "@/server/db/schema";
+import { getCachedAuthUser, invalidateProfileCache } from "@/server/platform/server-cache";
 
 export const dynamic = "force-dynamic";
 

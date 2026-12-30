@@ -17,7 +17,7 @@ import { ImageResponse } from "next/og";
 const WIDTH = 1200;
 const HEIGHT = 630;
 
-// ds-allow: satori cannot read CSS variables; these mirror --b-500, --n-900, --n-0 in src/styles/tokens.css
+// ds-allow: satori cannot read CSS variables; these mirror --b-500, --n-900, --n-0 in src/ui/styles/tokens.css
 const VIOLET = "#6b3df5";
 // ds-allow: mirrors --n-900
 const INK = "#15131d";

@@ -1,21 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { GamePlayer } from "@/components/games/game-player";
-import { GameBackLink, GameBreadcrumb, GameGrid, GameSourceNote } from "@/components/games/game-ui";
-import { Badge } from "@/components/ui/badge";
-import { PLAY_ROUTES } from "@/constants/play";
-import {
-  GAME_THUMB_HEIGHT,
-  GAME_THUMB_WIDTH,
-  type Game,
-  gameCategoryPath,
-  gamePath,
-  GAMES_PATH,
-  getGame,
-  isIndexableGame,
-  relatedGames,
-} from "@/lib/games/catalog";
+import { GamePlayer } from "@/features/games/components/game-player";
+import { GameBackLink, GameBreadcrumb, GameGrid, GameSourceNote } from "@/features/games/components/game-ui";
+import { Badge } from "@/ui/badge";
+import { PLAY_ROUTES } from "@/config/play";
+import { type Game, getGame, isIndexableGame, relatedGames } from "@/server/games/catalog";
+import { GAME_THUMB_HEIGHT, GAME_THUMB_WIDTH, gameCategoryPath, gamePath, GAMES_PATH } from "@/lib/games/paths";
 import { absoluteUrl, breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { fitDescription, fitTitle } from "@/lib/seo/describe";
 import { JsonLd } from "@/lib/seo/json-ld-script";

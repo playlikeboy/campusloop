@@ -1,8 +1,8 @@
 import { ArrowRight, MessageCircleQuestion } from "lucide-react";
 import Link from "next/link";
-import { CommunityLinks } from "@/components/growth/community-links";
-import { InviteHub } from "@/components/invite/invite-hub";
-import { BoardPage } from "@/components/shells/board-page";
+import { CommunityLinks } from "@/features/growth/components/community-links";
+import { InviteHub } from "@/features/invite/components/invite-hub";
+import { BoardPage } from "@/features/shell/components/board-page";
 import { privateMetadata } from "@/lib/seo";
 
 export const metadata = privateMetadata("Invite your class");

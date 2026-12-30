@@ -1,10 +1,10 @@
 import { and, eq, ilike, ne, or } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { userProfiles } from "@/db/schema";
-import { containsPattern } from "@/lib/academics/search-pattern";
-import { isAdultSql, requireAdult } from "@/lib/dating-age";
-import { requireProfile } from "@/lib/require-profile";
+import { getDb } from "@/server/db";
+import { userProfiles } from "@/server/db/schema";
+import { containsPattern } from "@/server/academics/search-pattern";
+import { isAdultSql, requireAdult } from "@/server/dating/dating-age";
+import { requireProfile } from "@/server/auth/require-profile";
 
 export const dynamic = "force-dynamic";
 

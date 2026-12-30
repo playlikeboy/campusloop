@@ -62,9 +62,120 @@
     "unicorn/no-new-array": "off",
     "unicorn/no-useless-spread": "off",
     "no-control-regex": "off",
-    "no-misleading-character-class": "off"
+    "no-misleading-character-class": "off",
+    "no-console": [
+      "error",
+      {
+        "allow": [
+          "info",
+          "warn",
+          "error"
+        ]
+      }
+    ]
   },
   "overrides": [
+    {
+      "files": [
+        "src/ui/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/app/**",
+                  "@/features/**",
+                  "@/server/**"
+                ],
+                "message": "ui imports ui, lib and config only. See docs/STRUCTURE.md."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/lib/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/server/**"
+                ],
+                "message": "lib may import types only from server. See docs/STRUCTURE.md.",
+                "allowTypeImports": true
+              },
+              {
+                "group": [
+                  "@/app/**",
+                  "@/features/**",
+                  "@/ui/**"
+                ],
+                "message": "lib imports lib and config only. See docs/STRUCTURE.md."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/server/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/app/**",
+                  "@/features/**",
+                  "@/ui/**"
+                ],
+                "message": "server imports server, lib and config only. See docs/STRUCTURE.md."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/app/**"
+                ],
+                "message": "A feature never imports a route. See docs/STRUCTURE.md."
+              },
+              {
+                "group": [
+                  "@/server/db",
+                  "@/server/db/**"
+                ],
+                "message": "A feature may import types only from the database.",
+                "allowTypeImports": true
+              }
+            ]
+          }
+        ]
+      }
+    },
     {
       "files": [
         "**/*.test.ts",
@@ -73,7 +184,9 @@
       ],
       "rules": {
         "no-unsafe-optional-chaining": "off",
-        "react/no-children-prop": "off"
+        "react/no-children-prop": "off",
+        "no-restricted-imports": "off",
+        "no-console": "off"
       }
     },
     {
@@ -81,7 +194,8 @@
         "scripts/**"
       ],
       "rules": {
-        "no-eval": "off"
+        "no-eval": "off",
+        "no-console": "off"
       }
     }
   ]

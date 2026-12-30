@@ -1,10 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { runAiBuddyCron } from "@/lib/ai-buddy/run";
-import { sweepInviteLoop } from "@/lib/invite-loop/sweep";
-import { sweepNewcomerPosts } from "@/lib/newcomer-help/sweep";
-import { timingSafeCompare } from "@/lib/security/timing";
-import { sweepWelcomePosts } from "@/lib/welcome-dms/posts";
-import { sweepWelcomeDms } from "@/lib/welcome-dms/send";
+import { runAiBuddyCron } from "@/server/ai-buddy/run";
+import { sweepInviteLoop } from "@/server/invite-loop/sweep";
+import { sweepNewcomerPosts } from "@/server/newcomer-help/sweep";
+import { timingSafeCompare } from "@/server/security/timing";
+import { sweepWelcomePosts } from "@/server/welcome-dms/posts";
+import { sweepWelcomeDms } from "@/server/welcome-dms/send";
 
 export const dynamic = "force-dynamic";
 

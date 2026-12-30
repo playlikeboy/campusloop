@@ -23,17 +23,17 @@
 
 College life is spread across WhatsApp groups, confession pages, Discord servers and event links. CampusLoop puts it in one app. The directory lists about 35,000 colleges in 199 countries, each with its own campus space. Anyone can join and look around; verifying a college email adds the verified badge.
 
-The app has five tabs:
+The main places:
 
-| Tab | What you get |
+| Place | What you get |
 |---|---|
-| **Home** (`/feeds`) | Your campus feed, polls, stories and communities |
-| **Explore** (`/explore`) | Search people, posts, colleges and hashtags |
-| **Confessions** (`/confessions`) | Anonymous posts from your campus |
+| **Feed** (`/feeds`) | Posts, polls, stories and confessions from your campus and beyond |
+| **Explore** (`/explore`) | People, posts, colleges and hashtags |
+| **Chat** (`/chat`) | Direct messages, group chats and calls |
 | **Learn** (`/courses`, `/academics`) | Free courses, notes and past papers for your branch |
-| **Chat** (`/chat`) | Direct messages and group chats with your batch |
+| **Profile** (`/profile`) | Your posts, streak and Loop Points |
 
-Also inside: events (`/events`), the campus board (`/board`), Secret Crush (`/crush`), your profile with streaks and Loop Points (`/profile`), invites, and push notifications for replies, events and streaks. The tabs are defined in [`src/constants/navigation.ts`](src/constants/navigation.ts).
+Also inside: clubs (`/communities`), events (`/events`), reels (`/reels`) and a daily quiz (`/play/trivia`). The navigation is defined in [`src/config/navigation.ts`](src/config/navigation.ts). The app is being rebuilt; [docs/REBUILD.md](docs/REBUILD.md) is the plan.
 
 ## Android betas
 
@@ -60,18 +60,22 @@ GitHub Actions builds each APK when its folder changes and uploads it to the mat
 ## Project layout
 
 ```
-src/app/            routes (App Router); (app)/(main) holds the logged-in tabs
-src/components/     UI, shells, feature components
-src/lib/            feed ranking, push, growth, auth helpers, analytics
-src/db/schema/      Drizzle schema
-drizzle/manual/     hand-applied SQL for production
-apps/mobile/        Expo Android app
+src/app/            routes only (App Router)
+src/features/       one folder per product area: components, hooks, lib
+src/ui/             the design system
+src/server/         database, ranking, moderation, push, email, payments
+src/lib/            pure helpers
+src/config/         constants, navigation, social links
+drizzle/manual/     SQL for production, applied by hand
+apps/mobile/        Expo app
 apps/capacitor/     Capacitor Android app
 apps/twa/           Trusted Web Activity Android app
-scripts/            seeding, data import, launch film, design checks
-docs/               architecture, analytics, API and feature notes
-.github/workflows/  lint and deploy, APK builds, daily data jobs, manual cron runs
+scripts/            checks, data import, launch film
+docs/               plan, structure, rules, architecture, API
+.github/workflows/  checks, deploy, APK builds, daily data jobs
 ```
+
+[docs/STRUCTURE.md](docs/STRUCTURE.md) says what each folder may import. [docs/RULES.md](docs/RULES.md) lists the rules for the product and the code.
 
 ## Run it locally
 
@@ -91,21 +95,17 @@ Apply schema changes with `bun run db:push`. Don't use `drizzle-kit generate`: t
 
 ### Checks
 
-Run these before pushing. CI runs lint, typecheck, tests and the design check on every push to `main`, then deploys if they pass.
+Run this before pushing. It starts lint, types, design, structure and all tests at the same time and prints what failed. The same list runs on every pull request and before every deploy.
 
 ```bash
-bun run typecheck      # 0 errors
-bun run lint           # 0 errors
-bun run test           # vitest
-bun run check:design   # design-system rules
-bun run build
+bun run check
 ```
 
 The build needs about 5 GB of memory. Stop other `next dev` servers first.
 
 ## Deploy
 
-Pushing to `main` runs [`deploy.yml`](.github/workflows/deploy.yml), which lints, type-checks and tests, then builds with OpenNext and deploys to Cloudflare Workers. To deploy by hand: `bun run deploy`.
+A merge to `main` runs [`deploy.yml`](.github/workflows/deploy.yml): the checks side by side, then the OpenNext build and the deploy to Cloudflare Workers. To deploy by hand: `bun run deploy`.
 
 ### Scheduled jobs
 
@@ -126,6 +126,7 @@ These still run on a GitHub Actions schedule: `daily-academic-materials.yml`, `d
 
 ## Docs
 
+- [The rebuild plan](docs/REBUILD.md), [code structure](docs/STRUCTURE.md), [rules](docs/RULES.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Feed ranking](docs/RECOMMENDATION_ALGORITHMS_DEEP_DIVE.md)
 - [Mobile API and auth](docs/mobile-api.md)

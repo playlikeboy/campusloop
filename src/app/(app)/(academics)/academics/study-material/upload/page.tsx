@@ -1,5 +1,5 @@
 import { privateMetadata } from "@/lib/seo";
-import { UploadAcademicClient } from "./upload-client";
+import { UploadAcademicClient } from "@/features/academics/components/upload/upload-client";
 
 export const metadata = privateMetadata("Upload notes");
 

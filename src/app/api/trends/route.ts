@@ -1,12 +1,12 @@
-import { campusOnlyVisibleSql, communityPostVisibleSql } from "@/lib/post-visibility";
-import { notAiAuthor } from "@/lib/ai-buddy/sql";
-import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
+import { campusOnlyVisibleSql, communityPostVisibleSql } from "@/server/posts/post-visibility";
+import { notAiAuthor } from "@/server/ai-buddy/sql";
+import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { posts, userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { getShowSeededPosts } from "@/lib/platform-config";
+import { getDb } from "@/server/db";
+import { posts, userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { getShowSeededPosts } from "@/server/platform/platform-config";
 import { cleanSnippet, formatTimeAgo } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";

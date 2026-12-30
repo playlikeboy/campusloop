@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { findPublishedCourse, requireProfile } from "@/lib/courses/server";
+import { getDb } from "@/server/db";
+import { findPublishedCourse, requireProfile } from "@/server/courses/server";
 import { isStudyPlanDays } from "@/lib/nudges/study-plan";
-import { scheduleStudyReminder } from "@/lib/nudges/study-plan-server";
+import { scheduleStudyReminder } from "@/server/nudges/study-plan-server";
 
 export const dynamic = "force-dynamic";
 

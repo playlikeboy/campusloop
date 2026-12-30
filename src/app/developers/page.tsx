@@ -1,12 +1,12 @@
 import { ArrowRight, Bot, Check } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DocsJoinBand } from "@/components/docs/docs-join-band";
-import { AgentPromptButtons } from "@/components/oauth/agent-prompt-buttons";
-import { DevelopersReference } from "@/components/oauth/developers-reference";
-import { Quickstart } from "@/components/oauth/quickstart";
-import { MarketingShell } from "@/components/shells/marketing-shell";
-import { Button } from "@/components/ui/button";
+import { DocsJoinBand } from "@/features/docs/components/docs-join-band";
+import { AgentPromptButtons } from "@/features/oauth/components/agent-prompt-buttons";
+import { DevelopersReference } from "@/features/oauth/components/developers-reference";
+import { Quickstart } from "@/features/oauth/components/quickstart";
+import { MarketingShell } from "@/features/shell/components/marketing-shell";
+import { Button } from "@/ui/button";
 import { ISSUER } from "@/lib/oauth/config";
 import { RECIPES, SKILL_URL } from "@/lib/oauth/skill";
 import { absoluteUrl, breadcrumbJsonLd, buildMetadata, SITE_URL } from "@/lib/seo";

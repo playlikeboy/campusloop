@@ -1,10 +1,10 @@
 import { and, desc, eq, sql } from "drizzle-orm";
-import { getDb } from "@/db";
-import { articles, userProfiles } from "@/db/schema";
-import { editorialTopicWhere, indexableArticleWhere } from "@/lib/articles/hub-queries";
-import { articleSitemapEntries } from "@/lib/seo/article-sitemap";
-import { type SitemapEntry, sitemapFromQuery } from "@/lib/seo/sitemap";
-import { withSitemapCache } from "@/app/sitemaps/cache-headers";
+import { getDb } from "@/server/db";
+import { articles, userProfiles } from "@/server/db/schema";
+import { editorialTopicWhere, indexableArticleWhere } from "@/server/articles/hub-queries";
+import { articleSitemapEntries } from "@/server/seo/article-sitemap";
+import { type SitemapEntry, sitemapFromQuery } from "@/server/seo/sitemap";
+import { withSitemapCache } from "@/server/seo/sitemap-cache-headers";
 
 export const dynamic = "force-dynamic";
 

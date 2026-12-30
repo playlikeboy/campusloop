@@ -3,8 +3,8 @@
 import { RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
-import { StatusScreen } from "@/components/shells/status-screen";
-import { Button } from "@/components/ui/button";
+import { StatusScreen } from "@/features/shell/components/status-screen";
+import { Button } from "@/ui/button";
 
 export default function GlobalAppError({
   error,

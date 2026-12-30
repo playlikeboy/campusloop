@@ -1,16 +1,16 @@
 import { and, desc, eq, isNull, ne, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { conversationParticipants, conversations, messages } from "@/db/schema";
-import { isDirectChatBlocked } from "@/lib/blocks";
-import { CHAT_USER_COLUMNS } from "@/lib/chat-columns";
-import { requireProfile } from "@/lib/require-profile";
-import { runInBackground } from "@/lib/background";
-import { requireConversationParticipant } from "@/lib/chat-auth";
-import { notifyNewMessage } from "@/lib/chat-notifications";
-import { recordHeartbeat } from "@/lib/presence-server";
-import { requireCapability } from "@/lib/trust-server";
-import { handleBuddyChatMessage } from "@/lib/ai-buddy/chat";
+import { getDb } from "@/server/db";
+import { conversationParticipants, conversations, messages } from "@/server/db/schema";
+import { isDirectChatBlocked } from "@/server/social/blocks";
+import { CHAT_USER_COLUMNS } from "@/server/chat/chat-columns";
+import { requireProfile } from "@/server/auth/require-profile";
+import { runInBackground } from "@/server/platform/background";
+import { requireConversationParticipant } from "@/server/chat/chat-auth";
+import { notifyNewMessage } from "@/server/chat/chat-notifications";
+import { recordHeartbeat } from "@/server/social/presence-server";
+import { requireCapability } from "@/server/auth/trust-server";
+import { handleBuddyChatMessage } from "@/server/ai-buddy/chat";
 
 export const dynamic = "force-dynamic";
 

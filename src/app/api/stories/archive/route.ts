@@ -1,9 +1,9 @@
 import { and, desc, eq, isNull, lt } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { stories, storyHighlights } from "@/db/schema";
+import { getDb } from "@/server/db";
+import { stories, storyHighlights } from "@/server/db/schema";
 import { parseBefore, parseLimit } from "@/lib/pagination";
-import { requireProfile } from "@/lib/require-profile";
+import { requireProfile } from "@/server/auth/require-profile";
 
 export const dynamic = "force-dynamic";
 

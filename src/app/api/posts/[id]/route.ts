@@ -1,20 +1,20 @@
-import { deleteNotificationsForPost } from "@/lib/notifications";
-import { viewerCanReadPost } from "@/lib/post-visibility";
-import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
+import { deleteNotificationsForPost } from "@/server/notifications/notifications";
+import { viewerCanReadPost } from "@/server/posts/post-visibility";
+import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
 import { and, asc, eq, ne, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { MAX_POST_CHARS } from "@/constants/feed";
-import { getDb } from "@/db";
-import { anonIdentityVault, comments, pollOptions, pollVotes, posts, userProfiles, votes } from "@/db/schema";
-import { requireProfile } from "@/lib/require-profile";
-import { deriveAnonHandle, openSealedIdentity } from "@/lib/anonymity";
-import { hidesAuthor, isConfession } from "@/lib/confession-privacy";
-import { decideEditedPost } from "@/lib/moderation/post-status";
-import { runSafetyCheck } from "@/lib/moderation/rules";
-import { indexPostVector } from "@/lib/qdrant/indexer";
-import { getCachedAuthUser } from "@/lib/server-cache";
-import { editedPostStatus, isPostScope, isStaffRole, postEditRefusal } from "@/lib/post-rules";
-import { postPointsHolder, reversePostPoints } from "@/lib/social-points";
+import { MAX_POST_CHARS } from "@/config/feed";
+import { getDb } from "@/server/db";
+import { anonIdentityVault, comments, pollOptions, pollVotes, posts, userProfiles, votes } from "@/server/db/schema";
+import { requireProfile } from "@/server/auth/require-profile";
+import { deriveAnonHandle, openSealedIdentity } from "@/server/posts/anonymity";
+import { hidesAuthor, isConfession } from "@/lib/content/confession-privacy";
+import { decideEditedPost } from "@/server/moderation/post-status";
+import { runSafetyCheck } from "@/server/moderation/rules";
+import { indexPostVector } from "@/server/qdrant/indexer";
+import { getCachedAuthUser } from "@/server/platform/server-cache";
+import { editedPostStatus, isPostScope, isStaffRole, postEditRefusal } from "@/server/posts/post-rules";
+import { postPointsHolder, reversePostPoints } from "@/server/social/social-points";
 
 export const dynamic = "force-dynamic";
 

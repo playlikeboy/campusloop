@@ -1,9 +1,9 @@
 /**
  * Which badges a student has earned, from their game stats. Pure, so the rules
- * are unit tested; src/lib/play/server/achievements.ts gathers the stats and
+ * are unit tested; src/server/play/achievements.ts gathers the stats and
  * stores new awards (idempotent on profile + key + context).
  */
-import { PLAY_THRESHOLDS } from "@/constants/play";
+import { PLAY_THRESHOLDS } from "@/config/play";
 
 export interface AchievementStats {
   dpEntries: number;

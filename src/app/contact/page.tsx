@@ -7,12 +7,12 @@ import {
   DocTable,
   LegalDocHeader,
   MailLink,
-} from "@/components/marketing/legal-doc";
-import { MarketingShell } from "@/components/shells/marketing-shell";
-import { buttonVariants } from "@/components/ui/button";
+} from "@/features/marketing/components/legal-doc";
+import { MarketingShell } from "@/features/shell/components/marketing-shell";
+import { buttonVariants } from "@/ui/button";
 import { breadcrumbJsonLd, buildMetadata, SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
-import { ContactDesks } from "./contact-client";
+import { ContactDesks } from "@/features/site/components/contact-client";
 
 export const metadata = buildMetadata({
   title: "Contact",

@@ -1,5 +1,5 @@
 /**
- * Seeds src/data/courses/cs50.json into the courses tables.
+ * Seeds src/server/data/courses/cs50.json into the courses tables.
  * Idempotent: a course is matched by slug and its curriculum is replaced, so
  * re-running after a fresh fetch updates lectures without duplicating them.
  * Learner progress on lectures that still exist is kept (lecture ids are
@@ -28,7 +28,7 @@ interface CourseData {
 }
 
 const sql = neon((process.env.DATABASE_URL ?? process.env.DB_URL) as string);
-const data = JSON.parse(readFileSync("src/data/courses/cs50.json", "utf8")) as { courses: CourseData[] };
+const data = JSON.parse(readFileSync("src/server/data/courses/cs50.json", "utf8")) as { courses: CourseData[] };
 
 const SLUGS: Record<string, string> = {
   cs50x: "cs50x-introduction-to-computer-science",

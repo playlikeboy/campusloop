@@ -1,9 +1,9 @@
 import { desc, eq, sql } from "drizzle-orm";
-import { getDb } from "@/db";
-import { externalPosts, posts } from "@/db/schema";
-import { indexablePostsWhere } from "@/lib/seo/public-posts";
-import { sitemapFromQuery } from "@/lib/seo/sitemap";
-import { withSitemapCache } from "@/app/sitemaps/cache-headers";
+import { getDb } from "@/server/db";
+import { externalPosts, posts } from "@/server/db/schema";
+import { indexablePostsWhere } from "@/server/seo/public-posts";
+import { sitemapFromQuery } from "@/server/seo/sitemap";
+import { withSitemapCache } from "@/server/seo/sitemap-cache-headers";
 import { cleanSnippet } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";

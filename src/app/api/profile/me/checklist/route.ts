@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { dismissChecklist, getChecklist, markInviteShared } from "@/lib/onboarding-checklist-server";
-import { requireProfile } from "@/lib/require-profile";
+import { dismissChecklist, getChecklist, markInviteShared } from "@/server/onboarding/onboarding-checklist-server";
+import { requireProfile } from "@/server/auth/require-profile";
 
 export const dynamic = "force-dynamic";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
-/** The first-session "Get started" checklist (src/lib/onboarding-checklist.ts). */
+/** The first-session "Get started" checklist (src/lib/onboarding/onboarding-checklist.ts). */
 export async function GET() {
   const auth = await requireProfile();
   if (!auth.ok) return auth.response;

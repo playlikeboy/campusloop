@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { stories } from "@/db/schema";
-import { requireProfile } from "@/lib/require-profile";
-import { getStoryTray } from "@/lib/stories-tray";
-import { requireCapability } from "@/lib/trust-server";
-import { refuseMemberLink } from "@/lib/moderation/member-spam";
-import { runSafetyCheck } from "@/lib/moderation/rules";
-import { isAllowedUploadUrl } from "@/lib/post-rules";
-import { storyLifetimeHours } from "@/lib/plans/perks";
+import { getDb } from "@/server/db";
+import { stories } from "@/server/db/schema";
+import { requireProfile } from "@/server/auth/require-profile";
+import { getStoryTray } from "@/server/stories/stories-tray";
+import { requireCapability } from "@/server/auth/trust-server";
+import { refuseMemberLink } from "@/server/moderation/member-spam";
+import { runSafetyCheck } from "@/server/moderation/rules";
+import { isAllowedUploadUrl } from "@/server/posts/post-rules";
+import { storyLifetimeHours } from "@/server/plans/perks";
 
 export const dynamic = "force-dynamic";
 
@@ -74,7 +74,7 @@ export async function POST(req: Request) {
       }
     }
 
-    // Plus keeps stories up 48h, Pro 72h (src/lib/plans/perks.ts).
+    // Plus keeps stories up 48h, Pro 72h (src/server/plans/perks.ts).
     const expiresAt = new Date(Date.now() + storyLifetimeHours(profile) * 3_600_000);
 
     const [newStory] = await db

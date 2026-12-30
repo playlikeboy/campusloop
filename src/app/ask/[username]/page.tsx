@@ -2,17 +2,17 @@ import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { BrandLogo } from "@/components/ui/brand-logo";
-import { buttonVariants } from "@/components/ui/button";
-import { getDb } from "@/db";
-import { askSettings, institutions, userProfiles } from "@/db/schema";
+import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
+import { BrandLogo } from "@/ui/brand-logo";
+import { buttonVariants } from "@/ui/button";
+import { getDb } from "@/server/db";
+import { askSettings, institutions, userProfiles } from "@/server/db/schema";
 import { askJoinUrl, askPrompt } from "@/lib/ask/rules";
 import { cleanInviteCode } from "@/lib/referrals/invite";
 import { buildMetadata } from "@/lib/seo";
-import { getCachedAuthUser } from "@/lib/server-cache";
+import { getCachedAuthUser } from "@/server/platform/server-cache";
 import { cn } from "@/lib/utils";
-import { AskForm } from "./ask-form";
+import { AskForm } from "@/features/ask/components/ask-form";
 
 export const dynamic = "force-dynamic";
 

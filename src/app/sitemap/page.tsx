@@ -1,7 +1,7 @@
 import { ArrowUpRight, BookOpen, Bot, Calendar, Compass, FileText, HelpCircle, Info, LineChart, Mail, MapPin, Shield, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MarketingShell } from "@/components/shells/marketing-shell";
+import { MarketingShell } from "@/features/shell/components/marketing-shell";
 
 export const metadata: Metadata = {
   title: "Sitemap · CampusLoop",

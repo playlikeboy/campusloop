@@ -1,22 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { posts } from "@/db/schema";
+import { posts } from "@/server/db/schema";
 import { createFakeDb, type FakeDb, fakeProfile } from "@/test/fake-db";
 
 let db: FakeDb;
 const profile = fakeProfile({ isCollegeVerified: false, status: "ACTIVE" });
 const createNotification = vi.fn();
 
-vi.mock("@/db", () => ({ getDb: () => db }));
-vi.mock("@/lib/require-profile", () => ({
+vi.mock("@/server/db", () => ({ getDb: () => db }));
+vi.mock("@/server/auth/require-profile", () => ({
   requireProfile: vi.fn(async () => ({ ok: true, user: { id: "user-me" }, profile })),
 }));
-vi.mock("@/lib/trust-server", () => ({
+vi.mock("@/server/auth/trust-server", () => ({
   requireCapability: vi.fn(async () => null),
   shouldHoldMemberPost: vi.fn(async () => false),
 }));
-vi.mock("@/lib/post-visibility", () => ({ isCampusOnlyPost: () => false, viewerCanReadPost: async () => true }));
-vi.mock("@/lib/background", () => ({ runInBackground: () => {} }));
-vi.mock("@/lib/notifications", () => ({ createNotification }));
+vi.mock("@/server/posts/post-visibility", () => ({ isCampusOnlyPost: () => false, viewerCanReadPost: async () => true }));
+vi.mock("@/server/platform/background", () => ({ runInBackground: () => {} }));
+vi.mock("@/server/notifications/notifications", () => ({ createNotification }));
 
 const { POST } = await import("./route");
 

@@ -1,4 +1,4 @@
-import { NotificationsSkeleton } from "@/components/ui/skeleton-card";
+import { NotificationsSkeleton } from "@/ui/skeleton-card";
 
 export default function NotificationsLoading() {
   return <NotificationsSkeleton />;

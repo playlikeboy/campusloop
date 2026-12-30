@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { runSafetyCheck } from "@/lib/moderation/rules";
-import { syncAchievementsSafe } from "@/lib/play/server/achievements";
-import { badRequest, getBlockedIds, isAllowedImageUrl, requirePlayer, serverError } from "@/lib/play/server/context";
-import { getMemeWar, postMeme } from "@/lib/play/server/memes";
+import { runSafetyCheck } from "@/server/moderation/rules";
+import { syncAchievementsSafe } from "@/server/play/achievements";
+import { badRequest, getBlockedIds, isAllowedImageUrl, requirePlayer, serverError } from "@/server/play/context";
+import { getMemeWar, postMeme } from "@/server/play/memes";
 
 export const dynamic = "force-dynamic";
 

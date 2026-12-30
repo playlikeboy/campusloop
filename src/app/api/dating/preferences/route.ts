@@ -1,11 +1,11 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { userProfiles } from "@/db/schema";
-import { requireAdult } from "@/lib/dating-age";
-import { requireProfile } from "@/lib/require-profile";
-import { resolveGenderPreference } from "@/lib/dating";
-import { requireCapability } from "@/lib/trust-server";
+import { getDb } from "@/server/db";
+import { userProfiles } from "@/server/db/schema";
+import { requireAdult } from "@/server/dating/dating-age";
+import { requireProfile } from "@/server/auth/require-profile";
+import { resolveGenderPreference } from "@/server/dating/dating";
+import { requireCapability } from "@/server/auth/trust-server";
 
 export const dynamic = "force-dynamic";
 

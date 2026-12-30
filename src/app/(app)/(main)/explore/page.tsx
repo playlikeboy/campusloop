@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { ExploreClient } from "@/components/explore/explore-client";
+import { ExploreClient } from "@/features/explore/components/explore-client";
 import type { SearchCategoryFilter, SearchScope } from "@/lib/search/types";
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";

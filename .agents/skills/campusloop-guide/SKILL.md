@@ -40,9 +40,9 @@ This skill provides AI agents with comprehensive context, architectural rules, c
 | **Authentication** | Hexclave Next SDK (`@hexclave/next`) |
 | **Cache / Presence** | Upstash Redis (`@upstash/redis`) |
 | **Vector Search** | Qdrant Cloud — strictly optional enhancement layer (see Rule 7) |
-| **Push** | Web Push over VAPID, signed with Web Crypto (`src/lib/web-push.ts`) so it runs on workerd |
+| **Push** | Web Push over VAPID, signed with Web Crypto (`src/server/notifications/web-push.ts`) so it runs on workerd |
 | **Realtime Media** | PeerJS / WebRTC, peer-to-peer — media never traverses the worker |
-| **State & Data Fetching** | SWR with centralized helpers (`src/lib/api.ts`) |
+| **State & Data Fetching** | SWR with centralized helpers (`src/lib/browser/api.ts`) |
 | **UI & Styling** | Tailwind CSS v4, Motion (`motion`), Lucide Icons, Sonner toasts, Radix/Base UI |
 | **Rich Text Editor** | Tiptap (`@tiptap/react`, `@tiptap/starter-kit`) |
 | **Lint / Format** | oxlint (`bun run lint`, required in CI); Biome for formatting |
@@ -52,51 +52,17 @@ This skill provides AI agents with comprehensive context, architectural rules, c
 
 ## 📁 3. Codebase Directory Layout
 
-~700 files, ~115k lines under `src/`.
+The full map and the import rules are in [docs/STRUCTURE.md](../../../docs/STRUCTURE.md). In short:
 
 ```
 src/
-├── app/
-│   ├── (app)/                      # Logged-in app shell
-│   │   ├── (main)/                 # feeds, explore, colleges, confessions, board, profile, settings
-│   │   ├── (chat)/chat/            # Messenger
-│   │   ├── (academics)/            # academics/ and courses/
-│   │   ├── (events)/ (post)/ (reels)/
-│   │   └── (articles)/             # Long-form writing
-│   ├── (dating)/matching/          # Campus Match
-│   ├── [username]/                 # Public profile + followers / following / friends
-│   ├── api/                        # REST endpoints
-│   │   ├── feed/route.ts           # Dynamic feed with filters, sorts & backfill
-│   │   ├── posts/                  # Create, vote, comment, repost, save, archive, report
-│   │   ├── chat/                   # Conversations & messages
-│   │   ├── notifications/          # List, latest, unread-count, preferences, mute
-│   │   ├── push/subscribe/         # Web Push subscription registry
-│   │   ├── profile/                # Profile CRUD, follow, suggestions
-│   │   ├── dating/ stories/ events/ courses/ cron/ …
-│   └── admin/                      # Moderation & audit console
-├── components/
-│   ├── feed/ stories/ dating/ chat/ post/ profile/ communities/ landing/
-│   ├── notifications/              # Push opt-in, preference panel, per-person mute
-│   └── ui/                         # Base Shadcn/Radix primitives
-├── db/
-│   ├── schema/                     # 26 domain modules (posts, users, chat, notifications…)
-│   ├── schema.ts                   # Barrel re-export — the only import site for tables
-│   └── index.ts                    # Neon client (`getDb()`)
-├── hooks/                          # useProfile, useFeed, useNotifications, useUserMute, …
-├── hexclave/server.ts              # Hexclave server SDK instance
-└── lib/
-    ├── api.ts                      # Centralized fetcher & mutation helpers
-    ├── feed.ts                     # Feed SQL, ranking algorithms & affinity weighting
-    ├── notifications.ts            # createNotification / createNotificationsForMany
-    ├── notification-preferences.ts # Channels, per-account switches, per-person mutes
-    ├── chat-notifications.ts       # Message pings + per-thread collapsing
-    ├── post-notifications.ts       # Followed-post fan-out (anonymity-guarded)
-    ├── push-dispatch.ts            # Per-device wake-ups, prunes dead endpoints
-    ├── web-push.ts                 # VAPID signing on Web Crypto
-    ├── follows.ts                  # Follow graph, mutual promotion, keyset pagination
-    ├── gamification.ts             # LP & Clout tier calculations
-    ├── qdrant/ recommendations/    # Vector search & related-content engines
-    └── moderation/                 # PII & content filtering rules
+├── app/                routes only: pages, layouts, loading states, API routes
+├── features/<name>/    one product area: components, hooks, lib
+├── ui/                 the design system
+├── server/<domain>/    database, ranking, moderation, push, email, payments
+│   └── db/schema/      Drizzle tables, one file per domain
+├── lib/<topic>/        pure helpers; lib/browser may touch window
+└── config/             constants, navigation, seasons, social links
 ```
 
 ---
@@ -109,14 +75,14 @@ src/
 
 ### Rule 2: High Modularity & Component Sizing
 - Keep individual component files under ~150–200 lines.
-- Break complex UI into subcomponents inside the designated feature folders (`src/components/feed/`, `src/components/stories/`, `src/components/dating/`, `src/components/notifications/`).
+- Break complex UI into subcomponents inside the feature folder it belongs to (`src/features/<name>/components`).
 
 ### Rule 3: Centralized API Fetchers & Custom Hooks
 - Do **NOT** write ad-hoc `fetch()` calls or re-implement standard hooks inside components.
-- Use `fetcher` / `apiRequest` from [`src/lib/api.ts`](../../../src/lib/api.ts) and hooks from [`src/hooks/`](../../../src/hooks/).
+- Use `fetcher` / `apiRequest` from [`src/lib/browser/api.ts`](../../../src/lib/browser/api.ts) and the hooks of the feature you work in (`src/features/<name>/hooks`).
 
 ### Rule 4: Drizzle ORM on Cloudflare Workers
-- Import every table from `@/db/schema` (the barrel), never from a `schema/*` module directly.
+- Import every table from `@/server/db/schema`, never from a `schema/*` module directly.
 - When using the Relational Query Builder (`db.query`), avoid deep self-referential nested queries (e.g. `with: { repostOf: { with: { ... } } }`) — they trigger worker query cache errors. Batch-resolve instead (`inArray(posts.id, ids)` after the primary query).
 - **Schema changes are applied with `bun run db:push`, never `drizzle-kit generate`.** The `drizzle/` migration chain is stale — its newest snapshot predates most of the schema, so `generate` emits a destructive full recreate of every table. If you need explicit DDL for production, add an idempotent file to `drizzle/manual/`.
 
@@ -135,12 +101,12 @@ src/
 
 ### Rule 8: Anonymity Is Load-Bearing
 - Anonymous posts carry **no `author_id`** — only a `pseudonym`. The real profile id is AES-sealed into `anon_identity_vault`, which has **no foreign key** to `user_profiles`, so no SQL join can deanonymize content.
-- `stripAuthorForAnonymity` in `src/lib/feed.ts` is the boundary: an anonymous post must never carry its author relation to the client.
+- `stripAuthorForAnonymity` in `src/server/feed/feed.ts` is the boundary: an anonymous post must never carry its author relation to the client.
 - **Never attach an actor to anything derived from an anonymous post.** A "your friend just posted" notification beside an anonymous post deanonymizes it by correlation. `notifyFollowersOfNewPost` enforces this internally rather than trusting call sites.
 - Ranking terms keyed on `posts.authorId` (such as the follow-affinity multiplier) are naturally inert for anonymous posts — keep it that way.
 
 ### Rule 9: Mobile Bottom Navigation & Anonymity Mode Switcher
-- **Mobile Bottom Navigation**: 4 tabs — **Courses (`/courses`)**, **Notes (`/academics`)**, **Feed (`/feeds`)**, **Chat (`/chat`)**. Guests do not see Chat. Source: `MOBILE_BOTTOM_ITEMS` in `src/constants/navigation.ts`.
+- **Mobile Bottom Navigation**: 4 tabs — **Courses (`/courses`)**, **Notes (`/academics`)**, **Feed (`/feeds`)**, **Chat (`/chat`)**. Guests do not see Chat. Source: `MOBILE_BOTTOM_ITEMS` in `src/config/navigation.ts`.
 - **Anonymity Mode Switcher**: Desktop sidebar and mobile drawer switch between **All Posts & Anon 🎭** and **Public Only (No Anon) 🛡️**. Switching dispatches `campusloop_feed_visibility_change` on `window` and saves to `localStorage` + `/api/profile/me` for instant zero-reload filtering.
 
 ### Rule 10: Official Social Media Channels Priority
@@ -152,7 +118,7 @@ src/
 
 ## 🔔 5. Feed Ranking & Social Affinity
 
-`src/lib/feed.ts` exposes nine sorts: `for_you`, `latest`, `trending`, `viral`, `spicy`, `memes`, `top_voted`, `most_discussed`, `random`.
+`src/server/feed/feed.ts` exposes nine sorts: `for_you`, `latest`, `trending`, `viral`, `spicy`, `memes`, `top_voted`, `most_discussed`, `random`.
 
 **Social affinity** (`followAffinityMultiplierSql`) multiplies a post's score by who the viewer follows:
 
@@ -171,7 +137,7 @@ src/
 
 ## 📈 5b. Editorial Feed Curation
 
-`/admin/feed` lets an admin promote or bury a post, or a student's whole output. Engine: [`src/lib/feed-boosts.ts`](../../../src/lib/feed-boosts.ts).
+`/admin/feed` lets an admin promote or bury a post, or a student's whole output. Engine: [`src/server/feed/feed-boosts.ts`](../../../src/server/feed/feed-boosts.ts).
 
 **A boost is a tier, not just a multiplier.** Ranking scores span four orders of magnitude (measured: max 23.9, median 0.017), so multiplying a decayed score cannot lift an old post — 25× moved a stale post from rank #124 to rank #124, while a tier put it at #1. Modes: `PIN` (3) > `PROMOTE` (2) > organic (1) > `BURY` (0). `NUDGE` is purely multiplicative and the UI says so.
 
@@ -194,7 +160,7 @@ Pushes are **payload-free VAPID "tickles"**. The service worker (`public/sw.js`)
 ### Types
 `LIKE`, `COMMENT`, `REPLY`, `MENTION`, `REPOST`, `MATCH`, `CRUSH_ALERT`, `MILESTONE`, `FOLLOW`, `FRIEND`, `STORY_LIKE`, `STORY_REPLY`, `MESSAGE`, `NEW_POST`. `MATCH` and `MESSAGE` push at `high` urgency.
 
-**When you add a type**, update all four: the `NotificationType` union (`src/lib/notifications.ts`), `channelForType` (`src/lib/notification-preferences.ts`), the `buildTitle` / `defaultBody` / `buildUrl` switches (`src/app/api/notifications/latest/route.ts`), and `getNotificationMeta` (`notifications-client.tsx`). An unmapped type in `channelForType` returns `null` and is **always delivered** — deliberately fail-open, so a new type is never silently swallowed.
+**When you add a type**, update all four: the `NotificationType` union (`src/server/notifications/notifications.ts`), `channelForType` (`src/server/notifications/notification-preferences.ts`), the `buildTitle` / `defaultBody` / `buildUrl` switches (`src/app/api/notifications/latest/route.ts`), and `getNotificationMeta` (`notifications-client.tsx`). An unmapped type in `channelForType` returns `null` and is **always delivered** — deliberately fail-open, so a new type is never silently swallowed.
 
 ### Two independent silencers
 

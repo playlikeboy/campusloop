@@ -1,10 +1,10 @@
 import { and, eq, or, sql } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { articles, articleVotes, userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { awardPoints } from "@/lib/gamification-server";
-import { requireCapability } from "@/lib/trust-server";
+import { getDb } from "@/server/db";
+import { articles, articleVotes, userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { awardPoints } from "@/server/social/gamification-server";
+import { requireCapability } from "@/server/auth/trust-server";
 
 export const dynamic = "force-dynamic";
 

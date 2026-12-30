@@ -1,10 +1,10 @@
-import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
-import { timingSafeCompare } from "@/lib/security/timing";
-import { MCP_DOCS_TAILWIND } from "../docs-theme";
+import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
+import { timingSafeCompare } from "@/server/security/timing";
+import { MCP_DOCS_TAILWIND } from "@/server/mcp/docs-theme";
 import { randomUUID } from "node:crypto";
 import { and, desc, eq, ilike, isNull, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
+import { getDb } from "@/server/db";
 import {
   articleCategories,
   articleComments,
@@ -16,10 +16,10 @@ import {
   articleVotes,
   institutions,
   userProfiles,
-} from "@/db/schema";
-import { ARTICLE_CATEGORIES, ARTICLE_CATEGORY_LIST, getCategoryMeta } from "@/constants/articles";
+} from "@/server/db/schema";
+import { ARTICLE_CATEGORIES, ARTICLE_CATEGORY_LIST, getCategoryMeta } from "@/config/articles";
 import { calculateReadingTime, createExcerpt } from "@/lib/articles/text";
-import { pingArticleIndexNow } from "@/lib/articles/indexnow";
+import { pingArticleIndexNow } from "@/server/articles/indexnow";
 import { SMART_BLOCKS_SPEC, smartifyMarkdown, validateSmartBlocks } from "@/lib/articles/smart-blocks";
 import { SMART_BLOCK_TEMPLATES } from "@/lib/articles/smart-block-templates";
 

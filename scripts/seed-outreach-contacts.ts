@@ -6,8 +6,8 @@ import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
-import { outreachContacts } from "../src/db/schema";
-import { loadLocalEnv } from "../src/lib/load-env";
+import { outreachContacts } from "../src/server/db/schema";
+import { loadLocalEnv } from "../src/server/platform/load-env";
 
 loadLocalEnv();
 
@@ -90,8 +90,10 @@ async function main() {
       );
   `);
 
-  console.log("4. Reading college-outreach-contacts.csv...");
-  const csvPath = path.join(process.cwd(), "src/lib/college-outreach-contacts.csv");
+  // The contact list holds names and email addresses, so it lives outside this public repository.
+  const csvPath = process.argv[2];
+  if (!csvPath) throw new Error("Usage: bun run scripts/seed-outreach-contacts.ts <contacts.csv>");
+  console.log(`4. Reading ${csvPath}...`);
   const csv = await readFile(csvPath, "utf8");
   const rows = parse(csv, {
     bom: true,

@@ -1,5 +1,5 @@
 import { privateMetadata } from "@/lib/seo";
-import DatingLayout from "../dating/layout";
+import DatingLayout from "@/app/(dating)/dating/layout";
 
 export const metadata = privateMetadata("Campus Match");
 

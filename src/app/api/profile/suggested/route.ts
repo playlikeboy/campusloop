@@ -1,10 +1,10 @@
-import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
+import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
 import { and, desc, eq, ne, notInArray, sql } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { follows, userProfiles } from "@/db/schema";
-import { getViewerInstitutionId } from "@/lib/viewer";
-import { getCachedAuthUser } from "@/lib/server-cache";
+import { getDb } from "@/server/db";
+import { follows, userProfiles } from "@/server/db/schema";
+import { getViewerInstitutionId } from "@/server/auth/viewer";
+import { getCachedAuthUser } from "@/server/platform/server-cache";
 
 export const dynamic = "force-dynamic";
 

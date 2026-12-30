@@ -1,8 +1,8 @@
 import { desc, eq } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { userProfiles } from "@/db/schema";
+import { getDb } from "@/server/db";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { userProfiles } from "@/server/db/schema";
 import {
   academicResources,
   articles,
@@ -11,8 +11,8 @@ import {
   externalPosts,
   institutions,
   posts,
-} from "@/db/schema";
-import { indexablePostsWhere } from "@/lib/seo/public-posts";
+} from "@/server/db/schema";
+import { indexablePostsWhere } from "@/server/seo/public-posts";
 
 export const dynamic = "force-dynamic";
 

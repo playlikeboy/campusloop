@@ -1,8 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { isRateLimitedPath, matchRateRule } from "@/lib/rate-limits";
-import { appOAuthReturnRedirect } from "@/lib/native-app/oauth-handoff";
-import { getRedis } from "@/lib/redis";
-import { rememberInvite } from "@/lib/referrals/remember-invite";
+import { isRateLimitedPath, matchRateRule } from "@/server/platform/rate-limits";
+import { appOAuthReturnRedirect } from "@/server/native-app/oauth-handoff";
+import { getRedis } from "@/server/platform/redis";
+import { rememberInvite } from "@/server/referrals/remember-invite";
 
 const LEGACY_APP_PREFIX = "/app";
 // Lightweight in-memory fallback rate limiter when Redis is unconfigured or degraded
@@ -47,7 +47,7 @@ function getLegacyAppDestination(pathname: string): string {
   return rest;
 }
 
-/** Applies the rule from src/lib/rate-limits.ts for this path and method. */
+/** Applies the rule from src/server/platform/rate-limits.ts for this path and method. */
 async function enforceRateLimit(req: NextRequest): Promise<NextResponse | null> {
   const { pathname } = req.nextUrl;
   if (!isRateLimitedPath(pathname)) return null;

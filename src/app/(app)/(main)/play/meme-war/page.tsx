@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { MemeWarClient } from "@/components/play/memes/meme-war-client";
-import { requirePagePlayer } from "@/lib/play/server/page-player";
+import { MemeWarClient } from "@/features/play/components/memes/meme-war-client";
+import { requirePagePlayer } from "@/server/play/page-player";
 import { privateMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = privateMetadata("Meme War");

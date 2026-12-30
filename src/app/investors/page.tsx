@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { PageIntro } from "@/components/marketing/page-hero";
-import { CTABand } from "@/components/marketing/system";
-import { MarketingShell } from "@/components/shells/marketing-shell";
-import { buttonVariants } from "@/components/ui/button";
+import { PageIntro } from "@/features/marketing/components/page-hero";
+import { CTABand } from "@/features/marketing/components/system";
+import { MarketingShell } from "@/features/shell/components/marketing-shell";
+import { buttonVariants } from "@/ui/button";
 import { GUIDE_CATEGORIES, getGuidesByCategory, INVESTOR_POINTS, PRODUCT_OVERVIEW } from "@/lib/guide";
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";

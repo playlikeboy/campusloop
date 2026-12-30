@@ -1,12 +1,12 @@
 import { defineConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
-import { loadLocalEnv } from "./src/lib/load-env";
+import { loadLocalEnv } from "./src/server/platform/load-env";
 
 loadLocalEnv();
 
 export default defineConfig({
 	test: {
-		include: ["src/**/*.test.ts"],
+		include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
 		exclude: ["**/node_modules/**", "apps/**"],
 		environment: "node",
 		setupFiles: ["./src/test/setup.ts"],

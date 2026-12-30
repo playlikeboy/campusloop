@@ -1,8 +1,8 @@
 import { desc, eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { articles, userProfiles } from "@/db/schema";
-import { getViewerInstitutionId, VIEWER_INSTITUTION_SLUG } from "@/lib/viewer";
+import { getDb } from "@/server/db";
+import { articles, userProfiles } from "@/server/db/schema";
+import { getViewerInstitutionId, VIEWER_INSTITUTION_SLUG } from "@/server/auth/viewer";
 
 export const dynamic = "force-dynamic";
 

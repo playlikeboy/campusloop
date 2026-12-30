@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { OAuthError, oauthErrorResponse } from "@/lib/oauth/errors";
-import { userInfo } from "@/lib/oauth/store";
+import { OAuthError, oauthErrorResponse } from "@/server/oauth/errors";
+import { userInfo } from "@/server/oauth/store";
 
 export const dynamic = "force-dynamic";
 

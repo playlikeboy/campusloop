@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { pollReportCsv } from "@/lib/polls/report";
-import { requireAdminProfile } from "../../_lib/guard";
-import { loadPollReport } from "../data";
+import { pollReportCsv } from "@/server/polls/report";
+import { requireAdminProfile } from "@/server/admin/guard";
+import { loadPollReport } from "@/server/admin/queries/polls";
 
 export const dynamic = "force-dynamic";
 

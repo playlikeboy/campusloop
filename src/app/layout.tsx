@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Suspense } from "react";
-import { GoogleAnalyticsScripts, GoogleAnalyticsTracker } from "@/components/analytics/google-analytics";
-import { ReferralTracker } from "@/components/analytics/referral-tracker";
-import { SWRProvider } from "@/components/providers/swr-provider";
-import { SeasonProvider } from "@/components/seasons/season-provider";
-import { PWAInstallBanner } from "@/components/pwa/pwa-install-banner";
-import { OfflineIndicator } from "@/components/ui/offline-indicator";
-import { RouteProgress } from "@/components/ui/route-progress";
-import { AppToaster } from "@/components/ui/toaster";
+import { GoogleAnalyticsScripts, GoogleAnalyticsTracker } from "@/features/analytics/components/google-analytics";
+import { ReferralTracker } from "@/features/analytics/components/referral-tracker";
+import { SWRProvider } from "@/features/session/components/swr-provider";
+import { SeasonProvider } from "@/features/seasons/components/season-provider";
+import { PWAInstallBanner } from "@/features/pwa/components/pwa-install-banner";
+import { OfflineIndicator } from "@/features/shell/components/offline-indicator";
+import { RouteProgress } from "@/ui/route-progress";
+import { AppToaster } from "@/ui/toaster";
 import { buildSeasonBootScript, buildSeasonCss } from "@/lib/seasons/css";
 import {
   DEFAULT_OG_IMAGE,
@@ -197,7 +197,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://api.dicebear.com" />
         <link rel="dns-prefetch" href="https://images.unsplash.com" />
-        {/* Season colours for every season in src/constants/seasons.ts, scoped by html[data-season]. */}
+        {/* Season colours for every season in src/config/seasons.ts, scoped by html[data-season]. */}
         <style id="season-themes" dangerouslySetInnerHTML={{ __html: SEASON_CSS }} />
         <script
           dangerouslySetInnerHTML={{
@@ -237,7 +237,7 @@ export default function RootLayout({
       <body className="antialiased font-sans" suppressHydrationWarning>
         <GoogleAnalyticsScripts />
         {/* No auth SDK here: it is about 400 KB of JavaScript, and only the sign-in form and /handler
-            need it (src/components/auth/sdk-auth-form.tsx, src/app/handler/layout.tsx). */}
+            need it (src/features/auth/components/sdk-auth-form.tsx, src/app/handler/layout.tsx). */}
         <SWRProvider>
           <SeasonProvider seasonId={null} now={0}>
             <Suspense fallback={null}>

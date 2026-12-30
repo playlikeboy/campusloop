@@ -1,7 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { marketplaceItems } from "@/db/schema/marketplace";
+import { getDb } from "@/server/db";
+import { marketplaceItems } from "@/server/db/schema/marketplace";
 
 export const dynamic = "force-dynamic";
 

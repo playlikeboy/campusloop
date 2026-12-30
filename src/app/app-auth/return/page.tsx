@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { appReturnUrl, isAppReturnStep } from "@/lib/native-app/oauth-handoff";
+import { Button } from "@/ui/button";
+import { appReturnUrl, isAppReturnStep } from "@/server/native-app/oauth-handoff";
 import { privateMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = privateMetadata("Back to the app");
 
 /**
  * Fallback when Chrome does not reopen the CampusLoop Web app on its own after Google sign-in
- * (see src/lib/native-app/oauth-handoff.ts). A tap is a user gesture, so the link always works.
+ * (see src/server/native-app/oauth-handoff.ts). A tap is a user gesture, so the link always works.
  */
 export default async function AppAuthReturnPage({
   searchParams,

@@ -2,13 +2,13 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { type SQL, sql } from "drizzle-orm";
-import { Badge } from "@/components/ui/badge";
-import { ADMIN_ACTIONS, summariseChange } from "@/lib/admin/audit-core";
+import { Badge } from "@/ui/badge";
+import { ADMIN_ACTIONS, summariseChange } from "@/server/admin/audit-core";
 import { privateMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
-import { AdminPageHeader } from "../_components/admin-page-header";
-import { resolveAdminSession } from "../_lib/guard";
-import { getAuditPage } from "../_lib/queries";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { getAuditPage } from "@/server/admin/queries";
 
 export const metadata: Metadata = privateMetadata("Audit log");
 export const dynamic = "force-dynamic";

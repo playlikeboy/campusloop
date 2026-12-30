@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { comments, reports } from "@/db/schema";
+import { comments, reports } from "@/server/db/schema";
 import { createFakeDb, type FakeDb, fakeProfile } from "@/test/fake-db";
 
 let db: FakeDb;
 
-vi.mock("@/db", () => ({ getDb: () => db }));
-vi.mock("@/lib/require-profile", () => ({
+vi.mock("@/server/db", () => ({ getDb: () => db }));
+vi.mock("@/server/auth/require-profile", () => ({
   requireProfile: vi.fn(async () => ({ ok: true, user: { id: "user-me" }, profile: fakeProfile() })),
 }));
-vi.mock("@/lib/telegram/admin-log", () => ({ logAdminEvent: vi.fn() }));
+vi.mock("@/server/telegram/admin-log", () => ({ logAdminEvent: vi.fn() }));
 
 const { POST } = await import("./route");
 

@@ -3,10 +3,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { privateMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
-import { AdminPageHeader } from "../_components/admin-page-header";
-import { resolveAdminSession } from "../_lib/guard";
-import { ModerationQueue } from "./moderation-queue";
-import { listModItems, MOD_TYPES, type ModView, modCounts, mostReported, parseModFilters } from "./query";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { ModerationQueue } from "@/features/admin/components/moderation/moderation-queue";
+import { listModItems, MOD_TYPES, type ModView, modCounts, mostReported, parseModFilters } from "@/server/admin/queries/moderation";
 
 export const metadata: Metadata = privateMetadata("Moderation");
 export const dynamic = "force-dynamic";

@@ -1,7 +1,7 @@
 /**
  * Pure metric maths for the admin overview. No database, no React: every
  * function here is unit-tested in metrics.test.ts and called by
- * src/app/admin/_lib/overview-queries.ts after one SQL round trip.
+ * src/server/admin/overview-queries.ts after one SQL round trip.
  */
 
 export const PERIODS = ["24h", "7d", "30d", "90d"] as const;

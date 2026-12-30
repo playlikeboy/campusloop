@@ -5,12 +5,12 @@ let db: FakeDb;
 let profile = fakeProfile();
 const awardPoints = vi.fn(async () => ({ credited: -2 }));
 
-vi.mock("@/db", () => ({ getDb: () => db }));
-vi.mock("@/lib/require-profile", () => ({
+vi.mock("@/server/db", () => ({ getDb: () => db }));
+vi.mock("@/server/auth/require-profile", () => ({
   requireProfile: vi.fn(async () => ({ ok: true, user: { id: "user-me" }, profile })),
 }));
-vi.mock("@/lib/gamification-server", () => ({ awardPoints }));
-vi.mock("@/lib/anonymity", () => ({
+vi.mock("@/server/social/gamification-server", () => ({ awardPoints }));
+vi.mock("@/server/posts/anonymity", () => ({
   deriveAnonHandle: (id: string) => `anon_${id}`,
   openSealedIdentity: (sealed: string) => sealed.replace("sealed:", ""),
 }));

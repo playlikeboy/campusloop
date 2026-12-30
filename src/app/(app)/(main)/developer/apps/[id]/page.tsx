@@ -1,14 +1,14 @@
 import { and, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { BoardPage } from "@/components/shells/board-page";
-import { AppCredentials } from "@/components/oauth/app-credentials";
-import { AppForm } from "@/components/oauth/app-form";
-import { Quickstart } from "@/components/oauth/quickstart";
-import { getDb } from "@/db";
-import { oauthClients } from "@/db/schema";
+import { BoardPage } from "@/features/shell/components/board-page";
+import { AppCredentials } from "@/features/oauth/components/app-credentials";
+import { AppForm } from "@/features/oauth/components/app-form";
+import { Quickstart } from "@/features/oauth/components/quickstart";
+import { getDb } from "@/server/db";
+import { oauthClients } from "@/server/db/schema";
 import { privateMetadata } from "@/lib/seo";
-import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
+import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = privateMetadata("App settings");

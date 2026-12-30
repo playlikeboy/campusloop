@@ -1,10 +1,10 @@
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { blocks } from "@/db/schema";
-import { invalidateViewerAffinity } from "@/lib/recommendations/viewer-affinity";
-import { requireProfile } from "@/lib/require-profile";
-import { findTargetProfile } from "../../_target";
+import { getDb } from "@/server/db";
+import { blocks } from "@/server/db/schema";
+import { invalidateViewerAffinity } from "@/server/recommendations/viewer-affinity";
+import { requireProfile } from "@/server/auth/require-profile";
+import { findTargetProfile } from "@/server/social/user-target";
 
 export const dynamic = "force-dynamic";
 

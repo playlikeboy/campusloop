@@ -36,7 +36,7 @@ export interface ConnectorTier {
   title: string;
 }
 
-/** Lowest first. Keys match the badges in src/constants/play.ts. */
+/** Lowest first. Keys match the badges in src/config/play.ts. */
 export const CONNECTOR_TIERS: readonly ConnectorTier[] = [
   { key: "connector_1", invites: 1, title: "Connector" },
   { key: "connector_3", invites: 3, title: "Campus Ambassador" },

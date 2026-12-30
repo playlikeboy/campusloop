@@ -2,14 +2,14 @@ import { ShieldX } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ConsentCard } from "@/components/oauth/consent-card";
-import { checkAuthorizeRequest, errorRedirect, successRedirect } from "@/lib/oauth/authorize";
-import { grantCovers } from "@/lib/oauth/policy";
-import { createCode, getActiveGrant, upsertGrant } from "@/lib/oauth/store";
+import { ConsentCard } from "@/features/oauth/components/consent-card";
+import { checkAuthorizeRequest, errorRedirect, successRedirect } from "@/server/oauth/authorize";
+import { grantCovers } from "@/server/oauth/policy";
+import { createCode, getActiveGrant, upsertGrant } from "@/server/oauth/store";
 import { privateMetadata } from "@/lib/seo";
-import { getCachedSessionUser, getCachedUserProfile } from "@/lib/server-cache";
-import { isCollegeVerifiedUser } from "@/lib/user-verification";
-import { decideAuthorization } from "./actions";
+import { getCachedSessionUser, getCachedUserProfile } from "@/server/platform/server-cache";
+import { isCollegeVerifiedUser } from "@/lib/account/user-verification";
+import { decideAuthorization } from "@/server/oauth/authorize-actions";
 
 export const dynamic = "force-dynamic";
 

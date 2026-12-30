@@ -1,11 +1,11 @@
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
-import { getDb } from "@/db";
-import { userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
+import { getDb } from "@/server/db";
+import { userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { privateMetadata } from "@/lib/seo";
-import { checkCapability } from "@/lib/trust-server";
-import { StoryCreator } from "./story-creator";
+import { checkCapability } from "@/server/auth/trust-server";
+import { StoryCreator } from "@/features/stories/components/story-creator";
 
 export const metadata = privateMetadata("New story");
 

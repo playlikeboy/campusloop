@@ -1,9 +1,9 @@
 import { and, eq, lt, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { gamingLobbies, userProfiles } from "@/db/schema";
-import { getCachedAuthUser } from "@/lib/server-cache";
-import { requireCapability } from "@/lib/trust-server";
+import { getDb } from "@/server/db";
+import { gamingLobbies, userProfiles } from "@/server/db/schema";
+import { getCachedAuthUser } from "@/server/platform/server-cache";
+import { requireCapability } from "@/server/auth/trust-server";
 
 export const dynamic = "force-dynamic";
 

@@ -1,9 +1,9 @@
 import { and, eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { PLAY_REPORT_REASONS, PLAY_THRESHOLDS } from "@/constants/play";
-import { getDb } from "@/db";
-import { playDpEntries, playMemes, playReports } from "@/db/schema";
-import { badRequest, requirePlayer, serverError } from "@/lib/play/server/context";
+import { PLAY_REPORT_REASONS, PLAY_THRESHOLDS } from "@/config/play";
+import { getDb } from "@/server/db";
+import { playDpEntries, playMemes, playReports } from "@/server/db/schema";
+import { badRequest, requirePlayer, serverError } from "@/server/play/context";
 
 export const dynamic = "force-dynamic";
 

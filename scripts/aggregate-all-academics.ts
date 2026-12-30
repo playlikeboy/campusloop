@@ -12,8 +12,8 @@
  * Ingests into Neon PostgreSQL `academic_resources` with zero-login direct PDF downloads.
  */
 
-import { getDb } from "../src/db";
-import { academicResources } from "../src/db/schema";
+import { getDb } from "../src/server/db";
+import { academicResources } from "../src/server/db/schema";
 import { sql } from "drizzle-orm";
 import crypto from "crypto";
 

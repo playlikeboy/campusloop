@@ -1,11 +1,11 @@
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
-import { getDb } from "@/db";
-import { userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
+import { getDb } from "@/server/db";
+import { userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { privateMetadata } from "@/lib/seo";
-import { isVerifiedStudent } from "@/lib/trust";
-import { SettingsClient } from "./settings-client";
+import { isVerifiedStudent } from "@/lib/account/trust";
+import { SettingsClient } from "@/features/settings/components/settings-client";
 
 export const dynamic = "force-dynamic";
 

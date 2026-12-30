@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import robots from "../robots";
-import { GET as sitemapIndex } from "../sitemap.xml/route";
+import robots from "@/app/robots";
+import { GET as sitemapIndex } from "@/app/sitemap.xml/route";
 import { GET as academics } from "./academics.xml/route";
 import { GET as articles } from "./articles.xml/route";
 import { GET as colleges } from "./colleges.xml/route";

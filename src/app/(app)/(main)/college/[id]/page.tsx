@@ -1,26 +1,26 @@
-import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
+import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
 import { and, count, desc, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { CollegeAboutSection } from "@/components/colleges/college-about-section";
+import { CollegeAboutSection } from "@/features/colleges/components/college-about-section";
 import {
   type CollegeFactsInput,
   collegeFaqs,
   collegeMetaDescription,
   collegeMetaTitle,
   isCollegeIndexable,
-} from "@/components/colleges/college-facts";
-import { CollegeHubClient } from "@/components/colleges/college-hub-client";
-import { getDb } from "@/db";
-import { academicResources, events, institutions, posts } from "@/db/schema";
-import { campusOnlyVisibleSql, communityPostVisibleSql } from "@/lib/post-visibility";
-import type { FeedPost } from "@/hooks/use-feed";
-import { sanitizeAnonRow } from "@/lib/anonymity";
-import { getShowSeededPosts } from "@/lib/platform-config";
+} from "@/features/colleges/lib/college-facts";
+import { CollegeHubClient } from "@/features/colleges/components/college-hub-client";
+import { getDb } from "@/server/db";
+import { academicResources, events, institutions, posts } from "@/server/db/schema";
+import { campusOnlyVisibleSql, communityPostVisibleSql } from "@/server/posts/post-visibility";
+import type { FeedPost } from "@/lib/feed/feed-post";
+import { sanitizeAnonRow } from "@/server/posts/anonymity";
+import { getShowSeededPosts } from "@/server/platform/platform-config";
 import { breadcrumbJsonLd, buildMetadata, collegeJsonLd, ogImageUrl } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
-import { getCachedAuthUser, getCachedInstitution, getCachedUserProfile } from "@/lib/server-cache";
-import { getInstitutionEmailFormat, VERIFIED_STUDENT_EMAIL_DOMAINS } from "@/lib/student-email-domains";
+import { getCachedAuthUser, getCachedInstitution, getCachedUserProfile } from "@/server/platform/server-cache";
+import { getInstitutionEmailFormat, VERIFIED_STUDENT_EMAIL_DOMAINS } from "@/lib/account/student-email-domains";
 
 interface PageProps {
   params: Promise<{ id: string }>;

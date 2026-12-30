@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { SEASONS } from "@/constants/seasons";
-import { istDate } from "@/lib/ist-date";
+import { SEASONS } from "@/config/seasons";
+import { istDate } from "@/lib/dates/ist-date";
 import { getActiveSeason, istDayStart, seasonLengthDays, seasonStatus } from "@/lib/seasons";
-import { getServerSeason, getSeasonSetting } from "@/lib/seasons/server";
+import { getServerSeason, getSeasonSetting } from "@/server/seasons/server";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "../_components/admin-page-header";
-import { resolveAdminSession } from "../_lib/guard";
-import { type SeasonRow, SeasonsClient } from "./seasons-client";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { type SeasonRow, SeasonsClient } from "@/features/admin/components/seasons/seasons-client";
 
 export const metadata: Metadata = privateMetadata("Seasons");
 
@@ -43,7 +43,7 @@ export default async function AdminSeasonsPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title="Seasons"
-        description="Each season changes the app's colours, adds a light decoration and a set of challenges. Seasons are defined in src/constants/seasons.ts."
+        description="Each season changes the app's colours, adds a light decoration and a set of challenges. Seasons are defined in src/config/seasons.ts."
       />
       <SeasonsClient initial={setting} rows={rows} byDateId={byDate?.id ?? null} />
     </div>

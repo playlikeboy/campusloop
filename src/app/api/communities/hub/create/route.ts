@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/db";
+import { getDb } from "@/server/db";
 import {
   academicResources,
   gamingLobbies,
@@ -8,9 +8,9 @@ import {
   lostAndFoundItems,
   marketplaceItems,
   ridesharePools,
-} from "@/db/schema";
-import { requireProfile } from "@/lib/require-profile";
-import { requireCapability } from "@/lib/trust-server";
+} from "@/server/db/schema";
+import { requireProfile } from "@/server/auth/require-profile";
+import { requireCapability } from "@/server/auth/trust-server";
 
 export const dynamic = "force-dynamic";
 

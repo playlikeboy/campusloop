@@ -1,11 +1,11 @@
 import { and, eq, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { academicPlaylistStars, academicPlaylists } from "@/db/schema";
-import { requireProfile } from "@/lib/require-profile";
-import { runInBackground } from "@/lib/background";
-import { awardPoints } from "@/lib/gamification-server";
-import { requireCapability } from "@/lib/trust-server";
+import { getDb } from "@/server/db";
+import { academicPlaylistStars, academicPlaylists } from "@/server/db/schema";
+import { requireProfile } from "@/server/auth/require-profile";
+import { runInBackground } from "@/server/platform/background";
+import { awardPoints } from "@/server/social/gamification-server";
+import { requireCapability } from "@/server/auth/trust-server";
 
 export const dynamic = "force-dynamic";
 

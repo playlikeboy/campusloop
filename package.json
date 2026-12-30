@@ -19,10 +19,11 @@
 		"upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
 		"preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
 		"cf-typegen": "wrangler types --env-interface CloudflareEnv ./cloudflare-env.d.ts",
-		"check": "biome check --write ./src",
 		"format": "biome format --write ./src",
+		"check": "node scripts/check-all.mjs",
 		"check:design": "bun run scripts/check-design.ts",
-		"check:design:strict": "bun run scripts/check-design.ts --strict"
+		"check:design:strict": "bun run scripts/check-design.ts --strict",
+		"check:structure": "bun run scripts/check-structure.ts"
 	},
 	"dependencies": {
 		"@animateicons/react": "0.13.0",

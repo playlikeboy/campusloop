@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "../_components/admin-page-header";
-import { resolveAdminSession } from "../_lib/guard";
-import { SystemClient } from "./system-client";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { SystemClient } from "@/features/admin/components/system/system-client";
 
 export const metadata: Metadata = privateMetadata("System health");
 

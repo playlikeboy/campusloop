@@ -1,10 +1,10 @@
 import { ilike, or } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { academicResources, communities, userProfiles } from "@/db/schema";
-import { getTrendingHashtags } from "@/lib/trending-hashtags";
+import { getDb } from "@/server/db";
+import { academicResources, communities, userProfiles } from "@/server/db/schema";
+import { getTrendingHashtags } from "@/server/feed/trending-hashtags";
 import type { SearchSuggestionItem } from "@/lib/search/types";
-import { collegeSearch } from "@/lib/colleges/search";
+import { collegeSearch } from "@/server/colleges/search";
 
 export const dynamic = "force-dynamic";
 

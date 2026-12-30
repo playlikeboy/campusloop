@@ -1,9 +1,9 @@
 import { and, eq, inArray, isNotNull, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { userProfiles } from "@/db/schema";
-import { isNotMinorSql } from "@/lib/dating-age";
-import { requireProfile } from "@/lib/require-profile";
+import { getDb } from "@/server/db";
+import { userProfiles } from "@/server/db/schema";
+import { isNotMinorSql } from "@/server/dating/dating-age";
+import { requireProfile } from "@/server/auth/require-profile";
 
 export const dynamic = "force-dynamic";
 

@@ -1,5 +1,5 @@
-import { ExploreHomeSkeleton } from "@/components/explore/explore-home";
-import { Skeleton } from "@/components/ui/skeleton";
+import { ExploreHomeSkeleton } from "@/features/explore/components/explore-home";
+import { Skeleton } from "@/ui/skeleton";
 
 /** Same frame as ExploreClient: title row, pinned search field, then the dashboard skeleton. */
 export default function ExploreLoading() {

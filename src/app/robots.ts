@@ -7,7 +7,7 @@ export const revalidate = 3600;
 /**
  * Everything not listed here is crawlable by default, so there are no Allow
  * rules. Each Disallow below is a route whose pages also carry meta noindex
- * and are absent from every sitemap — see docs/fix/SEO_MATRIX.md.
+ * and are absent from every sitemap.
  * When a page uses `buildMetadata({ noindex: true })` or `privateMetadata()`
  * from "@/lib/seo", add its path prefix here too.
  */

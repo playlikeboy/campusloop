@@ -6,11 +6,11 @@ const isBlockedEitherWay = vi.fn(async () => false);
 const followUser = vi.fn(async () => ({ created: true, isFriend: false }));
 const createNotification = vi.fn(async () => true);
 
-vi.mock("@/db", () => ({ getDb: () => db }));
-vi.mock("@/lib/server-cache", () => ({ getCachedAuthUser: vi.fn(async () => ({ id: "user-me" })) }));
-vi.mock("@/lib/blocks", () => ({ isBlockedEitherWay }));
-vi.mock("@/lib/notifications", () => ({ createNotification }));
-vi.mock("@/lib/follows", () => ({
+vi.mock("@/server/db", () => ({ getDb: () => db }));
+vi.mock("@/server/platform/server-cache", () => ({ getCachedAuthUser: vi.fn(async () => ({ id: "user-me" })) }));
+vi.mock("@/server/social/blocks", () => ({ isBlockedEitherWay }));
+vi.mock("@/server/notifications/notifications", () => ({ createNotification }));
+vi.mock("@/server/social/follows", () => ({
   followUser,
   unfollowUser: vi.fn(async () => {}),
   getFollowCounts: vi.fn(async () => ({ followersCount: 1, followingCount: 0 })),

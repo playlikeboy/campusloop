@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { userProfiles } from "@/db/schema";
+import { getDb } from "@/server/db";
+import { userProfiles } from "@/server/db/schema";
 
 export async function GET(request: Request, { params }: { params: Promise<{ username: string }> }) {
   try {

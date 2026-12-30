@@ -1,4 +1,4 @@
-import { AcademicsHubPage, academicsHubMetadata } from "@/components/academics/academics-hub-page";
+import { AcademicsHubPage, academicsHubMetadata } from "@/app/(app)/(academics)/academics/academics-hub-page";
 
 // Same hub as /academics; canonical points there.
 export const metadata = academicsHubMetadata;

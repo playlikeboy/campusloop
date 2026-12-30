@@ -5,7 +5,7 @@ const state = vi.hoisted(() => ({
   owner: null as null | { username: string },
 }));
 
-vi.mock("@/db", () => {
+vi.mock("@/server/db", () => {
   const chain = { values: async () => undefined, set: () => ({ where: async () => undefined }) };
   const db = {
     query: {

@@ -1,7 +1,7 @@
 /**
  * Registers the official CampusLoop Android app as a Login with CampusLoop client:
  * PUBLIC (no secret, PKCE required), first-party (no consent screen), the only
- * client allowed the `app` scope (full session on /api/*; see src/lib/oauth/bearer.ts).
+ * client allowed the `app` scope (full session on /api/*; see src/server/oauth/bearer.ts).
  *
  *   bun --env-file=.env scripts/oauth/register-mobile-client.ts --dry-run   # show what would change, write nothing
  *   bun --env-file=.env scripts/oauth/register-mobile-client.ts             # insert or update the row

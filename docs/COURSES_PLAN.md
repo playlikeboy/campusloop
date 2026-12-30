@@ -17,7 +17,7 @@ Status: sections 1 to 6 are built (Dec 2026); section 7 says what is not. Owner:
 
 Why a separate `(learn)` group: study must be distraction-free. The player renders outside the app shell, so the sidebar, feed widgets, chat and notification prompts never load there.
 
-## 2. Data model (`src/db/schema/courses.ts`, migration `drizzle/manual/0007_courses.sql`)
+## 2. Data model (`src/server/db/schema/courses.ts`, migration `drizzle/manual/0007_courses.sql`)
 
 - `courses`: slug, title, subtitle, description (Markdown), category, level, language, thumbnail, instructor name/bio, `creator_id` (null for imported OCW), `source` (`COMMUNITY` | `CS50`), source URL, license, outcomes[], requirements[], tags[], status (`DRAFT` | `PUBLISHED`), featured, denormalised counters (lectures, duration, enrolments, rating avg/count).
 - `course_sections`: ordered sections.
@@ -49,7 +49,7 @@ Why a separate `(learn)` group: study must be distraction-free. The player rende
 
 ## 5. CS50 catalog
 
-- `scripts/courses/fetch-cs50.ts` builds `src/data/courses/cs50.json` from each course site and its official YouTube playlist (CS50 2D Games reads week pages because its playlist holds trailers). Every video is checked with YouTube oEmbed and must have a real duration; upcoming/live streams are dropped.
+- `scripts/courses/fetch-cs50.ts` builds `src/server/data/courses/cs50.json` from each course site and its official YouTube playlist (CS50 2D Games reads week pages because its playlist holds trailers). Every video is checked with YouTube oEmbed and must have a real duration; upcoming/live streams are dropped.
 - `scripts/courses/seed-cs50.ts` upserts them idempotently (by slug) with source `CS50`, license CC BY-NC-SA 4.0 and attribution.
 - 13 courses / 123 lectures at last fetch: CS50x 2025, CS50P, CS50W, CS50 AI, CS50 SQL, Cybersecurity, R, Scratch, Understanding Technology, Business, Law, 2D Games, Mobile (React Native).
 

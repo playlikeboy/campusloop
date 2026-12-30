@@ -1,10 +1,10 @@
 import { eq, or } from "drizzle-orm";
 import { notFound, redirect } from "next/navigation";
-import { getDb } from "@/db";
-import { events, userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
+import { getDb } from "@/server/db";
+import { events, userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { privateMetadata } from "@/lib/seo";
-import { ManageEventClient } from "./manage-event-client";
+import { ManageEventClient } from "@/features/events/components/manage/manage-event-client";
 
 interface ManageEventPageProps {
   params: Promise<{ id: string }>;

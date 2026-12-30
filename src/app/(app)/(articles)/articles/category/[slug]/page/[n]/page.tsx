@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { categoryPagePath, parsePageParam } from "@/lib/articles/seo";
-import { CategoryHub, categoryHubMetadata } from "../../../category-hub";
+import { CategoryHub, categoryHubMetadata } from "@/app/(app)/(articles)/articles/category/category-hub";
 
 type Props = { params: Promise<{ slug: string; n: string }> };
 

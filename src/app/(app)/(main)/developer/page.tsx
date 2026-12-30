@@ -1,12 +1,12 @@
 import { desc, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { BoardPage } from "@/components/shells/board-page";
-import { DeveloperMcpClient } from "@/components/developer/developer-mcp-client";
-import { AppsSection } from "@/components/oauth/apps-section";
-import { getDb } from "@/db";
-import { oauthClients, userMcpKeys, userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
+import { BoardPage } from "@/features/shell/components/board-page";
+import { DeveloperMcpClient } from "@/features/developer/components/developer-mcp-client";
+import { AppsSection } from "@/features/oauth/components/apps-section";
+import { getDb } from "@/server/db";
+import { oauthClients, userMcpKeys, userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { privateMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";

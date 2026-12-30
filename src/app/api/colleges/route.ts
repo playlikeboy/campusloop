@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { and, count, eq, ilike, ne, or, type SQL, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { institutions } from "@/db/schema";
-import { collegeSearch } from "@/lib/colleges/search";
+import { getDb } from "@/server/db";
+import { institutions } from "@/server/db/schema";
+import { collegeSearch } from "@/server/colleges/search";
 import { countryName, normalizeCountryCode } from "@/lib/country";
-import { getCachedBareProfile } from "@/lib/server-cache";
-import { checkProfileAccess } from "@/lib/user-sanctions";
-import { hexclaveServerApp } from "@/hexclave/server";
+import { getCachedBareProfile } from "@/server/platform/server-cache";
+import { checkProfileAccess } from "@/server/auth/user-sanctions";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
 
 export const dynamic = "force-dynamic";
 

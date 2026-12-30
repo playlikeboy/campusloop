@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getSimilarAcademicResources } from "@/lib/recommendations/academic-recommendations";
-import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
+import { getSimilarAcademicResources } from "@/server/recommendations/academic-recommendations";
+import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
 
 export const dynamic = "force-dynamic";
 

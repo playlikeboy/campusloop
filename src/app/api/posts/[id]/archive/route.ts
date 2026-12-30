@@ -1,9 +1,9 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { posts } from "@/db/schema";
-import { ARCHIVE_REFUSED, toggledArchiveStatus } from "@/lib/post-rules";
-import { requireProfile } from "@/lib/require-profile";
+import { getDb } from "@/server/db";
+import { posts } from "@/server/db/schema";
+import { ARCHIVE_REFUSED, toggledArchiveStatus } from "@/server/posts/post-rules";
+import { requireProfile } from "@/server/auth/require-profile";
 
 export const dynamic = "force-dynamic";
 

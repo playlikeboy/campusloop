@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanSnippet } from "@/lib/utils";
+import { cleanSnippet } from "./utils";
 
 describe("comment-seo-permalink", () => {
   it("generates correct Dev.to-style Title format for verified students", () => {

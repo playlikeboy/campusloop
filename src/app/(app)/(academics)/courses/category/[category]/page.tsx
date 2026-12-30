@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { CatalogResults } from "@/components/courses/catalog/catalog-results";
-import { ItemListJsonLd } from "@/components/courses/catalog/item-list-json-ld";
+import { CatalogResults } from "@/features/courses/components/catalog/catalog-results";
+import { ItemListJsonLd } from "@/features/courses/components/catalog/item-list-json-ld";
 import { catalogHref, categoryFromSlug, parseCatalogParams } from "@/lib/courses/catalog-params";
-import { listCategoryCounts, listCourses } from "@/lib/courses/server";
+import { listCategoryCounts, listCourses } from "@/server/courses/server";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
 import { fitDescription } from "@/lib/seo/describe";
 

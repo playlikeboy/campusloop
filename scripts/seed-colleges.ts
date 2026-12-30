@@ -6,8 +6,8 @@ import { parse } from "csv-parse/sync";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
-import { institutionDomains, institutions, type NewInstitution } from "../src/db/schema";
-import { loadLocalEnv } from "../src/lib/load-env";
+import { institutionDomains, institutions, type NewInstitution } from "../src/server/db/schema";
+import { loadLocalEnv } from "../src/server/platform/load-env";
 
 loadLocalEnv();
 
@@ -80,7 +80,7 @@ function chunk<T>(items: T[], size: number) {
 }
 
 async function main() {
-	const csvPath = path.join(process.cwd(), "src/lib/colleges.csv");
+	const csvPath = path.join(process.cwd(), "src/server/colleges/colleges.csv");
 	const csv = await readFile(csvPath, "utf8");
 	const rows = parse(csv, {
 		bom: true,

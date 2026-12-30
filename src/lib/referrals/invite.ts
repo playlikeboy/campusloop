@@ -125,7 +125,7 @@ export type InviteCreditDecision = { ok: true } | { ok: false; reason: string };
  * member finishes onboarding with any email, so these checks are what stop one
  * person farming Loop Points with a second account. The daily cap and the
  * once-per-invite rule are enforced atomically in the database
- * (src/lib/referrals/credit.ts); this function covers everything else.
+ * (src/server/referrals/credit.ts); this function covers everything else.
  */
 export function checkInviteCredit(input: { inviter: InviteParty | null; invited: InviteParty }): InviteCreditDecision {
   const { inviter, invited } = input;

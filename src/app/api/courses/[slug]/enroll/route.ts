@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ensureEnrollment, findPublishedCourse, requireProfile, trackCourseInterest } from "@/lib/courses/server";
+import { ensureEnrollment, findPublishedCourse, requireProfile, trackCourseInterest } from "@/server/courses/server";
 
 export const dynamic = "force-dynamic";
 

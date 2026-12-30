@@ -37,7 +37,7 @@ export const MOBILE_REDIRECT_URI = "campusloop://oauth";
 
 /**
  * `app`: the access token acts as the student's full CampusLoop session on
- * /api/* (see src/lib/oauth/bearer.ts). First-party only.
+ * /api/* (see src/server/oauth/bearer.ts). First-party only.
  */
 export const APP_SCOPE = "app";
 

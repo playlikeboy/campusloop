@@ -1,11 +1,11 @@
 import { inArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { posts, userBehaviorEvents } from "@/db/schema";
-import { recordImpressionDeltas } from "@/lib/recommendations/engagement-stats";
-import { getRankingVariant, RANKING_EXPERIMENT } from "@/lib/recommendations/experiments";
-import { LONG_SIGNAL_DWELL_MS, SKIP_SIGNAL_DWELL_MS } from "@/lib/recommendations/interest-vector-core";
-import { getCachedAuthUser } from "@/lib/server-cache";
+import { getDb } from "@/server/db";
+import { posts, userBehaviorEvents } from "@/server/db/schema";
+import { recordImpressionDeltas } from "@/server/recommendations/engagement-stats";
+import { getRankingVariant, RANKING_EXPERIMENT } from "@/server/recommendations/experiments";
+import { LONG_SIGNAL_DWELL_MS, SKIP_SIGNAL_DWELL_MS } from "@/server/recommendations/interest-vector-core";
+import { getCachedAuthUser } from "@/server/platform/server-cache";
 
 export const dynamic = "force-dynamic";
 

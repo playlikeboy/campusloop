@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CategoryHub, categoryHubMetadata } from "../category-hub";
+import { CategoryHub, categoryHubMetadata } from "@/app/(app)/(articles)/articles/category/category-hub";
 
 type Props = { params: Promise<{ slug: string }> };
 

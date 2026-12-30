@@ -1,11 +1,11 @@
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { pollOptions, pollVotes, posts } from "@/db/schema";
-import { requireProfile } from "@/lib/require-profile";
-import { runInBackground } from "@/lib/background";
-import { recordStreakActivity } from "@/lib/streaks/streak-service";
-import { requireCapability } from "@/lib/trust-server";
+import { getDb } from "@/server/db";
+import { pollOptions, pollVotes, posts } from "@/server/db/schema";
+import { requireProfile } from "@/server/auth/require-profile";
+import { runInBackground } from "@/server/platform/background";
+import { recordStreakActivity } from "@/server/streaks/streak-service";
+import { requireCapability } from "@/server/auth/trust-server";
 
 interface RouteParams {
   params: Promise<{ id: string }>;

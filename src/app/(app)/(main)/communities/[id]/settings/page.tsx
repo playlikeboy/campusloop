@@ -1,13 +1,13 @@
 import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { CommunityHeader } from "@/components/communities/community-header";
-import { CommunitySettingsClient } from "@/components/communities/community-settings-client";
-import { BOARD_COLUMN } from "@/components/shells/board-page";
-import { getDb } from "@/db";
-import { posts } from "@/db/schema";
+import { CommunityHeader } from "@/features/communities/components/community-header";
+import { CommunitySettingsClient } from "@/features/communities/components/community-settings-client";
+import { BOARD_COLUMN } from "@/features/shell/components/board-page";
+import { getDb } from "@/server/db";
+import { posts } from "@/server/db/schema";
 import { privateMetadata } from "@/lib/seo";
-import { getCachedAuthUser, getCachedCommunity, getCachedUserProfile } from "@/lib/server-cache";
+import { getCachedAuthUser, getCachedCommunity, getCachedUserProfile } from "@/server/platform/server-cache";
 
 interface PageProps {
   params: Promise<{ id: string }>;

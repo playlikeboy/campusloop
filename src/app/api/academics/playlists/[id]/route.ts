@@ -1,11 +1,11 @@
-import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
+import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
 import { asc, eq, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { academicPlaylistItems, academicPlaylists, academicResources } from "@/db/schema";
-import { refuseMemberLink } from "@/lib/moderation/member-spam";
-import { requireProfile } from "@/lib/require-profile";
-import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
+import { getDb } from "@/server/db";
+import { academicPlaylistItems, academicPlaylists, academicResources } from "@/server/db/schema";
+import { refuseMemberLink } from "@/server/moderation/member-spam";
+import { requireProfile } from "@/server/auth/require-profile";
+import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
 
 export const dynamic = "force-dynamic";
 

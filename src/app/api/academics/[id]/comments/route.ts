@@ -1,11 +1,11 @@
 import { and, desc, eq, lt } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { academicResourceComments } from "@/db/schema";
-import { refuseMemberLink } from "@/lib/moderation/member-spam";
+import { getDb } from "@/server/db";
+import { academicResourceComments } from "@/server/db/schema";
+import { refuseMemberLink } from "@/server/moderation/member-spam";
 import { pageOf, parseBefore, parseLimit } from "@/lib/pagination";
-import { requireProfile } from "@/lib/require-profile";
-import { requireCapability } from "@/lib/trust-server";
+import { requireProfile } from "@/server/auth/require-profile";
+import { requireCapability } from "@/server/auth/trust-server";
 
 export const dynamic = "force-dynamic";
 

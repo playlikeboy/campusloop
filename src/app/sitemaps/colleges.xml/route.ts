@@ -1,11 +1,11 @@
 import { and, desc, ne, sql } from "drizzle-orm";
-import { COLLEGE_INDEX_RULE } from "@/components/colleges/college-facts";
-import { getDb } from "@/db";
-import { academicResources, institutions, posts, userProfiles } from "@/db/schema";
-import { collegesHref, listStatePages } from "@/lib/colleges/directory";
-import { type SitemapEntry, sitemapFromQuery } from "@/lib/seo/sitemap";
-import { VIEWER_INSTITUTION_SLUG } from "@/lib/viewer";
-import { withSitemapCache } from "@/app/sitemaps/cache-headers";
+import { COLLEGE_INDEX_RULE } from "@/features/colleges/lib/college-facts";
+import { getDb } from "@/server/db";
+import { academicResources, institutions, posts, userProfiles } from "@/server/db/schema";
+import { collegesHref, listStatePages } from "@/server/colleges/directory";
+import { type SitemapEntry, sitemapFromQuery } from "@/server/seo/sitemap";
+import { VIEWER_INSTITUTION_SLUG } from "@/server/auth/viewer";
+import { withSitemapCache } from "@/server/seo/sitemap-cache-headers";
 
 export const dynamic = "force-dynamic";
 

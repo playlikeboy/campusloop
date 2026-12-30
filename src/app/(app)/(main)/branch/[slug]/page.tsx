@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { findBranchBySlug } from "@/constants";
+import { findBranchBySlug } from "@/config";
 import { buildMetadata } from "@/lib/seo";
-import { BranchDirectoryClient } from "./branch-client";
+import { BranchDirectoryClient } from "@/features/branch/components/branch-client";
 
 interface BranchPageProps {
   params: Promise<{ slug: string }>;

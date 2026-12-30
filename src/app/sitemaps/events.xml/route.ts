@@ -1,8 +1,8 @@
 import { and, desc, eq } from "drizzle-orm";
-import { getDb } from "@/db";
-import { events } from "@/db/schema";
-import { type SitemapEntry, sitemapFromQuery } from "@/lib/seo/sitemap";
-import { withSitemapCache } from "@/app/sitemaps/cache-headers";
+import { getDb } from "@/server/db";
+import { events } from "@/server/db/schema";
+import { type SitemapEntry, sitemapFromQuery } from "@/server/seo/sitemap";
+import { withSitemapCache } from "@/server/seo/sitemap-cache-headers";
 
 export const dynamic = "force-dynamic";
 

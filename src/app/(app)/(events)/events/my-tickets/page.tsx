@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
-import { getDb } from "@/db";
-import { hexclaveServerApp } from "@/hexclave/server";
+import { getDb } from "@/server/db";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { privateMetadata } from "@/lib/seo";
-import { MyTicketsClient } from "./my-tickets-client";
+import { MyTicketsClient } from "@/features/events/components/my-tickets-client";
 
 export const metadata = privateMetadata("My tickets");
 

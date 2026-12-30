@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { currentProfile } from "@/lib/courses/server";
-import { courseSlotFor } from "@/lib/courses/recommend";
+import { currentProfile } from "@/server/courses/server";
+import { courseSlotFor } from "@/server/courses/recommend";
 
 export const dynamic = "force-dynamic";
 

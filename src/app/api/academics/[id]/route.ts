@@ -1,9 +1,9 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { academicResources } from "@/db/schema";
-import { revokeAcademicUploadReward } from "@/lib/academics/upload-reward";
-import { requireProfile } from "@/lib/require-profile";
+import { getDb } from "@/server/db";
+import { academicResources } from "@/server/db/schema";
+import { revokeAcademicUploadReward } from "@/server/academics/upload-reward";
+import { requireProfile } from "@/server/auth/require-profile";
 
 export const dynamic = "force-dynamic";
 

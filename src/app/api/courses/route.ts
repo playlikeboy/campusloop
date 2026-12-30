@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { courses } from "@/db/schema";
+import { getDb } from "@/server/db";
+import { courses } from "@/server/db/schema";
 import { CATALOG_PAGE_SIZE, parseCatalogParams } from "@/lib/courses/catalog-params";
-import { importPlaylist } from "@/lib/courses/playlist-importer";
-import { listCourses, requireProfile } from "@/lib/courses/server";
+import { importPlaylist } from "@/server/courses/playlist-importer";
+import { listCourses, requireProfile } from "@/server/courses/server";
 import { validateCourse } from "@/lib/courses/validate";
-import { courseColumns, newId, saveCurriculum, uniqueCourseSlug } from "@/lib/courses/write";
-import { refuseMemberLink } from "@/lib/moderation/member-spam";
-import { requireCapability } from "@/lib/trust-server";
+import { courseColumns, newId, saveCurriculum, uniqueCourseSlug } from "@/server/courses/write";
+import { refuseMemberLink } from "@/server/moderation/member-spam";
+import { requireCapability } from "@/server/auth/trust-server";
 
 export const dynamic = "force-dynamic";
 

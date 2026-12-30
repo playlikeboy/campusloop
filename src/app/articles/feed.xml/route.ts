@@ -1,8 +1,8 @@
 import { desc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { ARTICLES_CANONICAL_HOST, ARTICLES_SUBTITLE, getCategoryMeta } from "@/constants/articles";
-import { getDb } from "@/db";
-import { articles } from "@/db/schema";
+import { ARTICLES_CANONICAL_HOST, ARTICLES_SUBTITLE, getCategoryMeta } from "@/config/articles";
+import { getDb } from "@/server/db";
+import { articles } from "@/server/db/schema";
 
 export const dynamic = "force-dynamic";
 

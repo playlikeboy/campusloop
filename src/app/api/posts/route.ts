@@ -1,23 +1,23 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { MAX_POST_CHARS } from "@/constants/feed";
-import { getDb } from "@/db";
-import { anonIdentityVault, pollOptions, posts } from "@/db/schema";
-import { requireProfile } from "@/lib/require-profile";
-import { deriveAnonHandle, sealIdentity } from "@/lib/anonymity";
-import { runInBackground } from "@/lib/background";
-import { logAdminEvent } from "@/lib/telegram/admin-log";
-import { assertCanCreateCommunityPost, CommunityPostAuthError } from "@/lib/communities";
-import { decidePostStatus } from "@/lib/moderation/post-status";
-import { runSafetyCheck } from "@/lib/moderation/rules";
-import { notifyMentions } from "@/lib/notifications";
-import { notifyFollowersOfNewPost } from "@/lib/post-notifications";
-import { indexPostVector } from "@/lib/qdrant/indexer";
-import { recordStreakActivity } from "@/lib/streaks/streak-service";
-import { isVerifiedStudent } from "@/lib/trust";
-import { awardPoints } from "@/lib/gamification-server";
-import { adjustCommunityPoints, COMMUNITY_POST_POINTS, POST_CREATE_POINTS } from "@/lib/social-points";
-import { requireCapability } from "@/lib/trust-server";
+import { MAX_POST_CHARS } from "@/config/feed";
+import { getDb } from "@/server/db";
+import { anonIdentityVault, pollOptions, posts } from "@/server/db/schema";
+import { requireProfile } from "@/server/auth/require-profile";
+import { deriveAnonHandle, sealIdentity } from "@/server/posts/anonymity";
+import { runInBackground } from "@/server/platform/background";
+import { logAdminEvent } from "@/server/telegram/admin-log";
+import { assertCanCreateCommunityPost, CommunityPostAuthError } from "@/server/communities/communities";
+import { decidePostStatus } from "@/server/moderation/post-status";
+import { runSafetyCheck } from "@/server/moderation/rules";
+import { notifyMentions } from "@/server/notifications/notifications";
+import { notifyFollowersOfNewPost } from "@/server/posts/post-notifications";
+import { indexPostVector } from "@/server/qdrant/indexer";
+import { recordStreakActivity } from "@/server/streaks/streak-service";
+import { isVerifiedStudent } from "@/lib/account/trust";
+import { awardPoints } from "@/server/social/gamification-server";
+import { adjustCommunityPoints, COMMUNITY_POST_POINTS, POST_CREATE_POINTS } from "@/server/social/social-points";
+import { requireCapability } from "@/server/auth/trust-server";
 
 const ALLOWED_POST_TYPES = new Set([
   "NORMAL",

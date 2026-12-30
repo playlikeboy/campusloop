@@ -1,17 +1,17 @@
-import { findOrCreateDirectConversation } from "@/lib/direct-conversation";
+import { findOrCreateDirectConversation } from "@/server/chat/direct-conversation";
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
+import { getDb } from "@/server/db";
 import {
   messages,
   swipes,
   userProfiles,
-} from "@/db/schema";
-import { ageStatus } from "@/lib/age";
-import { requireAdult } from "@/lib/dating-age";
-import { requireProfile } from "@/lib/require-profile";
-import { createNotification } from "@/lib/notifications";
-import { requireCapability } from "@/lib/trust-server";
+} from "@/server/db/schema";
+import { ageStatus } from "@/lib/dates/age";
+import { requireAdult } from "@/server/dating/dating-age";
+import { requireProfile } from "@/server/auth/require-profile";
+import { createNotification } from "@/server/notifications/notifications";
+import { requireCapability } from "@/server/auth/trust-server";
 
 export async function POST(req: Request) {
   try {

@@ -2,16 +2,16 @@ import { and, count, eq, ne, type SQL, sql } from "drizzle-orm";
 import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
-import { institutions } from "@/db/schema";
-import { collegeSearch } from "@/lib/colleges/search";
+import { Badge } from "@/ui/badge";
+import { buttonVariants } from "@/ui/button";
+import { institutions } from "@/server/db/schema";
+import { collegeSearch } from "@/server/colleges/search";
 import { countryFlag, countryName } from "@/lib/country";
-import { fieldClassName } from "@/components/ui/input";
+import { fieldClassName } from "@/ui/input";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "../_components/admin-page-header";
-import { getAdminDb } from "../_lib/guard";
-import { CollegesTable } from "./colleges-table";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { getAdminDb } from "@/server/admin/guard";
+import { CollegesTable } from "@/features/admin/components/colleges/colleges-table";
 
 export const dynamic = "force-dynamic";
 

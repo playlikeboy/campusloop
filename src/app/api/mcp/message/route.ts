@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { authenticateMcpKey, extractMcpKeyFromRequest } from "@/lib/mcp/auth";
-import { handleMcpJsonRpc } from "@/lib/mcp/server";
+import { authenticateMcpKey, extractMcpKeyFromRequest } from "@/server/mcp/auth";
+import { handleMcpJsonRpc } from "@/server/mcp/server";
 import type { JsonRpcRequest } from "@/lib/mcp/types";
 
 const CORS_HEADERS = {

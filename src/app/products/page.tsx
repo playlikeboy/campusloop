@@ -1,15 +1,15 @@
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import Link from "next/link";
-import { PageIntro } from "@/components/marketing/page-hero";
-import { MarketingShell } from "@/components/shells/marketing-shell";
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { PageIntro } from "@/features/marketing/components/page-hero";
+import { MarketingShell } from "@/features/shell/components/marketing-shell";
+import { Badge } from "@/ui/badge";
+import { buttonVariants } from "@/ui/button";
 import {
   PRODUCT_GROUPS,
   PRODUCTS,
   type ProductInfo,
   productBadge,
-} from "@/constants/products";
+} from "@/config/products";
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
 import { cn } from "@/lib/utils";

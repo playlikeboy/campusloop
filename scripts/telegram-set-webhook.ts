@@ -7,7 +7,7 @@
  * Reads TELEGRAM_BOT_TOKEN and TELEGRAM_WEBHOOK_SECRET from .env / .env.local.
  * Pass --info to only print the current webhook state.
  */
-import { loadLocalEnv } from "../src/lib/load-env";
+import { loadLocalEnv } from "../src/server/platform/load-env";
 
 loadLocalEnv();
 

@@ -1,15 +1,15 @@
-import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
+import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
 import { and, asc, eq, or } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { articleComments, articleCommentVotes, articles, userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { requireProfile } from "@/lib/require-profile";
-import { runInBackground } from "@/lib/background";
-import { awardPoints } from "@/lib/gamification-server";
-import { refuseMemberLink } from "@/lib/moderation/member-spam";
-import { createNotification } from "@/lib/notifications";
-import { requireCapability } from "@/lib/trust-server";
+import { getDb } from "@/server/db";
+import { articleComments, articleCommentVotes, articles, userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { requireProfile } from "@/server/auth/require-profile";
+import { runInBackground } from "@/server/platform/background";
+import { awardPoints } from "@/server/social/gamification-server";
+import { refuseMemberLink } from "@/server/moderation/member-spam";
+import { createNotification } from "@/server/notifications/notifications";
+import { requireCapability } from "@/server/auth/trust-server";
 
 export const dynamic = "force-dynamic";
 

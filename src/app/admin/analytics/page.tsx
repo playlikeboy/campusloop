@@ -2,16 +2,16 @@ import { Activity, ArrowRight, Globe, School, TrendingUp, UserPlus, Users } from
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { EmptyState } from "@/components/ui/empty-state";
+import { EmptyState } from "@/ui/empty-state";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "../_components/admin-page-header";
-import { AdminStatStrip } from "../_components/admin-stat-strip";
-import { getProductAnalytics } from "../_lib/analytics-queries";
-import { type Ga4Snapshot, ga4LiveConfigured, getGa4Traffic } from "../_lib/ga4-report";
-import { resolveAdminSession } from "../_lib/guard";
-import { BarSeries, LineSeries } from "./charts";
-import { RefreshGa4Button } from "./refresh-ga4-button";
-import { SplitBar } from "./split-bar";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { AdminStatStrip } from "@/features/admin/components/admin-stat-strip";
+import { getProductAnalytics } from "@/server/admin/analytics-queries";
+import { type Ga4Snapshot, ga4LiveConfigured, getGa4Traffic } from "@/server/admin/ga4-report";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { BarSeries, LineSeries } from "@/features/admin/components/analytics/charts";
+import { RefreshGa4Button } from "@/features/admin/components/analytics/refresh-ga4-button";
+import { SplitBar } from "@/features/admin/components/analytics/split-bar";
 
 export const metadata: Metadata = privateMetadata("Analytics");
 

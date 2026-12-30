@@ -37,7 +37,7 @@ One-to-one calls from a chat are built and in use. Read the code in `src/lib/cal
 ---
 
 ## 3. Database Architecture (`call_sessions` & `user_behavior_events`)
-- `call_sessions` table in `src/db/schema/calls-and-analytics.ts`:
+- `call_sessions` table in `src/server/db/schema/calls-and-analytics.ts`:
   - `id`: unique UUID.
   - `conversationId`: nullable (linked for `/app/chat` DMs).
   - `callerId`, `receiverId`: references `userProfiles.id`.
@@ -50,7 +50,7 @@ One-to-one calls from a chat are built and in use. Read the code in `src/lib/cal
 
 ---
 
-## 4. WebRTC CallEngine (`src/lib/calls/call-engine.ts`)
+## 4. WebRTC CallEngine (`src/features/calls/lib/call-engine.ts`)
 A framework-agnostic client abstraction:
 - Singleton or scoped CallEngine instance.
 - Initializes ephemeral PeerJS instance on-demand with automatic retry and error capture.

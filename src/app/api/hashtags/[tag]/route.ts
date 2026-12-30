@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { getHashtagTheme } from "@/lib/hashtag-meta";
+import { getDb } from "@/server/db";
+import { getHashtagTheme } from "@/lib/content/hashtag-meta";
 
 interface RouteParams {
   params: Promise<{ tag: string }>;

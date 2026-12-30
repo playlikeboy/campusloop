@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { AppShell } from "@/components/shells/app-shell";
+import { AppShell } from "@/features/shell/components/app-shell";
 import { privateMetadata } from "@/lib/seo";
-import { getCachedAuthUser, getCachedUserProfile, loadShellProfile } from "@/lib/server-cache";
-import { getClientTrust } from "@/lib/trust-server";
+import { getCachedAuthUser, getCachedUserProfile, loadShellProfile } from "@/server/platform/server-cache";
+import { getClientTrust } from "@/server/auth/trust-server";
 
 export const metadata: Metadata = privateMetadata("Chats");
 

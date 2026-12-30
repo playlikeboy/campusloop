@@ -1,15 +1,15 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { courseAnswers, courseQuestions, userProfiles } from "@/db/schema";
-import { runInBackground } from "@/lib/background";
+import { getDb } from "@/server/db";
+import { courseAnswers, courseQuestions, userProfiles } from "@/server/db/schema";
+import { runInBackground } from "@/server/platform/background";
 import { courseAnswerNotification } from "@/lib/courses/learn-social";
-import { findPublishedCourse, requireProfile } from "@/lib/courses/server";
-import { refuseMemberLink } from "@/lib/moderation/member-spam";
-import { createNotification } from "@/lib/notifications";
-import { sendAdminLog } from "@/lib/telegram/admin-log";
-import { escapeHtml } from "@/lib/telegram/messages";
-import { requireCapability } from "@/lib/trust-server";
+import { findPublishedCourse, requireProfile } from "@/server/courses/server";
+import { refuseMemberLink } from "@/server/moderation/member-spam";
+import { createNotification } from "@/server/notifications/notifications";
+import { sendAdminLog } from "@/server/telegram/admin-log";
+import { escapeHtml } from "@/server/telegram/messages";
+import { requireCapability } from "@/server/auth/trust-server";
 
 export const dynamic = "force-dynamic";
 

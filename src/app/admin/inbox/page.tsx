@@ -2,15 +2,15 @@ import { ArrowRight, CheckCircle2, Flag, KeyRound, School, ShieldAlert } from "l
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/ui/badge";
 import { privateMetadata } from "@/lib/seo";
-import { ActivityChart } from "../_components/activity-chart";
-import { AdminPageHeader } from "../_components/admin-page-header";
-import { AdminStatStrip } from "../_components/admin-stat-strip";
-import { HubRequestActions } from "../_components/hub-request-actions";
-import { resolveAdminSession } from "../_lib/guard";
-import { getHeadline, getInboxCounts, getInboxItems } from "../_lib/inbox";
-import { getActivitySeries } from "../_lib/queries";
+import { ActivityChart } from "@/features/admin/components/activity-chart";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { AdminStatStrip } from "@/features/admin/components/admin-stat-strip";
+import { HubRequestActions } from "@/features/admin/components/hub-request-actions";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { getHeadline, getInboxCounts, getInboxItems } from "@/server/admin/inbox";
+import { getActivitySeries } from "@/server/admin/queries";
 
 export const metadata: Metadata = privateMetadata("Inbox");
 export const dynamic = "force-dynamic";

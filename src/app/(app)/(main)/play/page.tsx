@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PlayHub } from "@/components/play/play-hub";
-import { featuredGames, roundedGameCount } from "@/lib/games/catalog";
-import { getPlayHub, type PlayHubData } from "@/lib/play/server/hub";
-import { requirePagePlayer } from "@/lib/play/server/page-player";
+import { PlayHub } from "@/features/play/components/play-hub";
+import { featuredGames, roundedGameCount } from "@/server/games/catalog";
+import { getPlayHub, type PlayHubData } from "@/server/play/hub";
+import { requirePagePlayer } from "@/server/play/page-player";
 import { privateMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = privateMetadata("Play");

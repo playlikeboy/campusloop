@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { isMediaImageUrl } from "@/lib/embeds";
-import { isSafePublicUrl, safeFetch } from "@/lib/security/ssrf";
+import { isMediaImageUrl } from "@/lib/content/embeds";
+import { isSafePublicUrl, safeFetch } from "@/server/security/ssrf";
 
 export const dynamic = "force-dynamic";
 

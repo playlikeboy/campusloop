@@ -1,13 +1,13 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { courses } from "@/db/schema";
-import { guestView } from "@/lib/courses/guest-view";
-import { importPlaylist } from "@/lib/courses/playlist-importer";
-import { canEditCourse, currentProfile, getCourseDetail, getViewerState, requireProfile } from "@/lib/courses/server";
+import { getDb } from "@/server/db";
+import { courses } from "@/server/db/schema";
+import { guestView } from "@/server/courses/guest-view";
+import { importPlaylist } from "@/server/courses/playlist-importer";
+import { canEditCourse, currentProfile, getCourseDetail, getViewerState, requireProfile } from "@/server/courses/server";
 import { validateCourse } from "@/lib/courses/validate";
-import { courseColumns, saveCurriculum } from "@/lib/courses/write";
-import { refuseMemberLink } from "@/lib/moderation/member-spam";
+import { courseColumns, saveCurriculum } from "@/server/courses/write";
+import { refuseMemberLink } from "@/server/moderation/member-spam";
 
 export const dynamic = "force-dynamic";
 

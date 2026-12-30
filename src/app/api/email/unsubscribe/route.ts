@@ -1,8 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { allowEmailAction } from "@/lib/email-campaigns/rate-limit";
-import { resubscribeProfile, unsubscribeProfile } from "@/lib/email-campaigns/unsubscribe";
-import { verifyUnsubscribeToken } from "@/lib/email-campaigns/unsubscribe-token";
+import { getDb } from "@/server/db";
+import { allowEmailAction } from "@/server/email-campaigns/rate-limit";
+import { resubscribeProfile, unsubscribeProfile } from "@/server/email-campaigns/unsubscribe";
+import { verifyUnsubscribeToken } from "@/server/email-campaigns/unsubscribe-token";
 
 export const dynamic = "force-dynamic";
 
