@@ -4,9 +4,9 @@ import { ArrowDown, ArrowRight, ArrowUp, CornerDownLeft, Search, UserRound, X } 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ADMIN_NAV_SECTIONS } from "@/constants/navigation";
 import { cn } from "@/lib/utils";
 import { type PaletteMember, searchMembersForPalette } from "../_lib/palette-actions";
-import { ADMIN_NAV_SECTIONS } from "./admin-sidebar";
 
 interface SearchItem {
   id: string;

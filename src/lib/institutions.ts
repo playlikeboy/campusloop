@@ -180,7 +180,7 @@ export async function findInstitutionByDomain(domain: string): Promise<Instituti
     }
 
     return null;
-  } catch (err) {
+  } catch {
     return null;
   }
 }

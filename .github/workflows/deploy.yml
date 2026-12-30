@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   # A separate job, so a lint error stops the deploy before the slow build starts.
-  # --quiet hides warnings from the log. Any lint error still fails the job.
+  # The script hides warnings from the log. Any lint error still fails the job.
   lint:
     name: Lint
     runs-on: ubuntu-latest
@@ -33,7 +33,7 @@ jobs:
       - name: Setup Bun Environment
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.2
+          bun-version: 1.5.0
 
       - name: Cache Bun Packages
         uses: actions/cache@v4
@@ -46,8 +46,8 @@ jobs:
       - name: Install Dependencies
         run: bun install --frozen-lockfile
 
-      - name: ESLint
-        run: bun run lint --quiet
+      - name: Lint
+        run: bun run lint
 
   deploy:
     name: Build & Deploy to Cloudflare
@@ -68,7 +68,7 @@ jobs:
         uses: oven-sh/setup-bun@v2
         with:
           # Pinned to the version used locally; bump deliberately, never "latest".
-          bun-version: 1.4.2
+          bun-version: 1.5.0
 
       - name: Cache Bun Packages
         uses: actions/cache@v4

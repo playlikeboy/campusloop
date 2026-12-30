@@ -193,7 +193,7 @@ export function GlobalSearchModal({ isOpen, onClose }: GlobalSearchModalProps) {
     if (!isOpen) return;
     navigatingRef.current = false;
     try {
-      window.history.pushState({ ...(window.history.state ?? {}), clSearch: true }, "");
+      window.history.pushState({ ...window.history.state, clSearch: true }, "");
       pushedRef.current = true;
     } catch {
       pushedRef.current = false;

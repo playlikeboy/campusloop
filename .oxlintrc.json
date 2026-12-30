@@ -1,0 +1,88 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "react",
+    "nextjs",
+    "typescript",
+    "import",
+    "unicorn",
+    "oxc"
+  ],
+  "categories": {
+    "correctness": "error"
+  },
+  "env": {
+    "browser": true,
+    "node": true,
+    "es2024": true
+  },
+  "settings": {
+    "react": {
+      "version": "19.3.1"
+    }
+  },
+  "ignorePatterns": [
+    "node_modules",
+    ".next",
+    ".open-next",
+    "apps",
+    "mcp",
+    "public",
+    "drizzle",
+    "cloudflare-env.d.ts",
+    "next-env.d.ts"
+  ],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn",
+    "react/jsx-key": "error",
+    "react/no-danger-with-children": "error",
+    "react/jsx-no-target-blank": "error",
+    "react/no-unescaped-entities": "off",
+    "nextjs/no-img-element": "off",
+    "nextjs/no-html-link-for-pages": "error",
+    "typescript/no-explicit-any": "warn",
+    "typescript/ban-ts-comment": "error",
+    "typescript/consistent-type-imports": "off",
+    "no-unused-vars": [
+      "warn",
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_",
+        "caughtErrorsIgnorePattern": "^_"
+      }
+    ],
+    "no-debugger": "error",
+    "import/no-cycle": "error",
+    "react/set-state-in-effect": "off",
+    "react/refs": "warn",
+    "react/purity": "warn",
+    "react/immutability": "warn",
+    "react/preserve-manual-memoization": "warn",
+    "unicorn/no-new-array": "off",
+    "unicorn/no-useless-spread": "off",
+    "no-control-regex": "off",
+    "no-misleading-character-class": "off"
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "src/test/**"
+      ],
+      "rules": {
+        "no-unsafe-optional-chaining": "off",
+        "react/no-children-prop": "off"
+      }
+    },
+    {
+      "files": [
+        "scripts/**"
+      ],
+      "rules": {
+        "no-eval": "off"
+      }
+    }
+  ]
+}

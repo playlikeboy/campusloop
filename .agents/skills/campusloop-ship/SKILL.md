@@ -11,13 +11,13 @@ Pushing `main` deploys campusloop.space through the GitHub Action `deploy.yml` (
 
 ```bash
 bun run typecheck
-bunx eslint src scripts --quiet
+bun run lint
 bun run check:design
 bun run test --shard=1/2
 bun run test --shard=2/2
 ```
 
-Then `bun run build`. It uses webpack and needs about 5 GB of memory. The build is the only check that catches server and client code mixed in one file.
+Then `bun run build`. It uses Turbopack and takes one to two minutes. The build is the only check that catches server and client code mixed in one file.
 
 Run `campusloop-ui-check` when a screen changed. Run `bun run test src/lib/guide` when a feature, menu or route changed, and update `src/lib/guide/entries/*.ts` in the same change.
 

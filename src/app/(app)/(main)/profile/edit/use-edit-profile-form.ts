@@ -80,7 +80,7 @@ export function useEditProfileForm() {
       anonUsername: profile.anonymousUsername || "",
       photos: profile.photos || [],
       interests: profile.interests || [],
-      socialLinks: { platforms: { ...(stored?.platforms ?? {}) }, custom: [...(stored?.custom ?? [])] },
+      socialLinks: { platforms: { ...stored?.platforms }, custom: [...(stored?.custom ?? [])] },
     });
   }, [profile]);
 

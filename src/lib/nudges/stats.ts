@@ -228,8 +228,8 @@ export async function loadNudgeStats(db: Db, rows: CandidateRow[], opts: LoadOpt
   const streakLen = new Map<string, number>();
   const texts = new Map<string, Record<string, string>>();
   const urls = new Map<string, Record<string, string>>();
-  const setText = (id: string, key: string, value: string) => texts.set(id, { ...(texts.get(id) ?? {}), [key]: value });
-  const setUrl = (id: string, key: string, value: string) => urls.set(id, { ...(urls.get(id) ?? {}), [key]: value });
+  const setText = (id: string, key: string, value: string) => texts.set(id, { ...texts.get(id), [key]: value });
+  const setUrl = (id: string, key: string, value: string) => urls.set(id, { ...urls.get(id), [key]: value });
   const posted = new Set<string>();
   const bump = (id: string, key: string, n: number) => {
     const c = counts.get(id) ?? {};

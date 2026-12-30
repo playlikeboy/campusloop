@@ -14,7 +14,7 @@ export async function GET() {
         "Cache-Control": "public, max-age=86400, s-maxage=604800",
       },
     });
-  } catch (err) {
+  } catch {
     // Fallback if filesystem read is not available in certain edge environments
     const fallbackXsl = `<?xml version="1.0" encoding="UTF-8"?>
 <xsl:stylesheet version="2.0" 

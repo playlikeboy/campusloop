@@ -73,7 +73,7 @@ class QdrantResilientClient {
         headers: {
           "Content-Type": "application/json",
           "api-key": this.apiKey,
-          ...(options.headers || {}),
+          ...options.headers,
         },
         signal: controller.signal,
       });

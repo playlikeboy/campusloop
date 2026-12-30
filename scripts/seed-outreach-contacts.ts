@@ -6,7 +6,7 @@ import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
-import { outreachContacts, userProfiles } from "../src/db/schema";
+import { outreachContacts } from "../src/db/schema";
 import { loadLocalEnv } from "../src/lib/load-env";
 
 loadLocalEnv();

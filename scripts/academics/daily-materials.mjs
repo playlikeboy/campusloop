@@ -19,7 +19,7 @@ async function get(url, options = {}) {
     ...options,
     headers: {
       "user-agent": "CampusLoopAcademicIndexer/1.0 (+https://campusloop.space/academics)",
-      ...(options.headers || {}),
+      ...options.headers,
     },
   });
   if (!r.ok) throw new Error("HTTP " + r.status + " from " + new URL(url).hostname);

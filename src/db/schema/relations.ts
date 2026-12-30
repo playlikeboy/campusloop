@@ -8,7 +8,6 @@ import {
 } from "./academic-resources";
 import { aiConversations, aiFeedback, aiMessages, aiUsageEvents } from "./ai";
 import {
-  articleCategories,
   articleComments,
   articleCommentVotes,
   articleLinks,

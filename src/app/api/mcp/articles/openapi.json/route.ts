@@ -1,1 +1,4 @@
-export { dynamic, GET, OPTIONS } from "@/app/mcp/articles/openapi.json/route";
+export { GET, OPTIONS } from "@/app/mcp/articles/openapi.json/route";
+
+// Next reads this at build time, so it cannot be re-exported.
+export const dynamic = "force-dynamic";
