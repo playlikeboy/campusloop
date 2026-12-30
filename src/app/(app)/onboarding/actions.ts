@@ -17,6 +17,7 @@ import { seedInterestVector } from "@/lib/recommendations/interest-vector";
 import { attachInviter } from "@/lib/referrals/attach";
 import { INVITE_COOKIE, REF_COOKIE, resolveInviterUsername } from "@/lib/referrals/invite";
 import { RETURN_TO_COOKIE } from "@/lib/return-to";
+import { verifyHuman } from "@/lib/security/turnstile";
 import { logAdminEvent } from "@/lib/telegram/admin-log";
 import { invalidateProfileCache } from "@/lib/server-cache";
 import { defaultCharacterAvatarUrl, isPlaceholderAvatarUrl } from "@/lib/avatars/characters";
@@ -164,6 +165,13 @@ export async function completeOnboarding(formData: FormData): Promise<Onboarding
     return { success: false, error: BIRTH_DATE_LOCKED, step: 0 };
   }
   const wasAlreadyOnboarded = Boolean(existingProfile?.onboardingCompleted);
+
+  // Every new account passes through here, whichever way it signed in, so this
+  // is where scripts are stopped. Last check before the write: a token works once.
+  if (!wasAlreadyOnboarded) {
+    const human = await verifyHuman(formData.get("humanToken"), "join");
+    if (!human.ok) return { success: false, error: human.error };
+  }
 
   const rawUsername = email.split("@")[0] || "student";
   const officialName = rawUsername

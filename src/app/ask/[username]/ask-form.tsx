@@ -3,6 +3,7 @@
 import { CheckCircle2, Send } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { useHumanCheck } from "@/components/security/use-human-check";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ASK_BODY_MAX, askJoinUrl } from "@/lib/ask/rules";
 import { cn } from "@/lib/utils";
@@ -13,6 +14,7 @@ export function AskForm({ username, firstName }: { username: string; firstName: 
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const human = useHumanCheck("ask");
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
@@ -20,10 +22,11 @@ export function AskForm({ username, firstName }: { username: string; firstName: 
     setSending(true);
     setError(null);
     try {
+      const humanToken = await human.getToken();
       const res = await fetch(`/api/ask/${encodeURIComponent(username)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ body }),
+        body: JSON.stringify({ body, humanToken }),
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {
@@ -35,6 +38,8 @@ export function AskForm({ username, firstName }: { username: string; firstName: 
     } catch {
       setError("You're offline. Check your connection and try again.");
     } finally {
+      // Used up either way: "Send another message" needs a new one.
+      human.reset();
       setSending(false);
     }
   }
@@ -87,6 +92,7 @@ export function AskForm({ username, firstName }: { username: string; firstName: 
         </span>
         <span className="text-xs text-fg-muted">Your name stays hidden</span>
       </div>
+      {human.widget}
       {error && (
         <p role="alert" className="rounded-md bg-danger-subtle px-3 py-2 text-sm text-danger">
           {error}

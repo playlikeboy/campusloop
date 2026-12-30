@@ -9,6 +9,7 @@ import { logAdminEvent } from "@/lib/telegram/admin-log";
 import { sendTelegramDmAlert } from "@/lib/telegram/dm-alerts";
 import { runSafetyCheck } from "@/lib/moderation/rules";
 import { cleanInviteCode } from "@/lib/referrals/invite";
+import { verifyHuman } from "@/lib/security/turnstile";
 import { getCachedAuthUser, getCachedBareProfile } from "@/lib/server-cache";
 
 export const dynamic = "force-dynamic";
@@ -26,9 +27,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ usernam
   const username = cleanInviteCode(raw);
   if (!username) return json({ error: "This link doesn't exist." }, 404);
 
-  const data = (await req.json().catch(() => ({}))) as { body?: unknown };
+  const data = (await req.json().catch(() => ({}))) as { body?: unknown; humanToken?: unknown };
   const valid = validateAskBody(data.body);
   if (!valid.ok) return json({ error: valid.error }, 400);
+  const human = await verifyHuman(data.humanToken, "ask");
+  if (!human.ok) return json({ error: human.error }, 403);
 
   const db = getDb();
   const [owner] = await db

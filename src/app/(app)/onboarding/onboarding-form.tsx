@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { CommunityLinks } from "@/components/growth/community-links";
+import { useHumanCheck } from "@/components/security/use-human-check";
 import { Button } from "@/components/ui/button";
 import { StoryProgress } from "@/components/ui/stickers";
 import { isUsernameBlocking, UsernameStatusHint } from "@/components/ui/username-status";
@@ -80,6 +81,7 @@ export function OnboardingForm({
   initialInvitedBy = null,
 }: OnboardingFormProps) {
   const router = useRouter();
+  const human = useHumanCheck("join");
   const isMember = variant === "member";
   const fromCourse = Boolean(course) || isCourseReturnTo(returnTo);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -177,8 +179,11 @@ export function OnboardingForm({
     }
 
     try {
+      const token = await human.getToken();
+      if (token) fd.set("humanToken", token);
       const result = await completeOnboarding(fd);
       if (!result.success) {
+        human.reset();
         setError(result.error);
         setSaving(false);
         return;
@@ -189,6 +194,7 @@ export function OnboardingForm({
       if (screens.includes("taste")) setScreen("taste");
       else finish(false);
     } catch {
+      human.reset();
       setError("Couldn't save your profile. Check your connection and try again.");
       setSaving(false);
     }
@@ -267,6 +273,7 @@ export function OnboardingForm({
                 </p>
               )}
               <div className="sticky bottom-0 -mx-[var(--gutter)] mt-8 -mb-6 rounded-b-(--sheet-radius) border-t border-border bg-surface px-[var(--gutter)] pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:-mx-8 sm:px-8">
+                {human.widget}
                 <Button
                   type="submit"
                   size="lg"

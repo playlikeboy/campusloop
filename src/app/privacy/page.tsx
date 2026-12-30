@@ -55,7 +55,7 @@ export default function PrivacyPage() {
           <LegalDocHeader
             title="Privacy policy"
             summary="What we keep, how anonymous posts work, and how you stay in control of your data."
-            meta={["Updated 26 November 2026", "Built to follow India's DPDP Act, 2023"]}
+            meta={["Updated 30 December 2026", "Built to follow India's DPDP Act, 2023"]}
           />
         }
       >
@@ -133,8 +133,8 @@ export default function PrivacyPage() {
               { label: "Neon", value: "Database", note: "Stores accounts, posts and chats." },
               {
                 label: "Cloudflare",
-                value: "Hosting, file storage and email sending",
-                note: "Runs the website, stores uploaded files and sends our emails.",
+                value: "Hosting, file storage, email sending and bot check",
+                note: "Runs the website, stores uploaded files, sends our emails and checks that sign-ups and anonymous messages come from people, not scripts.",
               },
               { label: "Hexclave", value: "Sign-in", note: "Handles sign-in, including Sign in with Google." },
               { label: "Upstash", value: "Rate limits and caching", note: "Helps stop spam and keeps pages fast." },

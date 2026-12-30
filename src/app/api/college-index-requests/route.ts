@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { institutionRequests } from "@/db/schema";
 import { hexclaveServerApp } from "@/hexclave/server";
+import { verifyHuman } from "@/lib/security/turnstile";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,7 @@ export async function POST(request: Request) {
       emailPattern?: string;
       state?: string;
       district?: string;
+      humanToken?: string;
     };
 
     const collegeName = body.collegeName?.trim();
@@ -40,6 +42,9 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+
+    const human = await verifyHuman(body.humanToken, "college_request");
+    if (!human.ok) return NextResponse.json({ error: human.error }, { status: 403 });
 
     const user = await hexclaveServerApp.getUser();
     const userId = user?.id || "anonymous";

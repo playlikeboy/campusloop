@@ -3,9 +3,13 @@
 import { CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { useHumanCheck } from "@/components/security/use-human-check";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
+
+/** The server answered and said no: its message already tells the reader what to do. */
+class ServerRefusal extends Error {}
 
 /** Form to ask for a college and its student email domain to be added. */
 export function CollegeRequestClient() {
@@ -16,6 +20,7 @@ export function CollegeRequestClient() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const human = useHumanCheck("college_request");
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -23,17 +28,22 @@ export function CollegeRequestClient() {
     setSubmitting(true);
     setError(null);
     try {
+      const humanToken = await human.getToken();
       const response = await fetch("/api/college-index-requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ collegeName, emailPattern, state, district }),
+        body: JSON.stringify({ collegeName, emailPattern, state, district, humanToken }),
       });
       const data = (await response.json().catch(() => ({}))) as { error?: string };
-      if (!response.ok) throw new Error(data.error || "We couldn't send your request.");
+      if (!response.ok) throw new ServerRefusal(data.error || "We couldn't send your request. Try again.");
       setSubmitted(true);
     } catch (err) {
-      const reason = err instanceof Error ? err.message : "We couldn't send your request.";
-      setError(`${reason} Check your connection and try again.`);
+      human.reset();
+      setError(
+        err instanceof ServerRefusal
+          ? err.message
+          : "We couldn't send your request. Check your connection and try again."
+      );
     } finally {
       setSubmitting(false);
     }
@@ -99,6 +109,7 @@ export function CollegeRequestClient() {
         </FormField>
       </div>
 
+      {human.widget}
       {error && (
         <p role="alert" className="rounded-md bg-danger-subtle px-4 py-3 text-sm text-danger">
           {error}
