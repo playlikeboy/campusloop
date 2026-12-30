@@ -7,8 +7,3 @@ const PUBLISHED_MANIFEST =
 export function originalsManifestUrl(): string {
   return process.env.ORIGINALS_MANIFEST_URL || PUBLISHED_MANIFEST;
 }
-
-/** Opens the sealed addresses of early videos. Without it members get no early access and nothing promises it. */
-export function originalsKey(): string | null {
-  return process.env.ORIGINALS_KEY || null;
-}

@@ -3,15 +3,10 @@ import { requireProfile } from "@/server/auth/require-profile";
 import { GET as accessRoute } from "@/app/api/originals/[show]/[episode]/access/route";
 import { GET as videoRoute } from "@/app/originals/[show]/[episode]/video/route";
 import { forgetManifest, isAllowedFile, readShows } from "./catalog";
-import { openSealed } from "./sealed";
 
 vi.mock("@/server/auth/require-profile", () => ({ requireProfile: vi.fn() }));
 
-const KEY = "test-key";
 const FILE = "https://github.com/campusloop-space/social-media-reels-posts/releases/download/originals/dk-101-7f3a.mp4";
-/** Made by the Python function in docs/ORIGINALS.md from FILE and KEY. */
-const SEALED =
-  "JW_sRkvWqZkFyDkI4GpIWyYpcwF56hh5XfmVfDEu_KFbpBAeha-pQxAWSO8-r23MLUaS5wP_u5lvvgQuHtwFm0uo8Wl_m6Mv8q1hI6XQjMSOtfPMEvUam0OVhjnfoLRlzwIGqSpoiBoR6jgXjIrfBQdKAPoV9LpL6Bd7kN6brsQRDohs";
 
 const DAY_BEFORE = "2027-01-01T21:05:00+05:30";
 const OUT = "2027-01-02T21:05:00+05:30";
@@ -46,13 +41,12 @@ const member = (username: string) =>
 
 beforeEach(() => {
   vi.useFakeTimers({ now: Date.parse(DAY_BEFORE), toFake: ["Date"] });
-  vi.stubEnv("ORIGINALS_KEY", KEY);
   vi.stubEnv("ORIGINALS_MANIFEST_URL", "");
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   vi.mocked(requireProfile).mockReset();
   vi.mocked(requireProfile).mockResolvedValue({ ok: false } as Awaited<ReturnType<typeof requireProfile>>);
   forgetManifest();
-  published = plan({ early: SEALED });
+  published = plan({ video: FILE });
   videoRequest = undefined;
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
     if (url.endsWith("originals.json")) {
@@ -77,24 +71,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("sealed addresses", () => {
-  it("opens what the Python function sealed", async () => {
-    expect(await openSealed(SEALED, KEY)).toBe(FILE);
-  });
-
-  it("gives nothing for a wrong key, a changed text or rubbish", async () => {
-    expect(await openSealed(SEALED, "other")).toBeNull();
-    expect(await openSealed(`A${SEALED.slice(1)}`, KEY)).toBeNull();
-    expect(await openSealed("no", KEY)).toBeNull();
-  });
-});
-
 describe("what pages get", () => {
-  it("never holds an address of a video, sealed or open", async () => {
-    published = plan({ early: SEALED, video: FILE });
+  it("never holds an address of a video", async () => {
     const text = JSON.stringify(await readShows());
     expect(text).not.toContain("github");
-    expect(text).not.toContain(SEALED);
     expect(text).toContain('"ready":true');
   });
 
@@ -115,8 +95,11 @@ describe("what pages get", () => {
     expect((await readShows())[0].episodes).toHaveLength(2);
   });
 
-  it("promises nothing without the key", async () => {
-    vi.stubEnv("ORIGINALS_KEY", "");
+  it("promises nothing while the video is still being made, or lies somewhere else", async () => {
+    published = plan({});
+    expect((await readShows())[0].episodes[0].ready).toBe(false);
+    forgetManifest();
+    published = plan({ video: "https://github.com/someone/else.mp4" });
     expect((await readShows())[0].episodes[0].ready).toBe(false);
   });
 });
@@ -152,8 +135,8 @@ describe("the video route", () => {
     expect((await ask()).status).toBe(401);
   });
 
-  it("does not open a plan that shows the address too soon", async () => {
-    published = plan({ video: FILE });
+  it("answers 404 to a member while the video is still being made", async () => {
+    published = plan({});
     member("riya");
     expect((await ask()).status).toBe(404);
   });
@@ -172,12 +155,6 @@ describe("the video route", () => {
       "accept-ranges": "bytes",
       "cache-control": "public, max-age=86400",
     });
-  });
-
-  it("uses the open address after the release when there is no sealed one", async () => {
-    published = plan({ video: FILE });
-    vi.setSystemTime(Date.parse(OUT));
-    expect((await ask()).status).toBe(200);
   });
 
   it("answers 404 for an episode that does not exist", async () => {
