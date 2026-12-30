@@ -61,7 +61,7 @@ export const RATE_LIMITS: RateRule[] = [
   { prefix: "/api/unsplash", methods: "READ", max: 60, windowSec: 60, store: "memory" },
 
   // Content creation and social writes. Budgets are per IP per minute and sit
-  // well above human speed while blocking scripted floods (AUDIT.md §1.4).
+  // well above human speed while blocking scripted floods.
   { prefix: "/api/colleges", methods: "WRITE", max: 5, windowSec: 600, store: "redis" },
   { prefix: "/api/communities/hub/create", methods: "WRITE", max: 5, windowSec: 600, store: "redis" },
   { prefix: "/api/dating/crush", methods: "WRITE", max: 10, windowSec: 60, store: "redis" },

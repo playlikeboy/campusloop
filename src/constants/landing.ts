@@ -16,7 +16,7 @@ export const SOCIAL_LINKS = {
 
 export const FOUNDER = { name: "Shaswat Raj", campus: "BIT Mesra" } as const;
 
-/** Approved wording (FIX_PLAN Phase 1, item 3). Do not paraphrase. */
+/** Approved wording. Do not paraphrase. */
 export const ANONYMITY_STATEMENT =
   "Anonymous posts never show your name or profile to anyone on CampusLoop, including classmates, seniors, faculty and college staff. Your identity is encrypted separately and can only be recovered by CampusLoop in response to a lawful order or a serious safety report, and every such access is logged.";
 

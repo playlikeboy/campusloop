@@ -136,7 +136,9 @@ campusloop/
 │   ├── ARCHITECTURE.md
 │   ├── DESIGN_SYSTEM.md
 │   ├── PLANS.md               # State of every plan. Read it before starting planned work
-│   ├── ROADMAP_PHASES.md
+│   ├── REBUILD.md             # The leading plan
+│   ├── STRUCTURE.md           # Where code lives and what may import what
+│   ├── RULES.md               # The numbered rules and how each is checked
 │   ├── RECOMMENDATION_ALGORITHMS_DEEP_DIVE.md
 │   └── CHANGELOG.md
 ├── src/

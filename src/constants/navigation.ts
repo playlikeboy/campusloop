@@ -125,7 +125,7 @@ export const ROUTES = {
 /**
  * Left out of every menu on purpose, because almost nobody used them: stories,
  * Secret Crush, birthdays and the campus board. Their pages, data and links
- * (profile, search, notifications) still work. See docs/APP_UI_REBUILD.md.
+ * (profile, search, notifications) still work. See docs/REBUILD.md.
  * The campus board and stories come back for a busy college: CAMPUS_ITEMS below.
  */
 export const NAV_GROUPS: NavGroup[] = [

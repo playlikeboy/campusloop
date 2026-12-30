@@ -88,7 +88,7 @@ A log of significant product updates, UI decisions, and architectural commits.
   - Post page: one large sheet with the feed's byline and menu; the action row matches the feed card. Composer, edit post and notifications are sheets too.
   - Fixed on the post page: "Removed from saved" now removes the post, "Following" was invisible in light mode, and a quoted anonymous post links to nobody.
   - Ten loading skeletons that no page used were deleted.
-  - No API route, data or URL changed. Plan and next stages: `docs/APP_UI_REBUILD.md`.
+  - No API route, data or URL changed. Plan and next stages: `docs/archive/APP_UI_REBUILD.md`.
 
 - **New landing hero, overlays above the bars (2026-12-28)**:
   - Landing: the headline runs across the page, and five example campus stories fan out under it, each with its city's live time. Tap a card or a city chip to turn the fan.
