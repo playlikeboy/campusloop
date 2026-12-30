@@ -1,21 +1,19 @@
-import type { Course } from "@/db/schema";
 import type { PublicStats } from "@/lib/public-stats";
-import { LandingCourses } from "./landing-courses";
-import { LandingFeatures } from "./landing-features";
-import { LandingHero, LandingTape } from "./landing-hero";
+import { LandingDay } from "./landing-day";
+import { LandingHero } from "./landing-hero";
 import { LandingClose, LandingFaq, LandingSafety } from "./landing-trust";
 import { LandingWorld } from "./landing-world";
-import { LaunchVideo } from "./launch-video";
 
-/** Home page for visitors: story hero, the tape, courses to start now, the launch video of what lives here, what you can do, where the colleges are, safety, questions, and a last call to join. */
-export function LandingPage({ courses, stats }: { courses: Course[]; stats: PublicStats }) {
+/**
+ * Home page for visitors. A pile of stickers to play with, then one college day
+ * from the first class to past midnight, each hour a thing people do here. After
+ * that: where the colleges are, how it stays safe, questions, and the door.
+ */
+export function LandingPage({ stats }: { stats: PublicStats }) {
   return (
     <div className="bg-bg text-fg">
       <LandingHero stats={stats} />
-      <LandingTape />
-      <LandingCourses courses={courses} />
-      <LaunchVideo />
-      <LandingFeatures courses={courses} stats={stats} />
+      <LandingDay />
       <LandingWorld stats={stats} />
       <LandingSafety />
       <LandingFaq />

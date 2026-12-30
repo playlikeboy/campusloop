@@ -57,7 +57,7 @@ export const FAQS: FAQItem[] = [
     category: "Safety",
     question: "How do I report harassment or ragging?",
     answer:
-      "Tap the menu on the post, comment or confession and choose Report. Three reports hide it until a moderator checks it. For anything urgent, email safety@campusloop.space or call 1800-180-5522.",
+      "Tap the menu on the post, comment or confession and choose Report. When five people report it, it is hidden until a moderator checks it. For anything urgent, email safety@campusloop.space or call 1800-180-5522.",
   },
   {
     id: "communities-1",

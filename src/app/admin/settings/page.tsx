@@ -6,6 +6,7 @@ import { getShowSeededPosts } from "@/lib/platform-config";
 import { getPlatformFlags } from "@/lib/platform-flags";
 import { getSeasonSetting } from "@/lib/seasons/server";
 import { privateMetadata } from "@/lib/seo";
+import type { MemberAccessSettings } from "@/lib/trust";
 import { getMemberAccess } from "@/lib/trust-server";
 import { AdminPageHeader } from "../_components/admin-page-header";
 import { resolveAdminSession } from "../_lib/guard";
@@ -13,6 +14,11 @@ import { SettingsControls } from "./settings-controls";
 
 export const metadata: Metadata = privateMetadata("Platform settings");
 export const dynamic = "force-dynamic";
+
+function memberAccessState({ membersCanParticipate, reviewFirstPosts }: MemberAccessSettings): string {
+  if (!membersCanParticipate) return "members read-only";
+  return reviewFirstPosts > 0 ? `members can post · first ${reviewFirstPosts} held` : "members can post · none held";
+}
 
 export default async function PlatformSettingsPage() {
   await resolveAdminSession();
@@ -30,7 +36,7 @@ export default async function PlatformSettingsPage() {
       icon: ShieldCheck,
       title: "Member access",
       desc: "What unverified members can do",
-      state: access ? (access.membersCanParticipate ? `members can post · first ${access.reviewFirstPosts} held` : "members read-only") : undefined,
+      state: access ? memberAccessState(access) : undefined,
     },
     { href: "/admin/ai-buddy", icon: Bot, title: "AI personas", desc: "Loopy and the other AIs: on/off switches, budget" },
     { href: "/admin/nudges", icon: BellRing, title: "Nudges autopilot", desc: "Re-engagement pushes and emails" },

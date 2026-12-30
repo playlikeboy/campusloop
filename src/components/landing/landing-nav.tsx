@@ -8,11 +8,10 @@ import { cn } from "@/lib/utils";
 
 /** Section anchors on the landing page, in page order. Each id must exist in a landing component. */
 const SECTION_LINKS = [
-  { id: "learn", label: "Courses" },
-  { id: "video", label: "Video" },
-  { id: "features", label: "Features" },
-  { id: "events", label: "Events" },
+  { id: "day", label: "A day here" },
+  { id: "world", label: "Colleges" },
   { id: "safety", label: "Safety" },
+  { id: "faq", label: "Questions" },
 ] as const;
 
 const ANDROID_LINK = { href: "/download", label: "Android app" };

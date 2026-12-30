@@ -120,7 +120,7 @@ export function InviteCard() {
         isOpen={qrOpen}
         onClose={() => setQrOpen(false)}
         title={`Join ${profile.displayName} on CampusLoop`}
-        subtitle={profile.institution?.name ?? "Your campus. Only your campus."}
+        subtitle={profile.institution?.name ?? "Where college hangs out"}
         shortUrl={link}
         category="profile"
         avatarUrl={profile.avatarUrl}

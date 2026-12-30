@@ -70,7 +70,7 @@ export default function TermsPage() {
             "Our admins decide what members can do. Some features are for verified students only.",
             "One person, one account. No bots, no fake profiles.",
             "No ragging, harassment, doxxing, adult content or exam leaks.",
-            "Posts with three reports are hidden until a person reviews them, within 24 hours.",
+            "Posts reported by five people are hidden until a person reviews them, within 24 hours.",
             "Complaints go to our Grievance Officer: grievance@campusloop.space.",
           ]}
         />
@@ -106,9 +106,9 @@ export default function TermsPage() {
             ]}
           />
           <p>
-            Our admins can change what members are allowed to do at any time. A member&apos;s first few posts
-            may wait for a quick review before they show up, and members have tighter limits on how much they
-            can post or message in an hour. This keeps spam and fake accounts out.
+            Our admins can change what members are allowed to do at any time. Posts go live at once, but one
+            that looks like spam or shares someone else&apos;s private details waits for a quick review. Members
+            also have tighter limits on how much they can post or message in an hour. This keeps spam and fake accounts out.
           </p>
         </DocSection>
 

@@ -121,6 +121,12 @@ describe("parseMemberAccess", () => {
   });
 });
 
+describe("defaults", () => {
+  it("lets a new member's first post go live at once", () => {
+    expect(defaultMemberAccess().reviewFirstPosts).toBe(0);
+  });
+});
+
 describe("verify-to-unlock body", () => {
   it("round-trips through the client check", () => {
     const body = verifyToUnlockBody("campus_match");

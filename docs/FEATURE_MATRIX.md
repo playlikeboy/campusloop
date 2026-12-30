@@ -78,8 +78,8 @@ A comprehensive breakdown of all implemented and supported features across Campu
 
 ## 8. 🛡️ Trust, Safety & Legal Architecture
 - **Monochrome Policy Suite**: Document-first layout in `/safety`, `/privacy`, `/terms`, and `/contact`.
-- **Automated Safety Filters**: Keyword screening for doxxing, phone numbers, and harassment.
-- **3-Strike Moderation Escrow**: Content receiving 3 reports is automatically quarantined pending admin review.
+- **Automated Safety Filters**: Threats aimed at a person or place are refused; posts that share someone else's contact details wait for a moderator. Everything else goes live at once.
+- **Report escrow**: A post or comment reported by 5 different people is hidden until an admin reviews it (3 for Play entries).
 - **Statutory Compliance**: UGC Anti-Ragging Regulations 2009, IT Rules 2021, and DPDP Act 2023.
 
 ---

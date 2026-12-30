@@ -68,7 +68,7 @@ export function AuthSplitLayout({ mode, returnTo, collegeHint, course }: AuthSpl
         aria-hidden="true"
       >
         <p className="sticker-caption max-w-[10ch] text-7xl text-story-field-fg">
-          Your campus. Only your campus.
+          Where college hangs out
         </p>
         <VerifiedSticker className="sticker-pop self-start -rotate-3" />
       </aside>

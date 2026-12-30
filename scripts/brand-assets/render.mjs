@@ -1,6 +1,7 @@
 // Renders CampusLoop's OG cards, PWA icons and manifest screenshots from HTML.
-// Usage: node scripts/brand-assets/render.mjs
-// Needs Chromium (CHROMIUM_PATH, defaults to ~/.local/bin/chromium) and ffmpeg.
+// Usage: node scripts/brand-assets/render.mjs [--og]   (--og: only the share cards)
+// Needs Chromium (CHROMIUM_PATH, defaults to ~/.local/bin/chromium; extra flags in
+// CHROMIUM_ARGS, separated by spaces) and ffmpeg.
 // Look and screens come from scripts/launch-video (same fonts, colours, captures).
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -37,14 +38,13 @@ letter-spacing:-.02em;line-height:1;padding:.5em .85em .55em;border-radius:999px
 .phone img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:37px}`;
 
 const OG = [
-  { file: "og-image.png", line1: "Your campus.", line2: "Only your campus.", sub: "Campus feed, events, free courses and PYQs, chat. Verified students only.", img: "m_feeds.jpg", tag: "1,442 colleges" },
   { file: "og-academics.png", line1: "Notes and PYQs", line2: "for your branch.", sub: "Free study material, previous-year papers and courses on CampusLoop.", img: "m_academics.jpg", tag: "Free" },
   { file: "og-articles.png", line1: "Guides by", line2: "students.", sub: "Read and write articles on code, college life and careers.", img: "m_courses.jpg", tag: "Learn" },
-  { file: "og-colleges.png", line1: "Find your", line2: "college.", sub: "1,442 Indian colleges, each with its own verified campus space.", img: "m_feeds.jpg", tag: "1,442 colleges" },
+  { file: "og-colleges.png", line1: "Find your", line2: "college.", sub: "Colleges around the world, each with its own feed, clubs and events.", img: "m_feeds.jpg", tag: "Your campus" },
   { file: "og-communities.png", line1: "Your clubs,", line2: "in one place.", sub: "Join communities and group chats at your college.", img: "m_board.jpg", tag: "Communities" },
-  { file: "og-confessions.png", line1: "Say it", line2: "anonymously.", sub: "Campus confessions, only for verified students at your college.", img: "m_confessions.jpg", tag: "Anonymous" },
+  { file: "og-confessions.png", line1: "Say it", line2: "anonymously.", sub: "Campus confessions with no name and no profile on them.", img: "m_confessions.jpg", tag: "Anonymous" },
   { file: "og-events.png", line1: "Every fest and", line2: "hackathon.", sub: "Dates, deadlines and one-tap register for events near you.", img: "m_events.jpg", tag: "Events" },
-  { file: "og-chat.png", line1: "Chat with", line2: "your batch.", sub: "Direct messages and group chats with verified students.", img: "m_chat.jpg", tag: "Chat" },
+  { file: "og-chat.png", line1: "Chat with", line2: "your batch.", sub: "Direct messages and group chats with your college.", img: "m_chat.jpg", tag: "Chat" },
 ];
 
 const ogHtml = (o) => `<!doctype html><style>${BASE_CSS}
@@ -63,7 +63,31 @@ p{margin-top:30px;font-size:26px;line-height:1.35;color:var(--ink-muted);font-we
 <h1 class=disp>${o.line1}<br><span class=hl>${o.line2}</span></h1><p>${o.sub}</p></div>
 <div class=url>campusloop.space</div>
 <div class=phone><img src="${shot(o.img)}"></div>
-<span class="stk t1">${o.tag}</span><span class="stk t2">✓ Verified students</span></body>`;
+<span class="stk t1">${o.tag}</span></body>`;
+
+// The default card: the landing page's hero, a headline and a pile of stickers on the violet field.
+const homeHtml = `<!doctype html><style>${BASE_CSS}
+body{width:1200px;height:630px;background:var(--violet);color:#fff;position:relative}
+.logo{position:absolute;left:64px;top:48px}
+.logo i{width:52px;height:52px;margin:0;padding:5px;background:#fff;border-radius:14px;display:grid;place-items:center}
+.logo i svg{width:42px;height:42px}
+h1.disp{position:absolute;left:64px;top:140px;font-size:132px;line-height:.9;width:640px}
+p{position:absolute;left:64px;bottom:52px;font-size:28px;font-weight:600;color:var(--mist)}
+.s{position:absolute;background:#fff;color:var(--ink);border-radius:26px;box-shadow:var(--lift);overflow:hidden}
+.cap{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-stretch:82%;letter-spacing:-.02em;line-height:1}
+.poll{right:120px;top:52px;width:360px;padding:22px;transform:rotate(-4deg)}
+.poll .cap{font-size:32px;margin-bottom:14px}
+.poll div.o{border:1.5px solid var(--hair);border-radius:12px;padding:13px 16px;font-size:21px;font-weight:600;margin-top:9px}
+.conf{right:52px;top:328px;width:390px;transform:rotate(3deg)}
+.conf .cap{background:var(--violet-deep);color:#fff;font-size:27px;padding:16px 20px}
+.conf div.b{padding:18px 20px 22px;font-size:23px;line-height:1.35}
+.match{right:330px;top:520px;background:var(--pink);color:#fff;padding:20px 28px;font-size:36px;transform:rotate(-7deg)}
+</style><body><div class=logo><i>${logoSvg}</i><b>CampusLoop</b></div>
+<h1 class=disp>Where college hangs out</h1>
+<p>The social app for college students</p>
+<div class="s poll"><div class=cap>Pick one, forever</div><div class=o>Free food, every day</div><div class=o>No class before 11</div><div class=o>Wi-Fi that works</div></div>
+<div class="s conf"><div class=cap>Confess something</div><div class=b>I've had the library's only copy since first year. I'm in my final year.</div></div>
+<div class="s match cap">It's a match</div></body>`;
 
 // Maskable: content inside the central 80% safe zone; solid violet so launchers can crop to any shape.
 const iconHtml = (size, scale) => `<!doctype html><style>${BASE_CSS}
@@ -71,7 +95,10 @@ body{width:${size}px;height:${size}px;background:var(--violet);display:grid;plac
 i{display:block;width:${Math.round(size * scale)}px;height:${Math.round(size * scale)}px;filter:brightness(0) invert(1)}
 </style><body><i>${logoSvg}</i></body>`;
 
-const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || join(homedir(), ".local/bin/chromium") });
+const b = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH || join(homedir(), ".local/bin/chromium"),
+  args: (process.env.CHROMIUM_ARGS ?? "").split(" ").filter(Boolean),
+});
 async function render(html, w, h, out) {
   const pg = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
   // Load from a real file so file:// fonts and screenshots are allowed.
@@ -85,8 +112,13 @@ async function render(html, w, h, out) {
   console.log("wrote", out.replace(`${ROOT}/`, ""));
 }
 
+await render(homeHtml, 1200, 630, join(PUB, "og-image.png"));
 for (const o of OG) await render(ogHtml(o), 1200, 630, join(PUB, o.file));
 execFileSync("cp", [join(PUB, "og-image.png"), join(ROOT, "src/app/opengraph-image.png")]);
+if (process.argv.includes("--og")) {
+  await b.close();
+  process.exit(0);
+}
 
 mkdirSync(join(PUB, "icons"), { recursive: true });
 await render(iconHtml(512, 0.72), 512, 512, join(PUB, "icons/icon-maskable-512x512.png"));

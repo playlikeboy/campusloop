@@ -17,8 +17,8 @@ describe("MOBILE_BOTTOM_ITEMS", () => {
     for (const item of MOBILE_BOTTOM_ITEMS) expect(item.label.length).toBeLessThanOrEqual(11);
   });
 
-  it("is Courses, Notes, Feed, Chat", () => {
-    expect(MOBILE_BOTTOM_ITEMS.map((i) => i.href)).toEqual([ROUTES.courses, ROUTES.academics, ROUTES.home, ROUTES.chat]);
+  it("puts the social tabs first: Feed, Chat, Courses, Notes", () => {
+    expect(MOBILE_BOTTOM_ITEMS.map((i) => i.href)).toEqual([ROUTES.home, ROUTES.chat, ROUTES.courses, ROUTES.academics]);
   });
 
   it("lights up exactly one tab for the social pages that have none", () => {

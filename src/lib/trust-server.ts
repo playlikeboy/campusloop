@@ -176,8 +176,8 @@ export async function assertCapability(
 }
 
 /**
- * Should this post wait in the admin review queue? A member's first
- * `reviewFirstPosts` named posts are held. Anonymous posts are not counted
+ * Should this post wait in the admin review queue? Off by default. When an
+ * admin sets `reviewFirstPosts`, a member's first named posts are held. Anonymous posts are not counted
  * because they carry no author id.
  */
 export async function shouldHoldMemberPost(profile: CapabilityProfile): Promise<boolean> {

@@ -54,7 +54,8 @@ import {
 /**
  * Single source of truth for app navigation.
  * Every nav surface (sidebar, bottom bar, drawer, More page) reads from this file.
- * The app is three places: Learn, Campus and You.
+ * The app is three places: Campus, Learn and You. CampusLoop is a social app
+ * first, so the feed and the people come before the study pages.
  */
 
 /** Semantic badge tones, rendered through the Badge primitive's variants. */
@@ -129,6 +130,23 @@ export const ROUTES = {
  */
 export const NAV_GROUPS: NavGroup[] = [
   {
+    id: "home",
+    group: "Campus",
+    items: [
+      { icon: Home, href: ROUTES.home, label: "Feed", desc: "Posts from your campus" },
+      { icon: Compass, href: ROUTES.explore, label: "Explore", desc: "Trending posts, tags and people" },
+      { icon: Ghost, href: ROUTES.confessions, label: "Confessions", desc: "Say it without your name" },
+      {
+        icon: Users,
+        href: ROUTES.communities,
+        label: "Communities",
+        desc: "Clubs and groups at your college",
+      },
+      { icon: Calendar, href: ROUTES.events, label: "Events", desc: "Fests, hackathons and workshops" },
+      { icon: MessageCircle, href: ROUTES.chat, label: "Chat", desc: "Your messages" },
+    ],
+  },
+  {
     id: "learn",
     group: "Learn",
     items: [
@@ -145,23 +163,6 @@ export const NAV_GROUPS: NavGroup[] = [
         desc: "Notes, PYQs and syllabus",
       },
       { icon: BookOpen, href: ROUTES.articles, label: "Articles", desc: "Placement guides and long reads" },
-    ],
-  },
-  {
-    id: "home",
-    group: "Campus",
-    items: [
-      { icon: Home, href: ROUTES.home, label: "Feed", desc: "Posts from your campus" },
-      { icon: Compass, href: ROUTES.explore, label: "Explore", desc: "Trending posts, tags and people" },
-      { icon: Ghost, href: ROUTES.confessions, label: "Confessions", desc: "Say it without your name" },
-      {
-        icon: Users,
-        href: ROUTES.communities,
-        label: "Communities",
-        desc: "Clubs and groups at your college",
-      },
-      { icon: Calendar, href: ROUTES.events, label: "Events", desc: "Fests, hackathons and workshops" },
-      { icon: MessageCircle, href: ROUTES.chat, label: "Chat", desc: "Your messages" },
     ],
   },
   {
@@ -256,15 +257,13 @@ export const DESKTOP_NAV_SECTIONS: NavGroup[] = [
 export const DESKTOP_NAV_ITEMS: NavItem[] = DESKTOP_NAV_SECTIONS.flatMap((g) => g.items);
 
 /**
- * Mobile bottom tab bar: Courses, Notes, Feed, Chat. Most people come for a
- * course, so that is the first tab. Everything else social (Explore,
+ * Mobile bottom tab bar: Feed, Chat, Courses, Notes. Social comes first.
+ * Everything else social (Explore,
  * Confessions, Communities, Events) is in the Feed tab's chip rail; your own
  * pages are under the avatar in the top bar. Guests do not see Chat.
  * `match` lists the other pages that belong to each tab.
  */
 export const MOBILE_BOTTOM_ITEMS: NavItem[] = [
-  { icon: PlayCircle, href: ROUTES.courses, label: "Courses" },
-  { icon: GraduationCap, href: ROUTES.academics, label: "Notes", match: [ROUTES.articles] },
   {
     icon: Home,
     href: ROUTES.home,
@@ -272,6 +271,8 @@ export const MOBILE_BOTTOM_ITEMS: NavItem[] = [
     match: [ROUTES.explore, "/search", "/hashtag", ROUTES.confessions, ROUTES.communities, ROUTES.events, "/posts", ROUTES.play],
   },
   { icon: MessageCircle, href: ROUTES.chat, label: "Chat" },
+  { icon: PlayCircle, href: ROUTES.courses, label: "Courses" },
+  { icon: GraduationCap, href: ROUTES.academics, label: "Notes", match: [ROUTES.articles] },
 ];
 
 /** Mobile drawer: every group, in order. */
