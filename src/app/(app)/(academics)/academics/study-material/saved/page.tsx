@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { PageSpinner } from "@/features/shell/components/page-loading";
 import { privateMetadata } from "@/lib/seo";
-import { SavedMaterialsClient } from "./saved-materials-client";
+import { SavedMaterialsClient } from "@/features/academics/components/saved-materials-client";
 
 export const metadata = privateMetadata("Saved study material");
 

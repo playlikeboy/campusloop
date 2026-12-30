@@ -36,11 +36,11 @@ While CampusLoop previously possessed a functional prototype for text/gradient a
 - `src/app/api/highlights/[id]/route.ts`: `GET` (highlight details) and `DELETE` (delete highlight).
 
 ### Client UI & Viewers
-- `src/app/(app)/(main)/feeds/feed-client.tsx`: Renders the stories rail (`StoryRing`) at the top of the feed timeline.
+- `src/features/feed/components/feed-client.tsx`: Renders the stories rail (`StoryRing`) at the top of the feed timeline.
 - `src/features/stories/components/story-ring.tsx`: Horizontal tray rendering the current user's active story and peers' stories.
 - `src/features/stories/components/story-avatar-item.tsx`: Avatar bubble with unread status ring.
 - `src/app/(app)/(main)/story/[id]/page.tsx`: Full-page story viewer entry point.
-- `src/app/(app)/(main)/story/[id]/story-viewer-client.tsx`: Interactive viewer with progress bars, heart burst, and reply field.
+- `src/features/stories/components/story-viewer-client.tsx`: Interactive viewer with progress bars, heart burst, and reply field.
 - `src/app/(app)/(main)/stories/new/page.tsx` & `story-creator.tsx`: Story creation studio with gradient presets, Unsplash picker, and ImgBB/R2 media upload.
 - `src/features/profile/components/profile-highlights.tsx` & `story-archive-modal.tsx`: Profile highlight bubbles and archive picker.
 - `src/features/stories/hooks/use-stories.ts`: SWR hook fetching `/api/stories`.

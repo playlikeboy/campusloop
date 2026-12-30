@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { recordAdminAction } from "@/server/admin/audit";
 import { assertAdminRateLimit } from "@/server/admin/rate-limit";
 import { filtersToSearch, parseUserFilters, toCsv } from "@/server/admin/user-filters";
-import { requireAdminApi } from "@/app/admin/_lib/guard";
-import { exportUsers } from "@/app/admin/users/query";
+import { requireAdminApi } from "@/server/admin/guard";
+import { exportUsers } from "@/server/admin/queries/users";
 
 export const dynamic = "force-dynamic";
 

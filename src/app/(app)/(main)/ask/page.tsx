@@ -5,7 +5,7 @@ import { askMessages } from "@/server/db/schema";
 import { ensureAskSettings } from "@/server/ask/server";
 import { privateMetadata } from "@/lib/seo";
 import { getCachedAuthUser, getCachedBareProfile } from "@/server/platform/server-cache";
-import { AskInbox } from "./ask-inbox";
+import { AskInbox } from "@/features/ask/components/ask-inbox";
 
 export const metadata = privateMetadata("Anonymous messages");
 export const dynamic = "force-dynamic";

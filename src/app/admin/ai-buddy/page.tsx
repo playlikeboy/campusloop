@@ -16,10 +16,10 @@ import {
   usageHistory,
 } from "@/server/ai-buddy/store";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
-import { AdminStatStrip } from "@/app/admin/_components/admin-stat-strip";
-import { resolveAdminSession } from "@/app/admin/_lib/guard";
-import { AiBuddyClient } from "./ai-buddy-client";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { AdminStatStrip } from "@/features/admin/components/admin-stat-strip";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { AiBuddyClient } from "@/features/admin/components/ai-buddy/ai-buddy-client";
 
 export const metadata: Metadata = privateMetadata("AI personas");
 export const dynamic = "force-dynamic";

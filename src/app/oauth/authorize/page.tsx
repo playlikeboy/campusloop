@@ -9,7 +9,7 @@ import { createCode, getActiveGrant, upsertGrant } from "@/server/oauth/store";
 import { privateMetadata } from "@/lib/seo";
 import { getCachedSessionUser, getCachedUserProfile } from "@/server/platform/server-cache";
 import { isCollegeVerifiedUser } from "@/lib/account/user-verification";
-import { decideAuthorization } from "./actions";
+import { decideAuthorization } from "@/server/oauth/authorize-actions";
 
 export const dynamic = "force-dynamic";
 

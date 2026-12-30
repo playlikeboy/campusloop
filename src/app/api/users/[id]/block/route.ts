@@ -4,7 +4,7 @@ import { getDb } from "@/server/db";
 import { blocks } from "@/server/db/schema";
 import { invalidateViewerAffinity } from "@/server/recommendations/viewer-affinity";
 import { requireProfile } from "@/server/auth/require-profile";
-import { findTargetProfile } from "@/app/api/users/_target";
+import { findTargetProfile } from "@/server/social/user-target";
 
 export const dynamic = "force-dynamic";
 

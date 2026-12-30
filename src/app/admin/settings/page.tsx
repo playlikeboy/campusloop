@@ -8,9 +8,9 @@ import { getSeasonSetting } from "@/server/seasons/server";
 import { privateMetadata } from "@/lib/seo";
 import type { MemberAccessSettings } from "@/lib/account/trust";
 import { getMemberAccess } from "@/server/auth/trust-server";
-import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
-import { resolveAdminSession } from "@/app/admin/_lib/guard";
-import { SettingsControls } from "./settings-controls";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { SettingsControls } from "@/features/admin/components/settings/settings-controls";
 
 export const metadata: Metadata = privateMetadata("Platform settings");
 export const dynamic = "force-dynamic";

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { privateMetadata } from "@/lib/seo";
 import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
-import { HubCreateClient } from "@/app/(app)/(main)/hub/new/hub-create-client";
+import { HubCreateClient } from "@/features/board/components/create/hub-create-client";
 
 export const metadata: Metadata = privateMetadata("Offer a ride");
 

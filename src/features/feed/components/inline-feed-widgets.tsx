@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
 import useSWR from "swr";
-import { JoinCommunityButton } from "@/app/(app)/(main)/communities/join-community-button";
+import { JoinCommunityButton } from "@/features/communities/components/join-community-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
 import type { Community } from "@/features/communities/hooks/use-communities";
 import { fetcher } from "@/lib/browser/api";

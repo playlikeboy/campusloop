@@ -1,4 +1,4 @@
-import type { FeedPost } from "@/features/feed/hooks/use-feed";
+import type { FeedPost } from "@/lib/feed/feed-post";
 
 export interface DeckUserSuggestion {
   id: string;

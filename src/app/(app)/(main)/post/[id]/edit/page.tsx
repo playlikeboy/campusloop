@@ -6,7 +6,7 @@ import { posts, userProfiles } from "@/server/db/schema";
 import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { deriveAnonHandle } from "@/server/posts/anonymity";
 import { privateMetadata } from "@/lib/seo";
-import { PostEditClient } from "./post-edit-client";
+import { PostEditClient } from "@/features/posts/components/post-edit-client";
 
 interface EditPostPageProps {
   params: Promise<{ id: string }>;

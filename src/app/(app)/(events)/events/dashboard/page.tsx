@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getDb } from "@/server/db";
 import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { privateMetadata } from "@/lib/seo";
-import { EventsDashboardClient } from "./events-dashboard-client";
+import { EventsDashboardClient } from "@/features/events/components/events-dashboard-client";
 
 export const metadata = privateMetadata("Your events");
 

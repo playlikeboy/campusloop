@@ -4,7 +4,7 @@ import { ArrowRight, Check, Copy, School, Share2, Sprout, X } from "lucide-react
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { pickCollege } from "@/app/(app)/(main)/settings/verify/actions";
+import { pickCollege } from "@/server/auth/verify-actions";
 import { useInviteLink } from "@/features/invite/hooks/use-invite-link";
 import { CollegePicker, type PickedCollege } from "@/features/trust/components/college-picker";
 import { Button } from "@/ui/button";

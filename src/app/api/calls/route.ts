@@ -3,12 +3,12 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { callSessions, conversationParticipants } from "@/server/db/schema";
 import { isBlockedEitherWay } from "@/server/social/blocks";
-import { ringCutoff } from "@/features/calls/lib/call-rules";
+import { ringCutoff } from "@/lib/calls/call-rules";
 import { minorContactRefusal } from "@/server/chat/minor-contact";
 import { requireProfile } from "@/server/auth/require-profile";
 import { requireCapability } from "@/server/auth/trust-server";
 import { trackUserBehavior } from "@/server/platform/user-behavior";
-import { getIncomingCall, setIncomingCall } from "./_incoming";
+import { getIncomingCall, setIncomingCall } from "@/server/calls/incoming";
 
 export const dynamic = "force-dynamic";
 

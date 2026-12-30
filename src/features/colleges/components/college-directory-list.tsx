@@ -6,7 +6,8 @@ import { Button } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
 import { Skeleton } from "@/ui/skeleton";
 import { activityLine, type LeaderboardCollegeItem } from "./all-india-college-podium";
-import { CollegeHubRow, type CollegeItem } from "./college-hub-row";
+import type { CollegeItem } from "@/lib/colleges/college-item";
+import { CollegeHubRow } from "./college-hub-row";
 
 export function CollegeListSkeleton({ rows = 8 }: { rows?: number }) {
   return (

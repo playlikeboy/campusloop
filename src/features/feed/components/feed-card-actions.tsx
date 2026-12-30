@@ -13,7 +13,7 @@ import {
   AnimateShare,
   useIconHandle,
 } from "@/ui/animated-icon";
-import type { FeedPost } from "@/features/feed/hooks/use-feed";
+import type { FeedPost } from "@/lib/feed/feed-post";
 import { useProfile } from "@/features/session/hooks/use-profile";
 import { haptics } from "@/lib/browser/haptics";
 import { sounds } from "@/lib/browser/sounds";

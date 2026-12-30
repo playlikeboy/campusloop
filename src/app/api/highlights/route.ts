@@ -1,12 +1,12 @@
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { canViewStoriesOf } from "@/app/api/stories/_access";
+import { canViewStoriesOf } from "@/server/stories/access";
 import { getDb } from "@/server/db";
 import { stories, storyHighlights, userProfiles } from "@/server/db/schema";
 import { isAllowedUploadUrl } from "@/server/posts/post-rules";
 import { requireProfile } from "@/server/auth/require-profile";
 import { requireCapability } from "@/server/auth/trust-server";
-import { loadHighlightStories } from "./_stories";
+import { loadHighlightStories } from "@/server/stories/highlight-stories";
 
 export const dynamic = "force-dynamic";
 

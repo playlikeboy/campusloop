@@ -19,7 +19,7 @@ import { RedditGallery } from "@/features/reddit/components/reddit-gallery";
 import { RedditVideo } from "@/features/reddit/components/reddit-video";
 import { RichText } from "@/features/posts/components/rich-text";
 import { startRouteProgress } from "@/ui/route-progress";
-import type { FeedPost } from "@/features/feed/hooks/use-feed";
+import type { FeedPost } from "@/lib/feed/feed-post";
 import { trackVote } from "@/lib/browser/ga4";
 import { apiRequest, repostPost, voteOnPost } from "@/lib/browser/api";
 import { haptics } from "@/lib/browser/haptics";

@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { Badge } from "@/ui/badge";
 import { academicResources, institutions, userProfiles } from "@/server/db/schema";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
-import { resolveAdminSession } from "@/app/admin/_lib/guard";
-import { AcademicsAdminClient } from "./academics-admin-client";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { AcademicsAdminClient } from "@/features/admin/components/academics/academics-admin-client";
 
 export const metadata: Metadata = privateMetadata("Study material");
 

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
-import { resolveAdminSession } from "@/app/admin/_lib/guard";
-import { ComposioHubClient } from "./composio-hub-client";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { ComposioHubClient } from "@/features/admin/components/composio/composio-hub-client";
 
 export const metadata: Metadata = privateMetadata("Reddit import");
 

@@ -12,7 +12,7 @@ import {
   userProfiles,
   votes,
 } from "@/server/db/schema";
-import type { ExternalPostInfo } from "@/features/feed/hooks/use-feed";
+import type { ExternalPostInfo } from "@/lib/feed/feed-post";
 import {
   type ActiveBoost,
   applicableBoosts,

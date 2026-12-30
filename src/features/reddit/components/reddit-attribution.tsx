@@ -1,7 +1,7 @@
 "use client";
 
 import { ExternalLink } from "lucide-react";
-import type { ExternalPostInfo } from "@/features/feed/hooks/use-feed";
+import type { ExternalPostInfo } from "@/lib/feed/feed-post";
 
 interface RedditAttributionProps {
   externalPost: ExternalPostInfo;

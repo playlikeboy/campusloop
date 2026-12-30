@@ -28,7 +28,7 @@ import {
 } from "@/ui/dropdown-menu";
 import { PlanFlair } from "@/features/plans/components/plan-flair";
 import { VerifiedBadge } from "@/ui/verified-badge";
-import type { FeedPost } from "@/features/feed/hooks/use-feed";
+import type { FeedPost } from "@/lib/feed/feed-post";
 import { useFollowingIds } from "@/features/social/hooks/use-following-ids";
 import { trackFollow } from "@/lib/browser/ga4";
 import { CountryBadge } from "@/features/colleges/components/country-badge";

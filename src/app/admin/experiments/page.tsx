@@ -4,8 +4,8 @@ import { getRankingExperimentReadout } from "@/server/recommendations/experiment
 import { RANKING_EXPERIMENT } from "@/server/recommendations/experiments";
 import { privateMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
-import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
-import { resolveAdminSession } from "@/app/admin/_lib/guard";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { resolveAdminSession } from "@/server/admin/guard";
 
 export const metadata: Metadata = privateMetadata("Ranking experiments");
 

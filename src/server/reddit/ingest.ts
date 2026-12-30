@@ -20,7 +20,7 @@ export async function ingestRedditContent(options: IngestOptions = {}): Promise<
   const limit = Math.min(Math.max(1, options.limit || 25), 50);
   const dryRun = Boolean(options.dryRun);
 
-  console.log(
+  console.info(
     `[reddit_ingest_started] limit=${limit}, dryRun=${dryRun}, targetSubreddit=${options.subreddit || "ALL"}`
   );
 
@@ -57,7 +57,7 @@ export async function ingestRedditContent(options: IngestOptions = {}): Promise<
   }
 
   for (const source of sources) {
-    console.log(`[reddit_source_started] Subreddit: r/${source.subreddit} (priority: ${source.priority})`);
+    console.info(`[reddit_source_started] Subreddit: r/${source.subreddit} (priority: ${source.priority})`);
     summary.sourcesProcessed++;
 
     const sort = options.sort || source.defaultSort || "hot";
@@ -77,7 +77,7 @@ export async function ingestRedditContent(options: IngestOptions = {}): Promise<
       // 1. Deduplication check
       if (existingIds.has(raw.id)) {
         summary.duplicates++;
-        console.log(`[reddit_duplicate] Skipped existing post: ${raw.id} in r/${source.subreddit}`);
+        console.info(`[reddit_duplicate] Skipped existing post: ${raw.id} in r/${source.subreddit}`);
         summary.items.push({
           redditId: raw.id,
           subreddit: source.subreddit,
@@ -93,7 +93,7 @@ export async function ingestRedditContent(options: IngestOptions = {}): Promise<
       // 2. Normalization & Classification
       const normalized = normalizeRedditPost(raw, source);
       summary.normalized++;
-      console.log(
+      console.info(
         `[reddit_post_normalized] id=${normalized.redditId} sub=r/${normalized.subreddit} type=${normalized.contentType} postType=${normalized.postType}`
       );
 
@@ -101,7 +101,7 @@ export async function ingestRedditContent(options: IngestOptions = {}): Promise<
       const relevance = calculateRedditRelevance(raw, source, normalized.contentType);
       if (!relevance.isAcceptable) {
         summary.lowRelevanceFiltered++;
-        console.log(
+        console.info(
           `[reddit_post_skipped] Low relevance or NSFW: ${normalized.redditId} (${relevance.rejectionReason})`
         );
         summary.items.push({
@@ -139,7 +139,7 @@ export async function ingestRedditContent(options: IngestOptions = {}): Promise<
       const permalinkDuplicate = await isRedditPostDuplicate(normalized.redditId, normalized.permalink);
       if (permalinkDuplicate) {
         summary.duplicates++;
-        console.log(`[reddit_duplicate] Permalink duplicate: ${normalized.permalink}`);
+        console.info(`[reddit_duplicate] Permalink duplicate: ${normalized.permalink}`);
         summary.items.push({
           redditId: normalized.redditId,
           subreddit: source.subreddit,
@@ -251,7 +251,7 @@ export async function ingestRedditContent(options: IngestOptions = {}): Promise<
         summary.inserted++;
         existingIds.add(normalized.redditId);
 
-        console.log(
+        console.info(
           `[reddit_post_inserted] Ingested r/${normalized.subreddit} - "${normalized.title.slice(0, 40)}" (postId=${postId})`
         );
 
@@ -274,7 +274,7 @@ export async function ingestRedditContent(options: IngestOptions = {}): Promise<
   }
 
   summary.durationMs = Date.now() - startTime;
-  console.log(
+  console.info(
     `[reddit_ingest_finished] Done in ${summary.durationMs}ms. Processed: ${summary.sourcesProcessed}, Fetched: ${summary.totalFetched}, Inserted: ${summary.inserted}, Duplicates: ${summary.duplicates}, Filtered: ${summary.moderationFiltered + summary.lowRelevanceFiltered}`
   );
 

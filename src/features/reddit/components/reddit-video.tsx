@@ -3,7 +3,7 @@
 import type HlsClass from "hls.js";
 import { AlertCircle, ExternalLink, Loader2, Play, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ExternalPostInfo, ExternalPostMedia } from "@/features/feed/hooks/use-feed";
+import type { ExternalPostInfo, ExternalPostMedia } from "@/lib/feed/feed-post";
 import { extractVideoStreamInfo } from "@/lib/video/stream-helper";
 
 interface RedditVideoProps {

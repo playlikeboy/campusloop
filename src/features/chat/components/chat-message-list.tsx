@@ -3,7 +3,7 @@
 import { Fragment, memo } from "react";
 import { QuestionSticker } from "@/ui/stickers";
 import type { CachedMessage } from "@/features/chat/lib/chat-cache";
-import { messageKey } from "@/lib/chat/chat-merge";
+import { messageKey } from "@/features/chat/lib/chat-merge";
 import { formatDayLabel, isSameDay } from "@/features/chat/lib/chat-format";
 import { type BubblePosition, ChatMessageRow } from "./chat-message-row";
 

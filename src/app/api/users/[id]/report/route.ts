@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { reports } from "@/server/db/schema";
 import { requireProfile } from "@/server/auth/require-profile";
-import { findTargetProfile } from "@/app/api/users/_target";
+import { findTargetProfile } from "@/server/social/user-target";
 import { logAdminEvent } from "@/server/telegram/admin-log";
 
 export const dynamic = "force-dynamic";

@@ -1,7 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/server/db";
 import { comments, follows, posts, userProfiles, votes } from "@/server/db/schema";
-import type { FeedSocialActor, FeedSocialContext, SocialActivityType } from "@/features/feed/hooks/use-feed";
+import type { FeedSocialActor, FeedSocialContext, SocialActivityType } from "@/lib/feed/feed-post";
 
 export interface LoadFollowedPostActivityParams {
   viewerProfileId?: string | null;

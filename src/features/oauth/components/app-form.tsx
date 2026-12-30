@@ -15,7 +15,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { createOauthApp, updateOauthApp } from "@/app/(app)/(main)/developer/apps/actions";
+import { createOauthApp, updateOauthApp } from "@/server/oauth/app-actions";
 import { fieldClassName } from "@/ui/input";
 import type { AppInput } from "@/server/oauth/app-input";
 import { cn } from "@/lib/utils";

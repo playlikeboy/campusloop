@@ -4,10 +4,10 @@ import { userProfiles } from "@/server/db/schema";
 import { privateMetadata } from "@/lib/seo";
 import { clearMemberAccessCache, getMemberAccess } from "@/server/auth/trust-server";
 import { getViewerInstitutionId } from "@/server/auth/viewer";
-import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
-import { AdminStatStrip } from "@/app/admin/_components/admin-stat-strip";
-import { resolveAdminSession } from "@/app/admin/_lib/guard";
-import { AccessClient } from "./access-client";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { AdminStatStrip } from "@/features/admin/components/admin-stat-strip";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { AccessClient } from "@/features/admin/components/access/access-client";
 
 export const metadata: Metadata = privateMetadata("Member access");
 

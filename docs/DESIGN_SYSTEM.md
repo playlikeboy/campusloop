@@ -10,8 +10,8 @@ The single spec. `src/ui/styles/tokens.css` is the source of truth; this file ex
 | Browser floor (focus, selection, caret, scrollbars, reduced motion) | `src/ui/styles/base.css` |
 | Tailwind mapping, legacy aliases, shared utilities | `src/app/globals.css` |
 | Fonts | `src/app/layout.tsx` |
-| Primitives | `src/components/ui/` |
-| Sticker primitives | `src/components/ui/stickers/` (import from the index) |
+| Primitives | `src/ui/` |
+| Sticker primitives | `src/ui/stickers/` (import from the index) |
 | Guard | `bun run check:design` (`--strict` fails, `--list` prints hits) |
 | Contrast proof | `src/ui/styles/contrast.test.ts` |
 
@@ -76,7 +76,7 @@ Signed-in screens sit on a tinted ground (`.app-surface`), and everything people
 
 ## Bans (enforced by `check:design`)
 
-Gradient text, decorative `backdrop-blur`, `transition-all`, thick coloured side stripes, Plus Jakarta Sans, raw hex or palette classes outside `src/styles` and `src/components/ui`, emoji used as icons, full-screen layers with a raw z-index, and sticky headers that ignore the app bar. Also banned: eyebrow labels above headings, 01/02/03 section numbers, identical icon-card grids as page structure, nested cards, hero-metric stat rows, and invented numbers or testimonials.
+Gradient text, decorative `backdrop-blur`, `transition-all`, thick coloured side stripes, Plus Jakarta Sans, raw hex or palette classes outside `src/ui`, emoji used as icons, full-screen layers with a raw z-index, and sticky headers that ignore the app bar. Also banned: eyebrow labels above headings, 01/02/03 section numbers, identical icon-card grids as page structure, nested cards, hero-metric stat rows, and invented numbers or testimonials.
 
 ## Copy
 

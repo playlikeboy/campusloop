@@ -2,7 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/server/db";
 import { communities } from "@/server/db/schema";
 import { type SitemapEntry, sitemapFromQuery } from "@/server/seo/sitemap";
-import { withSitemapCache } from "@/app/sitemaps/cache-headers";
+import { withSitemapCache } from "@/server/seo/sitemap-cache-headers";
 
 export const dynamic = "force-dynamic";
 

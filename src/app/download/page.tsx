@@ -5,7 +5,7 @@ import { MarketingShell } from "@/features/shell/components/marketing-shell";
 import { breadcrumbJsonLd, buildMetadata, SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
 import type { ApkVariant } from "@/lib/browser/ga4";
-import { ApkDownloadButton } from "./apk-download-button";
+import { ApkDownloadButton } from "@/features/site/components/apk-download-button";
 
 export const metadata = buildMetadata({
   title: "Android app (beta)",

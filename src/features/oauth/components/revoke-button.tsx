@@ -3,7 +3,7 @@
 import { Loader2 } from "lucide-react";
 import { useTransition } from "react";
 import { toast } from "sonner";
-import { revokeConnectedApp } from "@/app/(app)/(main)/settings/connected-apps/actions";
+import { revokeConnectedApp } from "@/server/oauth/grant-actions";
 
 export function RevokeButton({ clientId, name }: { clientId: string; name: string }) {
   const [pending, start] = useTransition();

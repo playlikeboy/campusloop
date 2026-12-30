@@ -5,17 +5,8 @@ import { GamePlayer } from "@/features/games/components/game-player";
 import { GameBackLink, GameBreadcrumb, GameGrid, GameSourceNote } from "@/features/games/components/game-ui";
 import { Badge } from "@/ui/badge";
 import { PLAY_ROUTES } from "@/config/play";
-import {
-  GAME_THUMB_HEIGHT,
-  GAME_THUMB_WIDTH,
-  type Game,
-  gameCategoryPath,
-  gamePath,
-  GAMES_PATH,
-  getGame,
-  isIndexableGame,
-  relatedGames,
-} from "@/server/games/catalog";
+import { type Game, getGame, isIndexableGame, relatedGames } from "@/server/games/catalog";
+import { GAME_THUMB_HEIGHT, GAME_THUMB_WIDTH, gameCategoryPath, gamePath, GAMES_PATH } from "@/lib/games/paths";
 import { absoluteUrl, breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { fitDescription, fitTitle } from "@/lib/seo/describe";
 import { JsonLd } from "@/lib/seo/json-ld-script";

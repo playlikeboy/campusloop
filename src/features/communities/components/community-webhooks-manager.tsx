@@ -10,7 +10,7 @@ import {
   regenerateCommunityWebhookToken,
   sendTestCommunityWebhookPost,
   toggleCommunityWebhook,
-} from "@/app/(app)/(main)/communities/actions";
+} from "@/server/communities/actions";
 import { Button } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
 import { Skeleton } from "@/ui/skeleton";

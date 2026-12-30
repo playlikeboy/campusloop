@@ -18,7 +18,7 @@ import { getFollowState } from "@/server/social/follows";
 import { articleJsonLd, breadcrumbJsonLd, buildMetadata, ogImageUrl, privateMetadata } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
 import { getViewerInstitutionId, VIEWER_INSTITUTION_SLUG } from "@/server/auth/viewer";
-import { ArticleReaderClient, type InBodyLink } from "./article-reader-client";
+import { ArticleReaderClient, type InBodyLink } from "@/features/articles/components/article-reader-client";
 
 interface ArticlePageProps {
   params: Promise<{ slug: string }>;

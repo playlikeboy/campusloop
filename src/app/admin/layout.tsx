@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AdminShell } from "@/features/admin/components/admin-shell";
-import { resolveAdminSession } from "./_lib/guard";
-import { getInboxCounts } from "./_lib/inbox";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { getInboxCounts } from "@/server/admin/inbox";
 
 export const metadata: Metadata = {
   title: {

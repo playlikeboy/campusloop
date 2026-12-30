@@ -2,7 +2,7 @@ import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
 import type { Metadata } from "next";
 import { getDb } from "@/server/db";
 import { buildMetadata } from "@/lib/seo";
-import { PlaylistDetailClient } from "./playlist-detail-client";
+import { PlaylistDetailClient } from "@/features/academics/components/playlists/playlist-detail-client";
 
 export const dynamic = "force-dynamic";
 

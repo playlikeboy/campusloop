@@ -13,8 +13,8 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { AdminGlobalSearch } from "@/app/admin/_components/admin-global-search";
-import { AdminMobileDrawer } from "@/app/admin/_components/admin-mobile-drawer";
+import { AdminGlobalSearch } from "./admin-global-search";
+import { AdminMobileDrawer } from "./admin-mobile-drawer";
 import { ADMIN_NAV_SECTIONS } from "@/config/navigation";
 import { cn, initialOf } from "@/lib/utils";
 import { formatCount, HERE_STICKER } from "@/features/shell/lib/nav-utils";

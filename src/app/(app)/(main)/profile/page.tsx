@@ -8,8 +8,8 @@ import { userProfiles } from "@/server/db/schema";
 import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { getFollowCounts } from "@/server/social/follows";
 import { privateMetadata } from "@/lib/seo";
-import { loadAuthorPosts, loadExternalPosts, toFeedPosts } from "./load-profile-posts";
-import { ProfileClientView } from "./profile-client";
+import { loadAuthorPosts, loadExternalPosts, toFeedPosts } from "@/server/posts/load-profile-posts";
+import { ProfileClientView } from "@/features/profile/components/profile-client";
 
 export const metadata = privateMetadata("Your profile");
 

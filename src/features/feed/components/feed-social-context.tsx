@@ -3,7 +3,7 @@
 import { Flame, MessageCircle, Repeat2, Users } from "lucide-react";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
-import type { FeedSocialActor, FeedSocialContext, SocialActivityType } from "@/features/feed/hooks/use-feed";
+import type { FeedSocialActor, FeedSocialContext, SocialActivityType } from "@/lib/feed/feed-post";
 import { cn } from "@/lib/utils";
 
 interface FeedSocialContextProps {

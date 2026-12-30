@@ -12,7 +12,7 @@ import { cleanInviteCode } from "@/lib/referrals/invite";
 import { buildMetadata } from "@/lib/seo";
 import { getCachedAuthUser } from "@/server/platform/server-cache";
 import { cn } from "@/lib/utils";
-import { AskForm } from "./ask-form";
+import { AskForm } from "@/features/ask/components/ask-form";
 
 export const dynamic = "force-dynamic";
 

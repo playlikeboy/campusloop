@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
 import { InitialEvents } from "@/app/(app)/(events)/events/initial-events";
-import { CategoryEventsClient } from "./category-events-client";
+import { CategoryEventsClient } from "@/features/events/components/category-events-client";
 
 interface CategoryPageProps {
   params: Promise<{ category: string }>;

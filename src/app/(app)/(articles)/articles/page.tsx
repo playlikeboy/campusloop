@@ -14,7 +14,7 @@ import { categoryPagePath } from "@/lib/articles/seo";
 import { absoluteUrl, breadcrumbJsonLd, buildMetadata, SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
 import { getViewerInstitutionId, VIEWER_INSTITUTION_SLUG } from "@/server/auth/viewer";
-import { ArticlesHubClient } from "./articles-hub-client";
+import { ArticlesHubClient } from "@/features/articles/components/articles-hub-client";
 
 export const metadata: Metadata = buildMetadata({
   title: "Student articles",

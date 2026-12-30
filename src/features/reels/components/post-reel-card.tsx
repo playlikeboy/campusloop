@@ -41,7 +41,7 @@ import { RichText } from "@/features/posts/components/rich-text";
 import { richTextToPlain, stripInlineMarkdown } from "@/lib/content/rich-text-blocks";
 import { VerifiedBadge } from "@/ui/verified-badge";
 import { useFollowingIds } from "@/features/social/hooks/use-following-ids";
-import type { FeedPost } from "@/features/feed/hooks/use-feed";
+import type { FeedPost } from "@/lib/feed/feed-post";
 import { useHlsVideo } from "@/features/reels/hooks/use-hls-video";
 import { useReelTelemetry } from "@/features/reels/hooks/use-reel-telemetry";
 import { trackVote } from "@/lib/browser/ga4";

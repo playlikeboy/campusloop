@@ -14,7 +14,7 @@ import { Input } from "@/ui/input";
 import { Pagination } from "@/ui/pagination";
 import { SegmentedControl } from "@/ui/segmented-control";
 import { COMMUNITY_CATEGORIES } from "@/config/community-categories";
-import type { FeedPost } from "@/features/feed/hooks/use-feed";
+import type { FeedPost } from "@/lib/feed/feed-post";
 import { haptics } from "@/lib/browser/haptics";
 import { cn } from "@/lib/utils";
 import { CommunityList } from "./community-row";

@@ -5,7 +5,7 @@ import type { LoopDeckItem } from "@/features/reels/lib/deck-types";
 import { PostReelsDeck } from "@/features/reels/components/post-reels-deck";
 import { getDb } from "@/server/db";
 import { academicResources, posts } from "@/server/db/schema";
-import type { FeedPost } from "@/features/feed/hooks/use-feed";
+import type { FeedPost } from "@/lib/feed/feed-post";
 import { slugifyAcademicResource } from "@/server/academics/slug";
 import { sanitizeAnonRow } from "@/server/posts/anonymity";
 import { hidesAuthor } from "@/lib/content/confession-privacy";

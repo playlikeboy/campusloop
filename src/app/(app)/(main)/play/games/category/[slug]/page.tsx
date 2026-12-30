@@ -2,18 +2,8 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { GameBreadcrumb, GameCategoryChips, GameGrid, GamePagination, GameSourceNote } from "@/features/games/components/game-ui";
 import { PLAY_ROUTES } from "@/config/play";
-import {
-  gameCategories,
-  gameCategoryPath,
-  gameListHref,
-  gamePath,
-  GAMES_PATH,
-  GAMES_PER_PAGE,
-  gamesInCategory,
-  getGameCategory,
-  paginate,
-  parsePage,
-} from "@/server/games/catalog";
+import { gameCategories, GAMES_PER_PAGE, gamesInCategory, getGameCategory, paginate, parsePage } from "@/server/games/catalog";
+import { gameCategoryPath, gameListHref, gamePath, GAMES_PATH } from "@/lib/games/paths";
 import { breadcrumbJsonLd, buildMetadata, collectionPageJsonLd } from "@/lib/seo";
 import { fitDescription, fitTitle } from "@/lib/seo/describe";
 import { JsonLd } from "@/lib/seo/json-ld-script";

@@ -1,6 +1,6 @@
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
-import { requireAdminApi } from "@/app/admin/_lib/guard";
+import { requireAdminApi } from "@/server/admin/guard";
 import { posts, userProfiles } from "@/server/db/schema";
 
 export const dynamic = "force-dynamic";

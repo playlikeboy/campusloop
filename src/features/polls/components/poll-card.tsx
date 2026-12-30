@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { SharePollResult } from "./share-poll-result";
 import { PollSticker } from "@/ui/stickers/poll-sticker";
-import type { FeedPost } from "@/features/feed/hooks/use-feed";
+import type { FeedPost } from "@/lib/feed/feed-post";
 import { useProfile } from "@/features/session/hooks/use-profile";
 import { trackVote } from "@/lib/browser/ga4";
 import { canSharePollResult, pollTotal } from "@/lib/polls/result";

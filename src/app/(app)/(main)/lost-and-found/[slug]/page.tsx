@@ -6,7 +6,7 @@ import { lostAndFoundItems } from "@/server/db/schema";
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
 import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
-import { LostFoundDetailClient } from "./lost-found-detail-client";
+import { LostFoundDetailClient } from "@/features/board/components/lost-found/lost-found-detail-client";
 
 interface PageProps {
   params: Promise<{ slug: string }>;

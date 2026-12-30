@@ -118,7 +118,7 @@ export function RightSidebar({ className }: { className?: string } = {}) {
             {link.label}
           </a>
         ))}
-        <span className="inline-flex min-h-6 items-center">© {new Date().getFullYear()} CampusLoop</span>
+        <span className="inline-flex min-h-6 items-center">&copy; {new Date().getFullYear()} CampusLoop</span>
       </footer>
     </aside>
   );

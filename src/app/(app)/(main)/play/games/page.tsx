@@ -6,19 +6,8 @@ import { GameBreadcrumb, GameCategoryChips, GameGrid, GamePagination, GameSearch
 import { buttonVariants } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
 import { PLAY_ROUTES } from "@/config/play";
-import {
-  allGames,
-  gameCategories,
-  gameListHref,
-  gamePath,
-  GAMES_PATH,
-  GAMES_PER_PAGE,
-  normalizeQuery,
-  paginate,
-  parsePage,
-  roundedGameCount,
-  searchGames,
-} from "@/server/games/catalog";
+import { allGames, gameCategories, GAMES_PER_PAGE, normalizeQuery, paginate, parsePage, roundedGameCount, searchGames } from "@/server/games/catalog";
+import { gameListHref, gamePath, GAMES_PATH } from "@/lib/games/paths";
 import { breadcrumbJsonLd, buildMetadata, collectionPageJsonLd } from "@/lib/seo";
 import { fitDescription, fitTitle } from "@/lib/seo/describe";
 import { JsonLd } from "@/lib/seo/json-ld-script";

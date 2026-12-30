@@ -4,7 +4,7 @@ import { getDb } from "@/server/db";
 import { events, userProfiles } from "@/server/db/schema";
 import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { privateMetadata } from "@/lib/seo";
-import { EditEventClient } from "./edit-event-client";
+import { EditEventClient } from "@/features/events/components/manage/edit-event-client";
 
 interface EditEventPageProps {
   params: Promise<{ id: string }>;

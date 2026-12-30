@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BOARD_COLUMN, BOARD_INSET } from "@/features/shell/components/board-page";
 import { Button } from "@/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/tabs";
-import type { FeedPost } from "@/features/feed/hooks/use-feed";
+import type { FeedPost } from "@/lib/feed/feed-post";
 import type { InstitutionEmailFormat } from "@/lib/account/student-email-domains";
 import { cn } from "@/lib/utils";
 import { type CollegeAcademicResourceItem, CollegeAcademicsView } from "./college-academics-view";

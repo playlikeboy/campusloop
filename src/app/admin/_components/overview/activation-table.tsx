@@ -1,6 +1,6 @@
 import { ACTIVATION_STEPS, type ActivationFunnel, activationPct } from "@/server/admin/activation";
 import { cn } from "@/lib/utils";
-import { EmptyNote } from "./blocks";
+import { EmptyNote } from "@/features/admin/components/overview/blocks";
 
 /**
  * New-member activation table: one row per segment, one column per step.

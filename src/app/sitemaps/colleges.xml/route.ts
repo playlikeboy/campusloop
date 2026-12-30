@@ -5,7 +5,7 @@ import { academicResources, institutions, posts, userProfiles } from "@/server/d
 import { collegesHref, listStatePages } from "@/server/colleges/directory";
 import { type SitemapEntry, sitemapFromQuery } from "@/server/seo/sitemap";
 import { VIEWER_INSTITUTION_SLUG } from "@/server/auth/viewer";
-import { withSitemapCache } from "@/app/sitemaps/cache-headers";
+import { withSitemapCache } from "@/server/seo/sitemap-cache-headers";
 
 export const dynamic = "force-dynamic";
 

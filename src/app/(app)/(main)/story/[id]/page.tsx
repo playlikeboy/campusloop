@@ -3,13 +3,13 @@ import { and, eq, isNull, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
-import { canViewStoriesOf, getStoryLikeSummaries } from "@/app/api/stories/_access";
+import { canViewStoriesOf, getStoryLikeSummaries } from "@/server/stories/access";
 import { getDb } from "@/server/db";
 import { stories, storyHighlights, userProfiles } from "@/server/db/schema";
 import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { privateMetadata } from "@/lib/seo";
 import { adjacentStoryIds, getStoryTray } from "@/server/stories/stories-tray";
-import { StoryViewerClient } from "./story-viewer-client";
+import { StoryViewerClient } from "@/features/stories/components/story-viewer-client";
 
 interface PageProps {
   params: Promise<{ id: string }>;

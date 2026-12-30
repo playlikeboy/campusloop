@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { Badge } from "@/ui/badge";
 import { institutions, posts } from "@/server/db/schema";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
-import { resolveAdminSession } from "@/app/admin/_lib/guard";
-import { BroadcastsClient } from "./broadcasts-client";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { BroadcastsClient } from "@/features/admin/components/broadcasts/broadcasts-client";
 
 export const metadata: Metadata = privateMetadata("Broadcasts");
 

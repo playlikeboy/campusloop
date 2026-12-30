@@ -14,7 +14,7 @@ import { CollegeHubClient } from "@/features/colleges/components/college-hub-cli
 import { getDb } from "@/server/db";
 import { academicResources, events, institutions, posts } from "@/server/db/schema";
 import { campusOnlyVisibleSql, communityPostVisibleSql } from "@/server/posts/post-visibility";
-import type { FeedPost } from "@/features/feed/hooks/use-feed";
+import type { FeedPost } from "@/lib/feed/feed-post";
 import { sanitizeAnonRow } from "@/server/posts/anonymity";
 import { getShowSeededPosts } from "@/server/platform/platform-config";
 import { breadcrumbJsonLd, buildMetadata, collegeJsonLd, ogImageUrl } from "@/lib/seo";

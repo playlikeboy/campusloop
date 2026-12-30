@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { createCommunity } from "@/app/(app)/(main)/communities/actions";
+import { createCommunity } from "@/server/communities/actions";
 import {
   type CommunityRule,
   CommunityRulesEditor,

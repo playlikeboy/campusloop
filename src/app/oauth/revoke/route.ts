@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { OAuthError, oauthErrorResponse } from "@/server/oauth/errors";
 import { authenticateClient, getClient, revokeToken } from "@/server/oauth/store";
-import { PREFLIGHT, readBody, tokenCorsHeaders } from "@/app/oauth/cors";
+import { PREFLIGHT, readBody, tokenCorsHeaders } from "@/server/oauth/cors";
 
 export const dynamic = "force-dynamic";
 

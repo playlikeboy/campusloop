@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { requireAdminApi } from "@/app/admin/_lib/guard";
+import { requireAdminApi } from "@/server/admin/guard";
 import { sendEmail } from "@/server/platform/email";
 import { buildNotificationEmail, buildWelcomeEmail } from "@/lib/email/email-templates";
 

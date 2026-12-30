@@ -5,7 +5,7 @@ import { getDb } from "@/server/db";
 import { notifications, userProfiles } from "@/server/db/schema";
 import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { privateMetadata } from "@/lib/seo";
-import { NotificationsClient } from "./notifications-client";
+import { NotificationsClient } from "@/features/notifications/components/notifications-client";
 
 export const dynamic = "force-dynamic";
 

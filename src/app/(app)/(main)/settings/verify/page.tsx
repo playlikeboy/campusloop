@@ -4,7 +4,7 @@ import { privateMetadata } from "@/lib/seo";
 import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
 import { isVerificationMethod, isVerifiedStudent } from "@/lib/account/trust";
 import { getViewerInstitutionId } from "@/server/auth/viewer";
-import { VerifyClient } from "./verify-client";
+import { VerifyClient } from "@/features/settings/components/verify-client";
 
 export const dynamic = "force-dynamic";
 export const metadata = privateMetadata("Verify your student status");

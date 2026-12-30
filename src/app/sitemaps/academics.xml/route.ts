@@ -3,7 +3,7 @@ import { getDb } from "@/server/db";
 import { academicResources, courses } from "@/server/db/schema";
 import { categorySlug } from "@/lib/courses/catalog-params";
 import { type SitemapEntry, sitemapFromQuery } from "@/server/seo/sitemap";
-import { withSitemapCache } from "@/app/sitemaps/cache-headers";
+import { withSitemapCache } from "@/server/seo/sitemap-cache-headers";
 
 export const dynamic = "force-dynamic";
 

@@ -6,7 +6,7 @@ loadLocalEnv();
 
 export default defineConfig({
 	test: {
-		include: ["src/**/*.test.ts"],
+		include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
 		exclude: ["**/node_modules/**", "apps/**"],
 		environment: "node",
 		setupFiles: ["./src/test/setup.ts"],

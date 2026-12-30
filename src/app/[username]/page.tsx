@@ -6,8 +6,8 @@ import {
   loadAuthorPosts,
   loadExternalPosts,
   toFeedPosts,
-} from "@/app/(app)/(main)/profile/load-profile-posts";
-import { ProfileClientView } from "@/app/(app)/(main)/profile/profile-client";
+} from "@/server/posts/load-profile-posts";
+import { ProfileClientView } from "@/features/profile/components/profile-client";
 import { toProfileView } from "@/features/profile/lib/profile-view-model";
 import { PublicProfileView } from "@/features/profile/components/public/public-profile-view";
 import { AppShell } from "@/features/shell/components/app-shell";

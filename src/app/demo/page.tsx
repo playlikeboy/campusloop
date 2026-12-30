@@ -13,7 +13,7 @@ import { MarketingShell } from "@/features/shell/components/marketing-shell";
 import { buttonVariants } from "@/ui/button";
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
-import { DemoCredentials } from "./demo-client";
+import { DemoCredentials } from "@/features/site/components/demo-client";
 
 export const metadata = buildMetadata({
   title: "Demo account",

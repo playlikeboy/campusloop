@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
-import { resolveAdminSession } from "@/app/admin/_lib/guard";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { resolveAdminSession } from "@/server/admin/guard";
 import { InviteStatsTable } from "./invite-stats-table";
-import { AdminLinksClient } from "./links-table";
+import { AdminLinksClient } from "@/features/admin/components/links/links-table";
 
 export const metadata: Metadata = privateMetadata("Short links");
 

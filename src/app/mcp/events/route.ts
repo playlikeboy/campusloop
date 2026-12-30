@@ -1,6 +1,6 @@
 import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
 import { timingSafeCompare } from "@/server/security/timing";
-import { MCP_DOCS_TAILWIND } from "@/app/mcp/docs-theme";
+import { MCP_DOCS_TAILWIND } from "@/server/mcp/docs-theme";
 import { randomUUID } from "node:crypto";
 import { and, desc, eq, ilike, or } from "drizzle-orm";
 import { NextResponse } from "next/server";

@@ -4,9 +4,9 @@ import { istDate } from "@/lib/dates/ist-date";
 import { getActiveSeason, istDayStart, seasonLengthDays, seasonStatus } from "@/lib/seasons";
 import { getServerSeason, getSeasonSetting } from "@/server/seasons/server";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
-import { resolveAdminSession } from "@/app/admin/_lib/guard";
-import { type SeasonRow, SeasonsClient } from "./seasons-client";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { type SeasonRow, SeasonsClient } from "@/features/admin/components/seasons/seasons-client";
 
 export const metadata: Metadata = privateMetadata("Seasons");
 

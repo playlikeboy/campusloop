@@ -5,7 +5,7 @@
  */
 
 import { mutate } from "swr";
-import type { FeedPost } from "@/features/feed/hooks/use-feed";
+import type { FeedPost } from "@/lib/feed/feed-post";
 
 // In-memory feed cache shared across mounts
 export const feedPagesCache = new Map<string, FeedPost[][]>();

@@ -8,7 +8,7 @@ import {
   issueTokens,
   refreshTokens,
 } from "@/server/oauth/store";
-import { PREFLIGHT, readBody, tokenCorsHeaders } from "@/app/oauth/cors";
+import { PREFLIGHT, readBody, tokenCorsHeaders } from "@/server/oauth/cors";
 
 export const dynamic = "force-dynamic";
 

@@ -3,9 +3,9 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { callSessions } from "@/server/db/schema";
 import { isBlockedEitherWay } from "@/server/social/blocks";
-import { currentCallStatus, FINISHED_CALL_STATUSES, ringCutoff } from "@/features/calls/lib/call-rules";
+import { currentCallStatus, FINISHED_CALL_STATUSES, ringCutoff } from "@/lib/calls/call-rules";
 import { requireProfile } from "@/server/auth/require-profile";
-import { clearIncomingCall } from "@/app/api/calls/_incoming";
+import { clearIncomingCall } from "@/server/calls/incoming";
 
 export const dynamic = "force-dynamic";
 

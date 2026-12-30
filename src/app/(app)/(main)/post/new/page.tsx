@@ -6,7 +6,7 @@ import { communities, userProfiles } from "@/server/db/schema";
 import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { privateMetadata } from "@/lib/seo";
 import { checkCapability } from "@/server/auth/trust-server";
-import { PostComposer } from "./post-composer";
+import { PostComposer } from "@/features/posts/components/post-composer";
 
 const POST_TYPES = ["NORMAL", "MEME", "CONFESSION", "POLL", "QUESTION"] as const;
 type PostTypeParam = (typeof POST_TYPES)[number];

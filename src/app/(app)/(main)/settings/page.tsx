@@ -5,7 +5,7 @@ import { userProfiles } from "@/server/db/schema";
 import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { privateMetadata } from "@/lib/seo";
 import { isVerifiedStudent } from "@/lib/account/trust";
-import { SettingsClient } from "./settings-client";
+import { SettingsClient } from "@/features/settings/components/settings-client";
 
 export const dynamic = "force-dynamic";
 

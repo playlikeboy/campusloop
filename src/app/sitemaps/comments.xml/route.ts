@@ -1,5 +1,5 @@
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
-import { withSitemapCache } from "@/app/sitemaps/cache-headers";
+import { withSitemapCache } from "@/server/seo/sitemap-cache-headers";
 import { getDb } from "@/server/db";
 import { comments, externalPosts, posts } from "@/server/db/schema";
 import { INDEXABLE_COMMENT_MIN_CHARS } from "@/server/seo/public-comments";

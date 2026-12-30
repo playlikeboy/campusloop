@@ -7,10 +7,10 @@ import { emailCampaignRecipients, emailCampaigns, userProfiles } from "@/server/
 import { describeSegment, normalizeSegment } from "@/lib/email-campaigns/segment-spec";
 import { privateMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
-import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
-import { resolveAdminSession } from "@/app/admin/_lib/guard";
-import { CampaignStatusBadge, ProgressBar } from "@/app/admin/emails/campaign-ui";
-import { CampaignControls } from "./campaign-controls";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { CampaignStatusBadge, ProgressBar } from "@/features/admin/components/emails/campaign-ui";
+import { CampaignControls } from "@/features/admin/components/emails/campaign-controls";
 
 export const metadata: Metadata = privateMetadata("Email campaign");
 

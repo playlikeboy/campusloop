@@ -2,8 +2,8 @@ import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
-import { CollegeForm } from "./college-form";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { CollegeForm } from "@/features/admin/components/colleges/college-form";
 
 export const metadata: Metadata = privateMetadata("Add a college");
 

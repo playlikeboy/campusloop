@@ -5,12 +5,12 @@ import { Badge } from "@/ui/badge";
 import { activeFilterCount, filtersToSearch, parseUserFilters, type UserFilters, type UserSort } from "@/server/admin/user-filters";
 import { privateMetadata } from "@/lib/seo";
 import { cn, initialOf } from "@/lib/utils";
-import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
-import { resolveAdminSession } from "@/app/admin/_lib/guard";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { resolveAdminSession } from "@/server/admin/guard";
 import { countryFlag, countryName } from "@/lib/country";
-import { type CountryMembers, getCollegeOptions, getMembersByCountry } from "@/app/admin/_lib/overview-queries";
-import { AutoSubmitForm } from "./auto-submit-form";
-import { type AdminUserRow, listUsers, userSummary } from "./query";
+import { type CountryMembers, getCollegeOptions, getMembersByCountry } from "@/server/admin/overview-queries";
+import { AutoSubmitForm } from "@/features/admin/components/users/auto-submit-form";
+import { type AdminUserRow, listUsers, userSummary } from "@/server/admin/queries/users";
 
 export const metadata: Metadata = privateMetadata("Members");
 export const dynamic = "force-dynamic";

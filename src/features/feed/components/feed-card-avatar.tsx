@@ -1,7 +1,7 @@
 import { Bot, VenetianMask } from "lucide-react";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
-import type { FeedPost } from "@/features/feed/hooks/use-feed";
+import type { FeedPost } from "@/lib/feed/feed-post";
 import { isBotPseudonym } from "@/lib/content/post-display";
 import { cn, getAvatarUrl, initialOf } from "@/lib/utils";
 

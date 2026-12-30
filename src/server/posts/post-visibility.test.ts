@@ -42,7 +42,7 @@ describe("campusOnlyVisibleSql", () => {
       "src/app/api/trends/route.ts",
       "src/app/(app)/(main)/college/[id]/page.tsx",
       "src/app/(app)/(post)/post/[id]/page.tsx",
-      "src/app/(app)/(main)/profile/load-profile-posts.ts",
+      "src/server/posts/load-profile-posts.ts",
       "src/server/seo/public-posts.ts",
       "src/server/recommendations/related-posts.ts",
       "src/server/feed/trending-hashtags.ts",

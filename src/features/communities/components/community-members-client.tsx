@@ -4,7 +4,7 @@ import { CheckCircle2, Crown, Search, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
-import { approveJoinRequest, rejectJoinRequest } from "@/app/(app)/(main)/communities/actions";
+import { approveJoinRequest, rejectJoinRequest } from "@/server/communities/actions";
 import { BOARD_INSET } from "@/features/shell/components/board-page";
 import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
 import { Button } from "@/ui/button";

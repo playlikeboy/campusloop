@@ -5,7 +5,7 @@ import { externalPosts, posts } from "@/server/db/schema";
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
 import { indexablePostsWhere } from "@/server/seo/public-posts";
-import HashtagFeed from "./hashtag-feed";
+import HashtagFeed from "@/features/feed/components/hashtag-feed";
 
 interface PageProps {
   params: Promise<{ tag: string }>;

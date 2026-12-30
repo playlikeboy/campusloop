@@ -4,7 +4,7 @@ import { Sliders, Webhook } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { updateCommunitySettings } from "@/app/(app)/(main)/communities/actions";
+import { updateCommunitySettings } from "@/server/communities/actions";
 import {
   type CommunityRule,
   CommunityRulesEditor,

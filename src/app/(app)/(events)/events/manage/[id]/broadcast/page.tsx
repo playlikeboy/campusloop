@@ -4,7 +4,7 @@ import { getDb } from "@/server/db";
 import { events, userProfiles } from "@/server/db/schema";
 import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { privateMetadata } from "@/lib/seo";
-import { BroadcastClient } from "./broadcast-client";
+import { BroadcastClient } from "@/features/events/components/manage/broadcast-client";
 
 interface BroadcastPageProps {
   params: Promise<{ id: string }>;

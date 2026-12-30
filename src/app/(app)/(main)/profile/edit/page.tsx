@@ -1,5 +1,5 @@
 import { privateMetadata } from "@/lib/seo";
-import { EditProfileClient } from "./edit-profile-client";
+import { EditProfileClient } from "@/features/profile/components/edit/edit-profile-client";
 
 export const metadata = privateMetadata("Edit profile");
 

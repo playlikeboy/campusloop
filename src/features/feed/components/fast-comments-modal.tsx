@@ -31,7 +31,7 @@ import { SegmentedControl } from "@/ui/segmented-control";
 import { CommentAudienceToggle, CommentSendButton } from "@/features/posts/components/comment-composer-parts";
 import { useKeyboardInset } from "@/ui/hooks/use-keyboard-inset";
 import { hidesAuthor } from "@/lib/content/confession-privacy";
-import type { FeedPost } from "@/features/feed/hooks/use-feed";
+import type { FeedPost } from "@/lib/feed/feed-post";
 import { useProfile } from "@/features/session/hooks/use-profile";
 import { trackCommentCreate, trackVote } from "@/lib/browser/ga4";
 import { MAX_COMMENT_CHARS } from "@/config/feed";

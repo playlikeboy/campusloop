@@ -35,9 +35,11 @@ src/
 | `lib` | `lib`, `config` |
 | `config` | `config` and icon packages |
 
-The base features are `session`, `auth`, `media`, `sharing` and `trust`. Any feature may import them. Two other features never import each other. When they need the same thing, move it to `lib`, `ui` or a base feature.
+Imports of types only (`import type`) from `server` are also allowed in `lib` and `config`, because they carry no code.
 
-`oxlint` enforces the table through `no-restricted-imports`, one block per folder in `.oxlintrc.json`. `scripts/check-structure.ts` covers what a linter cannot see. It compares each count with `scripts/structure-baseline.json`. A count may fall and may never rise.
+The base features are `session`, `auth`, `media`, `sharing` and `trust`. Any feature may import them. Other features import each other only when the pair is on the list in `scripts/structure-baseline.json`. The list gets shorter. When two features need the same thing, move it to `lib`, `ui` or a base feature.
+
+`oxlint` enforces the table through `no-restricted-imports`, one block per folder in `.oxlintrc.json`. `scripts/check-structure.ts` covers what a linter cannot see: features that import each other, code beside routes, long files, `fetch` in components, browser dialogs, and write routes without a guard. It compares each count with the baseline. A count may fall and may never rise. `bun run check:structure --list <check>` shows the places.
 
 ## Route groups
 
@@ -99,7 +101,7 @@ A file has at most 400 lines and a function at most 150. Data files, schema file
 
 | Command | What it does |
 |---|---|
-| `bun run lint` | oxlint: bugs, React rules, import boundaries |
+| `bun run lint` | oxlint: bugs, React rules, import boundaries, no `console.log` |
 | `bun run typecheck` | TypeScript |
 | `bun run test` | Vitest |
 | `bun run check:design` | Colours, fonts, radii, icons, dialogs |

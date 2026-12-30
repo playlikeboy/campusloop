@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { Badge } from "@/ui/badge";
 import { comments } from "@/server/db/schema";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
-import { resolveAdminSession } from "@/app/admin/_lib/guard";
-import { CommentsTable } from "./comments-table";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { CommentsTable } from "@/features/admin/components/comments/comments-table";
 
 export const metadata: Metadata = privateMetadata("Comments");
 

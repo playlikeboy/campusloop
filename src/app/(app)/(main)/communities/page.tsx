@@ -8,7 +8,7 @@ import {
 import { currentCommunityCategory, LEGACY_ARTS_CATEGORY } from "@/config/community-categories";
 import { getDb } from "@/server/db";
 import { communities, communityMembers, posts } from "@/server/db/schema";
-import type { FeedPost } from "@/features/feed/hooks/use-feed";
+import type { FeedPost } from "@/lib/feed/feed-post";
 import { absoluteUrl, breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
 import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";

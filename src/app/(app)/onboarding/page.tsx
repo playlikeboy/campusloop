@@ -18,7 +18,7 @@ import { getReturnToCourse } from "@/server/courses/return-to-course";
 import { privateMetadata } from "@/lib/seo";
 import { classifyEmailDomain } from "@/lib/account/trust";
 import { freeUsername, usernameBase } from "@/lib/account/usernames";
-import { OnboardingForm } from "./onboarding-form";
+import { OnboardingForm } from "@/features/onboarding/components/onboarding-form";
 
 export const metadata: Metadata = privateMetadata("Set up your profile");
 

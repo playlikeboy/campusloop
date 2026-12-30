@@ -1,22 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  allGames,
-  featuredGames,
-  gameCategories,
-  gameListHref,
-  GAMES_PER_PAGE,
-  gamesInCategory,
-  getGame,
-  isIndexableGame,
-  normalizeQuery,
-  pageWindow,
-  paginate,
-  parsePage,
-  relatedGames,
-  roundedGameCount,
-  searchGames,
-  TOTAL_GAMES,
-} from "./catalog";
+import { allGames, featuredGames, gameCategories, GAMES_PER_PAGE, gamesInCategory, getGame, isIndexableGame, normalizeQuery, paginate, parsePage, relatedGames, roundedGameCount, searchGames, TOTAL_GAMES } from "./catalog";
+import { gameListHref, pageWindow } from "@/lib/games/paths";
 import { blockReason, GAME_EMBED_HOST, GAME_THUMB_HOST, RESERVED_GAME_SLUGS } from "@/lib/games/filter";
 
 describe("games catalog file", () => {

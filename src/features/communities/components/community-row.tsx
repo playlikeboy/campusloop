@@ -2,7 +2,7 @@
 
 import { Lock } from "lucide-react";
 import Link from "next/link";
-import { JoinCommunityButton } from "@/app/(app)/(main)/communities/join-community-button";
+import { JoinCommunityButton } from "./join-community-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
 import { getAvatarUrl } from "@/lib/utils";
 import type { CommunityItem } from "./communities-index-client";

@@ -2,7 +2,7 @@
 
 import { ArrowLeft, Link2, Lock, MessageSquare, Settings } from "lucide-react";
 import Link from "next/link";
-import { JoinCommunityButton } from "@/app/(app)/(main)/communities/join-community-button";
+import { JoinCommunityButton } from "./join-community-button";
 import { ShareQrButton } from "@/features/sharing/components/share-qr-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
 import { Button } from "@/ui/button";

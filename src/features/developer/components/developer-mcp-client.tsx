@@ -9,7 +9,7 @@ import {
   regenerateMcpKey,
   testExecuteMcpTool,
   toggleMcpKey,
-} from "@/app/(app)/(main)/developer/actions";
+} from "@/server/mcp/key-actions";
 import { Button } from "@/ui/button";
 import type { UserMcpKey } from "@/server/db/schema";
 import { haptics } from "@/lib/browser/haptics";

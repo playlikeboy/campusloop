@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { PageSpinner } from "@/features/shell/components/page-loading";
 import { buildMetadata } from "@/lib/seo";
 import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
-import { AcademicsSearchClient } from "./search-client";
+import { AcademicsSearchClient } from "@/features/academics/components/search/search-client";
 
 interface SearchPageProps {
   searchParams: Promise<{

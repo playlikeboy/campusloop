@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { ConfessionsFeedSkeleton } from "@/ui/skeleton-card";
 import { buildMetadata } from "@/lib/seo";
-import { ConfessionsFeed } from "./confessions-feed";
+import { ConfessionsFeed } from "@/features/confessions/components/confessions-feed";
 
 // Anonymous content is never indexed; robots.txt also disallows /confessions.
 export const metadata = buildMetadata({

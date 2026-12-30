@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { Badge } from "@/ui/badge";
 import { outreachContacts } from "@/server/db/schema";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
-import { resolveAdminSession } from "@/app/admin/_lib/guard";
-import { OutreachClient } from "./outreach-client";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { OutreachClient } from "@/features/admin/components/outreach/outreach-client";
 
 export const metadata: Metadata = privateMetadata("Outreach");
 

@@ -9,7 +9,7 @@ import type { LoopDeckItem } from "@/features/reels/lib/deck-types";
 import { DeckUserSuggestionsCard } from "./deck-user-suggestions-card";
 import { PostReelCard } from "./post-reel-card";
 import { CaptionTabMark, captionTabClass } from "@/ui/caption-tab";
-import type { FeedPost } from "@/features/feed/hooks/use-feed";
+import type { FeedPost } from "@/lib/feed/feed-post";
 import { fetcher } from "@/lib/browser/api";
 import { haptics } from "@/lib/browser/haptics";
 import { sounds } from "@/lib/browser/sounds";

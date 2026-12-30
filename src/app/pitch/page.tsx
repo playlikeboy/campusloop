@@ -8,8 +8,8 @@ import { buttonVariants } from "@/ui/button";
 import { getPublicStats } from "@/server/platform/public-stats";
 import { breadcrumbJsonLd, buildMetadata, SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
-import { CopyDeckLink } from "./pitch-client";
-import { PITCH_DECK_PDF_URL, PROBLEMS, PRODUCT_LAYERS, REVENUE, ROADMAP, SLIDES_URL } from "./pitch-content";
+import { CopyDeckLink } from "@/features/site/components/pitch-client";
+import { PITCH_DECK_PDF_URL, PROBLEMS, PRODUCT_LAYERS, REVENUE, ROADMAP, SLIDES_URL } from "@/features/site/lib/pitch-content";
 
 export const metadata = buildMetadata({
   title: "Pitch",

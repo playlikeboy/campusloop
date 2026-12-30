@@ -19,9 +19,9 @@ import { notFound } from "next/navigation";
 import { Badge } from "@/ui/badge";
 import { privateMetadata } from "@/lib/seo";
 import { cn, initialOf } from "@/lib/utils";
-import { resolveAdminSession } from "@/app/admin/_lib/guard";
-import { UserActions } from "./user-actions";
-import { getUserDetail, getUserEventCounts, getUserTimeline, type TimelineKind } from "./detail-query";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { UserActions } from "@/features/admin/components/users/user-actions";
+import { getUserDetail, getUserEventCounts, getUserTimeline, type TimelineKind } from "@/server/admin/queries/user-detail";
 
 export const metadata: Metadata = privateMetadata("Member");
 export const dynamic = "force-dynamic";

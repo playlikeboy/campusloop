@@ -215,7 +215,7 @@ export async function sendEmail(options: SendEmailOptions): Promise<SendEmailRes
   }
 
   // ─── 3. Local Development Simulation Fallback ───
-  console.log("📨 [Simulated Email Delivery]:", {
+  console.info("📨 [Simulated Email Delivery]:", {
     from: formattedFrom,
     to: recipients.map((r) => r.email).join(", "),
     subject: options.subject,

@@ -226,25 +226,25 @@ Located in [`src/features/dating/components/swipe-deck.tsx`](../src/features/dat
 - **Secret Crush Escrow**: Unilateral crushes remain 100% encrypted until a mutual crush occurs.
 
 ### 5.3 Stories & Ephemeral Vibes
-Located in [`src/components/stories/`](../src/components/stories/) and [`src/app/api/stories/`](../src/app/api/stories/):
+Located in [`src/features/stories/`](../src/features/stories/) and [`src/app/api/stories/`](../src/app/api/stories/):
 - **24-Hour Lifetime**: Ephemeral media content automatically expires after 24 hours.
 - **Interactive Story Viewer**: Fullscreen progressive timer bars, touch tap navigation, story heart likes, and smart pause-on-reply typing.
 - **Story Archive & Highlights**: Permanent storage for expired stories allowing students to curate personal profile highlights.
 
 ### 5.4 Communities & Campus Utility Hubs
-Located in [`src/components/communities/`](../src/components/communities/):
+Located in [`src/features/communities/`](../src/features/communities/):
 - **Reddit-Style Sub-Hubs**: Student interest communities (`c/coding`, `c/music-band`, `c/anime`) with full sorting (`Hot`, `New`, `Top`, `Rising`, `Discussed`).
 - **Campus Board (`/board`)**: One page with a tab per listing type. The old list pages redirect to `/board?tab=…`; each type keeps its own `/new` form (`/lost-and-found/new`, `/buy-and-sell/new`, `/rideshare/new`, `/housing/new`).
 - **Study material (`/academics`)**: Notes, past papers and course reviews.
 
 ### 5.5 Chat & Instant Messaging
-Located in [`src/components/chat/`](../src/components/chat/) and [`src/app/api/chat/`](../src/app/api/chat/):
+Located in [`src/features/chat/`](../src/features/chat/) and [`src/app/api/chat/`](../src/app/api/chat/):
 - **Auto-Resizing Composer**: Multi-line auto-expanding textarea supporting native clipboard & keyboard sticker paste (Gboard & iOS Memojis).
 - **Safe-Area Alignment**: Native touch padding with `pb-[max(0.75rem,env(safe-area-inset-bottom))]`.
 - **Skeleton Loaders**: Dedicated instant loading states preventing blank screens during thread transitions.
 
 ### 5.6 1-to-1 Audio & Video Calling (PeerJS & WebRTC)
-Located in [`src/components/calls/`](../src/components/calls/), [`src/lib/calls/`](../src/lib/calls/), and [`src/app/api/calls/`](../src/app/api/calls/):
+Located in [`src/features/calls/`](../src/features/calls/), [`src/server/calls/`](../src/server/calls/), and [`src/app/api/calls/`](../src/app/api/calls/):
 - **Decoupled Control & Media Planes**: Control plane runs on Cloudflare Workers, Upstash Redis (sub-5ms signaling) and Neon PostgreSQL (`call_sessions` table). Media plane runs directly P2P between browsers via WebRTC (`peerjs`).
 - **Zero Media Relaying on Workers**: Audio (Opus) and video (VP8/H.264) never route through or cost worker bandwidth.
 - **Resilient Fallback**: Automatic camera permission degradation with seamless audio-only fallback without dropping calls.

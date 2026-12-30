@@ -6,9 +6,9 @@ import { Badge } from "@/ui/badge";
 import { ADMIN_ACTIONS, summariseChange } from "@/server/admin/audit-core";
 import { privateMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
-import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
-import { resolveAdminSession } from "@/app/admin/_lib/guard";
-import { getAuditPage } from "@/app/admin/_lib/queries";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { getAuditPage } from "@/server/admin/queries";
 
 export const metadata: Metadata = privateMetadata("Audit log");
 export const dynamic = "force-dynamic";

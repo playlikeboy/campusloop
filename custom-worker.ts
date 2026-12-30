@@ -36,7 +36,7 @@ export default {
           ctx
         );
         const body = await res.text();
-        console.log(`[cron] ${path} -> ${res.status} ${body.slice(0, 300)}`);
+        console.info(`[cron] ${path} -> ${res.status} ${body.slice(0, 300)}`);
       } catch (error) {
         console.error(`[cron] ${path} failed:`, error);
       }

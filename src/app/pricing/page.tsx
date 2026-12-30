@@ -6,7 +6,7 @@ import { getPlanHolder } from "@/server/plans/server";
 import { breadcrumbJsonLd, buildMetadata, SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
 import { getCachedAuthUser, getCachedBareProfile } from "@/server/platform/server-cache";
-import { PricingClient } from "./pricing-client";
+import { PricingClient } from "@/features/plans/components/pricing-client";
 
 export const dynamic = "force-dynamic";
 

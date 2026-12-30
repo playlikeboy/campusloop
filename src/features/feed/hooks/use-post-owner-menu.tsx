@@ -4,11 +4,11 @@ import { Archive, Edit3, Rocket } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { archivePost, deletePost } from "@/app/(app)/(main)/post/actions";
+import { archivePost, deletePost } from "@/server/posts/actions";
 import { AnimatedIcon, AnimateTrash2 } from "@/ui/animated-icon";
 import { ConfirmDialog } from "@/ui/confirm-dialog";
 import { DropdownMenuItem } from "@/ui/dropdown-menu";
-import type { FeedPost } from "./use-feed";
+import type { FeedPost } from "@/lib/feed/feed-post";
 
 /**
  * The post owner's menu actions (Edit, Hide from feed, Delete), shared by the

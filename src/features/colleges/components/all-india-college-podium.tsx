@@ -6,7 +6,7 @@ import { Button } from "@/ui/button";
 import { Skeleton } from "@/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { CollegeCrest, shortCollegeName } from "./college-crest";
-import type { CollegeItem } from "./college-hub-row";
+import type { CollegeItem } from "@/lib/colleges/college-item";
 
 export interface LeaderboardCollegeItem extends CollegeItem {
   points: number;

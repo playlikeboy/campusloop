@@ -3,7 +3,7 @@ import { BoardPage } from "@/features/shell/components/board-page";
 import { currentAgeStatus } from "@/server/dating/dating-age";
 import { privateMetadata } from "@/lib/seo";
 import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
-import { CrushClient } from "./crush-client";
+import { CrushClient } from "@/features/dating/components/crush-client";
 
 export const metadata = privateMetadata("Secret Crush");
 

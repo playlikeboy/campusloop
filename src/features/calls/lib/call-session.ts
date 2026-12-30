@@ -1,6 +1,6 @@
 import { createSmartInterval, type SmartIntervalController } from "@/ui/hooks/use-smart-interval";
 import { type CallEndReason, CallEngine, type CallMediaOptions, type CallState } from "./call-engine";
-import { CALL_RING_SECONDS, isFinishedCall } from "./call-rules";
+import { CALL_RING_SECONDS, isFinishedCall } from "@/lib/calls/call-rules";
 
 export type CallType = "audio" | "video";
 

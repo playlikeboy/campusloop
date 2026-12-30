@@ -1,7 +1,7 @@
 import { PageIntro } from "@/features/marketing/components/page-hero";
 import { MarketingShell } from "@/features/shell/components/marketing-shell";
 import { buildMetadata } from "@/lib/seo";
-import { CollegeRequestClient } from "./request-client";
+import { CollegeRequestClient } from "@/features/colleges/components/college-request-client";
 
 export const metadata = buildMetadata({
   title: "Request your college",

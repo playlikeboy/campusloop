@@ -3,7 +3,7 @@
 import { Check, Copy, Download, MessageCircle, Share2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import type { FeedPost } from "@/features/feed/hooks/use-feed";
+import type { FeedPost } from "@/lib/feed/feed-post";
 import { useProfile } from "@/features/session/hooks/use-profile";
 import { trackShare } from "@/lib/browser/ga4";
 import { cleanSnippet } from "@/lib/utils";

@@ -1,6 +1,6 @@
 import { and, count, desc, eq, gte, inArray, ne, type SQL, sql } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
-import type { CollegeItem } from "@/features/colleges/components/college-hub-row";
+import type { CollegeItem } from "@/lib/colleges/college-item";
 import { getDb } from "@/server/db";
 import { institutions } from "@/server/db/schema";
 import { HOME_COUNTRY_CODE } from "@/lib/country";

@@ -4,7 +4,7 @@ import { articles, userProfiles } from "@/server/db/schema";
 import { editorialTopicWhere, indexableArticleWhere } from "@/server/articles/hub-queries";
 import { articleSitemapEntries } from "@/server/seo/article-sitemap";
 import { type SitemapEntry, sitemapFromQuery } from "@/server/seo/sitemap";
-import { withSitemapCache } from "@/app/sitemaps/cache-headers";
+import { withSitemapCache } from "@/server/seo/sitemap-cache-headers";
 
 export const dynamic = "force-dynamic";
 

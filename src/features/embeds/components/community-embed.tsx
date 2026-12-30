@@ -6,7 +6,7 @@ import type React from "react";
 import { useMemo } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
-import { JoinCommunityButton } from "@/app/(app)/(main)/communities/join-community-button";
+import { JoinCommunityButton } from "@/features/communities/components/join-community-button";
 import { trackShare } from "@/lib/browser/ga4";
 import { fetcher } from "@/lib/browser/api";
 import { haptics } from "@/lib/browser/haptics";

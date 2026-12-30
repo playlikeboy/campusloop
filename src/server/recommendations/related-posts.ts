@@ -3,7 +3,7 @@ import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
 import { and, desc, eq, inArray, ne, notInArray, or, sql } from "drizzle-orm";
 import { getDb } from "@/server/db";
 import { posts } from "@/server/db/schema";
-import type { FeedPost } from "@/features/feed/hooks/use-feed";
+import type { FeedPost } from "@/lib/feed/feed-post";
 import { formatApiFeedPosts } from "@/server/feed/feed";
 import { getShowSeededPosts } from "@/server/platform/platform-config";
 import { qdrant } from "@/server/qdrant/client";

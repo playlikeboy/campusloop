@@ -338,7 +338,7 @@ Pill-shaped and confident, with a small press squeeze.
 - **Mobile bar:** 64px, white, hairline top edge, five slots with 24px icons over 0.75rem labels; active is violet text. The centre slot is a 48px violet sticker-shaped compose button with the sticker shadow.
 
 ### Stickers (signature)
-The core vocabulary, from `src/components/ui/stickers`. Each has a `sticker` variant (lifted, Persuade, at most one popping per screen) and a `flat` variant (hairline, calm, in feeds).
+The core vocabulary, from `src/ui/stickers`. Each has a `sticker` variant (lifted, Persuade, at most one popping per screen) and a `flat` variant (hairline, calm, in feeds).
 - **Sticker tile:** 22px radius, Paper fill (or a meaning tone: violet, yellow, pink, mint), sticker shadow.
 - **Poll sticker:** Caption question, option buttons with a Hairline Strong border that hover to Violet Mist; once voted, bars fill to the result over 700ms with an expo ease, chosen bar darker with a check and bold label.
 - **Question sticker:** Violet header strip carrying the prompt in sticker caption type, white body below with a muted textarea and a Send button.
@@ -347,7 +347,7 @@ The core vocabulary, from `src/components/ui/stickers`. Each has a `sticker` var
 - **Loop Points sticker:** Sticker Yellow pill with ink text, coin icon and caption-weight number.
 
 ### Landing (Persuade only)
-Built in `src/components/landing`. These pieces never appear on Operate screens.
+Built in `src/features/landing`. These pieces never appear on Operate screens.
 - **Sticker headline:** The hero headline's second line sits on a white sticker tile with violet text, tilted 2 degrees, with the sticker-lift shadow.
 - **Story fan:** Five phone-height example stories (`landing-places.ts`) fan out under the headline, one per city, each with that city's live clock. The middle one opens on the city nearest the visitor's time zone, plays, and can be used; tapping another, or its city chip, turns the fan to it. It stops while hovered or focused and has a pause button; reduced motion removes the turn. Every story carries the Example badge. The page is a static snapshot, so time and region are worked out in the browser.
 - **Tape:** An ink band rotated 1 degree across the seam under the hero, running section names in sticker caption type with small violet tiles between them. One 40s linear loop; reduced motion stops it.
@@ -376,5 +376,5 @@ State changes use one transition set (colour, background, border, opacity, trans
 - **Don't** add thick coloured side stripes to cards or rows.
 - **Don't** put eyebrow labels above headings or number sections 01/02/03.
 - **Don't** build page structure from identical icon-card grids, nested cards, or hero metric rows.
-- **Don't** use raw hex or palette classes outside `src/styles` and `src/components/ui`; use semantic tokens.
+- **Don't** use raw hex or palette classes outside `src/ui`; use semantic tokens.
 - **Don't** use the violet story field outside landing and marketing heroes.

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { privateMetadata } from "@/lib/seo";
 import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
-import { NewLostFoundClient } from "./new-lost-found-client";
+import { NewLostFoundClient } from "@/features/board/components/lost-found/new-lost-found-client";
 
 export const metadata: Metadata = privateMetadata("Report an item");
 

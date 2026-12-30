@@ -5,7 +5,7 @@ import {
   FINISHED_CALL_STATUSES,
   isFinishedCall,
   ringCutoff,
-} from "./call-rules";
+} from "@/lib/calls/call-rules";
 
 const now = new Date("2026-01-10T10:00:00Z");
 const ago = (seconds: number) => new Date(now.getTime() - seconds * 1000);

@@ -28,11 +28,11 @@ For traffic use Google Analytics (property in `docs/analytics.md`) and Search Co
 | Step | Where it happens | Code |
 | --- | --- | --- |
 | Arrives, mostly on a course page from ChatGPT or Google | `/courses/[slug]` | `src/app/(app)/(main)/courses/[slug]`, `src/lib/courses/door.ts` |
-| Watches the first lectures without an account | `/learn/[slug]/[lectureId]` | `src/components/courses/learn`, mainly `join-gate.tsx` |
-| Signs up | `/sign-up` | `src/components/auth` |
+| Watches the first lectures without an account | `/learn/[slug]/[lectureId]` | `src/features/courses/components/learn`, mainly `join-gate.tsx` |
+| Signs up | `/sign-up` | `src/features/auth/components` |
 | Onboards on one screen when they came for a course | `/onboarding` | `src/app/(app)/onboarding` |
 | Comes back to the lecture they stopped at | feed card, email and push | `src/features/feed/components/continue-course-card.tsx`, `src/lib/nudges/course-*.ts` |
-| Meets people | feed, communities, chat | `src/components/feed` |
+| Meets people | feed, communities, chat | `src/features/feed/components` |
 
 Find the step that loses the most people, and work on that one. Do not add a new feature to fix a step that people never reach.
 

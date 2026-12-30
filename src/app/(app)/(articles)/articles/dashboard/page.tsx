@@ -5,7 +5,7 @@ import { getDb } from "@/server/db";
 import { articles, userProfiles } from "@/server/db/schema";
 import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { privateMetadata } from "@/lib/seo";
-import { ArticleDashboardClient } from "./article-dashboard-client";
+import { ArticleDashboardClient } from "@/features/articles/components/article-dashboard-client";
 
 export const metadata: Metadata = privateMetadata("My articles");
 

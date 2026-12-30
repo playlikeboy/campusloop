@@ -4,7 +4,7 @@ import { getDb } from "@/server/db";
 import { events, userProfiles } from "@/server/db/schema";
 import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { privateMetadata } from "@/lib/seo";
-import { AttendeesClient } from "./attendees-client";
+import { AttendeesClient } from "@/features/events/components/manage/attendees-client";
 
 interface AttendeesPageProps {
   params: Promise<{ id: string }>;

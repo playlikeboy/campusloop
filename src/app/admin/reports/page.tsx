@@ -3,11 +3,11 @@ import type { Metadata } from "next";
 import { Badge } from "@/ui/badge";
 import { askMessages, comments, posts, reports, userProfiles } from "@/server/db/schema";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
-import { resolveAdminSession } from "@/app/admin/_lib/guard";
-import { AskReports } from "./ask-reports";
-import { CommentReports } from "./comment-reports";
-import { ReportsTable } from "./reports-table";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { AskReports } from "@/features/admin/components/reports/ask-reports";
+import { CommentReports } from "@/features/admin/components/reports/comment-reports";
+import { ReportsTable } from "@/features/admin/components/reports/reports-table";
 
 export const metadata: Metadata = privateMetadata("Reports");
 

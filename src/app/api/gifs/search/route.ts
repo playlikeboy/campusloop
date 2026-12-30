@@ -1,18 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server";
+import type { GifItem } from "@/features/media/lib/gif-item";
 
 // Keep the server-side key private. The public-name fallbacks are retained for
 // backwards compatibility with existing deployments.
 const GIPHY_API_KEY =
   process.env.GIPHY_API_KEY || process.env.GIFY_API_KEY || process.env.NEXT_PUBLIC_GIPHY_API_KEY || "";
-
-export interface GifItem {
-  id: string;
-  title: string;
-  url: string;
-  previewUrl: string;
-  width: number;
-  height: number;
-}
 
 const DEFAULT_LIMIT = 24;
 const MAX_LIMIT = 50;

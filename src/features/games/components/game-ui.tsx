@@ -2,17 +2,8 @@ import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/ui/button";
 import { fieldClassName } from "@/ui/input";
-import {
-  GAME_THUMB_HEIGHT,
-  GAME_THUMB_WIDTH,
-  type Game,
-  type GameCategory,
-  gameCategoryPath,
-  gameListHref,
-  gamePath,
-  GAMES_PATH,
-  pageWindow,
-} from "@/server/games/catalog";
+import type { Game, GameCategory } from "@/server/games/catalog";
+import { GAME_THUMB_HEIGHT, GAME_THUMB_WIDTH, gameCategoryPath, gameListHref, gamePath, GAMES_PATH, pageWindow } from "@/lib/games/paths";
 import { cn } from "@/lib/utils";
 
 const FOCUS = "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg";

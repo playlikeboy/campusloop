@@ -9,9 +9,9 @@ import { collegeSearch } from "@/server/colleges/search";
 import { countryFlag, countryName } from "@/lib/country";
 import { fieldClassName } from "@/ui/input";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
-import { getAdminDb } from "@/app/admin/_lib/guard";
-import { CollegesTable } from "./colleges-table";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { getAdminDb } from "@/server/admin/guard";
+import { CollegesTable } from "@/features/admin/components/colleges/colleges-table";
 
 export const dynamic = "force-dynamic";
 

@@ -7,9 +7,9 @@ import { formatClock } from "@/lib/nudges/engine";
 import { isMissingNudgeTable } from "@/server/nudges/run";
 import { getLastAutopilotRun, getNudgeSettings } from "@/server/nudges/settings";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
-import { resolveAdminSession } from "@/app/admin/_lib/guard";
-import { NudgesClient } from "./nudges-client";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { NudgesClient } from "@/features/admin/components/nudges/nudges-client";
 
 export const metadata: Metadata = privateMetadata("Nudges");
 

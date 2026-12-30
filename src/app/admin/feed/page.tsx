@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
-import { resolveAdminSession } from "@/app/admin/_lib/guard";
-import { FeedBoostsClient } from "./feed-boosts-client";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { FeedBoostsClient } from "@/features/admin/components/feed/feed-boosts-client";
 
 export const metadata: Metadata = privateMetadata("Feed boosts");
 

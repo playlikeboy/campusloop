@@ -17,7 +17,7 @@ import { getPublicStats } from "@/server/platform/public-stats";
 import { absoluteUrl, breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { fitDescription } from "@/lib/seo/describe";
 import { JsonLd } from "@/lib/seo/json-ld-script";
-import CollegesClient from "./colleges-client";
+import CollegesClient from "@/features/colleges/components/colleges-client";
 
 export const dynamic = "force-dynamic";
 

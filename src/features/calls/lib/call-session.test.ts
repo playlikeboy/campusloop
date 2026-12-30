@@ -4,7 +4,7 @@ import { FakeCall, FakePeer, permissionDenied, stubMedia } from "./fake-peer";
 vi.mock("peerjs", async () => ({ default: (await import("./fake-peer")).FakePeer }));
 
 import { CONNECT_TIMEOUT_MS } from "./call-engine";
-import { CALL_RING_SECONDS } from "./call-rules";
+import { CALL_RING_SECONDS } from "@/lib/calls/call-rules";
 import { CallSession } from "./call-session";
 
 const partner = { id: "them", displayName: "Asha" };

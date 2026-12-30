@@ -4,7 +4,7 @@ import { daysLeft } from "@/server/plans/grant";
 import { getPlanHolder, listPurchases } from "@/server/plans/server";
 import { privateMetadata } from "@/lib/seo";
 import { getCachedAuthUser, getCachedBareProfile } from "@/server/platform/server-cache";
-import { PlanSettingsClient, type ReceiptRow } from "./plan-settings-client";
+import { PlanSettingsClient, type ReceiptRow } from "@/features/settings/components/plan-settings-client";
 
 export const dynamic = "force-dynamic";
 export const metadata = privateMetadata("Your plan");

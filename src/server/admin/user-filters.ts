@@ -1,6 +1,6 @@
 /**
  * Parse and validate the /admin/users query string into a typed filter. Pure:
- * the SQL is built from this object in src/app/admin/users/query.ts, so a bad
+ * the SQL is built from this object in src/server/admin/queries/users.ts, so a bad
  * or hostile query string can only ever fall back to a default.
  */
 

@@ -195,7 +195,7 @@ When a rule and the code disagree, fix one of them in the same pull request. A r
 | 133 | Folders import only what the table in STRUCTURE.md allows. | lint |
 | 134 | `app` holds routes. Components, queries and rules live elsewhere. | script |
 | 135 | A page never imports the database. | script |
-| 136 | Two features never import each other. | lint |
+| 136 | Two features import each other only when the pair is on the baseline list. The list gets shorter. | script |
 | 137 | There are no import cycles. | lint |
 | 138 | A file has at most 400 lines, a function at most 150. | script |
 | 139 | File names are kebab-case. | script |
@@ -225,8 +225,8 @@ When a rule and the code disagree, fix one of them in the same pull request. A r
 | 158 | An optimistic change is rolled back on failure and says so. | review |
 | 159 | HTML from a member is cleaned in one place before it is shown. | script |
 | 160 | Dates are formatted only through `lib/dates`. | script |
-| 161 | No `alert`, `confirm` or `prompt`. | lint |
-| 162 | No `console.log`. The server logs with `console.error` or `console.warn` and a tag. | lint |
+| 161 | No `alert`, `confirm` or `prompt`. | script |
+| 162 | No `console.log`. The server logs with `console.error`, `console.warn` or `console.info` and a tag. | lint |
 
 ## 12. Server and database
 

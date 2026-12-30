@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight, Image as ImageIcon } from "lucide-react";
 import { useState } from "react";
-import type { ExternalPostInfo, ExternalPostMedia } from "@/features/feed/hooks/use-feed";
+import type { ExternalPostInfo, ExternalPostMedia } from "@/lib/feed/feed-post";
 
 interface RedditGalleryProps {
   mediaList: ExternalPostMedia[];

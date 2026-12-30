@@ -4,7 +4,7 @@ import { WifiOff } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState, useTransition } from "react";
 import useSWR from "swr";
-import { HomeTabs } from "@/app/(app)/(main)/feeds/home-tabs";
+import { HomeTabs } from "@/features/feed/components/home-tabs";
 import { ExploreHeader, ExploreSearchField } from "./explore-header";
 import { ExploreHome, ExploreHomeSkeleton } from "./explore-home";
 import { UnifiedSearchView } from "./unified-search-view";

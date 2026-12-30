@@ -2,7 +2,7 @@
 
 import { Image as ImageIcon, Loader2, RefreshCw, Search, X, Zap } from "lucide-react";
 import { type ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
-import type { GifItem } from "@/app/api/gifs/search/route";
+import type { GifItem } from "@/features/media/lib/gif-item";
 import { GIF_POPULAR_TAGS } from "@/config";
 import { cn } from "@/lib/utils";
 import { OverlayPortal } from "@/ui/overlay-portal";
@@ -183,7 +183,7 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
           aria-modal="true"
           aria-labelledby="gif-picker-title"
           aria-describedby="gif-picker-description"
-          className="flex h-[94dvh] max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[30px] border border-border bg-surface text-fg shadow-2xl sm:h-[680px] sm:max-h-[calc(100dvh-32px)] sm:rounded-lg animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200"
+          className="flex h-[94dvh] max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-xl border border-border bg-surface text-fg shadow-2xl sm:h-[680px] sm:max-h-[calc(100dvh-32px)] sm:rounded-lg animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200"
         >
           <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3.5 sm:px-5">
             <div className="flex min-w-0 items-center gap-2.5">

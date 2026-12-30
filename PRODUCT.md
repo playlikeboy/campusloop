@@ -62,7 +62,5 @@ Streaks reward authentic campus engagement, not empty clicks.
 ---
 
 ## 4. UI Surfaces & Impeccable Design Standard
-- **Home / Feed (`src/components/streaks/streak-banner.tsx`)**: Asymmetric, airy card integrated above or beside feed. Displays current streak count with flame iconography, 7-day dot/ring tracker (`M T W T F S S`), status copy, and context-aware action CTA.
-- **Feed Header & Navigation (`src/features/streaks/components/streak-badge.tsx`)**: Minimalist status pill with flame indicator and streak count.
-- **Profile (`src/features/streaks/components/profile-streak-card.tsx`)**: High-trust streak summary displaying current streak, longest streak, total qualified days, and unlocked milestone badges.
-- **Milestone Modal (`src/components/streaks/streak-milestone-modal.tsx`)**: Restrained celebratory confirmation when a student crosses a milestone.
+- **Feed header (`src/features/streaks/components/streak-badge.tsx`)**: a small pill with the flame and the count.
+- **Profile (`src/features/streaks/components/profile-streak-card.tsx`)**: current streak, longest streak, total days and milestone badges.

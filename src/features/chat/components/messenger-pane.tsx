@@ -21,7 +21,7 @@ import {
   setCachedMessages,
   updateCachedConversationLastMessage,
 } from "@/features/chat/lib/chat-cache";
-import { confirmSent, mergeServerPage, prependOlder } from "@/lib/chat/chat-merge";
+import { confirmSent, mergeServerPage, prependOlder } from "@/features/chat/lib/chat-merge";
 import { haptics } from "@/lib/browser/haptics";
 import { sounds } from "@/lib/browser/sounds";
 import { ChatComposer } from "./chat-composer";

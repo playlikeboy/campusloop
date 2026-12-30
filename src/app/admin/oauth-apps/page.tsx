@@ -5,9 +5,9 @@ import { Badge } from "@/ui/badge";
 import { EmptyState } from "@/ui/empty-state";
 import { oauthClients, userProfiles } from "@/server/db/schema";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
-import { resolveAdminSession } from "@/app/admin/_lib/guard";
-import { AppReviewActions } from "./app-review-actions";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { AppReviewActions } from "@/features/admin/components/oauth-apps/app-review-actions";
 
 export const metadata: Metadata = privateMetadata("Developer apps");
 export const dynamic = "force-dynamic";

@@ -1,4 +1,4 @@
-import { AcademicsHubPage, academicsHubMetadata } from "@/features/academics/components/academics-hub-page";
+import { AcademicsHubPage, academicsHubMetadata } from "./academics-hub-page";
 
 export const metadata = academicsHubMetadata;
 

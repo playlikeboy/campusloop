@@ -4,9 +4,9 @@ import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import type { PollRunRow } from "@/server/polls/report";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
-import { resolveAdminSession } from "@/app/admin/_lib/guard";
-import { loadPollReport } from "./data";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { resolveAdminSession } from "@/server/admin/guard";
+import { loadPollReport } from "@/server/admin/queries/polls";
 
 export const metadata: Metadata = privateMetadata("Polls");
 export const dynamic = "force-dynamic";

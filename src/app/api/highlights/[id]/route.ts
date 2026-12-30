@@ -1,11 +1,11 @@
 import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { canViewStoriesOf } from "@/app/api/stories/_access";
+import { canViewStoriesOf } from "@/server/stories/access";
 import { getDb } from "@/server/db";
 import { storyHighlights } from "@/server/db/schema";
 import { requireProfile } from "@/server/auth/require-profile";
-import { loadHighlightStories } from "@/app/api/highlights/_stories";
+import { loadHighlightStories } from "@/server/stories/highlight-stories";
 
 export const dynamic = "force-dynamic";
 

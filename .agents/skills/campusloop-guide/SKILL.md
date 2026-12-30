@@ -52,51 +52,17 @@ This skill provides AI agents with comprehensive context, architectural rules, c
 
 ## 📁 3. Codebase Directory Layout
 
-~700 files, ~115k lines under `src/`.
+The full map and the import rules are in [docs/STRUCTURE.md](../../../docs/STRUCTURE.md). In short:
 
 ```
 src/
-├── app/
-│   ├── (app)/                      # Logged-in app shell
-│   │   ├── (main)/                 # feeds, explore, colleges, confessions, board, profile, settings
-│   │   ├── (chat)/chat/            # Messenger
-│   │   ├── (academics)/            # academics/ and courses/
-│   │   ├── (events)/ (post)/ (reels)/
-│   │   └── (articles)/             # Long-form writing
-│   ├── (dating)/matching/          # Campus Match
-│   ├── [username]/                 # Public profile + followers / following / friends
-│   ├── api/                        # REST endpoints
-│   │   ├── feed/route.ts           # Dynamic feed with filters, sorts & backfill
-│   │   ├── posts/                  # Create, vote, comment, repost, save, archive, report
-│   │   ├── chat/                   # Conversations & messages
-│   │   ├── notifications/          # List, latest, unread-count, preferences, mute
-│   │   ├── push/subscribe/         # Web Push subscription registry
-│   │   ├── profile/                # Profile CRUD, follow, suggestions
-│   │   ├── dating/ stories/ events/ courses/ cron/ …
-│   └── admin/                      # Moderation & audit console
-├── components/
-│   ├── feed/ stories/ dating/ chat/ post/ profile/ communities/ landing/
-│   ├── notifications/              # Push opt-in, preference panel, per-person mute
-│   └── ui/                         # Base Shadcn/Radix primitives
-├── db/
-│   ├── schema/                     # 26 domain modules (posts, users, chat, notifications…)
-│   ├── schema.ts                   # Barrel re-export — the only import site for tables
-│   └── index.ts                    # Neon client (`getDb()`)
-├── hooks/                          # useProfile, useFeed, useNotifications, useUserMute, …
-├── hexclave/server.ts              # Hexclave server SDK instance
-└── lib/
-    ├── api.ts                      # Centralized fetcher & mutation helpers
-    ├── feed.ts                     # Feed SQL, ranking algorithms & affinity weighting
-    ├── notifications.ts            # createNotification / createNotificationsForMany
-    ├── notification-preferences.ts # Channels, per-account switches, per-person mutes
-    ├── chat-notifications.ts       # Message pings + per-thread collapsing
-    ├── post-notifications.ts       # Followed-post fan-out (anonymity-guarded)
-    ├── push-dispatch.ts            # Per-device wake-ups, prunes dead endpoints
-    ├── web-push.ts                 # VAPID signing on Web Crypto
-    ├── follows.ts                  # Follow graph, mutual promotion, keyset pagination
-    ├── gamification.ts             # LP & Clout tier calculations
-    ├── qdrant/ recommendations/    # Vector search & related-content engines
-    └── moderation/                 # PII & content filtering rules
+├── app/                routes only: pages, layouts, loading states, API routes
+├── features/<name>/    one product area: components, hooks, lib
+├── ui/                 the design system
+├── server/<domain>/    database, ranking, moderation, push, email, payments
+│   └── db/schema/      Drizzle tables, one file per domain
+├── lib/<topic>/        pure helpers; lib/browser may touch window
+└── config/             constants, navigation, seasons, social links
 ```
 
 ---
@@ -109,14 +75,14 @@ src/
 
 ### Rule 2: High Modularity & Component Sizing
 - Keep individual component files under ~150–200 lines.
-- Break complex UI into subcomponents inside the designated feature folders (`src/components/feed/`, `src/components/stories/`, `src/components/dating/`, `src/components/notifications/`).
+- Break complex UI into subcomponents inside the feature folder it belongs to (`src/features/<name>/components`).
 
 ### Rule 3: Centralized API Fetchers & Custom Hooks
 - Do **NOT** write ad-hoc `fetch()` calls or re-implement standard hooks inside components.
-- Use `fetcher` / `apiRequest` from [`src/lib/browser/api.ts`](../../../src/lib/browser/api.ts) and hooks from [`src/hooks/`](../../../src/hooks/).
+- Use `fetcher` / `apiRequest` from [`src/lib/browser/api.ts`](../../../src/lib/browser/api.ts) and the hooks of the feature you work in (`src/features/<name>/hooks`).
 
 ### Rule 4: Drizzle ORM on Cloudflare Workers
-- Import every table from `@/db/schema` (the barrel), never from a `schema/*` module directly.
+- Import every table from `@/server/db/schema`, never from a `schema/*` module directly.
 - When using the Relational Query Builder (`db.query`), avoid deep self-referential nested queries (e.g. `with: { repostOf: { with: { ... } } }`) — they trigger worker query cache errors. Batch-resolve instead (`inArray(posts.id, ids)` after the primary query).
 - **Schema changes are applied with `bun run db:push`, never `drizzle-kit generate`.** The `drizzle/` migration chain is stale — its newest snapshot predates most of the schema, so `generate` emits a destructive full recreate of every table. If you need explicit DDL for production, add an idempotent file to `drizzle/manual/`.
 

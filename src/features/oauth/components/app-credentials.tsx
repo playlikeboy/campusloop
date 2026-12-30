@@ -4,7 +4,7 @@ import { KeyRound, Loader2, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { deleteOauthApp, rotateOauthSecret } from "@/app/(app)/(main)/developer/apps/actions";
+import { deleteOauthApp, rotateOauthSecret } from "@/server/oauth/app-actions";
 import { AgentPromptButtons } from "./agent-prompt-buttons";
 import { CopyField } from "./copy-field";
 

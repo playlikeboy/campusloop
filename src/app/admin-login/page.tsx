@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { privateMetadata } from "@/lib/seo";
-import { isVerifiedAdminUser } from "@/app/admin/_lib/session";
-import { AdminLoginForm } from "./login-form";
+import { isVerifiedAdminUser } from "@/server/admin/session";
+import { AdminLoginForm } from "@/features/admin/components/login-form";
 
 export const metadata: Metadata = privateMetadata("Admin sign in");
 

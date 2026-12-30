@@ -1,5 +1,5 @@
 import { timingSafeCompare } from "@/server/security/timing";
-import { MCP_DOCS_STYLE } from "@/app/mcp/docs-theme";
+import { MCP_DOCS_STYLE } from "@/server/mcp/docs-theme";
 import { randomUUID } from "node:crypto";
 import { and, desc, eq, ilike, isNull, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";

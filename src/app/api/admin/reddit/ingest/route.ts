@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireAdminApi } from "@/app/admin/_lib/guard";
+import { requireAdminApi } from "@/server/admin/guard";
 import { getAllRedditSources, ingestRedditContent, redditClient } from "@/server/reddit";
 import { isRedditIngestEnabled, REDDIT_INGEST_OFF } from "@/server/reddit/enabled";
 

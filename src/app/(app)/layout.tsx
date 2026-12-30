@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { PresenceHeartbeat } from "@/features/pwa/components/presence-heartbeat";
-import { MaintenanceBanner } from "@/features/shell/components/maintenance-banner";
+import { MaintenanceBanner } from "./maintenance-banner";
 import { AppPullToRefresh } from "@/ui/app-pull-to-refresh";
 import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
 import { checkProfileAccess } from "@/server/auth/user-sanctions";

@@ -4,7 +4,7 @@ import { getDb } from "@/server/db";
 import { events, userProfiles } from "@/server/db/schema";
 import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { privateMetadata } from "@/lib/seo";
-import { CheckInClient } from "./check-in-client";
+import { CheckInClient } from "@/features/events/components/manage/check-in-client";
 
 interface CheckInPageProps {
   params: Promise<{ id: string }>;

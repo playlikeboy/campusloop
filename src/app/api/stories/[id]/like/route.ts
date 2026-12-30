@@ -6,7 +6,7 @@ import { requireProfile } from "@/server/auth/require-profile";
 import { runInBackground } from "@/server/platform/background";
 import { createNotification } from "@/server/notifications/notifications";
 import { requireCapability } from "@/server/auth/trust-server";
-import { canViewStoriesOf } from "@/app/api/stories/_access";
+import { canViewStoriesOf } from "@/server/stories/access";
 
 export const dynamic = "force-dynamic";
 

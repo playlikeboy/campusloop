@@ -10,7 +10,7 @@ import { EmptyState } from "@/ui/empty-state";
 import { FeedCard } from "@/features/feed/components/feed-card";
 import { Input } from "@/ui/input";
 import { Spinner } from "@/ui/spinner";
-import type { FeedPost } from "@/features/feed/hooks/use-feed";
+import type { FeedPost } from "@/lib/feed/feed-post";
 import { cn } from "@/lib/utils";
 
 type PostCategoryFilter = "ALL" | "CONFESSION" | "QUESTION" | "POLL" | "EVENT";

@@ -1,6 +1,6 @@
 import { desc } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
-import { requireAdminApi } from "@/app/admin/_lib/guard";
+import { requireAdminApi } from "@/server/admin/guard";
 import { getDb } from "@/server/db";
 import { posts } from "@/server/db/schema";
 import { isRedditIngestEnabled, REDDIT_INGEST_OFF } from "@/server/reddit/enabled";

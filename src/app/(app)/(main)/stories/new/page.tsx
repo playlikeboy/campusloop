@@ -5,7 +5,7 @@ import { userProfiles } from "@/server/db/schema";
 import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { privateMetadata } from "@/lib/seo";
 import { checkCapability } from "@/server/auth/trust-server";
-import { StoryCreator } from "./story-creator";
+import { StoryCreator } from "@/features/stories/components/story-creator";
 
 export const metadata = privateMetadata("New story");
 

@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { CommunityDetailClient } from "@/features/communities/components/community-detail-client";
 import { getDb } from "@/server/db";
 import { communities, communityMembers, posts } from "@/server/db/schema";
-import type { FeedPost } from "@/features/feed/hooks/use-feed";
+import type { FeedPost } from "@/lib/feed/feed-post";
 import { sanitizeAnonRow } from "@/server/posts/anonymity";
 import { absoluteUrl, breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { fitDescription, fitTitle } from "@/lib/seo/describe";

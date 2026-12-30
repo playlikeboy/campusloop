@@ -1,5 +1,5 @@
 import { privateMetadata } from "@/lib/seo";
-import { SavedClient } from "./saved-client";
+import { SavedClient } from "@/features/saved/components/saved-client";
 
 export const metadata = privateMetadata("Saved");
 

@@ -6,7 +6,7 @@ import { getDb } from "@/server/db";
 import { userProfiles } from "@/server/db/schema";
 import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { privateMetadata } from "@/lib/seo";
-import { ArticleEditorClient } from "./article-editor-client";
+import { ArticleEditorClient } from "@/features/articles/components/article-editor-client";
 
 export const metadata: Metadata = privateMetadata("Write an article");
 
