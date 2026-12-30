@@ -1,7 +1,8 @@
 import { PgDialect } from "drizzle-orm/pg-core";
 import type { SQL } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createFakeDb, type FakeDb } from "@/test/fake-db";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { createFakeDb, type FakeDb, fakeProfile } from "@/test/fake-db";
 
 let db: FakeDb;
 const formatApiFeedPosts = vi.fn(async (rows: unknown[]) => rows);
@@ -41,6 +42,29 @@ describe("GET /api/search", () => {
     expect(params).toContain("PUBLIC");
     expect(params).not.toContain("UNLISTED");
   });
+
+  it("finds published public events only for a signed-out searcher", async () => {
+    await GET(new Request("http://x/api/search?q=fest&type=EVENTS"));
+    const opts = db.query.events.findMany.mock.calls[0][0] as { where: SQL };
+    const { sql, params } = dialect.sqlToQuery(opts.where);
+    expect(sql).toContain('("events"."status" = $1 and "events"."visibility" = $2)');
+    expect(params.slice(0, 2)).toEqual(["PUBLISHED", "PUBLIC"]);
+  });
+
+  it("adds the private events of the searcher's own campus", async () => {
+    vi.mocked(hexclaveServerApp.getUser).mockResolvedValueOnce({ id: "user-me" } as never);
+    db.rows.userProfiles = [fakeProfile()];
+    await GET(new Request("http://x/api/search?q=fest&type=EVENTS"));
+    const opts = db.query.events.findMany.mock.calls[0][0] as { where: SQL };
+    expect(dialect.sqlToQuery(opts.where).params.slice(0, 5)).toEqual([
+      "PUBLISHED",
+      "PUBLIC",
+      "PRIVATE",
+      "inst-1",
+      "me",
+    ]);
+  });
+
   it("never returns the author of a confession, even a named one", async () => {
     db.rows.posts = [
       {

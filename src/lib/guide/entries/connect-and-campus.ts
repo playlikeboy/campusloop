@@ -271,6 +271,11 @@ export const CONNECT_AND_CAMPUS: GuideEntry[] = [
       { who: "Coding club", scenario: "Runs weekly contest threads and recruitment in its community." },
       { who: "Student", scenario: "Starts a community for people preparing for GATE." },
     ],
+    privacy: [
+      "Anyone can see who is in a public community. In a private community only members can.",
+      "Join requests and bans are shown to the community's own admins only.",
+      "A banned member cannot post in the community or join it again.",
+    ],
     investorAngle:
       "Communities create sub-networks that retain users through shared identity, and are the natural channel for club and brand partnerships.",
     faq: [
@@ -279,7 +284,7 @@ export const CONNECT_AND_CAMPUS: GuideEntry[] = [
     related: ["events-and-tickets", "campus-feed"],
     keywords: ["college clubs", "student communities"],
     essaySlug: "communities",
-    updated: U,
+    updated: "2026-12-31",
   },
   {
     slug: "events-and-tickets",
@@ -310,9 +315,17 @@ export const CONNECT_AND_CAMPUS: GuideEntry[] = [
       { who: "Fest team", scenario: "Sells passes and scans them at the gate." },
       { who: "Student", scenario: "Finds a weekend hackathon at a nearby college." },
     ],
+    privacy: [
+      "A private event is for students of the host college. People from other colleges cannot see it or register.",
+      "If an organiser removes you from an event, you cannot register for it again.",
+    ],
     investorAngle:
       "Events are a direct path to revenue (ticketing, sponsorship) and a strong reason for clubs to bring their members onto the platform.",
     faq: [
+      {
+        q: "Who can register for my event?",
+        a: "You choose when you create it: students of every college, or only students of your college.",
+      },
       {
         q: "Can I message all attendees?",
         a: "Yes, organisers can broadcast to attendees from the manage page.",
@@ -320,7 +333,7 @@ export const CONNECT_AND_CAMPUS: GuideEntry[] = [
     ],
     related: ["communities", "colleges-directory"],
     keywords: ["college events", "fest tickets", "event check-in"],
-    updated: U,
+    updated: "2026-12-31",
   },
   {
     slug: "colleges-directory",

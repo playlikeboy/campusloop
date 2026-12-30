@@ -23,10 +23,8 @@ export function CommunityRow({
   postCount?: number;
   joinedView?: boolean;
 }) {
-  const isMember =
-    joinedView || community.members.some((m) => m.userId === profileId && m.status === "ACTIVE");
+  const isMember = joinedView || community.viewerIsMember;
   const isCreator = community.creatorId === profileId;
-  const memberCount = community.members.filter((m) => m.status === "ACTIVE").length;
   const href = `/communities/${community.slug || community.id}`;
 
   return (
@@ -48,7 +46,7 @@ export function CommunityRow({
           )}
           <p className="truncate text-xs text-fg-subtle tabular-nums">
             {isCreator && <span className="font-semibold text-brand-text">You made this · </span>}
-            {plural(memberCount, "member")}
+            {plural(community.activeMembersCount, "member")}
             {postCount > 0 ? ` · ${plural(postCount, "post")}` : ""} · {community.category}
           </p>
         </div>

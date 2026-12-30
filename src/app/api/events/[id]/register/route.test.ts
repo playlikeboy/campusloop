@@ -14,7 +14,7 @@ vi.mock("@/server/notifications/notifications", () => ({ createNotification: vi.
 vi.mock("@/server/platform/background", () => ({ runInBackground: vi.fn() }));
 vi.mock("@/server/streaks/streak-service", () => ({ recordStreakActivity: vi.fn(async () => {}) }));
 
-const { POST } = await import("./route");
+const { DELETE, POST } = await import("./route");
 
 const HOUR_MS = 3_600_000;
 const inHours = (hours: number) => new Date(Date.now() + hours * HOUR_MS);
@@ -103,6 +103,40 @@ describe("who may register for an event", () => {
 
   it("accepts a student whose campus is on the event's list", async () => {
     db.rows.events = [event({ eligibleInstitutionIds: ["inst-other", "inst-1"] })];
+    guardedInsertSucceeds();
+    expect((await register()).status).toBe(200);
+  });
+
+  // The form stored "my college only" as an empty list, and those events are still there.
+  it("reads an empty campus list as the host campus", async () => {
+    db.rows.events = [event({ eligibleInstitutionIds: [] })];
+    guardedInsertSucceeds();
+    expect((await register()).status).toBe(200);
+  });
+
+  it("rejects a student of another campus when the campus list is empty", async () => {
+    db.rows.events = [event({ eligibleInstitutionIds: [], institutionId: "inst-other" })];
+    const res = await register();
+    expect(res.status).toBe(403);
+    expect(((await res.json()) as { error: string }).error).toContain(
+      "restricted to specific college students"
+    );
+    expectNothingStored();
+  });
+
+  it("rejects a student of another campus from a private event, whatever its campus list says", async () => {
+    db.rows.events = [event({ visibility: "PRIVATE", institutionId: "inst-other" })];
+    const res = await register();
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: "This event is private to the host campus community." });
+    expectNothingStored();
+  });
+
+  it.each([
+    ["of the host campus", { visibility: "PRIVATE" }],
+    ["who organizes it", { visibility: "PRIVATE", institutionId: "inst-other", organizerProfileId: "me" }],
+  ])("accepts a student %s at a private event", async (_case, overrides) => {
+    db.rows.events = [event(overrides)];
     guardedInsertSucceeds();
     expect((await register()).status).toBe(200);
   });
@@ -229,6 +263,19 @@ describe("duplicate registrations", () => {
     expectNothingStored();
   });
 
+  // Only an organizer or a site admin can set a registration to CANCELLED.
+  it.each([
+    ["with a limit", 10],
+    ["without a limit", null],
+  ])("tells a student whom the organizer removed from an event %s", async (_case, limit) => {
+    db.rows.events = [event({ maxParticipants: limit })];
+    db.rows.eventRegistrations = [{ ...mine, status: "CANCELLED" }];
+    const res = await register();
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: "The organizer removed you from this event." });
+    expectNothingStored();
+  });
+
   it.each([
     ["with a limit", 10],
     ["without a limit", null],
@@ -244,5 +291,20 @@ describe("duplicate registrations", () => {
       registration: { id: "reg-mine" },
     });
     expect(db.writes.filter((w) => w.op === "update")).toHaveLength(0);
+  });
+});
+
+describe("cancelling a registration", () => {
+  // Without the row nothing stops the person from registering again.
+  it("keeps the row of a person whom the organizer removed", async () => {
+    const where = vi.fn(async () => {});
+    db.delete.mockReturnValueOnce({ where });
+    const res = await DELETE(new Request("http://x", { method: "DELETE" }), { params: Promise.resolve({ id: "ev1" }) });
+    expect(await res.json()).toEqual({ success: true, message: "Registration cancelled" });
+
+    const [condition] = where.mock.calls[0] as unknown as [never];
+    const { sql, params } = new PgDialect().sqlToQuery(condition);
+    expect(sql).toContain('"event_registrations"."status" <> $3');
+    expect(params).toEqual(["ev1", "me", "CANCELLED"]);
   });
 });

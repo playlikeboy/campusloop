@@ -187,6 +187,19 @@ export interface FormSectionProps {
   isExternal: boolean;
 }
 
+/**
+ * The campuses an event is saved for. The list stays empty while the profile is
+ * not loaded: the server reads an empty list as the host campus.
+ */
+export function eligibleCampusIds(
+  form: Pick<EventFormState, "isAllColleges">,
+  isExternal: boolean,
+  institutionId: string | null | undefined
+): string[] {
+  if (isExternal || form.isAllColleges) return ["ALL"];
+  return institutionId ? [institutionId] : [];
+}
+
 /** Reads a saved draft back, keeping only keys whose type still matches. */
 export function restoreDraft(raw: string | null): Partial<EventFormState> | null {
   if (!raw) return null;

@@ -28,6 +28,9 @@ import { deriveAnonHandle, sealIdentity } from "@/server/posts/anonymity";
 import { publicAuthorFields, publicAuthorLabel, publicCommentAuthorLabel } from "@/lib/content/confession-privacy";
 import { runSafetyCheck } from "@/server/moderation/rules";
 import { campusOnlyVisibleSql, communityPostVisibleSql } from "@/server/posts/post-visibility";
+import { BANNED_FROM_COMMUNITY, endMembership, startMembership } from "@/server/communities/membership";
+import { eventAccess, listedEventsWhere } from "@/server/events/event-access";
+import { registerForEvent } from "@/server/events/event-registration";
 import { getUserStreakState, recordStreakActivity } from "@/server/streaks/streak-service";
 import { pingArticleIndexNow } from "@/server/articles/indexnow";
 import { assertCommentAllowed, assertNoAdvert, mcpPostStatus } from "./member-guard";
@@ -921,37 +924,24 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
     });
     if (!comm) throw new Error(`Community '${communityId}' not found`);
 
-    const existing = await db.query.communityMembers.findFirst({
-      where: and(eq(communityMembers.communityId, communityId), eq(communityMembers.userId, context.userId)),
-    });
-
-    if (action === "JOIN") {
-      if (!existing) {
-        const initialStatus = comm.privacy === "PRIVATE" ? "PENDING" : "ACTIVE";
-        await db.insert(communityMembers).values({
-          communityId,
-          userId: context.userId,
-          role: "MEMBER",
-          status: initialStatus,
-        });
-
-        if (initialStatus === "PENDING") {
-          return {
-            success: true,
-            action: "REQUESTED",
-            status: "PENDING",
-            communityName: comm.name,
-            message: "Membership request submitted for admin approval.",
-          };
-        }
-      }
-      return { success: true, action: "JOINED", status: "ACTIVE", communityName: comm.name };
-    } else {
-      if (existing) {
-        await db.delete(communityMembers).where(eq(communityMembers.id, existing.id));
-      }
+    if (action !== "JOIN") {
+      const left = await endMembership(comm, context.userId);
+      if (!left.ok) throw new Error(left.error);
       return { success: true, action: "LEFT", communityName: comm.name };
     }
+
+    const { status } = await startMembership(comm, context.userId);
+    if (status === "BANNED") throw new Error(BANNED_FROM_COMMUNITY);
+    if (status === "PENDING") {
+      return {
+        success: true,
+        action: "REQUESTED",
+        status,
+        communityName: comm.name,
+        message: "Membership request submitted for admin approval.",
+      };
+    }
+    return { success: true, action: "JOINED", status, communityName: comm.name };
   },
 
   // ─── 4. ACADEMICS & NOTES VAULT ─────────────────────────────────────────────
@@ -1567,7 +1557,7 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
     const scope = args.scope === "GLOBAL" ? "GLOBAL" : "CAMPUS";
     const type = args.type && args.type !== "ALL" ? String(args.type).toUpperCase() : null;
 
-    const conditions = [eq(events.status, "PUBLISHED")];
+    const conditions = [listedEventsWhere(context.user)];
     if (scope === "CAMPUS" && context.institutionId) {
       conditions.push(eq(events.institutionId, context.institutionId));
     }
@@ -1604,7 +1594,7 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
     };
   },
 
-  campusloop_get_event_details: async (_context, args) => {
+  campusloop_get_event_details: async (context, args) => {
     const db = getDb();
     const idOrSlug = String(args.eventIdOrSlug || "").trim();
     if (!idOrSlug) throw new Error("eventIdOrSlug is required");
@@ -1620,6 +1610,8 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
     });
 
     if (!ev) throw new Error("Event not found");
+    const access = eventAccess(ev, context.user);
+    if (!access.ok) throw new Error(access.error);
 
     const [regs] = await db
       .select({ count: count() })
@@ -1708,44 +1700,20 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
   },
 
   campusloop_register_event: async (context, args) => {
-    const db = getDb();
     const eventId = String(args.eventId || "").trim();
     if (!eventId) throw new Error("eventId is required");
 
-    const ev = await db.query.events.findFirst({
-      where: or(eq(events.id, eventId), eq(events.slug, eventId)),
-    });
-    if (!ev) throw new Error("Event not found");
-
-    const existing = await db.query.eventRegistrations.findFirst({
-      where: and(eq(eventRegistrations.eventId, ev.id), eq(eventRegistrations.profileId, context.userId)),
-    });
-    if (existing) {
-      return {
-        success: true,
-        alreadyRegistered: true,
-        registrationId: existing.id,
-        status: existing.status,
-        eventTitle: ev.title,
-      };
-    }
-
-    const regId = `reg_${randomUUID().replace(/-/g, "").slice(0, 16)}`;
-    await db.insert(eventRegistrations).values({
-      id: regId,
-      eventId: ev.id,
-      profileId: context.userId,
-      status: "CONFIRMED",
-      registrationType: "SOLO",
-    });
+    const result = await registerForEvent(context.user, eventId, {});
+    if (!result.ok) throw new Error(result.body.error);
+    const { event, isNew, registration } = result;
 
     return {
       success: true,
-      alreadyRegistered: false,
-      registrationId: regId,
-      status: "CONFIRMED",
-      eventTitle: ev.title,
-      message: `Registered successfully for ${ev.title}!`,
+      alreadyRegistered: !isNew,
+      registrationId: registration.id,
+      status: registration.status,
+      eventTitle: event.title,
+      ...(isNew ? { message: `Registered successfully for ${event.title}!` } : {}),
     };
   },
 

@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { CommunityHeader } from "@/features/communities/components/community-header";
 import { CommunitySettingsClient } from "@/features/communities/components/community-settings-client";
 import { BOARD_COLUMN } from "@/features/shell/components/board-page";
+import { communityRole } from "@/server/communities/membership";
 import { getDb } from "@/server/db";
 import { posts } from "@/server/db/schema";
 import { privateMetadata } from "@/lib/seo";
@@ -32,8 +33,7 @@ export default async function CommunitySettingsPage({ params }: PageProps) {
   if (!comm) notFound();
 
   const userMembership = comm.members.find((m) => m.userId === profile.id);
-  const isMember = Boolean(userMembership && userMembership.status === "ACTIVE");
-  const isAdmin = Boolean(comm.creatorId === profile.id || userMembership?.role === "ADMIN");
+  const { isMember, isAdmin } = communityRole(comm, userMembership, profile.id);
 
   // If not admin, redirect to community page
   if (!isAdmin) {

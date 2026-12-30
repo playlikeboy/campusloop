@@ -13,14 +13,14 @@ import { EmptySticker } from "./empty-sticker";
 type Members = NonNullable<CommunityDetailProps["membersList"]>;
 type Related = NonNullable<CommunityDetailProps["relatedCommunities"]>;
 
-export function CommunityMembersPanel({ members }: { members: Members }) {
+export function CommunityMembersPanel({ members, membersOnly }: { members: Members; membersOnly: boolean }) {
   if (members.length === 0) {
     return (
       <EmptyState
         illustration={<EmptySticker icon={Users} />}
         size="compact"
         bordered
-        title="No members to show yet"
+        title={membersOnly ? "Only members can see who is here" : "No members to show yet"}
       />
     );
   }

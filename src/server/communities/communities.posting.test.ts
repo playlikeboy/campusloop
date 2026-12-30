@@ -78,6 +78,26 @@ describe("posting in a private community", () => {
   });
 });
 
+describe("posting in a community that is open to everyone", () => {
+  it.each(["PUBLIC", "UNLISTED"])("refuses a banned member of a %s community", async (privacy) => {
+    expect(await refusal(tryToPost("student", club({ privacy }), { status: "BANNED" }))).toEqual({
+      status: 403,
+      message: "You are banned from this community",
+    });
+  });
+
+  it.each([
+    ["someone who never joined", undefined],
+    ["an active member", { status: "ACTIVE" }],
+    // The community was private when they asked to join.
+    ["a person whose request still waits", { status: "PENDING" }],
+  ])("lets %s post", async (_case, membership) => {
+    await expect(tryToPost("student", club({ privacy: "PUBLIC" }), membership)).resolves.toMatchObject({
+      id: "club",
+    });
+  });
+});
+
 describe("anonymous posts in a community that turned them off", () => {
   const named = club({ privacy: "PUBLIC", allowAnonymousPosts: false });
 

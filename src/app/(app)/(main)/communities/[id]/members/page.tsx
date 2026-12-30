@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { CommunityHeader } from "@/features/communities/components/community-header";
 import { CommunityMembersClient } from "@/features/communities/components/community-members-client";
 import { BOARD_COLUMN } from "@/features/shell/components/board-page";
+import { canListMembers, communityRole, visibleMembers } from "@/server/communities/membership";
 import { getDb } from "@/server/db";
 import { posts } from "@/server/db/schema";
 import { privateMetadata } from "@/lib/seo";
@@ -31,6 +32,10 @@ export default async function CommunityMembersPage({ params }: PageProps) {
   if (!profile) redirect("/onboarding");
   if (!comm) notFound();
 
+  const userMembership = comm.members.find((m) => m.userId === profile.id);
+  const role = communityRole(comm, userMembership, profile.id);
+  if (!canListMembers(comm, role, "ACTIVE")) redirect(`/communities/${comm.slug || comm.id}`);
+
   const db = getDb();
   // Count community posts
   const postsCount = (
@@ -40,13 +45,11 @@ export default async function CommunityMembersPage({ params }: PageProps) {
     })
   ).length;
 
-  const userMembership = comm.members.find((m) => m.userId === profile.id);
-  const isMember = Boolean(userMembership && userMembership.status === "ACTIVE");
-  const isAdmin = Boolean(comm.creatorId === profile.id || userMembership?.role === "ADMIN");
+  const { isMember, isAdmin } = role;
   const memberStatus = userMembership?.status || "NONE";
   const activeMembersCount = comm.members.filter((m) => m.status === "ACTIVE").length;
 
-  const formattedMembers = comm.members.map((m) => ({
+  const formattedMembers = visibleMembers(comm, profile.id).map((m) => ({
     id: m.id,
     userId: m.userId,
     role: m.role || "MEMBER",
@@ -58,7 +61,14 @@ export default async function CommunityMembersPage({ params }: PageProps) {
   return (
     <div className={`${BOARD_COLUMN} min-h-dvh max-w-2xl pb-24`}>
       <CommunityHeader
-        community={comm}
+        community={{
+          id: comm.id,
+          slug: comm.slug,
+          name: comm.name,
+          privacy: comm.privacy,
+          avatarUrl: comm.avatarUrl,
+          creatorId: comm.creatorId,
+        }}
         membersCount={activeMembersCount}
         postsCount={postsCount}
         isMember={isMember}
