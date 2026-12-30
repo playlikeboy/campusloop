@@ -16,10 +16,8 @@ export interface Episode {
   at: string;
   seconds: number | null;
   cover: string | null;
-  /** Public address of the video. Only for episodes that are out. */
+  /** Address of the finished video, also before the release. The server keeps it to itself. */
   video: string | null;
-  /** Sealed address of the video, for episodes that are not out (src/server/originals/sealed.ts). */
-  early: string | null;
   instagram: string | null;
 }
 
@@ -98,7 +96,6 @@ function parseEpisode(value: unknown, where: string): Episode {
     seconds: row.seconds === undefined || row.seconds === null ? null : count(row.seconds, `${where}.seconds`),
     cover: link(row.cover, `${where}.cover`),
     video: link(row.video, `${where}.video`),
-    early: row.early === undefined || row.early === null ? null : text(row.early, `${where}.early`),
     instagram: link(row.instagram, `${where}.instagram`),
   };
 }

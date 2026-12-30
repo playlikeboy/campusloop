@@ -24,7 +24,7 @@ export interface EpisodeAccess {
 
 /** Decides for the person who asks. An episode that is out needs no look at who that is. */
 export async function episodeAccess({ episode }: EpisodeRecord, now = Date.now()): Promise<EpisodeAccess> {
-  const file = await videoFile(episode, now);
+  const file = videoFile(episode);
   const facts = { at: episode.at, ready: file !== null, now };
   const asGuest = decideAccess({ ...facts, isMember: false });
   const access = asGuest === "join" ? decideAccess({ ...facts, isMember: await isMember() }) : asGuest;

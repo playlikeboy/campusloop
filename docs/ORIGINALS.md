@@ -38,8 +38,7 @@ Address: `https://raw.githubusercontent.com/campusloop-space/social-media-reels-
           "at": "2027-01-01T21:05:00+05:30",
           "seconds": 60,
           "cover": "https://raw.githubusercontent.com/campusloop-space/social-media-reels-posts/main/…/cover-540.jpg",
-          "video": null,
-          "early": "JW_sRkvWqZk…",
+          "video": "https://github.com/campusloop-space/social-media-reels-posts/releases/download/originals-web/dk-101.mp4",
           "instagram": null
         }
       ]
@@ -59,8 +58,7 @@ Address: `https://raw.githubusercontent.com/campusloop-space/social-media-reels-
 | `hook` | yes | Three to six words. They make the poster while there is no cover |
 | `seconds` | no | Length in whole seconds |
 | `cover` | no | JPEG, PNG, WebP or AVIF, 540x960, under 100 kB |
-| `early` | no | The sealed address of the video. Set it as soon as the video is finished |
-| `video` | no | The open address. Only after `at`. Not needed when `early` is set |
+| `video` | no | The address of the video. Set it as soon as the video is finished; the site opens it at the right time |
 | `instagram` | no | Address of the reel, shown when the video does not load |
 
 `null` and a missing field mean the same. Unknown fields are ignored, so an address in a field of another name never reaches a page. One mistake makes the whole file invalid: the site then logs the exact place and keeps the last good copy. A copy with the first season is in `src/server/originals/snapshot.json` for the case that nothing can be read. It has no videos.
@@ -69,37 +67,9 @@ Files may only be in repositories of `campusloop-space` on GitHub (`src/server/o
 
 An episode without a video says "coming" before its time and "running late" after it. It never promises early access that does not exist.
 
-## Sealed addresses
+## How closed an early episode is
 
-The file is public, so the address of a video that is not out is encrypted in `early`. Both sides use the same secret `ORIGINALS_KEY`, a long random text.
-
-```python
-import base64, hashlib, hmac
-from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-
-def seal(url: str, secret: str) -> str:
-    key = hashlib.sha256(secret.encode()).digest()
-    iv = hmac.new(key, url.encode(), hashlib.sha256).digest()[:12]
-    return base64.urlsafe_b64encode(iv + AESGCM(key).encrypt(iv, url.encode(), None)).decode().rstrip("=")
-```
-
-The same address always gives the same text, so the file changes only when something changed. After `at` the site opens the sealed address for everybody. Nothing has to be published again at that moment.
-
-Set-up, once:
-
-1. Make a secret: `openssl rand -base64 32`.
-2. Give it to the site: `wrangler secret put ORIGINALS_KEY`.
-3. Give it to the reels repository as a secret of the same name.
-
-Without the key the site offers no early access and uses `video`.
-
-### How strong this is
-
-- The address of an early video is in no page, no API answer and no public file. A guest who asks for the video gets `401`. A member gets the bytes, not the address.
-- The file itself still lies in a public GitHub release. Whoever opens the list of releases can find it, and a name such as `dk-102.mp4` can be guessed. Use a release with a random name in the file name, and do not write that name into `schedule.json` or a README before the episode is out.
-- A member can record or pass on what they see, as everywhere.
-
-This keeps out visitors, not somebody who searches the repository on purpose. For that, upload the early videos to a private repository and give the site a token that can only read it, or turn on Cloudflare R2. Both need a small change in `src/server/originals/files.ts`.
+The file is public, so the address of a finished video can be read there before `at`. The videos lie in a public release anyway. The site itself gives the address to nobody: it is in no page and in no API answer, a guest who asks for the video gets `401`, and a member gets the bytes. Early access is a present for members, not a lock. For a real lock, put the early videos into a private store and change `src/server/originals/files.ts`.
 
 ## Videos
 
@@ -117,7 +87,7 @@ ffmpeg -i in.mp4 -vf scale=720:1280 -c:v libx264 -preset slow -crf 24 -maxrate 1
 ## Local test
 
 ```bash
-ORIGINALS_MANIFEST_URL=http://127.0.0.1:4455/originals.json ORIGINALS_KEY=test-key bun run dev
+ORIGINALS_MANIFEST_URL=http://127.0.0.1:4455/originals.json bun run dev
 ```
 
 Files next to that address are allowed as well.

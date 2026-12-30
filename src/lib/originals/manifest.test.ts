@@ -26,12 +26,12 @@ const withEpisode = (change: object) => ({ ...manifest, shows: [{ ...show, episo
 describe("originals manifest", () => {
   it("reads the smallest valid manifest and fills what is optional with null", () => {
     const [read] = parseManifest(manifest).shows;
-    expect(read.episodes[0]).toMatchObject({ number: 1, seconds: null, cover: null, video: null, early: null, instagram: null });
+    expect(read.episodes[0]).toMatchObject({ number: 1, seconds: null, cover: null, video: null, instagram: null });
     expect(read.poster).toBeNull();
   });
 
   it("reads every optional field", () => {
-    const full = { seconds: 58, cover: "https://x.test/a.jpg", early: "sealed", instagram: "https://www.instagram.com/reel/a/" };
+    const full = { seconds: 58, cover: "https://x.test/a.jpg", video: "https://x.test/a.mp4", instagram: "https://www.instagram.com/reel/a/" };
     expect(parseManifest(withEpisode(full)).shows[0].episodes[0]).toMatchObject(full);
   });
 
@@ -63,6 +63,6 @@ describe("originals manifest", () => {
   it("accepts the copy that is bundled with the site, and that copy holds no video address", () => {
     const { shows } = parseManifest(snapshot);
     expect(shows.map((s) => [s.slug, s.episodes.length])).toEqual([["daksha", 12], ["seventy-five", 12]]);
-    expect(shows.flatMap((s) => s.episodes).every((e) => e.video === null && e.early === null)).toBe(true);
+    expect(shows.flatMap((s) => s.episodes).every((e) => e.video === null)).toBe(true);
   });
 });
