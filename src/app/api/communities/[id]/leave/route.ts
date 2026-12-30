@@ -1,10 +1,10 @@
-import { and, eq, ne, or } from "drizzle-orm";
+import { eq, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
-import { communities, communityMembers, userProfiles } from "@/server/db/schema";
+import { communities, userProfiles } from "@/server/db/schema";
+import { endMembership } from "@/server/communities/membership";
 import { getCachedAuthUser } from "@/server/platform/server-cache";
-import { adjustCommunityPoints, COMMUNITY_JOIN_POINTS } from "@/server/social/social-points";
 
 export const dynamic = "force-dynamic";
 
@@ -37,30 +37,8 @@ export async function POST(request: Request, { params }: RouteProps) {
       return NextResponse.json({ error: "Not Found", message: "Community not found" }, { status: 404 });
     }
 
-    if (comm.creatorId === profile.id) {
-      return NextResponse.json(
-        { error: "Forbidden", message: "The founding creator cannot leave the community. You can archive or delete it instead." },
-        { status: 400 }
-      );
-    }
-
-    const removed = await db
-      .delete(communityMembers)
-      // A ban row survives "leaving": deleting it would let a banned member rejoin a public community.
-      .where(
-        and(
-          eq(communityMembers.communityId, comm.id),
-          eq(communityMembers.userId, profile.id),
-          ne(communityMembers.status, "BANNED")
-        )
-      )
-      .returning({ status: communityMembers.status });
-
-    // Joining as an ACTIVE member gave the community points; leaving takes them
-    // back, so leave-and-rejoin cannot farm them.
-    if (removed.some((row) => row.status === "ACTIVE")) {
-      await adjustCommunityPoints(comm.id, -COMMUNITY_JOIN_POINTS);
-    }
+    const left = await endMembership(comm, profile.id);
+    if (!left.ok) return NextResponse.json({ error: "Forbidden", message: left.error }, { status: 400 });
 
     revalidatePath(`/communities/${comm.slug || comm.id}`);
     revalidatePath("/communities");

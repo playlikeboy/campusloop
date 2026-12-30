@@ -12,6 +12,7 @@ import {
   institutions,
   posts,
 } from "@/server/db/schema";
+import { listedEventsWhere } from "@/server/events/event-access";
 import { indexablePostsWhere } from "@/server/seo/public-posts";
 
 export const dynamic = "force-dynamic";
@@ -103,10 +104,10 @@ export async function GET(req: NextRequest) {
       urls.push(`https://${HOST}/articles/${a.slug}`);
     }
 
-    // 4. Events (Published Canonical URLs)
+    // 4. Events: the same set as the events sitemap, never an unlisted or college-only one.
     const eventList = await db.query.events.findMany({
       columns: { id: true, slug: true },
-      where: eq(events.status, "PUBLISHED"),
+      where: listedEventsWhere(null),
       orderBy: [desc(events.startDate)],
       limit: 1000,
     });
@@ -126,9 +127,10 @@ export async function GET(req: NextRequest) {
       urls.push(`https://${HOST}/post/${p.id}`);
     }
 
-    // 6. Communities (Canonical URLs)
+    // 6. Communities: public ones only, like the communities sitemap.
     const commList = await db.query.communities.findMany({
       columns: { id: true },
+      where: eq(communities.privacy, "PUBLIC"),
       orderBy: [desc(communities.createdAt)],
       limit: 1000,
     });

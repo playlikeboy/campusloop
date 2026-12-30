@@ -18,6 +18,7 @@ import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { sanitizeAnonRow } from "@/server/posts/anonymity";
 import { hidesAuthor, isConfession } from "@/lib/content/confession-privacy";
 import { collegeSearch } from "@/server/colleges/search";
+import { type EventViewer, listedEventsWhere } from "@/server/events/event-access";
 import { formatApiFeedPosts } from "@/server/feed/feed";
 import { getShowSeededPosts } from "@/server/platform/platform-config";
 import { rememberSearch } from "@/server/search/search-history";
@@ -68,27 +69,25 @@ export async function GET(request: Request) {
     const intent = detectSearchIntent(rawQ);
 
     // Resolve viewer's campus for campus scope filtering
-    let userInstitutionId: string | null = null;
-    let viewerProfileId: string | null = null;
+    let viewer: EventViewer = null;
     try {
       const user = await hexclaveServerApp.getUser();
       if (user) {
         const profile = await db.query.userProfiles.findFirst({
           where: eq(userProfiles.userId, user.id),
-          columns: { id: true, institutionId: true },
+          columns: { id: true, institutionId: true, role: true },
         });
         // Remembered searches personalise feed slots such as course picks.
         if (profile) {
-          viewerProfileId = profile.id;
+          viewer = profile;
           await rememberSearch(profile.id, rawQ);
-        }
-        if (profile?.institutionId) {
-          userInstitutionId = profile.institutionId;
         }
       }
     } catch {
       // Viewer is guest/unauthenticated
     }
+    const viewerProfileId = viewer?.id ?? null;
+    const userInstitutionId = viewer?.institutionId ?? null;
 
     // Determine entity limits based on whether query asks for ALL or a specific entity
     const isAll = type === "ALL";
@@ -199,7 +198,7 @@ export async function GET(request: Request) {
       shouldFetchEvents
         ? db.query.events.findMany({
             where: and(
-              eq(events.status, "PUBLISHED"),
+              listedEventsWhere(viewer),
               or(
                 ilike(events.title, searchPattern),
                 ilike(events.clubName, searchPattern),
@@ -399,7 +398,6 @@ export async function GET(request: Request) {
       },
       score: 65,
     }));
-
 
     // Grouping
     const grouped: Record<string, SearchResult[]> = {

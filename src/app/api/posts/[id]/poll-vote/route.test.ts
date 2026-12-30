@@ -61,6 +61,32 @@ describe("POST /api/posts/[id]/poll-vote", () => {
     await expectRefused(await vote(), 404, "Post not found");
   });
 
+  describe("on a poll in a private community", () => {
+    beforeEach(() => {
+      db.rows.posts = [{ id: "p1", status: "PUBLISHED", type: "POLL", communityId: "club" }];
+      db.rows.communities = [{ privacy: "PRIVATE", creatorId: "founder" }];
+    });
+
+    it.each([
+      ["someone who never joined", undefined],
+      ["a person whose request still waits", { status: "PENDING" }],
+      ["a banned member", { status: "BANNED" }],
+    ])("answers 404 to %s, as the post itself does", async (_case, membership) => {
+      db.rows.communityMembers = membership ? [membership] : [];
+      await expectRefused(await vote(), 404, "Post not found");
+    });
+
+    it("takes the vote of an active member", async () => {
+      db.rows.communityMembers = [{ status: "ACTIVE" }];
+      expect((await vote()).status).toBe(201);
+    });
+
+    it("takes the vote of the founding creator", async () => {
+      db.rows.communities = [{ privacy: "PRIVATE", creatorId: "me" }];
+      expect((await vote()).status).toBe(201);
+    });
+  });
+
   it.each(["DELETED", "HIDDEN", "PENDING_REVIEW"])(
     "takes no vote on a poll with status %s",
     async (status) => {

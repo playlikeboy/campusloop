@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { mutate } from "swr";
+import { useProfile } from "@/features/session/hooks/use-profile";
 import { BOARD_COLUMN, BOARD_INSET } from "@/features/shell/components/board-page";
 import { Button } from "@/ui/button";
 import { SegmentedControl } from "@/ui/segmented-control";
@@ -14,7 +15,13 @@ import { sounds } from "@/lib/browser/sounds";
 import { cn } from "@/lib/utils";
 import { BasicsSection, PosterSection, WhereSection } from "./event-form-basics";
 import { DetailsSection, PrizesSection, WhenSection, WhoSection } from "./event-form-details";
-import { type EventFormState, INITIAL_FORM, restoreDraft, type SetField } from "@/features/events/lib/event-form-options";
+import {
+  type EventFormState,
+  eligibleCampusIds,
+  INITIAL_FORM,
+  restoreDraft,
+  type SetField,
+} from "@/features/events/lib/event-form-options";
 import { type ChecklistItem, EventPreview, ReadinessList } from "./event-preview";
 
 const DRAFT_KEY = "campusloop:event-draft";
@@ -40,6 +47,7 @@ export function NewEventClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isExternal, setIsExternal] = useState(() => searchParams?.get("type") === "external");
+  const { profile } = useProfile();
   const [form, setForm] = useState<EventFormState>(INITIAL_FORM);
   const [mobileTab, setMobileTab] = useState<"edit" | "preview">("edit");
   const [submitting, setSubmitting] = useState<"PUBLISHED" | "DRAFT" | null>(null);
@@ -139,7 +147,7 @@ export function NewEventClient() {
           maxParticipants: form.maxParticipants ? Number(form.maxParticipants) : null,
           isPaid: form.isPaid,
           entryFee: form.isPaid ? form.entryFee.trim() || "Paid" : "Free",
-          eligibleInstitutionIds: isExternal || form.isAllColleges ? ["ALL"] : [],
+          eligibleInstitutionIds: eligibleCampusIds(form, isExternal, profile?.institutionId),
           prizesDescription: form.prizesDescription.trim() || null,
           perks: form.perks,
           loopPointsReward: Number(form.loopPointsReward) || 30,

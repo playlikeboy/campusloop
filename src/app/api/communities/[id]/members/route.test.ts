@@ -5,17 +5,21 @@ import { communities, communityMembers } from "@/server/db/schema";
 import { createFakeDb, type FakeDb, fakeProfile } from "@/test/fake-db";
 
 let db: FakeDb;
-let profile = fakeProfile();
+let profile: ReturnType<typeof fakeProfile> | null = fakeProfile();
 const notifyCommunityJoinApproved = vi.fn(async () => {});
 
 vi.mock("@/server/db", () => ({ getDb: () => db }));
 vi.mock("@/server/auth/require-profile", () => ({
-  requireProfile: vi.fn(async () => ({ ok: true, user: { id: "user-me" }, profile })),
+  requireProfile: vi.fn(async () =>
+    profile
+      ? { ok: true, user: { id: "user-me" }, profile }
+      : { ok: false, response: Response.json({ error: "Unauthorized" }, { status: 401 }) }
+  ),
 }));
 vi.mock("@/server/communities/community-notifications", () => ({ notifyCommunityJoinApproved }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
-const { PATCH, DELETE } = await import("./route");
+const { GET, PATCH, DELETE } = await import("./route");
 
 const member = (user_id: string, role = "MEMBER", status = "ACTIVE"): Record<string, string> => ({
   community_id: "club",
@@ -42,8 +46,11 @@ async function findMember({ where }: { where: SQL }) {
   return MEMBERS.find((row) => pairs.every(([, column, index]) => row[column] === params[Number(index) - 1]));
 }
 
-const signInAs = (id: string) => {
-  profile = fakeProfile({ id });
+const signInAs = (id: string, role = "STUDENT") => {
+  profile = fakeProfile({ id, role });
+};
+const signOut = () => {
+  profile = null;
 };
 
 const params = { params: Promise.resolve({ id: "club" }) };
@@ -73,6 +80,71 @@ beforeEach(() => {
   db.rows.communities = [{ id: "club", slug: "coding-club", creatorId: "founder" }];
   db.query.communityMembers.findFirst.mockImplementation(findMember);
   notifyCommunityJoinApproved.mockClear();
+});
+
+describe("listing members", () => {
+  const row = { userId: "student", status: "ACTIVE" };
+
+  const list = async (query = "", privacy = "PUBLIC") => {
+    db.rows.communities = [{ id: "club", slug: "coding-club", creatorId: "founder", privacy }];
+    db.selectResults.push([{ count: 1 }], [row]);
+    return GET(new Request(`http://x/api/communities/club/members${query}`), params);
+  };
+
+  async function expectList(res: Response) {
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ members: [row], page: 1, limit: 30, totalCount: 1, count: 1, totalPages: 1 });
+  }
+
+  async function expectNoList(res: Response, status: number) {
+    expect(res.status).toBe(status);
+    expect(await res.json()).not.toHaveProperty("members");
+    expect(db.select).not.toHaveBeenCalled();
+  }
+
+  it.each(["PUBLIC", "UNLISTED"])("shows the active members of a %s club without sign-in", async (privacy) => {
+    signOut();
+    await expectList(await list("", privacy));
+  });
+
+  describe.each(["PENDING", "BANNED"])("with the status %s", (status) => {
+    it("needs sign-in", async () => {
+      signOut();
+      await expectNoList(await list(`?status=${status}`), 401);
+    });
+
+    it.each(NOT_AN_ADMIN)("is refused to %s", async (_case, id) => {
+      signInAs(id);
+      await expectNoList(await list(`?status=${status}`), 403);
+    });
+
+    it("is refused to a site admin who does not run the club", async () => {
+      signInAs("stranger", "ADMIN");
+      await expectNoList(await list(`?status=${status}`), 403);
+    });
+
+    it.each(["admin", "founder"])("is shown to the club's %s", async (id) => {
+      signInAs(id);
+      await expectList(await list(`?status=${status}`));
+    });
+  });
+
+  describe("of a private club", () => {
+    it("needs sign-in", async () => {
+      signOut();
+      await expectNoList(await list("", "PRIVATE"), 401);
+    });
+
+    it.each(["stranger", "newcomer", "banned-admin"])("is refused to a %s", async (id) => {
+      signInAs(id);
+      await expectNoList(await list("", "PRIVATE"), 403);
+    });
+
+    it.each(["student", "moderator", "admin", "founder"])("is shown to a %s", async (id) => {
+      signInAs(id);
+      await expectList(await list("", "PRIVATE"));
+    });
+  });
 });
 
 describe("changing a member's role or status", () => {

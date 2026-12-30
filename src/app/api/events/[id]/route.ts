@@ -2,6 +2,7 @@ import { and, desc, eq, ne, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { eventRegistrations, events, userProfiles } from "@/server/db/schema";
+import { eventAccess } from "@/server/events/event-access";
 import { refuseMemberLink } from "@/server/moderation/member-spam";
 import { requireProfile } from "@/server/auth/require-profile";
 import { getCachedAuthUser } from "@/server/platform/server-cache";
@@ -55,24 +56,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
     // Drafts are private to the organizer and admins; unlisted events are
     // reachable by direct link but never surfaced in general discovery.
-    const isOrganizer = Boolean(currentProfile && event.organizerProfileId === currentProfile.id);
-    const isAdmin = currentProfile?.role === "ADMIN";
-    if (event.status !== "PUBLISHED" && !isOrganizer && !isAdmin) {
-      return NextResponse.json({ error: "Event not found" }, { status: 404 });
-    }
-
-    // Check visibility authorization
-    if (event.visibility === "PRIVATE") {
-      const isOrganizer = currentProfile && event.organizerProfileId === currentProfile.id;
-      const isSameCampus = currentProfile && event.institutionId === currentProfile.institutionId;
-      const isAdmin = currentProfile?.role === "ADMIN";
-      if (!isOrganizer && !isSameCampus && !isAdmin) {
-        return NextResponse.json(
-          { error: "This event is private to the host campus community." },
-          { status: 403 }
-        );
-      }
-    }
+    const access = eventAccess(event, currentProfile);
+    if (!access.ok) return NextResponse.json({ error: access.error }, { status: access.status });
 
     // Use SQL COUNT/SUM to calculate attendee count efficiently without loading attendee data
     const [countRow] = await db

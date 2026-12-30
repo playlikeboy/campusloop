@@ -7,8 +7,8 @@ import { getDb } from "@/server/db";
 import { communities, communityMembers, communityWebhooks, posts, userProfiles } from "@/server/db/schema";
 import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { notifyCommunityJoinApproved, notifyCommunityJoinRequest } from "./community-notifications";
+import { BANNED_FROM_COMMUNITY, endMembership, startMembership } from "./membership";
 import { assertCapability } from "@/server/auth/trust-server";
-import { adjustCommunityPoints, COMMUNITY_JOIN_POINTS } from "@/server/social/social-points";
 import { isMemberAdvert, LOOKS_LIKE_ADVERT } from "@/server/moderation/member-spam";
 import { assertNotSanctioned } from "@/server/auth/user-sanctions";
 
@@ -194,46 +194,24 @@ export async function joinCommunity(communityId: string) {
 
   if (existing) {
     // A ban is kept: toggling must not delete the row and let the member rejoin.
-    if (existing.status === "BANNED") throw new Error("You are banned from this community");
+    if (existing.status === "BANNED") throw new Error(BANNED_FROM_COMMUNITY);
     // Leave community / cancel request
-    await db
-      .delete(communityMembers)
-      .where(and(eq(communityMembers.communityId, communityId), eq(communityMembers.userId, profile.id)));
-    // An ACTIVE member's join gave the community points; take them back so
-    // leave-and-rejoin cannot farm them.
-    if (existing.status === "ACTIVE") {
-      await adjustCommunityPoints(communityId, -COMMUNITY_JOIN_POINTS);
-    }
+    const left = await endMembership(comm, profile.id);
+    if (!left.ok) throw new Error(left.error);
 
     revalidatePath(`/communities/${communityId}`);
     revalidatePath("/communities");
     return { joined: false, status: "NONE" };
   } else {
     // Join community: for PRIVATE groups, status is PENDING; for PUBLIC or UNLISTED, status is ACTIVE
-    const initialStatus = comm.privacy === "PRIVATE" ? "PENDING" : "ACTIVE";
-
-    await db.insert(communityMembers).values({
-      communityId,
-      userId: profile.id,
-      role: "MEMBER",
-      status: initialStatus,
-    });
-
-    if (initialStatus === "PENDING") {
+    const { status } = await startMembership(comm, profile.id);
+    if (status === "PENDING") {
       await notifyCommunityJoinRequest(comm, profile);
-    }
-
-    // Reward community with +15 LP on new active member join
-    if (initialStatus === "ACTIVE") {
-      await db
-        .update(communities)
-        .set({ points: sql`${communities.points} + 15` })
-        .where(eq(communities.id, communityId));
     }
 
     revalidatePath(`/communities/${communityId}`);
     revalidatePath("/communities");
-    return { joined: initialStatus === "ACTIVE", status: initialStatus };
+    return { joined: status === "ACTIVE", status };
   }
 }
 

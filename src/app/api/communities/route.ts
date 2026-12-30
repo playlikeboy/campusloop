@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { communities, communityMembers, userProfiles } from "@/server/db/schema";
 import { getCachedAuthUser } from "@/server/platform/server-cache";
+import { membershipColumns } from "@/server/communities/membership";
 import { refuseMemberLink } from "@/server/moderation/member-spam";
 import { requireCapability } from "@/server/auth/trust-server";
 import { pingIndexNow } from "@/server/seo/indexnow";
@@ -62,9 +63,6 @@ export async function GET(request: Request) {
 
     const where = and(...filters);
 
-    // Member counts and the viewer's membership are correlated subqueries, so no
-    // member rows are loaded. The subqueries use an explicit alias because the
-    // relational query builder rewrites column references to the root table.
     const allCommunities = await db.query.communities.findMany({
       where,
       orderBy:
@@ -73,15 +71,7 @@ export async function GET(request: Request) {
           : [desc(communities.createdAt)],
       limit,
       offset,
-      extras: {
-        activeMembersCount: sql<number>`(select count(*)::int from ${communityMembers} cm where cm.community_id = ${communities.id} and cm.status = 'ACTIVE')`.as(
-          "active_members_count"
-        ),
-        viewerIsMember: (currentProfileId
-          ? sql<boolean>`exists (select 1 from ${communityMembers} cm where cm.community_id = ${communities.id} and cm.user_id = ${currentProfileId} and cm.status = 'ACTIVE')`
-          : sql<boolean>`false`
-        ).as("viewer_is_member"),
-      },
+      extras: membershipColumns(currentProfileId),
       with: {
         creator: {
           columns: {

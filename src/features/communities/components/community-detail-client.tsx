@@ -303,7 +303,10 @@ export function CommunityDetailClient({
           </TabsContent>
 
           <TabsContent value="members">
-            <CommunityMembersPanel members={membersList} />
+            <CommunityMembersPanel
+              members={membersList}
+              membersOnly={community.privacy === "PRIVATE" && !isMember && !isAdmin}
+            />
           </TabsContent>
 
           <TabsContent value="rules">

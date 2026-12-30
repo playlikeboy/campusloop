@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDb } from "@/server/db";
 import { eventRegistrations, events } from "@/server/db/schema";
+import { eventAccess } from "@/server/events/event-access";
 import { breadcrumbJsonLd, buildMetadata, eventJsonLd, ogImageUrl } from "@/lib/seo";
 import { fitDescription, fitTitle } from "@/lib/seo/describe";
 import { JsonLd } from "@/lib/seo/json-ld-script";
@@ -58,6 +59,8 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
     const event = await findEvent(id);
     // The page body throws the real 404 (notFound below).
     if (!event) return { title: "Event not found", robots: { index: false, follow: false } };
+    // Everyone gets this head, so it says nothing about a draft or a college-only event.
+    if (!eventAccess(event, null).ok) return { title: "Event", robots: { index: false, follow: false } };
 
     const key = event.slug || event.id;
     const college = event.institution?.slug === "viewer-hub" ? null : shortCollegeName(event.institution?.name);
