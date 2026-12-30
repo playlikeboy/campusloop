@@ -10,6 +10,7 @@ import {
   CalendarPlus,
   Check,
   FileText,
+  Globe,
   HelpCircle,
   Laugh,
   Loader2,
@@ -57,6 +58,9 @@ import { fetcher } from "@/lib/api";
 import { extractEmbedsFromText } from "@/lib/embeds";
 import { confirmOptimisticPost, optimisticAddPost, revertOptimisticPost } from "@/lib/feed-mutations";
 import { haptics } from "@/lib/haptics";
+import { wordLabel } from "@/lib/local-words";
+import { useLocalWords } from "@/lib/local-words-hook";
+import { type VersusPair, versusLabels } from "@/lib/polls/college-versus";
 import { sounds } from "@/lib/sounds";
 import type { TrendingHashtag } from "@/lib/trending-hashtags";
 import { uploadImageToImgBB, uploadMediaFile } from "@/lib/upload";
@@ -74,6 +78,8 @@ interface SavedDraft {
   text: string;
   type: PostType;
   pollOptions?: string[];
+  /** The two colleges of a "College vs college" poll. */
+  versus?: VersusPair;
   /** Only uploaded (https) images: local previews die with the tab. */
   images?: string[];
   savedAt: number;
@@ -163,6 +169,8 @@ export function PostComposer({
   const [scope, setScope] = useState<"CAMPUS" | "GLOBAL">(initialScope ?? "GLOBAL");
   const [selectedCommunityId, setSelectedCommunityId] = useState<string>(initialCommunityId || "NONE");
   const [pollOptions, setPollOptions] = useState<string[]>(["", ""]);
+  /** Set while the poll is "College vs college". */
+  const [versus, setVersus] = useState<VersusPair | null>(null);
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [charCount, setCharCount] = useState(0);
   const [draftSavedAt, setDraftSavedAt] = useState<number | null>(null);
@@ -189,6 +197,13 @@ export function PostComposer({
 
   const { communities } = useCommunities();
   const { profile } = useProfile();
+  const words = useLocalWords();
+
+  // A poll between two colleges needs votes from both, so it always goes to everyone.
+  // The picked audience is kept, and comes back when the writer turns this off.
+  const isVersus = postType === "POLL" && versus !== null;
+  const postScope = isVersus ? "GLOBAL" : scope;
+  const postCommunityId = isVersus || selectedCommunityId === "NONE" ? null : selectedCommunityId;
 
   const { data: trendingHashtagsData } = useSWR<{ trending: TrendingHashtag[] }>(
     "/api/hashtags/trending?limit=14",
@@ -463,11 +478,13 @@ export function PostComposer({
     // Nothing handed over: bring back the last unposted draft from this device.
     if (!textToRestore && !isModal && !editor.getText().trim()) {
       const saved = readDraft();
-      if (saved && (saved.text.trim() || saved.images?.length)) {
+      const savedPoll = saved?.pollOptions?.some((o) => o.trim()) || saved?.versus?.some(Boolean);
+      if (saved && (saved.text.trim() || saved.images?.length || savedPoll)) {
         editor.commands.setContent(saved.text);
         setCharCount(saved.text.length);
         if (!initialType && saved.type) setPostType(saved.type);
         if (saved.pollOptions?.length) setPollOptions(saved.pollOptions);
+        if (saved.versus?.length === 2) setVersus(saved.versus);
         if (saved.images?.length) setUploadedImages(saved.images);
         setDraftSavedAt(saved.savedAt);
         editor.commands.focus("end");
@@ -482,6 +499,7 @@ export function PostComposer({
               setCharCount(0);
               setUploadedImages([]);
               setPollOptions(["", ""]);
+              setVersus(null);
               setDraftSavedAt(null);
             },
           },
@@ -515,7 +533,7 @@ export function PostComposer({
     if (isModal || !editor) return;
     const text = editor.getText();
     const images = uploadedImages.filter((u) => u.startsWith("https://"));
-    const hasPoll = postType === "POLL" && pollOptions.some((o) => o.trim());
+    const hasPoll = postType === "POLL" && (pollOptions.some((o) => o.trim()) || Boolean(versus?.some(Boolean)));
     const timer = setTimeout(() => {
       try {
         if (!text.trim() && images.length === 0 && !hasPoll) {
@@ -527,6 +545,7 @@ export function PostComposer({
           text,
           type: postType,
           pollOptions: postType === "POLL" ? pollOptions : undefined,
+          versus: postType === "POLL" && versus ? versus : undefined,
           images,
           savedAt: Date.now(),
         };
@@ -535,7 +554,7 @@ export function PostComposer({
       } catch {}
     }, 700);
     return () => clearTimeout(timer);
-  }, [isModal, editor, charCount, postType, pollOptions, uploadedImages]);
+  }, [isModal, editor, charCount, postType, pollOptions, versus, uploadedImages]);
 
   function handleSelectSuggestion(replacement: string, trigger: TriggerContext) {
     if (!editor) return;
@@ -642,7 +661,15 @@ export function PostComposer({
     }
 
     let options: string[] = [];
-    if (postType === "POLL") {
+    if (postType === "POLL" && versus) {
+      const labels = versusLabels(versus);
+      if (!labels) {
+        setError("Pick two different colleges.");
+        setIsLoading(false);
+        return;
+      }
+      options = labels;
+    } else if (postType === "POLL") {
       options = pollOptions.filter((opt) => opt.trim().length > 0);
       if (options.length < 2) {
         setError("Polls must have at least 2 options.");
@@ -658,7 +685,7 @@ export function PostComposer({
       institutionId: profile?.institutionId || "inst_global",
       body,
       type: postType,
-      scope,
+      scope: postScope,
       isAnonymous: anon,
       pseudonym: anon ? profile?.anonymousUsername || "Anonymous Student" : null,
       title: null,
@@ -668,7 +695,7 @@ export function PostComposer({
       isSeeded: false,
       repostOfId: null,
       repostComment: null,
-      communityId: selectedCommunityId !== "NONE" ? selectedCommunityId : null,
+      communityId: postCommunityId,
       createdAt: new Date(),
       updatedAt: new Date(),
       votesCount: 0,
@@ -710,10 +737,10 @@ export function PostComposer({
       body: JSON.stringify({
         body,
         type: postType,
-        scope,
+        scope: postScope,
         isAnonymous: anon,
         options: postType === "POLL" ? options : undefined,
-        communityId: selectedCommunityId !== "NONE" ? selectedCommunityId : undefined,
+        communityId: postCommunityId ?? undefined,
       }),
     })
       .then(async (res) => {
@@ -920,8 +947,16 @@ export function PostComposer({
   const [dayPart, setDayPart] = useState<ReturnType<typeof dayPartIST> | null>(null);
   useEffect(() => setDayPart(dayPartIST()), []);
   const prompts = useMemo(
-    () => composerPrompts({ type: postType, firstName, campus: campusShort, dayPart: dayPart ?? "afternoon" }),
-    [postType, firstName, campusShort, dayPart]
+    () =>
+      composerPrompts({
+        type: postType,
+        firstName,
+        campus: campusShort,
+        dayPart: dayPart ?? "afternoon",
+        words,
+        versus: isVersus,
+      }),
+    [postType, firstName, campusShort, dayPart, words, isVersus]
   );
   const [promptIndex, setPromptIndex] = useState(0);
   useEffect(() => setPromptIndex(0), [postType]);
@@ -1045,14 +1080,21 @@ export function PostComposer({
                 {anonActive && <span className="ml-1.5 font-normal text-fg-muted">· name hidden</span>}
               </p>
               <div className="mt-1">
-                <ComposerAudience
-                  scope={scope}
-                  onScopeChange={setScope}
-                  communityId={selectedCommunityId}
-                  onCommunityChange={setSelectedCommunityId}
-                  campusName={campusShort}
-                  lockedCommunityName={lockedCommunityName}
-                />
+                {isVersus ? (
+                  <span className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface-muted px-3 text-sm font-medium text-fg-muted">
+                    <Globe className="size-3.5" aria-hidden />
+                    Posting to all colleges
+                  </span>
+                ) : (
+                  <ComposerAudience
+                    scope={scope}
+                    onScopeChange={setScope}
+                    communityId={selectedCommunityId}
+                    onCommunityChange={setSelectedCommunityId}
+                    campusName={campusShort}
+                    lockedCommunityName={lockedCommunityName}
+                  />
+                )}
               </div>
             </div>
           </div>
@@ -1098,19 +1140,24 @@ export function PostComposer({
           {postType === "MEME" && (
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-4 pt-3 pb-1">
               <span className="text-xs font-medium text-fg-muted shrink-0">Tags</span>
-              {["#Hostel", "#Canteen", "#Profs", "#Exams", "#Attendance"].map((tag) => (
-                <Chip
-                  key={tag}
-                  size="sm"
-                  onClick={() => {
-                    if (editor) {
-                      editor.chain().focus().insertContent(` ${tag} `).run();
-                    }
-                  }}
-                >
-                  {tag}
-                </Chip>
-              ))}
+              {["#Hostel", "#Canteen", "#Profs", "#Exams", "#Attendance"].map((tag) => {
+                // One tag for every country, so all these posts stay on one hashtag page. Only the label is local.
+                const localLabel = tag === "#Hostel" && words.hostel !== "hostel" ? wordLabel(words.hostel) : null;
+                return (
+                  <Chip
+                    key={tag}
+                    size="sm"
+                    title={localLabel ? `Adds ${tag}` : undefined}
+                    onClick={() => {
+                      if (editor) {
+                        editor.chain().focus().insertContent(` ${tag} `).run();
+                      }
+                    }}
+                  >
+                    {localLabel ?? tag}
+                  </Chip>
+                );
+              })}
             </div>
           )}
 
@@ -1225,6 +1272,8 @@ export function PostComposer({
               onChange={handleOptionChange}
               onAdd={addPollOption}
               onRemove={removePollOption}
+              versus={versus}
+              onVersusChange={lockedCommunityName ? undefined : setVersus}
             />
           )}
 

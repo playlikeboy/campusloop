@@ -1,3 +1,5 @@
+import { countryName, inPlace } from "@/lib/country";
+
 /** Page size shared by the server-rendered directory and the client fetcher so `?page=N` means the same rows in both. */
 export const COLLEGES_PAGE_SIZE = 50;
 
@@ -21,6 +23,19 @@ export const COLLEGE_DIRECTORY_STATES = [
   "Haryana",
   "Andhra Pradesh",
 ] as const;
+
+/** A country gets state pages from this many listed colleges. */
+export const STATE_PAGES_MIN_COUNTRY = 300;
+
+/** A state gets a page from this many listed colleges, so no page is thin. */
+export const STATE_PAGE_MIN_COLLEGES = 10;
+
+/** The place a listing is filtered to, for use after "in": "Texas, United States", "Delhi", "the United States". */
+export function directoryPlace(state: string | null, country: string | null): string | null {
+  const inState = state && state !== "ALL" ? state : null;
+  if (inState) return country ? `${inState}, ${countryName(country)}` : inState;
+  return country ? inPlace(countryName(country)) : null;
+}
 
 /** Builds the `/colleges` URL for a page and optional state or country filter; `undefined` keys are dropped. */
 export function collegesHref(params: {

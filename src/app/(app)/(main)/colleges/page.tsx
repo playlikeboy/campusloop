@@ -6,9 +6,13 @@ import {
   COLLEGE_DIRECTORY_STATES,
   type CollegeDirectoryPage,
   collegesHref,
+  type DirectoryState,
+  directoryPlace,
   getCollegeDirectoryPage,
+  listStatePages,
+  STATE_PAGE_MIN_COLLEGES,
 } from "@/lib/colleges/directory";
-import { countryName, inPlace, normalizeCountryCode } from "@/lib/country";
+import { countryName, inPlace, isForeignCountry, normalizeCountryCode } from "@/lib/country";
 import { getPublicStats } from "@/lib/public-stats";
 import { absoluteUrl, breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { fitDescription } from "@/lib/seo/describe";
@@ -36,11 +40,18 @@ function parseDirectoryParams(sp: Record<string, string | string[] | undefined>)
 const DESCRIPTION =
   "Find your college on CampusLoop. Search colleges worldwide by name, city or country, then see student posts, events, notes and past papers from each campus.";
 
-/** The place the listing is filtered to: a state, else a country, else none. */
-function directoryPlace(state: string, country: string | null): string | null {
-  if (state !== "ALL") return state;
-  return country ? inPlace(countryName(country)) : null;
+/** The state pages of the country being browsed. India's states have their own list. */
+async function statesAbroad(country: string | null): Promise<DirectoryState[]> {
+  if (!isForeignCountry(country)) return [];
+  try {
+    return (await listStatePages()).filter((page) => page.country === country);
+  } catch (error) {
+    console.error("Failed to list state pages:", error);
+    return [];
+  }
 }
+
+const NAV_LINK = "underline-offset-4 transition-ui hover:text-fg hover:underline";
 
 function directoryTitle(page: number, place: string | null) {
   const title = place ? `Colleges in ${place}` : "Colleges";
@@ -53,6 +64,8 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   // A page number or state that matches no college (?page=999, ?state=Atlantis) is not indexed.
   const listing = q ? null : await getCollegeDirectoryPage({ page, state, country }).catch(() => null);
   const isEmpty = !q && listing !== null && listing.colleges.length === 0;
+  // A state abroad with a handful of colleges works for people, but is too thin for search engines.
+  const isThin = state !== "ALL" && isForeignCountry(country) && listing !== null && listing.total < STATE_PAGE_MIN_COLLEGES;
   // Paginated, state-filtered and country-filtered listings are their own canonical; search results are not indexed.
   return buildMetadata({
     title: directoryTitle(page, place),
@@ -65,7 +78,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
     path: collegesHref({ page, state, country }),
     keepQuery: true,
     image: { url: "/og-colleges.png", width: 1200, height: 630, alt: "Colleges on CampusLoop" },
-    noindex: Boolean(q) || isEmpty,
+    noindex: Boolean(q) || isEmpty || isThin,
   });
 }
 
@@ -75,7 +88,7 @@ export default async function CollegesPage({ searchParams }: { searchParams: Sea
   // Search, category chips and the leaderboard are interactive-only views; the
   // crawlable directory is page + state + country, which is what gets server-rendered.
   const prerender = !q && category === "ALL" && tab !== "leaderboard";
-  const [initial, stats] = await Promise.all([
+  const [initial, stats, states] = await Promise.all([
     prerender
       ? getCollegeDirectoryPage({ page, state, country }).catch((error): CollegeDirectoryPage | null => {
           console.error("Failed to prerender college directory:", error);
@@ -83,6 +96,7 @@ export default async function CollegesPage({ searchParams }: { searchParams: Sea
         })
       : null,
     getPublicStats(),
+    statesAbroad(country),
   ]);
 
   const listPath = collegesHref({ page, state, country });
@@ -118,32 +132,55 @@ export default async function CollegesPage({ searchParams }: { searchParams: Sea
           initialColleges={initial?.colleges}
           initialTotal={initial?.total}
           initialTotalPages={initial?.totalPages}
+          countryStates={states.map((page) => page.state)}
         />
       </Suspense>
       {/* Crawlable state filters: the dropdown above is a <select>, which search engines cannot follow. */}
-      <nav
-        aria-label="Browse colleges by state"
-        className="mx-auto w-full max-w-3xl pb-10 text-sm text-fg-muted sm:px-1"
-      >
-        <h2 className="mb-2 text-xl font-bold text-fg">Colleges by state</h2>
-        <ul className="flex flex-wrap gap-x-4 gap-y-2">
-          <li>
-            <Link href="/colleges" className="underline-offset-4 transition-ui hover:text-fg hover:underline">
-              All states
-            </Link>
-          </li>
-          {COLLEGE_DIRECTORY_STATES.map((s) => (
-            <li key={s}>
-              <Link
-                href={collegesHref({ state: s })}
-                className="underline-offset-4 transition-ui hover:text-fg hover:underline"
-              >
-                {s}
+      {country && states.length > 0 && (
+        <nav
+          aria-label={`Browse colleges in ${countryName(country)} by state`}
+          className="mx-auto w-full max-w-3xl pb-10 text-sm text-fg-muted sm:px-1"
+        >
+          <h2 className="mb-2 text-xl font-bold text-fg">Colleges in {inPlace(countryName(country))} by state</h2>
+          <ul className="flex flex-wrap gap-x-4 gap-y-2">
+            <li>
+              <Link href={collegesHref({ country })} className={NAV_LINK}>
+                All of {inPlace(countryName(country))}
               </Link>
             </li>
-          ))}
-        </ul>
-      </nav>
+            {states.map((page) => (
+              <li key={page.state}>
+                <Link href={collegesHref({ state: page.state, country })} className={NAV_LINK}>
+                  {page.state} <span className="tabular-nums text-fg-subtle">{page.colleges}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+      {/* These are Indian states, so they do not belong on another country's page. */}
+      {!isForeignCountry(country) && (
+        <nav
+          aria-label="Browse colleges by state"
+          className="mx-auto w-full max-w-3xl pb-10 text-sm text-fg-muted sm:px-1"
+        >
+          <h2 className="mb-2 text-xl font-bold text-fg">Colleges by state</h2>
+          <ul className="flex flex-wrap gap-x-4 gap-y-2">
+            <li>
+              <Link href="/colleges" className={NAV_LINK}>
+                All states
+              </Link>
+            </li>
+            {COLLEGE_DIRECTORY_STATES.map((s) => (
+              <li key={s}>
+                <Link href={collegesHref({ state: s })} className={NAV_LINK}>
+                  {s}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
       {stats.topCountries.length > 0 && (
         <nav
           aria-label="Browse colleges by country"
@@ -155,7 +192,7 @@ export default async function CollegesPage({ searchParams }: { searchParams: Sea
               <li key={code}>
                 <Link
                   href={collegesHref({ country: code })}
-                  className="underline-offset-4 transition-ui hover:text-fg hover:underline"
+                  className={NAV_LINK}
                 >
                   {countryName(code)}
                 </Link>

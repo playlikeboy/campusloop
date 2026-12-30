@@ -8,6 +8,7 @@ import { BrandedQrModal } from "@/components/common/branded-qr-modal";
 import { Button } from "@/components/ui/button";
 import { LP_ACTION_REWARDS } from "@/constants/gamification";
 import { trackShare } from "@/lib/analytics/ga4";
+import { shareStoryImage } from "./story-canvas";
 import { buildInviteStoryImage } from "./story-image";
 import { useInviteLink } from "./use-invite-link";
 
@@ -32,23 +33,17 @@ export function InviteCard() {
     try {
       const blob = await buildInviteStoryImage({ name: profile.displayName, college, link });
       if (!blob) throw new Error("no image");
-      const file = new File([blob], "campusloop-invite.png", { type: "image/png" });
       await navigator.clipboard?.writeText(link).catch(() => undefined);
-      if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file] });
-        toast.success("Link copied. Add it to your story with the link sticker.");
-      } else {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "campusloop-invite.png";
-        a.click();
-        URL.revokeObjectURL(url);
-        toast.success("Image saved and link copied. Post the image to your story and add the link sticker.");
-      }
+      const outcome = await shareStoryImage(blob, "campusloop-invite.png");
+      if (outcome === "cancelled") return;
+      toast.success(
+        outcome === "shared"
+          ? "Link copied. Add it to your story with the link sticker."
+          : "Image saved and link copied. Post the image to your story and add the link sticker."
+      );
       trackShare("instagram_story", "invite", profile.username);
     } catch {
-      // The student closed the share sheet.
+      toast.error("Couldn't make the image. Try again.");
     } finally {
       setMakingStory(false);
     }

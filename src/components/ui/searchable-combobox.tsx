@@ -162,7 +162,7 @@ export function SearchableCombobox({
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         className={cn(
-          "flex w-full cursor-pointer items-center justify-between gap-2 rounded-sm border border-border bg-surface px-3.5 py-2.5 text-left text-xs font-semibold text-fg outline-none transition-colors hover:border-border-strong focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30",
+          "flex w-full cursor-pointer items-center justify-between gap-2 rounded-sm border border-border bg-surface px-3.5 py-2.5 text-left text-xs font-semibold text-fg outline-none transition-colors hover:border-border-strong focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30 pointer-coarse:min-h-11",
           isOpen && "border-brand ring-2 ring-ring/30",
           disabled && "cursor-not-allowed opacity-50"
         )}

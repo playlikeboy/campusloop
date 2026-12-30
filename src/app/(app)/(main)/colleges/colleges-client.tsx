@@ -22,8 +22,8 @@ import { CaptionTabMark, captionTabClass } from "@/components/ui/caption-tab";
 import { Chip } from "@/components/ui/chip";
 import { fieldClassName, Input } from "@/components/ui/input";
 import { fetcher } from "@/lib/api";
-import { COLLEGE_DIRECTORY_STATES, COLLEGES_PAGE_SIZE } from "@/lib/colleges/directory-shared";
-import { countryName, inPlace, normalizeCountryCode } from "@/lib/country";
+import { COLLEGE_DIRECTORY_STATES, COLLEGES_PAGE_SIZE, directoryPlace } from "@/lib/colleges/directory-shared";
+import { countryName, isForeignCountry, normalizeCountryCode } from "@/lib/country";
 import { cn } from "@/lib/utils";
 
 const CATEGORY_FILTERS = [
@@ -40,7 +40,13 @@ const VIEW_TABS = [
   { id: "leaderboard", label: "Most active" },
 ] as const;
 
-const STATES = ["ALL", ...COLLEGE_DIRECTORY_STATES];
+/** The state list for the chosen country: India's states by default, none when a country has no state pages. */
+function statesFor(country: string | null, countryStates: string[], selected: string): string[] {
+  const states: string[] = isForeignCountry(country) ? countryStates : [...COLLEGE_DIRECTORY_STATES];
+  // A link can name a state that is not on the list. Keep it selectable, or the box would show the wrong one.
+  if (selected !== "ALL" && !states.includes(selected)) states.unshift(selected);
+  return states.length > 0 ? ["ALL", ...states] : [];
+}
 
 /** Filters that still mean something once one country is picked. */
 function filtersFor(country: string | null) {
@@ -53,12 +59,15 @@ interface CollegesClientProps {
   initialColleges?: CollegeItem[];
   initialTotal?: number;
   initialTotalPages?: number;
+  /** States with their own page, when the URL names a country outside India. */
+  countryStates?: string[];
 }
 
 export default function CollegesClient({
   initialColleges,
   initialTotal,
   initialTotalPages,
+  countryStates = [],
 }: CollegesClientProps) {
   const searchParams = useSearchParams();
 
@@ -238,10 +247,11 @@ export default function CollegesClient({
   }
 
   const searchTrimmed = search.trim();
+  const stateOptions = statesFor(selectedCountry, countryStates, selectedState);
 
   return (
     <BoardPage
-      title={selectedCountry ? `Colleges in ${inPlace(countryName(selectedCountry))}` : "Colleges"}
+      title={selectedCountry ? `Colleges in ${directoryPlace(selectedState, selectedCountry)}` : "Colleges"}
       description={`${total > 0 ? `${total.toLocaleString("en")} ${total === 1 ? "college" : "colleges"}. ` : ""}Find yours and see what students are posting.`}
       className="min-h-dvh max-w-3xl pb-12"
       actions={
@@ -302,8 +312,7 @@ export default function CollegesClient({
             )}
           </div>
 
-          {/* The states are Indian states. */}
-          {(!selectedCountry || selectedCountry === "IN") && (
+          {stateOptions.length > 0 && (
             <div className="relative shrink-0 sm:w-52">
               <select
                 aria-label="State"
@@ -314,7 +323,7 @@ export default function CollegesClient({
                 }}
                 className={cn(fieldClassName, "h-11 cursor-pointer appearance-none pr-10")}
               >
-                {STATES.map((s) => (
+                {stateOptions.map((s) => (
                   <option key={s} value={s}>
                     {s === "ALL" ? "All states" : s}
                   </option>
@@ -336,6 +345,8 @@ export default function CollegesClient({
               selected
               aria-label={`Remove country filter: ${countryName(selectedCountry)}`}
               onClick={() => {
+                // A state abroad means nothing without its country.
+                if (isForeignCountry(selectedCountry)) setSelectedState("ALL");
                 setSelectedCountry(null);
                 setPage(1);
               }}

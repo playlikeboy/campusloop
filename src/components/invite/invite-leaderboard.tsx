@@ -1,35 +1,44 @@
 "use client";
 
-import { Trophy } from "lucide-react";
+import { School, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import useSWR from "swr";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { collegeScopeLabel } from "@/components/ui/college-scope-control";
 import { EmptyState } from "@/components/ui/empty-state";
-import { CollegeScopeControl } from "@/components/ui/college-scope-control";
+import { SegmentedControl, type SegmentedOption } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetcher } from "@/lib/api";
-import type { InviteLeader } from "@/lib/referrals/leaderboard";
+import type { InviteLeader, InviteLeaderboardScope } from "@/lib/referrals/leaderboard";
 import { cn } from "@/lib/utils";
 import { useInviteLink } from "./use-invite-link";
 
-type Scope = "campus" | "all";
-
 interface LeaderboardResponse {
-  scope: Scope;
+  scope: InviteLeaderboardScope;
   leaders: InviteLeader[];
+  /** False in Campus Preview, where there is no college to rank in. */
+  hasCollege: boolean;
+  /** The country of the member's college, or null when it has none. */
+  country: { code: string; name: string } | null;
   me: { username: string; invites: number };
 }
 
-/** Top connectors on /invites, with the campus / all colleges switch. */
+/** Top connectors on /invites: the member's college, their country, or all colleges. */
 export function InviteLeaderboard() {
-  const [scope, setScope] = useState<Scope>("campus");
+  const [scope, setScope] = useState<InviteLeaderboardScope>("campus");
   const invite = useInviteLink();
   const { data, isLoading, error } = useSWR<LeaderboardResponse>(
     `/api/invites/leaderboard?scope=${scope}`,
     fetcher,
     { keepPreviousData: true, dedupingInterval: 30_000 }
   );
+  const options: SegmentedOption<InviteLeaderboardScope>[] = [
+    { value: "campus", label: collegeScopeLabel(invite.profile?.institution?.name) },
+    ...(data?.country ? [{ value: "country" as const, label: data.country.name }] : []),
+    { value: "all", label: "All colleges" },
+  ];
 
   return (
     <div className="w-full">
@@ -45,10 +54,12 @@ export function InviteLeaderboard() {
 
       <div className="space-y-3 pb-2">
         <div className="px-4 sm:px-0">
-          <CollegeScopeControl
+          <SegmentedControl
+            size="sm"
+            fullWidth
             value={scope}
             onChange={setScope}
-            collegeName={invite.profile?.institution?.name}
+            options={options}
             aria-label="Leaderboard"
           />
         </div>
@@ -65,6 +76,19 @@ export function InviteLeaderboard() {
             icon={Trophy}
             title="Could not load the leaderboard"
             description="Try again in a minute."
+          />
+        ) : data?.scope === "campus" && !data.hasCollege ? (
+          <EmptyState
+            size="compact"
+            className="py-6"
+            icon={School}
+            title="You haven't picked a college yet"
+            description="Pick yours to see who brings in the most students there."
+            action={
+              <Button asChild variant="secondary" size="sm">
+                <Link href="/settings/verify#college">Pick your college</Link>
+              </Button>
+            }
           />
         ) : !data?.leaders.length ? (
           <EmptyState

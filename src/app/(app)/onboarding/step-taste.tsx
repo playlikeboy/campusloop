@@ -7,8 +7,9 @@ import { Chip } from "@/components/ui/chip";
 import { Sticker } from "@/components/ui/stickers";
 import { TASTE_QUIZ_MIN } from "@/lib/growth/constants";
 import type { TastePost } from "@/lib/growth/taste-quiz";
+import { useLocalWords } from "@/lib/local-words-hook";
 import { cn } from "@/lib/utils";
-import { POPULAR_INTERESTS } from "./onboarding-options";
+import { interestLabel, POPULAR_INTERESTS } from "./onboarding-options";
 
 /** How far a card must be dragged before it counts as a like or a skip. */
 const SWIPE_THRESHOLD = 90;
@@ -33,6 +34,7 @@ export function StepTaste({
   saving: boolean;
   onDone: (result: TasteResult) => void;
 }) {
+  const words = useLocalWords();
   const [index, setIndex] = useState(0);
   const [liked, setLiked] = useState<string[]>([]);
   const [skipped, setSkipped] = useState<string[]>([]);
@@ -173,7 +175,7 @@ export function StepTaste({
                 setInterests((prev) => (on ? [...prev, tag] : prev.filter((t) => t !== tag)))
               }
             >
-              {tag}
+              {interestLabel(tag, words)}
             </Chip>
           ))}
         </div>

@@ -20,6 +20,8 @@ import { ConfessionsFeedSkeleton } from "@/components/ui/skeleton-card";
 import { type FeedPost, useFeed } from "@/hooks/use-feed";
 import { useProfile } from "@/hooks/use-profile";
 import { PREVIEW_POST_COUNT } from "@/lib/growth/constants";
+import { wordLabel } from "@/lib/local-words";
+import { useLocalWords } from "@/lib/local-words-hook";
 import { cn } from "@/lib/utils";
 import { HomeTabs } from "../feeds/home-tabs";
 
@@ -29,8 +31,11 @@ const CONFESSION_SORTS = [
   { id: "top_voted", label: "Top" },
 ] as const;
 
+/** The tag is what posts are filtered by, so it is the same in every country. Only the label is local. */
+const HOSTEL_TAG = "#HostelLore";
+
 const TOPIC_CHIPS = [
-  { label: "Hostel", tag: "#HostelLore" },
+  { label: "Hostel", tag: HOSTEL_TAG },
   { label: "Placements", tag: "#PlacementTea" },
   { label: "Crush", tag: "#CampusCrush" },
   { label: "Exams", tag: "#ExamVent" },
@@ -44,6 +49,7 @@ export function ConfessionsFeed() {
   const { profile, isLoading: profileLoading, error: profileError } = useProfile();
   const signedOut = !profileLoading && !profile && Boolean(profileError);
   const { campus } = useCampusStats(!signedOut);
+  const words = useLocalWords();
 
   // Default to all colleges so a new campus never opens on an empty page.
   const rawScope = searchParams.get("scope");
@@ -227,7 +233,7 @@ export function ConfessionsFeed() {
                       selected={selected}
                       onClick={() => handleTagSelect(selected ? "" : chip.tag)}
                     >
-                      {chip.label}
+                      {chip.tag === HOSTEL_TAG ? wordLabel(words.hostel) : chip.label}
                     </Chip>
                   );
                 })}

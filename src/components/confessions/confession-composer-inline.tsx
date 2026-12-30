@@ -11,6 +11,8 @@ import { MAX_POST_CHARS } from "@/constants";
 import { useProfile } from "@/hooks/use-profile";
 import { trackPostCreate } from "@/lib/analytics/ga4";
 import { haptics } from "@/lib/haptics";
+import { wordLabel } from "@/lib/local-words";
+import { useLocalWords } from "@/lib/local-words-hook";
 import { sounds } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 export const CONFESSION_CATEGORIES = [
@@ -36,6 +38,7 @@ export function ConfessionComposerInline({
   className,
 }: ConfessionComposerInlineProps) {
   const { profile } = useProfile();
+  const words = useLocalWords();
   const [body, setBody] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("hostel_lore");
   const [postScope, setPostScope] = useState<"CAMPUS" | "GLOBAL">(initialScope);
@@ -179,7 +182,7 @@ export function ConfessionComposerInline({
               selected={selectedCategory === cat.id}
               onClick={() => setSelectedCategory(cat.id)}
             >
-              {cat.label}
+              {cat.id === "hostel_lore" ? wordLabel(words.hostel) : cat.label}
             </Chip>
           ))}
         </div>

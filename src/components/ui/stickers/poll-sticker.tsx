@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import type * as React from "react";
 import { useId } from "react";
 
+import { pollPercent, pollTotal } from "@/lib/polls/result";
 import { cn } from "@/lib/utils";
 
 export interface PollStickerOption {
@@ -26,6 +27,8 @@ export interface PollStickerProps extends Omit<React.HTMLAttributes<HTMLDivEleme
   variant?: "sticker" | "flat";
   /** Text under the bars, e.g. "128 votes". Defaults to the vote count. */
   footer?: React.ReactNode;
+  /** Optional control at the end of the footer line, e.g. "Share result". */
+  action?: React.ReactNode;
 }
 
 /** Story poll: tap an option, bars fill to the result. Keyboard: Tab to an option, Enter/Space votes. */
@@ -37,12 +40,12 @@ export function PollSticker({
   disabled,
   variant = "sticker",
   footer,
+  action,
   className,
   ...props
 }: PollStickerProps) {
   const id = useId();
-  const total = options.reduce((n, o) => n + o.votes, 0);
-  const pct = (votes: number) => (total > 0 ? Math.round((votes / total) * 100) : 0);
+  const total = pollTotal(options);
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: a fieldset would need a legend; the question is optional
@@ -64,7 +67,7 @@ export function PollSticker({
       )}
       <ul className="flex flex-col gap-2">
         {options.map((o) => {
-          const p = pct(o.votes);
+          const p = pollPercent(o.votes, total);
           return (
             <li key={o.id}>
               {showResults ? (
@@ -110,9 +113,12 @@ export function PollSticker({
           );
         })}
       </ul>
-      <p className="px-1 text-xs font-medium text-fg-muted" aria-live="polite">
-        {footer ?? (showResults ? `${total} ${total === 1 ? "vote" : "votes"}` : "Tap to vote")}
-      </p>
+      <div className="flex min-h-4 flex-wrap items-center justify-between gap-x-3">
+        <p className="px-1 text-xs font-medium text-fg-muted" aria-live="polite">
+          {footer ?? (showResults ? `${total} ${total === 1 ? "vote" : "votes"}` : "Tap to vote")}
+        </p>
+        {action}
+      </div>
     </div>
   );
 }

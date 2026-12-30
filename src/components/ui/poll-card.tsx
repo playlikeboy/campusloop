@@ -2,9 +2,12 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { SharePollResult } from "@/components/polls/share-poll-result";
 import { PollSticker } from "@/components/ui/stickers/poll-sticker";
 import type { FeedPost } from "@/hooks/use-feed";
+import { useProfile } from "@/hooks/use-profile";
 import { trackVote } from "@/lib/analytics/ga4";
+import { canSharePollResult, pollTotal } from "@/lib/polls/result";
 
 interface PollCardProps {
   post: FeedPost;
@@ -15,6 +18,17 @@ export function PollCard({ post }: PollCardProps) {
   const [hasVoted, setHasVoted] = useState(post.hasVotedPoll || false);
   const [options, setOptions] = useState(post.pollOptions || []);
   const [isLoading, setIsLoading] = useState(false);
+  const { profile } = useProfile();
+
+  const tallies = options.map((o) => ({ label: o.text, votes: o.votesCount }));
+  // A vote still on its way to the server could be refused, so it does not count towards sharing yet.
+  const canShare =
+    !isLoading &&
+    canSharePollResult({
+      total: pollTotal(tallies),
+      hasVoted,
+      isWriter: Boolean(profile?.id) && post.authorId === profile?.id,
+    });
 
   async function handleVote(optionId: string) {
     if (isLoading || hasVoted) return;
@@ -37,6 +51,8 @@ export function PollCard({ post }: PollCardProps) {
         const data = (await res.json().catch(() => null)) as { error?: string } | null;
         const reason = data?.error || "";
         if (/already voted/i.test(reason)) {
+          // The earlier vote is already in the totals: take this tap back out, but keep the results open.
+          setOptions(before);
           toast.info("You already voted on this poll.");
           return;
         }
@@ -68,6 +84,7 @@ export function PollCard({ post }: PollCardProps) {
       disabled={isLoading}
       onVote={handleVote}
       options={options.map((o) => ({ id: o.id, label: o.text, votes: o.votesCount, chosen: o.userVoted }))}
+      action={canShare ? <SharePollResult post={post} options={tallies} /> : undefined}
     />
   );
 }

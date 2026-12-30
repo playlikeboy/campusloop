@@ -1,4 +1,5 @@
 import type { PostType } from "@/app/(app)/(main)/post/new/post-composer";
+import { type LocalWords, localWords, wordLabel } from "@/lib/local-words";
 
 type DayPart = "morning" | "afternoon" | "evening" | "night";
 
@@ -15,27 +16,41 @@ export function dayPartIST(date = new Date(), timeZone?: string): DayPart {
   return "night";
 }
 
-const BY_DAY_PART: Record<DayPart, string[]> = {
-  morning: ["Who else has an 8 am class?", "Breakfast at the mess: good or skip?"],
-  afternoon: ["How's the day going so far?", "Best thing that happened in class today?"],
-  evening: ["Plans for tonight?", "What's the evening scene on campus?"],
-  night: ["Still awake? Say what's on your mind.", "Late night thoughts?"],
-};
+function dayPartPrompts(dayPart: DayPart, words: LocalWords): string[] {
+  switch (dayPart) {
+    case "morning":
+      return ["Who else has an 8 am class?", `Breakfast at the ${words.mess}: good or skip?`];
+    case "afternoon":
+      return ["How's the day going so far?", "Best thing that happened in class today?"];
+    case "evening":
+      return ["Plans for tonight?", "What's the evening scene on campus?"];
+    default:
+      return ["Still awake? Say what's on your mind.", "Late night thoughts?"];
+  }
+}
+
+const VERSUS_PROMPTS = ["Which campus has better food?", "Who throws the better fest?", "Where would you study again?"];
 
 /**
  * Friendly writing prompts for the empty editor, built only from what we
- * know: the post type, the student's first name, their campus and the time.
+ * know: the post type, the student's first name, their campus, the time and
+ * the campus words of their country.
  */
 export function composerPrompts({
   type,
   firstName,
   campus,
   dayPart,
+  words = localWords(),
+  versus = false,
 }: {
   type: PostType;
   firstName?: string;
   campus?: string | null;
   dayPart: DayPart;
+  words?: LocalWords;
+  /** A "College vs college" poll. */
+  versus?: boolean;
 }): string[] {
   switch (type) {
     case "CONFESSION":
@@ -45,7 +60,12 @@ export function composerPrompts({
         campus ? `What does nobody at ${campus} know about you?` : "What does nobody know about you?",
       ];
     case "POLL":
-      return ["Type the question people vote on", "Hostel food or outside food?", "Ask your campus to pick one"];
+      if (versus) return VERSUS_PROMPTS;
+      return [
+        "Type the question people vote on",
+        `${wordLabel(words.hostel)} food or outside food?`,
+        "Ask your campus to pick one",
+      ];
     case "QUESTION":
       return [
         campus ? `Ask anyone at ${campus}` : "Ask your campus",
@@ -58,7 +78,7 @@ export function composerPrompts({
       return [
         firstName ? `What's happening, ${firstName}?` : "What's happening?",
         campus ? `What's going on at ${campus}?` : "What's going on on campus?",
-        ...BY_DAY_PART[dayPart],
+        ...dayPartPrompts(dayPart, words),
       ];
   }
 }

@@ -1,15 +1,22 @@
-import { and, count, eq, ne, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, ne, type SQL, sql } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import type { CollegeItem } from "@/components/colleges/college-hub-row";
 import { getDb } from "@/db";
 import { institutions } from "@/db/schema";
+import { HOME_COUNTRY_CODE } from "@/lib/country";
 import { VIEWER_INSTITUTION_SLUG } from "@/lib/viewer";
 
 import { collegePopularityOrder } from "./search";
 
-import { COLLEGES_PAGE_SIZE } from "./directory-shared";
+import { COLLEGES_PAGE_SIZE, STATE_PAGE_MIN_COLLEGES, STATE_PAGES_MIN_COUNTRY } from "./directory-shared";
 
-export { COLLEGES_PAGE_SIZE, COLLEGE_DIRECTORY_STATES, collegesHref } from "./directory-shared";
+export {
+  COLLEGE_DIRECTORY_STATES,
+  COLLEGES_PAGE_SIZE,
+  collegesHref,
+  directoryPlace,
+  STATE_PAGE_MIN_COLLEGES,
+} from "./directory-shared";
 
 export interface CollegeDirectoryPage {
   colleges: CollegeItem[];
@@ -93,4 +100,55 @@ async function loadDirectoryPage(
     total,
     totalPages: Math.ceil(total / COLLEGES_PAGE_SIZE) || 1,
   };
+}
+
+/** A state abroad with enough listed colleges for its own page. */
+export interface DirectoryState {
+  /** ISO alpha-2 code. */
+  country: string;
+  state: string;
+  colleges: number;
+}
+
+/**
+ * Every state page abroad, largest state first within each country. India is
+ * left out: its states are linked without a country (COLLEGE_DIRECTORY_STATES).
+ * One grouped query, cached for an hour. A country joins the list by itself once
+ * its colleges have states. Throws when the database is down, so callers can
+ * tell "no states" from "not known".
+ */
+export const listStatePages = unstable_cache(loadStatePages, ["college-directory-state-pages-v1"], {
+  revalidate: 3600,
+  tags: ["colleges"],
+});
+
+async function loadStatePages(): Promise<DirectoryState[]> {
+  const db = getDb();
+  const listed = ne(institutions.slug, VIEWER_INSTITUTION_SLUG);
+  const colleges = count();
+  const largeCountries = db
+    .select({ code: institutions.countryCode })
+    .from(institutions)
+    .where(and(listed, ne(institutions.countryCode, HOME_COUNTRY_CODE)))
+    .groupBy(institutions.countryCode)
+    .having(gte(count(), STATE_PAGES_MIN_COUNTRY));
+
+  const rows = await db
+    .select({ country: institutions.countryCode, state: institutions.state, colleges })
+    .from(institutions)
+    .where(
+      and(
+        listed,
+        inArray(institutions.countryCode, largeCountries),
+        // The import saved some missing states as the word "null".
+        sql`lower(trim(${institutions.state})) not in ('', 'null')`
+      )
+    )
+    .groupBy(institutions.countryCode, institutions.state)
+    .having(gte(count(), STATE_PAGE_MIN_COLLEGES))
+    .orderBy(institutions.countryCode, desc(colleges), institutions.state);
+
+  return rows.flatMap((row) =>
+    row.state ? [{ country: row.country, state: row.state, colleges: Number(row.colleges) }] : []
+  );
 }

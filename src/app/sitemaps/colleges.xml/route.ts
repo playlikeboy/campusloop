@@ -2,6 +2,7 @@ import { and, desc, ne, sql } from "drizzle-orm";
 import { COLLEGE_INDEX_RULE } from "@/components/colleges/college-facts";
 import { getDb } from "@/db";
 import { academicResources, institutions, posts, userProfiles } from "@/db/schema";
+import { collegesHref, listStatePages } from "@/lib/colleges/directory";
 import { type SitemapEntry, sitemapFromQuery } from "@/lib/seo/sitemap";
 import { VIEWER_INSTITUTION_SLUG } from "@/lib/viewer";
 import { withSitemapCache } from "@/app/sitemaps/cache-headers";
@@ -12,12 +13,28 @@ const SITEMAP_URL_CAP = 50_000;
 
 const STATIC: SitemapEntry[] = [{ path: "/colleges", changefreq: "daily", priority: 0.9 }];
 
+/** State pages abroad. They are extra: without them the college pages below must still be listed. */
+async function statePageEntries(): Promise<SitemapEntry[]> {
+  try {
+    const pages = await listStatePages();
+    return pages.map(({ state, country }) => ({
+      path: collegesHref({ state, country }),
+      changefreq: "weekly",
+      priority: 0.6,
+    }));
+  } catch (error) {
+    console.error("[sitemap] colleges left out the state pages:", error);
+    return [];
+  }
+}
+
 export async function GET() {
   return withSitemapCache(
     await sitemapFromQuery(
       "colleges",
       STATIC,
       async () => {
+        const statePages = await statePageEntries();
         // Only pages that pass the same rule as the page's own robots tag
         // (isCollegeIndexable). A plain select, because the subqueries refer to
         // the institutions table by name.
@@ -44,13 +61,16 @@ export async function GET() {
             )
           )
           .orderBy(desc(institutions.createdAt))
-          .limit(SITEMAP_URL_CAP - STATIC.length);
-        return list.map((item) => ({
-          path: `/college/${item.slug || item.id}`,
-          lastmod: item.updatedAt ?? item.createdAt,
-          changefreq: "weekly",
-          priority: 0.7,
-        }));
+          .limit(SITEMAP_URL_CAP - STATIC.length - statePages.length);
+        const collegePages = list.map(
+          (item): SitemapEntry => ({
+            path: `/college/${item.slug || item.id}`,
+            lastmod: item.updatedAt ?? item.createdAt,
+            changefreq: "weekly",
+            priority: 0.7,
+          })
+        );
+        return [...statePages, ...collegePages];
       },
       43200
     )
