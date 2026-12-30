@@ -23,6 +23,7 @@
 		"check": "node scripts/check-all.mjs",
 		"check:design": "bun run scripts/check-design.ts",
 		"check:design:strict": "bun run scripts/check-design.ts --strict",
+		"check:seo": "node scripts/qa/seo-snapshot.mjs",
 		"check:structure": "bun run scripts/check-structure.ts"
 	},
 	"dependencies": {
