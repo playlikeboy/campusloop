@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "updated": "2026-12-31T04:00:00+05:30",
+  "shows": [
+    {
+      "slug": "daksha",
+      "title": "Daksha",
+      "genre": "3D love story",
+      "season": 1,
+      "total": 12,
+      "promise": "A lonely first-year finds a parrot from a world that has deleted feelings. He may never laugh, because every laugh shows her hunters where she is.",
+      "about": "Prince is nineteen, lives with an uncle who says five words a day, and has not laughed for a year. Then a hurt parrot in the jungle calls him by his name. Dry jokes on top, a lump in the throat below.",
+      "episodes": [
+        {
+          "id": "dk-101",
+          "episode": 1,
+          "title": "The Parrot Who Knew My Name",
+          "hook": "It knew my name",
+          "text": "A lonely first-year goes into the jungle at night for his notebook and finds a hurt parrot who already knows his name.",
+          "at": "2027-01-01T21:05:00+05:30"
+        },
+        {
+          "id": "dk-102",
+          "episode": 2,
+          "title": "Do Not Laugh",
+          "hook": "Do not laugh",
+          "text": "Prince has to hide the funniest creature he ever met, and one laugh will bring the hunters.",
+          "at": "2027-01-02T21:05:00+05:30"
+        },
+        {
+          "id": "dk-103",
+          "episode": 3,
+          "title": "Present, Sir",
+          "hook": "My parrot gave proxy",
+          "text": "Locked on the roof with one attendance missing, Prince hears his own voice answer the roll call from a tree.",
+          "at": "2027-01-03T21:05:00+05:30"
+        },
+        {
+          "id": "dk-104",
+          "episode": 4,
+          "title": "One Tear",
+          "hook": "My doctor was a parrot",
+          "text": "A night fever, no doctor, and a parrot who has only a family group full of forwarded advice, until she does something parrots cannot do.",
+          "at": "2027-01-04T21:05:00+05:30"
+        },
+        {
+          "id": "dk-105",
+          "episode": 5,
+          "title": "Tell Him Yourself",
+          "hook": "What my uncle taught it",
+          "text": "Prince catches his silent uncle teaching the parrot to talk at two at night, and hears what the lessons are for.",
+          "at": "2027-01-05T21:05:00+05:30"
+        },
+        {
+          "id": "dk-106",
+          "episode": 6,
+          "title": "Elbows",
+          "hook": "Then it held my hand",
+          "text": "On the night of the falling stars the parrot gets her own shape back for a few hours, and tells him what her crime was.",
+          "at": "2027-01-06T21:05:00+05:30"
+        },
+        {
+          "id": "dk-107",
+          "episode": 7,
+          "title": "Four Minutes at Sunset",
+          "hook": "The feather is calling",
+          "text": "The girl he loves is in hiding and calls him through a feather at sunset, until one evening she knocks on his door ten minutes early.",
+          "at": "2027-01-07T21:05:00+05:30"
+        },
+        {
+          "id": "dk-108",
+          "episode": 8,
+          "title": "The Wrong One Passed",
+          "hook": "Which one is real?",
+          "text": "Two voices claim to be the girl he loves, he has four minutes to find the liar, and the real one fails the test.",
+          "at": "2027-01-08T21:05:00+05:30"
+        },
+        {
+          "id": "dk-109",
+          "episode": 9,
+          "title": "Things I Must Not Forget",
+          "hook": "She wrote me down",
+          "text": "He reaches her hiding place an hour before the hunters and finds that she has written him on leaves, so that she does not lose him.",
+          "at": "2027-01-09T21:05:00+05:30"
+        },
+        {
+          "id": "dk-110",
+          "episode": 10,
+          "title": "Nobody Complained About the Dal",
+          "hook": "Nobody could laugh",
+          "text": "One Monday the whole college has no feelings left, and the only weapon Prince has is the most embarrassing moment of his life.",
+          "at": "2027-01-10T21:05:00+05:30"
+        },
+        {
+          "id": "dk-111",
+          "episode": 11,
+          "title": "Seen From Space",
+          "hook": "The kiss space saw",
+          "text": "She comes back with a single memory left, and one kiss can save the town if she is ready to be used up by it.",
+          "at": "2027-01-11T21:05:00+05:30"
+        },
+        {
+          "id": "dk-112",
+          "episode": 12,
+          "title": "It Always Stops in the Middle",
+          "hook": "Who am I telling?",
+          "text": "A year later his class still answers for a girl nobody remembers, and Prince finds out who has been listening to this story.",
+          "at": "2027-01-12T21:05:00+05:30"
+        }
+      ]
+    },
+    {
+      "slug": "seventy-five",
+      "title": "Seventy-Five",
+      "genre": "Romantic comedy",
+      "season": 1,
+      "total": 12,
+      "promise": "Two students must drag each other to every class until they reach 75%. Then they have to hope that they never do.",
+      "about": "Meher tops the class and sleeps through it. Kabir answers for thirty people and never for himself. Sir ties their attendance together, and the attendance register tells the story.",
+      "episodes": [
+        {
+          "id": "sf-101",
+          "episode": 1,
+          "title": "One Roll Number",
+          "hook": "This boy is five people",
+          "text": "Kabir answers for the whole class and never for himself. Sir ties his attendance to Meher, who sleeps through mornings, and somebody has to wake her.",
+          "at": "2027-01-02T18:05:00+05:30"
+        },
+        {
+          "id": "sf-102",
+          "episode": 2,
+          "title": "Rohan",
+          "hook": "Rohan does not exist",
+          "text": "With Kabir out of business, amateurs give the proxies. Sir sets a trap with a student he made up at breakfast, and hands the register to the only two who stayed quiet.",
+          "at": "2027-01-03T18:05:00+05:30"
+        },
+        {
+          "id": "sf-103",
+          "episode": 3,
+          "title": "The Swimming Pool",
+          "hook": "The pool finally arrived",
+          "text": "The campus road is a river, class is open, and there is one umbrella for two people and a register made of paper.",
+          "at": "2027-01-04T18:05:00+05:30"
+        },
+        {
+          "id": "sf-104",
+          "episode": 4,
+          "title": "Exhibit Plus Four",
+          "hook": "Arrested for playing Uno",
+          "text": "Thrown out of the hostel over a card game, Kabir follows the owl to a night cafe and finds the topper behind the counter. Then sir comes in for tea.",
+          "at": "2027-01-05T18:05:00+05:30"
+        },
+        {
+          "id": "sf-105",
+          "episode": 5,
+          "title": "One Hundred and Two",
+          "hook": "His highest score: 102",
+          "text": "Kabir has a fever and a two-hour lab. Meher pushes him to class on the warden's chair until she finds out why he is ill.",
+          "at": "2027-01-06T18:05:00+05:30"
+        },
+        {
+          "id": "sf-106",
+          "episode": 6,
+          "title": "Out of Order",
+          "hook": "Stuck with the examiner",
+          "text": "A power cut stops the lift with Kabir, Meher and sir inside. It is nine o'clock, so for sir the class has begun.",
+          "at": "2027-01-07T18:05:00+05:30"
+        },
+        {
+          "id": "sf-107",
+          "episode": 7,
+          "title": "Attendance Side",
+          "hook": "200 uncles. One road.",
+          "text": "A wedding procession blocks the road to an evening class. Kabir clears it with one sentence, and then somebody asks him his name on a microphone.",
+          "at": "2027-01-08T18:05:00+05:30"
+        },
+        {
+          "id": "sf-108",
+          "episode": 8,
+          "title": "One Star",
+          "hook": "You can read through it",
+          "text": "The hostel cook goes on strike over a bad review written by a student who does not exist. Kabir has to be that student, and then he has to answer Meher.",
+          "at": "2027-01-09T18:05:00+05:30"
+        },
+        {
+          "id": "sf-109",
+          "episode": 9,
+          "title": "The Empty Seat",
+          "hook": "One seat. Eighty minutes.",
+          "text": "Kabir goes home with Meher to deliver the scholarship money. On the bus back, neither of them will take the last seat.",
+          "at": "2027-01-10T18:05:00+05:30"
+        },
+        {
+          "id": "sf-110",
+          "episode": 10,
+          "title": "The Slowest Walk",
+          "hook": "Late for class. On purpose.",
+          "text": "One more class and Meher is free and the deal is over. Both of them walk to it as slowly as two people can, and then Kabir tells the truth.",
+          "at": "2027-01-11T18:05:00+05:30"
+        },
+        {
+          "id": "sf-111",
+          "episode": 11,
+          "title": "Five Stars",
+          "hook": "Five stars. No geyser.",
+          "text": "Inspectors want to see the geyser from the website six minutes before Meher's last class. Then the red line is drawn, and she is free to go.",
+          "at": "2027-01-12T18:05:00+05:30"
+        },
+        {
+          "id": "sf-112",
+          "episode": 12,
+          "title": "Present",
+          "hook": "She did not come",
+          "text": "The last lab. He needs it, she is not there, and everybody waits for the best proxy in the college to do her voice.",
+          "at": "2027-01-13T18:05:00+05:30"
+        }
+      ]
+    }
+  ]
+}
