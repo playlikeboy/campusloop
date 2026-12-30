@@ -165,6 +165,15 @@ describe("posting into a community", () => {
     expect(db.writes).toHaveLength(0);
   });
 
+  it("answers 403 to a banned member, also in a public community", async () => {
+    db.rows.communities = [{ ...club, privacy: "PUBLIC" }];
+    db.rows.communityMembers = [{ status: "BANNED" }];
+    const res = await publish({ body: "Hello club", communityId: "club" });
+    expect(res.status).toBe(403);
+    expect(((await res.json()) as { error: string }).error).toBe("You are banned from this community");
+    expect(db.writes).toHaveLength(0);
+  });
+
   it("stores an active member's post in the community", async () => {
     db.rows.communities = [club];
     db.rows.communityMembers = [{ status: "ACTIVE" }];

@@ -6,6 +6,7 @@ import { and, desc, eq, ilike, or } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { events, institutions, userProfiles } from "@/server/db/schema";
+import { eventAccess, listedEventsWhere } from "@/server/events/event-access";
 
 export const dynamic = "force-dynamic";
 
@@ -625,7 +626,7 @@ export async function GET(req: Request) {
         },
       });
 
-      if (!event) {
+      if (!event || (!isAuthenticated && !eventAccess(event, null).ok)) {
         return NextResponse.json(
           { error: "Event not found", lookup: singleLookup },
           { status: 404, headers: CORS_HEADERS }
@@ -1239,19 +1240,14 @@ async function handleMcpJsonRpcRequest({
 
     case "resources/read": {
       const uri = params.uri || "";
-      let resourceEvents = [];
-      if (uri === "campusloop://events/remote") {
-        resourceEvents = await db.query.events.findMany({
-          where: eq(events.mode, "ONLINE"),
-          orderBy: [desc(events.createdAt)],
-          limit: 25,
-        });
-      } else {
-        resourceEvents = await db.query.events.findMany({
-          orderBy: [desc(events.createdAt)],
-          limit: 25,
-        });
-      }
+      const resourceEvents = await db.query.events.findMany({
+        where: and(
+          uri === "campusloop://events/remote" ? eq(events.mode, "ONLINE") : undefined,
+          isAuthenticated ? undefined : listedEventsWhere(null)
+        ),
+        orderBy: [desc(events.createdAt)],
+        limit: 25,
+      });
 
       return NextResponse.json(
         {

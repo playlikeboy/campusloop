@@ -3,6 +3,7 @@ import { and, desc, eq, ne, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { CommunityDetailClient } from "@/features/communities/components/community-detail-client";
+import { canListMembers, communityRole } from "@/server/communities/membership";
 import { getDb } from "@/server/db";
 import { communities, communityMembers, posts } from "@/server/db/schema";
 import type { FeedPost } from "@/lib/feed/feed-post";
@@ -54,8 +55,8 @@ export default async function CommunityDetailPage({ params }: PageProps) {
   if (user && !profile) redirect("/onboarding");
 
   const userMembership = profile ? comm.members.find((m) => m.userId === profile.id) : null;
-  const isMember = Boolean(userMembership && userMembership.status === "ACTIVE");
-  const isAdmin = Boolean(profile && (comm.creatorId === profile.id || userMembership?.role === "ADMIN"));
+  const role = communityRole(comm, userMembership, profile?.id ?? null);
+  const { isMember, isAdmin } = role;
   const activeMembersCount = comm.members.filter((m) => m.status === "ACTIVE").length;
 
   const db = getDb();
@@ -80,7 +81,9 @@ export default async function CommunityDetailPage({ params }: PageProps) {
       },
     }),
     db.query.communityMembers.findMany({
-      where: eq(communityMembers.communityId, comm.id),
+      where: canListMembers(comm, role, "ACTIVE")
+        ? and(eq(communityMembers.communityId, comm.id), eq(communityMembers.status, "ACTIVE"))
+        : sql`false`,
       limit: 30,
       with: {
         user: { columns: PUBLIC_PROFILE_COLUMNS },

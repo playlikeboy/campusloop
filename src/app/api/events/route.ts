@@ -7,6 +7,7 @@ const nanoid = (len = 12) => randomUUID().replace(/-/g, "").slice(0, len);
 
 import { getDb } from "@/server/db";
 import { eventRegistrations, events, userProfiles } from "@/server/db/schema";
+import { listedEventsWhere } from "@/server/events/event-access";
 import { getCachedAuthUser } from "@/server/platform/server-cache";
 import { requireCapability } from "@/server/auth/trust-server";
 import { pingIndexNow } from "@/server/seo/indexnow";
@@ -158,23 +159,7 @@ export async function GET(req: Request) {
     // - Organizers can still view their own drafts in the hosted/manage scope.
     // - PRIVATE events are limited to their host campus, the organizer, or an admin.
     const isOrganizerScope = ["HOSTED", "ORGANIZED", "MY_EVENTS"].includes(scope);
-    if (!isOrganizerScope) {
-      conditions.push(eq(events.status, "PUBLISHED"));
-      if (currentProfile?.role === "ADMIN") {
-        // Admins may inspect all visibility levels, but still not drafts in discovery.
-      } else if (currentProfile?.institutionId) {
-        conditions.push(
-          or(
-            eq(events.visibility, "PUBLIC"),
-            and(eq(events.visibility, "PRIVATE"), eq(events.institutionId, currentProfile.institutionId)),
-            eq(events.organizerProfileId, currentProfile.id)
-          )
-        );
-      } else {
-        // Guests only see published, public events.
-        conditions.push(eq(events.visibility, "PUBLIC"));
-      }
-    }
+    if (!isOrganizerScope) conditions.push(listedEventsWhere(currentProfile));
 
     // Viewer-only scope: guests have no registrations, so the answer is empty.
     if (scope === "REGISTERED") {

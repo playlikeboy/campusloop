@@ -4,6 +4,7 @@ import { getDb } from "@/server/db";
 import { pollOptions, pollVotes, posts } from "@/server/db/schema";
 import { requireProfile } from "@/server/auth/require-profile";
 import { runInBackground } from "@/server/platform/background";
+import { viewerCanReadPost } from "@/server/posts/post-visibility";
 import { recordStreakActivity } from "@/server/streaks/streak-service";
 import { requireCapability } from "@/server/auth/trust-server";
 
@@ -37,7 +38,8 @@ export async function POST(req: Request, { params }: RouteParams) {
       where: eq(posts.id, postId),
     });
 
-    if (!post) {
+    // A poll in a private community is for its members, like the post itself.
+    if (!post || !(await viewerCanReadPost(db, post, profile.id))) {
       return NextResponse.json({ error: "Post not found" }, { status: 404 });
     }
 

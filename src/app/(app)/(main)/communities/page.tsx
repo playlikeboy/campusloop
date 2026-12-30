@@ -6,12 +6,15 @@ import {
   type CommunityItem,
 } from "@/features/communities/components/communities-index-client";
 import { currentCommunityCategory, LEGACY_ARTS_CATEGORY } from "@/config/community-categories";
+import { membershipColumns } from "@/server/communities/membership";
 import { getDb } from "@/server/db";
 import { communities, communityMembers, posts } from "@/server/db/schema";
 import type { FeedPost } from "@/lib/feed/feed-post";
 import { absoluteUrl, breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
 import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
+import { sanitizeAnonRow } from "@/server/posts/anonymity";
+import { communityPostVisibleSql } from "@/server/posts/post-visibility";
 
 export async function generateMetadata({
   searchParams,
@@ -163,15 +166,10 @@ export default async function CommunitiesPage({
       orderBy: orderClause,
       limit: COMMUNITY_PAGE_SIZE,
       offset: (communityPage - 1) * COMMUNITY_PAGE_SIZE,
+      // The rows go to the browser of every visitor, private clubs included.
+      columns: { inviteCode: false },
+      extras: membershipColumns(profile?.id ?? null),
       with: {
-        members: {
-          columns: { userId: true, status: true },
-          with: {
-            user: {
-              columns: { id: true, username: true, displayName: true, avatarUrl: true },
-            },
-          },
-        },
         creator: { columns: { id: true, username: true, displayName: true, avatarUrl: true } },
       },
     }),
@@ -215,6 +213,7 @@ export default async function CommunitiesPage({
       isNotNull(posts.communityId),
       eq(posts.status, "PUBLISHED"),
       eq(posts.isSeeded, false),
+      communityPostVisibleSql(profile?.id),
     ];
     if (q) {
       const pattern = `%${q}%`;
@@ -264,7 +263,7 @@ export default async function CommunitiesPage({
       const totalPollVotes = pollOptions?.reduce((sum, option) => sum + option.votesCount, 0) || 0;
 
       return {
-        ...post,
+        ...sanitizeAnonRow(post),
         votesCount,
         commentsCount,
         userVote,

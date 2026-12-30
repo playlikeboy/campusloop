@@ -313,6 +313,7 @@ Auth optional. Query:
   "reminderSet":false,"isLiveNow":false,"isClosingSoon":false,"isClosed":false,"createdAt"}],
  "metrics":{"totalOpportunities":0,"liveHackathons":0,"cashPrizeCount":0,"totalPrizePool":"₹15,00,000+","totalRegistrations":0}}
 ```
+`eligibleInstitutionIds` is `["ALL"]` or a list of institution ids. An empty list means the host campus only.
 Errors: 401 (organizer scopes), 500.
 
 ### GET /api/events/:idOrSlug
@@ -325,17 +326,17 @@ Auth optional. Query `manage=true` or `includeRegistrations=true` (organizer/adm
 Here `attendeeCount` counts **people**: a team counts as 1 plus its teamMembers, and cancelled registrations are excluded. The list endpoint's `attendeeCount` counts registration rows. Errors: 404 (missing/draft), 403 (PRIVATE event, other campus), 500.
 
 ### POST /api/events/:idOrSlug/register
-Auth: getCachedAuthUser (401/404) and capability `CREATE_POST` (403).
+Auth: getCachedAuthUser (401/404) and capability `events_register` (403).
 Body (JSON, all optional): `registrationType` `"SOLO"|"TEAM"` (default SOLO), `teamName` (required for TEAM), `teamMembers` array of `{name,email,rollNo,username}` (team size = 1 + length, within minTeamSize..maxTeamSize), `contactPhone`, `notes`.
 Success:
 ```json
 {"success":true,"message":"Successfully registered for event!","registration":{"id","eventId","profileId","registrationType","teamName","teamMembers","contactPhone","notes","status":"CONFIRMED","reminderSet":true},"pointsEarned":25}
 ```
 Already registered -> 200 `{ "message":"Already registered", "registration":{...} }`.
-Errors: 400 (cancelled/ended/not open/deadline passed/started/wrong participation type/team size), 403 (campus not eligible), 404, **409 `{error, code:"CAPACITY_EXCEEDED", currentParticipants?, maxParticipants?, spotsRemaining?}`**, 500.
+Errors: 400 (cancelled/ended/not open/deadline passed/started/wrong participation type/team size), 403 (private event of another campus, campus not eligible, or the organizer removed this person), 404, **409 `{error, code:"CAPACITY_EXCEEDED", currentParticipants?, maxParticipants?, spotsRemaining?}`**, 500.
 
 ### DELETE /api/events/:idOrSlug/register
-Auth: getCachedAuthUser. Hard-deletes the registration. `{ "success":true, "message":"Registration cancelled" }`. Errors 401/404/500.
+Auth: getCachedAuthUser. Hard-deletes the registration, except one that the organizer removed (`status:"CANCELLED"`): that row stays, so the person cannot register again. `{ "success":true, "message":"Registration cancelled" }`. Errors 401/404/500.
 
 ---
 
@@ -466,18 +467,26 @@ Dates are in Asia/Kolkata local time.
 ### GET /api/communities
 Auth optional. Query: `limit` (default 24; if given, 1..50, and a non-numeric value gives 20), `page` (default 1), `sort` (`popular` = by points, anything else = newest), `category` (`All` = none), `q` or `search` (ILIKE on name/description). UNLISTED communities are excluded. Bare array. **Errors return `[]` with 200.**
 ```json
-[{"id","name","slug","description","avatarUrl","bannerUrl","privacy":"PUBLIC|PRIVATE","category","rules","allowAnonymousPosts":true,"points":0,"inviteCode":"str|null","creatorId","createdAt","updatedAt",
+[{"id","name","slug","description","avatarUrl","bannerUrl","privacy":"PUBLIC|PRIVATE","category","rules","allowAnonymousPosts":true,"points":0,"creatorId","createdAt","updatedAt",
   "creator":{"id","username","displayName","avatarUrl"},"membersCount":0,"memberCount":0,"isPrivate":false,"isMember":false}]
 ```
 
 ### GET /api/communities/:idOrSlug
 Auth optional.
 ```json
-{"...all community columns incl. inviteCode","creator":{"id","username","displayName","avatarUrl"},
+{"...all community columns","inviteCode":"str|null (community admins only)","creator":{"id","username","displayName","avatarUrl"},
  "members":[{"id","communityId","userId","role":"ADMIN|MEMBER|...","status":"ACTIVE|PENDING|BANNED","createdAt","user":{"id","username","displayName","avatarUrl","points"}}],
  "membersCount":0,"postsCount":0,"isMember":false,"memberRole":"str|null","memberStatus":"ACTIVE|PENDING|...|NONE","isAdmin":false}
 ```
-`members` is **unbounded** and includes every status. Errors: 404 `{error:"Not Found",message}`, 500.
+`members` is **unbounded** and holds the ACTIVE members. PENDING and BANNED rows are in it for the community's own admins only. In a PRIVATE community it is empty unless the caller is an ACTIVE member or an admin; `membersCount` counts all ACTIVE members for everyone. `isAdmin` is false for a banned admin. Errors: 404 `{error:"Not Found",message}`, 500.
+
+### GET /api/communities/:idOrSlug/members
+Query: `status` (default `ACTIVE`; `PENDING`, `BANNED`), `role`, `q` or `search`, `limit` (default 30, max 50), `page`.
+Auth: none for the ACTIVE members of a PUBLIC or UNLISTED community. The ACTIVE members of a PRIVATE community need an ACTIVE membership, and every other status needs a community admin: 401 when signed out, 403 `{error:"Forbidden",message}` otherwise.
+```json
+{"members":[{"id","communityId","userId","role","status","createdAt","user":{"id","username","displayName","avatarUrl","points","branch","year"}}],
+ "page":1,"limit":30,"totalCount":0,"count":0,"totalPages":0}
+```
 
 ### POST /api/communities/:idOrSlug/join
 Auth: getCachedAuthUser (401 `{error,message}`). No body. PRIVATE communities create a PENDING membership.

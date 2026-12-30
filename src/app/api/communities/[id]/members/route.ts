@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { communities, communityMembers, userProfiles } from "@/server/db/schema";
 import { notifyCommunityJoinApproved } from "@/server/communities/community-notifications";
+import { canListMembers, communityRole } from "@/server/communities/membership";
 import { requireProfile } from "@/server/auth/require-profile";
 
 export const dynamic = "force-dynamic";
@@ -26,11 +27,26 @@ export async function GET(request: Request, { params }: RouteProps) {
     const db = getDb();
     const comm = await db.query.communities.findFirst({
       where: or(eq(communities.id, paramId), eq(communities.slug, paramId)),
-      columns: { id: true, name: true, slug: true, creatorId: true },
+      columns: { id: true, name: true, slug: true, creatorId: true, privacy: true },
     });
 
     if (!comm) {
       return NextResponse.json({ error: "Not Found", message: "Community not found" }, { status: 404 });
+    }
+
+    // The active members of a public club are for everyone. Any other list needs a role in the club.
+    if (!canListMembers(comm, communityRole(comm, null, null), status)) {
+      const auth = await requireProfile();
+      if (!auth.ok) return auth.response;
+      const own = await db.query.communityMembers.findFirst({
+        where: and(eq(communityMembers.communityId, comm.id), eq(communityMembers.userId, auth.profile.id)),
+        columns: { role: true, status: true },
+      });
+      if (!canListMembers(comm, communityRole(comm, own, auth.profile.id), status)) {
+        const message =
+          status === "ACTIVE" ? "Only members can see who is in this community" : "Only community admins can see this list";
+        return NextResponse.json({ error: "Forbidden", message }, { status: 403 });
+      }
     }
 
     const filters = [

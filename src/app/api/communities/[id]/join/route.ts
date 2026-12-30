@@ -1,14 +1,14 @@
-import { and, eq, or } from "drizzle-orm";
+import { eq, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
-import { communities, communityMembers, userProfiles } from "@/server/db/schema";
+import { communities, userProfiles } from "@/server/db/schema";
 import { runInBackground } from "@/server/platform/background";
 import { notifyCommunityJoinRequest } from "@/server/communities/community-notifications";
+import { startMembership } from "@/server/communities/membership";
 import { recordStreakActivity } from "@/server/streaks/streak-service";
 import { getCachedAuthUser } from "@/server/platform/server-cache";
 import { requireCapability } from "@/server/auth/trust-server";
-import { adjustCommunityPoints, COMMUNITY_JOIN_POINTS } from "@/server/social/social-points";
 
 export const dynamic = "force-dynamic";
 
@@ -46,33 +46,12 @@ export async function POST(request: Request, { params }: RouteProps) {
       return NextResponse.json({ error: "Not Found", message: "Community not found" }, { status: 404 });
     }
 
-    // Check existing membership
-    const existing = await db.query.communityMembers.findFirst({
-      where: and(eq(communityMembers.communityId, comm.id), eq(communityMembers.userId, profile.id)),
-    });
-
-    if (existing) {
-      return NextResponse.json({
-        success: true,
-        alreadyMember: true,
-        joined: existing.status === "ACTIVE",
-        status: existing.status,
-      });
+    const { status, isNew } = await startMembership(comm, profile.id);
+    if (!isNew) {
+      return NextResponse.json({ success: true, alreadyMember: true, joined: status === "ACTIVE", status });
     }
 
-    const status = comm.privacy === "PRIVATE" ? "PENDING" : "ACTIVE";
-
-    await db.insert(communityMembers).values({
-      communityId: comm.id,
-      userId: profile.id,
-      role: "MEMBER",
-      status,
-    });
-
     if (status === "ACTIVE") {
-      // Reversed when the member leaves (POST /api/communities/[id]/leave).
-      await adjustCommunityPoints(comm.id, COMMUNITY_JOIN_POINTS);
-
       runInBackground(
         recordStreakActivity({
           userId: profile.id,

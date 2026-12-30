@@ -20,17 +20,6 @@ import { cn } from "@/lib/utils";
 import { CommunityList } from "./community-row";
 import { EmptySticker } from "./empty-sticker";
 
-export interface CommunityMemberWithUser {
-  userId: string;
-  status: string;
-  user?: {
-    id: string;
-    username?: string | null;
-    displayName?: string | null;
-    avatarUrl?: string | null;
-  } | null;
-}
-
 export interface CommunityItem {
   id: string;
   name: string;
@@ -43,7 +32,8 @@ export interface CommunityItem {
   points?: number;
   creatorId: string;
   createdAt: Date;
-  members: CommunityMemberWithUser[];
+  activeMembersCount: number;
+  viewerIsMember: boolean;
   creator?: {
     id: string;
     username?: string | null;

@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { communities, communityMembers, posts, userProfiles } from "@/server/db/schema";
+import { communityRole, visibleMembers } from "@/server/communities/membership";
 import { refuseMemberLink } from "@/server/moderation/member-spam";
 import { requireProfile } from "@/server/auth/require-profile";
 import { getShowSeededPosts } from "@/server/platform/platform-config";
@@ -84,24 +85,19 @@ export async function GET(request: Request, { params }: RouteProps) {
     const postsCount = postsCountRows[0]?.count ?? 0;
 
     // The invite code is an access secret; only community admins may see it (the list route strips it too).
-    const viewerIsAdmin = Boolean(
-      currentProfileId &&
-        (comm.creatorId === currentProfileId ||
-          (userMembership?.role === "ADMIN" && userMembership?.status === "ACTIVE"))
-    );
+    const { isMember, isAdmin } = communityRole(comm, userMembership, currentProfileId);
     const { inviteCode, ...publicComm } = comm;
 
     return NextResponse.json({
       ...publicComm,
-      ...(viewerIsAdmin ? { inviteCode } : {}),
+      ...(isAdmin ? { inviteCode } : {}),
+      members: visibleMembers(comm, currentProfileId),
       membersCount: activeMembers.length,
       postsCount,
-      isMember: Boolean(userMembership && userMembership.status === "ACTIVE"),
+      isMember,
       memberRole: userMembership?.role ?? null,
       memberStatus: userMembership?.status ?? "NONE",
-      isAdmin: Boolean(
-        currentProfileId && (comm.creatorId === currentProfileId || userMembership?.role === "ADMIN")
-      ),
+      isAdmin,
     });
   } catch (error) {
     console.error("GET /api/communities/[id] error:", error);
