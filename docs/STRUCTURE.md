@@ -107,3 +107,6 @@ A file has at most 400 lines and a function at most 150. Data files, schema file
 | `bun run check:design` | Colours, fonts, radii, icons, dialogs |
 | `bun run check:structure` | Everything in this document that a linter cannot see |
 | `bun run check` | All of the above. The same list runs before every deploy |
+| `bun run check:seo take --base https://campusloop.space --out before.json` | Before a release: saves what search engines read on about 500 public pages of the live site |
+| `bun run check:seo take --base https://campusloop.space --out after.json --urls before.json` | After the release: reads the same pages again |
+| `bun run check:seo compare before.json after.json` | Fails when a page got worse: status, title, canonical, robots, H1, structured data, words. `--allow` takes a list of expected changes |
