@@ -35,6 +35,6 @@ The app is a pinboard. The page is a tinted ground, and what people post sits on
 
 ## Menus (2026-12-29)
 
-Phone tabs are Courses, Notes, Feed and Chat, because studying is what most members come for. Guests do not see Chat. The menu has three groups, Learn, Campus and You, and everything used less is under More.
+Phone tabs are Feed, Chat, Courses and Notes: since 2026-12-31 CampusLoop is social first. Guests do not see Chat. The menu has three groups, Campus, Learn and You, and everything used less is under More.
 
 Stories, Secret Crush, birthdays and the campus board are not in the menus, because almost nobody opened them. Their pages, links and data are unchanged. To bring one back, add it to `src/constants/navigation.ts`.

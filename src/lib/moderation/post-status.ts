@@ -61,8 +61,8 @@ export async function decidePostStatus(
   if (spam.action === "refuse") return { ok: false, message: spam.message };
   if (spam.action === "hold") return held(safety.riskScore, SPAM_REASON_LABEL[spam.reason]);
 
-  // An unverified member's first few named posts wait for review (the count is
-  // set on /admin/access). A post the safety filter held stays held either way.
+  // Only when an admin limited this member, or turned on first-post review on
+  // /admin/access (off by default). A post the safety filter held stays held either way.
   const firstPost = !anonymous && safety.status === "PUBLISHED" && (await shouldHoldMemberPost(profile));
   return {
     ok: true,

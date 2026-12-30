@@ -47,7 +47,7 @@ export function latestGuideUpdate(): string {
 
 /** The whole product in a few paragraphs, shared by /guide, /investors and /llms.txt. */
 export const PRODUCT_OVERVIEW = {
-  oneLiner: "CampusLoop is a free social app for Indian college students. Anyone can join; students verify to get the green tick.",
+  oneLiner: "CampusLoop is the free social app for college students, in India and worldwide. Anyone can join; students verify to get the green tick.",
   what: "Join with any email, then verify as a student with a college email or the GitHub Student Developer Pack. Each campus gets its own space: a feed of posts, polls and anonymous confessions, chat and calls, Campus Match, clubs and events, free notes and past papers, and a campus board for buying and selling, housing, lost and found, and rides. You can switch from your campus to all of India any time.",
   why: "College life runs on dozens of WhatsApp groups, Instagram confession pages, Google Drive folders and calls to the canteen. Things get lost, you cannot tell who is a real student, and nothing is searchable. CampusLoop puts it all in one place per campus, with verified students marked clearly.",
   forWhom: [

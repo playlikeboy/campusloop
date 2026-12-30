@@ -119,7 +119,7 @@ export function AccessClient({ initial }: { initial: MemberAccessSettings }) {
             <label htmlFor="review-first" className="min-w-0">
               <span className="block text-sm font-semibold text-fg">Review a member's first posts</span>
               <span className="block text-sm text-fg-muted">
-                Their first posts wait in the Review queue until approved. 0 turns it off.
+                Their first posts stay hidden until you approve them. Keep it at 0 unless there is an attack: new members leave when nobody sees their post.
               </span>
             </label>
             <Input

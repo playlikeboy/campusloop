@@ -6,6 +6,13 @@ A log of significant product updates, UI decisions, and architectural commits.
 
 ### Recent Updates
 
+- **Posts go live at once, and the home page is about people (2026-12-31)**:
+  - A new member's first posts no longer wait for a moderator. The setting that held them is off by default (`reviewFirstPosts: 0` in `src/lib/trust.ts`), and the posts that were waiting are published.
+  - The safety check blocked ordinary posts, because it matched single words: "shoot your shot", "heart attack", "Attack on Titan". A threat now needs a target ("I will kill you", "bomb in the hostel"). Only text that exposes a named person's private details waits for a moderator. The rules and their tests are in `src/lib/moderation/rules.ts`.
+  - The help, safety and terms pages now give the real number: five reports hide a post until a moderator looks.
+  - The landing page shows a day on CampusLoop, from the 8:56 am confession to the 1:07 am chat. The launch video and the course section are gone from it. Courses and notes get one mention.
+  - Page titles, descriptions, the app manifest, `llms.txt`, the share images and the menus describe a social app. Pages without their own canonical address no longer inherit the address of the home page.
+
 - **Link spam stops itself, and forms check for bots (2026-12-30)**:
   - One account had posted 101 adverts, because only an unverified member's first posts were reviewed. Now every post, edit and comment of an unverified member is checked: short links, free page hosts and scam wording wait for a moderator, and so does the third link in a week to an unknown site. With 5 posts waiting, new ones are refused. Verified students are not affected. The rules are in `src/lib/moderation/link-spam.ts`.
   - Links written by members carry `ugc nofollow`, so they are worth nothing to a search ranking.

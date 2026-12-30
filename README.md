@@ -5,14 +5,14 @@
 </p>
 
 <p align="center">
-  <strong>Your campus. Only your campus.</strong><br />
+  <strong>Where college hangs out</strong><br />
   The social app for college students, on every campus. Free to join from any country.
 </p>
 
 <p align="center">
   <a href="https://campusloop.space"><strong>Website</strong></a> ·
   <a href="https://campusloop.space/download"><strong>Android beta</strong></a> ·
-  <a href="https://campusloop.space/#video"><strong>Launch film</strong></a> ·
+  <a href="https://campusloop.space/launch/campusloop-launch.mp4"><strong>Launch film</strong></a> ·
   <a href="https://www.instagram.com/campusloop.space/"><strong>Instagram</strong></a> ·
   <a href="https://www.producthunt.com/products/campusloop"><strong>Product Hunt</strong></a>
 </p>

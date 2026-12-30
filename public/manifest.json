@@ -1,7 +1,7 @@
 {
-  "name": "CampusLoop: your campus, only your campus",
+  "name": "CampusLoop: where college hangs out",
   "short_name": "CampusLoop",
-  "description": "The social app for college students. Campus feed, confessions, events, free courses and PYQs, and chat. Verified students only.",
+  "description": "The social app for college students. Post, confess, vote, make plans and chat with your own college and campuses around the world.",
   "id": "/feeds",
   "start_url": "/feeds?source=pwa",
   "scope": "/",

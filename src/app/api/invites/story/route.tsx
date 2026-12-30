@@ -120,7 +120,7 @@ export async function GET(request: Request) {
         }}
       >
         <div style={{ display: "flex", color: VIOLET, fontSize: 84, fontWeight: 800 }}>Join {who}</div>
-        <div style={{ display: "flex", color: INK, fontSize: 44, fontWeight: 600 }}>Confessions, events, free courses</div>
+        <div style={{ display: "flex", color: INK, fontSize: 44, fontWeight: 600 }}>Confessions, polls, events, chat</div>
       </div>
 
       <div style={{ display: "flex", justifyContent: "center", color: WHITE, fontSize: 42, fontWeight: 600 }}>

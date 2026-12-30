@@ -139,16 +139,13 @@
   /* Text on the white button that sits on the field. The button stays white at night: it is the main action. */
   --story-field-action: var(--b-600);
 
-  /* Landing story-frame fields. Each example moment picks one; fixed across themes. */
+  /* Landing fields for the late hours. Fixed across themes. */
   --story-ink: var(--n-900);
   --story-ink-fg: var(--n-0);
   --story-ink-muted: var(--n-300);
   --story-deep: var(--b-800);
   --story-deep-fg: var(--n-0);
   --story-deep-muted: var(--b-200);
-  --story-paper: var(--n-0);
-  --story-paper-fg: var(--n-900);
-  --story-paper-muted: var(--n-600);
 
   /* Stickers */
   --sticker-bg: var(--n-0);
@@ -204,6 +201,9 @@
   --tracking-normal: 0;
   --text-display: clamp(2.5rem, 6vw + 1rem, 5.5rem);
   --text-display-s: clamp(2rem, 4vw + 0.75rem, 3.5rem);
+  /* Landing only: the hero headline and the clock of each hour. Sized to fill their column. */
+  --text-hero: clamp(3.25rem, 18vw, 5.5rem);
+  --text-hour: clamp(4.5rem, 27vw, 8rem);
   --text-section: clamp(1.75rem, 2.4vw + 1rem, 2.75rem);
   --text-lead: clamp(1.0625rem, 0.4vw + 1rem, 1.25rem);
 
@@ -377,4 +377,12 @@
 
   --badge-radius: var(--radius-full);
   --avatar-ring: var(--brand);
+}
+
+/* The landing headline and hour clocks fill half the page on wide screens. */
+@media (width >= 64rem) {
+  :root {
+    --text-hero: clamp(5.5rem, 9.2vw, 8.25rem);
+    --text-hour: clamp(8rem, 12.5vw, 10.5rem);
+  }
 }

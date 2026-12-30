@@ -291,7 +291,7 @@ export function buildInviteMessage({
   link: string;
 }): string {
   const college = shortCollegeName(collegeName);
-  const what = "confessions, events, free courses";
+  const what = "confessions, polls, events, chat";
   if (college && members && members >= SHARE_MIN_MEMBERS) {
     return `${members} people from ${college} are already on CampusLoop: ${what}. Get in with my link: ${link}`;
   }

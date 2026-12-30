@@ -10,7 +10,18 @@ import { OfflineIndicator } from "@/components/ui/offline-indicator";
 import { RouteProgress } from "@/components/ui/route-progress";
 import { AppToaster } from "@/components/ui/toaster";
 import { buildSeasonBootScript, buildSeasonCss } from "@/lib/seasons/css";
-import { organizationJsonLd, SITE_URL, websiteJsonLd } from "@/lib/seo";
+import {
+  DEFAULT_OG_IMAGE,
+  organizationJsonLd,
+  SITE_DESCRIPTION,
+  SITE_LOCALE,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+  TITLE_TEMPLATE,
+  TWITTER_HANDLE,
+  websiteJsonLd,
+} from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
 import "./globals.css";
 
@@ -59,29 +70,11 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://campusloop.space"),
-  title: {
-    default: "CampusLoop · The social app for your college",
-    template: "%s · CampusLoop",
-  },
-  description:
-    "The app for students of your college, open worldwide. Confessions, polls, events, clubs and notes from your own campus. Join free with any email, then verify as a student.",
-  applicationName: "CampusLoop",
-  authors: [{ name: "CampusLoop Team", url: "https://campusloop.space/about" }],
-  generator: "Next.js",
-  keywords: [
-    "campus social network",
-    "college confessions",
-    "anonymous posting",
-    "student community",
-    "college polls",
-    "campus matches",
-    "verified student",
-    "Indian college students",
-    "college students worldwide",
-    "campus events",
-    "college notes",
-  ],
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_TITLE, template: TITLE_TEMPLATE },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  authors: [{ name: "CampusLoop Team", url: `${SITE_URL}/about` }],
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -118,39 +111,24 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  alternates: {
-    canonical: "https://campusloop.space",
-    types: {
-      "application/rss+xml": "https://campusloop.space/feed.xml",
-    },
-  },
+  // No canonical and no og:url here: a page that sets none would inherit them and point at the home page.
+  alternates: { types: { "application/rss+xml": `${SITE_URL}/feed.xml` } },
   openGraph: {
-    title: "CampusLoop | Your Verified Campus Social Network",
-    description:
-      "Join your real campus. Speak freely. Stay safe. Meet students like you. Share confessions, run polls, and connect securely.",
-    url: "https://campusloop.space",
-    siteName: "CampusLoop",
-    locale: "en_IN",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    siteName: SITE_NAME,
+    locale: SITE_LOCALE,
     type: "website",
-    images: [
-      {
-        url: "https://campusloop.space/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "CampusLoop — Your Verified Campus Social Network",
-      },
-    ],
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
-    title: "CampusLoop | Your Verified Campus Social Network",
-    description:
-      "Join your real campus. Speak freely. Stay safe. Meet students like you. Share confessions, run polls, and connect securely.",
-    creator: "@mycampusloop",
-    images: ["https://campusloop.space/og-image.png"],
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    creator: TWITTER_HANDLE,
+    images: [DEFAULT_OG_IMAGE.url],
   },
   category: "social networking",
-  classification: "Student Community Platform",
   ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
     ? {
         verification: {
@@ -213,14 +191,6 @@ export default function RootLayout({
           data={[
             { ...organizationJsonLd(), founder: { "@type": "Person", name: "Shaswat Raj" } },
             websiteJsonLd(),
-            {
-              "@type": "WebApplication",
-              name: "CampusLoop",
-              url: SITE_URL,
-              applicationCategory: "SocialNetworkingApplication",
-              operatingSystem: "Web, Android, iOS",
-              offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
-            },
           ]}
         />
         <link rel="preconnect" href="https://api.dicebear.com" crossOrigin="anonymous" />

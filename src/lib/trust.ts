@@ -162,7 +162,7 @@ export interface MemberAccessSettings {
   /** Master switch. Off: unverified members are read-only. */
   membersCanParticipate: boolean;
   capabilities: Record<Capability, boolean>;
-  /** A member's first N posts wait in the admin review queue. 0 turns it off. */
+  /** A member's first N posts wait in the admin review queue. 0, the default, holds none: a first post that nobody sees loses the member. */
   reviewFirstPosts: number;
   /** Per-member hourly budgets from MEMBER_HOURLY_LIMITS in src/lib/rate-limits.ts. */
   strictRateLimits: boolean;
@@ -174,7 +174,7 @@ export const MAX_REVIEW_FIRST_POSTS = 20;
 export function defaultMemberAccess(): MemberAccessSettings {
   const capabilities = {} as Record<Capability, boolean>;
   for (const cap of CAPABILITIES) capabilities[cap] = CAPABILITY_INFO[cap].memberDefault;
-  return { membersCanParticipate: true, capabilities, reviewFirstPosts: 2, strictRateLimits: true };
+  return { membersCanParticipate: true, capabilities, reviewFirstPosts: 0, strictRateLimits: true };
 }
 
 /** Parses the stored JSON. Anything missing or malformed falls back to the default. */

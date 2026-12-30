@@ -68,8 +68,8 @@ export default function SafetyPage() {
         <DocSummary
           items={[
             "Ragging, threats and harassment get you banned for good.",
-            "Phone numbers, room numbers and roll numbers are filtered out of posts.",
-            "Three reports hide a post until a person reviews it.",
+            "A post that shares someone else's number, address or private photos waits for a moderator.",
+            "When five people report a post, it is hidden until a person reviews it.",
             "Look for the verified badge. It means the person proved they study at that college.",
             "Campus Match is only for verified students aged 18 and above.",
           ]}

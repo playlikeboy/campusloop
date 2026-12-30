@@ -22,7 +22,7 @@ export function isBottomTabActive(pathname: string, item: NavItem) {
 }
 
 /**
- * Mobile tab bar: Courses, Notes, Feed, Chat (no Chat for guests). Your profile
+ * Mobile tab bar: Feed, Chat, Courses, Notes (no Chat for guests). Your profile
  * lives on the avatar in the top bar.
  *
  * Every tab has the same anatomy, so nothing moves when the selection changes:

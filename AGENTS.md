@@ -52,7 +52,7 @@ CampusLoop is designed to empower college students with a safe, engaging, and fe
 - If Qdrant is unavailable, times out, or encounters network errors, the application **MUST gracefully fallback 100% to PostgreSQL relational queries** with zero interruption to users.
 
 ### 6. Mobile Bottom Navigation Bar & Anonymity Mode Switcher
-- **Mobile Bottom Navigation**: The mobile bottom bar has 4 tabs: **Courses (`/courses`)**, **Notes (`/academics`)**, **Feed (`/feeds`)** and **Chat (`/chat`)**. Guests do not see Chat. They come from `MOBILE_BOTTOM_ITEMS` in `src/constants/navigation.ts`, the single source for every nav surface.
+- **Mobile Bottom Navigation**: The mobile bottom bar has 4 tabs: **Feed (`/feeds`)**, **Chat (`/chat`)**, **Courses (`/courses`)** and **Notes (`/academics`)**. CampusLoop is a social app first: keep the social tabs in front, and never lead public copy with courses. Guests do not see Chat. They come from `MOBILE_BOTTOM_ITEMS` in `src/constants/navigation.ts`, the single source for every nav surface.
 - **Anonymity Mode Switcher**: Desktop sidebar and mobile drawer feature a quick switcher between **All Posts & Anon 🎭** and **Public Only (No Anon) 🛡️**. Switching dispatches `campusloop_feed_visibility_change` on the window and saves to `localStorage` + `/api/profile/me` for instant zero-reload timeline filtering.
 
 ### 7. Dedicated Full-Page Routes (`page.tsx`) with Maximum SEO Over Popups for Creation & Editing

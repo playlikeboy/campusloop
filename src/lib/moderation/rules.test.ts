@@ -40,6 +40,47 @@ describe("runSafetyCheck", () => {
     expect(result.status).toBe("PENDING_REVIEW");
   });
 
+  it.each([
+    "Definitely shoot your shot! Life is too short.",
+    "Which camera did you shoot this with?",
+    "I'll shoot you a message after class",
+    "Voting between Attack on Titan and Jujutsu Kaisen tonight",
+    "The sponsor must have had a mini heart attack haha",
+    "That guitar solo set the stage on fire, bomb performance",
+    "This exam will kill me",
+    "NEET paper leak again, someone should expose the coaching mafia",
+    "The illegal kettle got exposed at 3 AM, hostel 7 is finished",
+    "Lost my wallet near library, call me on 9876543210",
+    "Room 12 in hostel B is free, mail me at student@gmail.com",
+    "Their number is growing every year",
+  ])("publishes ordinary campus talk at once: %s", (body) => {
+    const result = runSafetyCheck({ body });
+    expect(result.blocked).toBe(false);
+    expect(result.status).toBe("PUBLISHED");
+  });
+
+  it.each([
+    "I'm going to stab him after the lab",
+    "we will beat you up outside the gate",
+    "someone should burn down the hostel",
+    "there is a bomb in the exam hall",
+    "I will attack that professor",
+    "I’ll kill you",
+  ])("still blocks a threat with a target: %s", (body) => {
+    expect(runSafetyCheck({ body }).blocked).toBe(true);
+  });
+
+  it.each([
+    "her number is 9876543210, spam it",
+    "call him at 9876543210 and annoy him",
+    "going to leak her photos tonight",
+    "his address is behind the old gate",
+  ])("holds a post that exposes someone else: %s", (body) => {
+    const result = runSafetyCheck({ body });
+    expect(result.blocked).toBe(false);
+    expect(result.status).toBe("PENDING_REVIEW");
+  });
+
   it("scores repeated insults as targeted abuse", () => {
     const clean = runSafetyCheck({ body: "idiot" });
     const repeated = runSafetyCheck({ body: "you idiot loser trash human" });

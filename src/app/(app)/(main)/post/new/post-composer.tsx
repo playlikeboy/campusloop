@@ -751,7 +751,7 @@ export function PostComposer({
         const serverPost = (await res.json()) as { id: string; createdAt?: string | Date; status?: string };
 
         if (serverPost.status === "PENDING_REVIEW") {
-          // Held for review (a member's first posts, or the safety filter): not in the feed yet.
+          // Held for review (the spam check or the safety filter): not in the feed yet.
           revertOptimisticPost(tempId);
           onPublishConfirmed?.(tempId, null);
           toast.success("Sent for review", {

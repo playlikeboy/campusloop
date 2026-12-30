@@ -8,8 +8,8 @@ import { MarketingMobileMenu } from "./marketing-mobile-menu";
 
 export const MARKETING_NAV_LINKS = [
   { href: "/colleges", label: "Colleges" },
-  { href: "/academics", label: "Study material" },
   { href: "/events", label: "Events" },
+  { href: "/academics", label: "Study material" },
   { href: "/about", label: "About" },
 ];
 
@@ -118,7 +118,7 @@ export function MarketingFooter() {
           <div className="max-w-xs">
             <BrandLogo href="/" size="md" />
             <p className="mt-3 text-sm text-fg-muted">
-              The app for college students, wherever you study. Join free, verify to get the badge.
+              The social app for college students, wherever you study. Join free, verify to get the badge.
             </p>
             <CommunityLinks placement="footer" className="mt-4" />
           </div>

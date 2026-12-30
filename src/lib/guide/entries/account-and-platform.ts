@@ -276,7 +276,7 @@ export const ACCOUNT_AND_PLATFORM: GuideEntry[] = [
       },
       {
         q: "Are there other limits on members?",
-        a: "Yes. Members have hourly limits on posts, comments, messages and votes, and their first posts may wait in the moderation queue before going live. Posts can hold two links a week to sites we don't know and six links in total; more than that waits for a moderator. Articles and comments with a link to an unknown site need a verified account.",
+        a: "Yes. Members have hourly limits on posts, comments, messages and votes. Posts go live at once. Posts can hold two links a week to sites we don't know and six links in total; more than that waits for a moderator. Articles and comments with a link to an unknown site need a verified account.",
       },
       {
         q: "How does GitHub Student Pack verification work?",
@@ -521,7 +521,7 @@ export const ACCOUNT_AND_PLATFORM: GuideEntry[] = [
     ],
     howToUse: [
       "Tap More in the menu, or open /more.",
-      "Scroll the groups: Learn, Campus, You and More.",
+      "Scroll the groups: Campus, Learn, You and More.",
       "Tap a tool to open it. Other apps open in a new tab.",
     ],
     useCases: [

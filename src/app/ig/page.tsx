@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpen, CalendarDays, GraduationCap, School, Smartphone, UserPlus } from "lucide-react";
+import { ArrowUpRight, BookOpen, CalendarDays, Ghost, GraduationCap, School, Smartphone, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { MarketingShell } from "@/components/shells/marketing-shell";
 import { buttonVariants } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 export const metadata = buildMetadata({
   title: "CampusLoop links",
-  description: "Everything from our Instagram in one place: join your college, free notes, events and courses.",
+  description: "Everything from our Instagram in one place: join your college, confessions, events and notes.",
   path: "/ig",
   noindex: true,
 });
@@ -18,9 +18,10 @@ const tag = (path: string, content: string) =>
   `${path}${path.includes("?") ? "&" : "?"}utm_source=instagram&utm_medium=bio&utm_content=${content}`;
 
 const LINKS = [
+  { href: tag("/confessions", "confessions"), icon: Ghost, title: "Confessions", body: "No names" },
   { href: tag("/colleges", "find-college"), icon: School, title: "Find your college", body: "In 190+ countries" },
-  { href: tag("/academics", "notes"), icon: BookOpen, title: "Notes and past papers", body: "Free, by branch" },
   { href: tag("/events", "events"), icon: CalendarDays, title: "Fests and events", body: "With reminders" },
+  { href: tag("/academics", "notes"), icon: BookOpen, title: "Notes and past papers", body: "Free, by branch" },
   { href: tag("/courses", "courses"), icon: GraduationCap, title: "Free courses", body: "With a certificate" },
   { href: tag("/aspirants", "aspirants"), icon: UserPlus, title: "Not in college yet?", body: "Look around first" },
   { href: tag("/download", "android"), icon: Smartphone, title: "Android app", body: "Beta" },
@@ -31,7 +32,7 @@ export default function InstagramLinksPage() {
     <MarketingShell>
       <div className="mx-auto flex w-full max-w-md flex-col gap-6 px-4 py-8">
         <header className="space-y-2 text-center">
-          <h1 className="text-3xl font-bold text-balance text-fg">Your campus. Only your campus.</h1>
+          <h1 className="text-3xl font-bold text-balance text-fg">Where college hangs out</h1>
           <p className="text-fg-muted">
             Confessions, polls, notes and events from students at your college. Free to join with any email.
           </p>
