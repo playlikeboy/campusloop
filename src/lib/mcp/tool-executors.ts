@@ -23,6 +23,7 @@ import {
   votes,
 } from "@/db/schema";
 import { rewardAcademicUpload } from "@/lib/academics/upload-reward";
+import { ageStatus } from "@/lib/age";
 import { deriveAnonHandle, sealIdentity } from "@/lib/anonymity";
 import { publicAuthorFields, publicAuthorLabel, publicCommentAuthorLabel } from "@/lib/confession-privacy";
 import { runSafetyCheck } from "@/lib/moderation/rules";
@@ -1391,6 +1392,11 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
       with: { institution: true },
     });
     if (!targetUser) throw new Error(`Target student '@${targetUsername}' not found`);
+    // Same rule as Campus Match: both people must be known to be 18 or older.
+    if (ageStatus(context.user.dob) !== "adult") {
+      throw new Error("Campus Match tools are for people aged 18 and over. Add your birth date in your profile.");
+    }
+    if (ageStatus(targetUser.dob) !== "adult") throw new Error(`Target student '@${targetUsername}' not found`);
 
     const myInterests = new Set((context.user.interests as string[]) || []);
     const theirInterests = new Set((targetUser.interests as string[]) || []);
@@ -1943,7 +1949,8 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
       instructorName: c.instructorName,
       provider: c.provider,
       outcomes: c.outcomes,
-      requirements: c.requirements,
+      // Imported courses carry one stock line here, true or not. Only a course's own author wrote theirs.
+      requirements: c.source === "COMMUNITY" ? c.requirements : [],
       tags: c.tags,
       lecturesCount: c.lecturesCount,
       durationSec: c.durationSec,

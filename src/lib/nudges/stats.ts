@@ -25,6 +25,7 @@ import { needsCollegePrompt } from "@/lib/college-prompt";
 import { DEMO_CREDENTIALS } from "@/lib/demo-credentials";
 import { campusShortName } from "@/lib/growth/campus-stats";
 import { challengeProgress, daysLeft } from "@/lib/seasons";
+import { isNotMinorSql } from "@/lib/dating-age";
 import { getSeasonCounts } from "@/lib/seasons/progress";
 import { getServerSeason } from "@/lib/seasons/server";
 import { calculateCurrentStreakFromDates, getYesterdayDateString } from "@/lib/streaks/streak-service";
@@ -657,6 +658,7 @@ export async function loadNudgeStats(db: Db, rows: CandidateRow[], opts: LoadOpt
                 inArray(userProfiles.institutionId, part),
                 ...realUserConditions(),
                 eq(userProfiles.isDobPrivate, false),
+                isNotMinorSql(now),
                 sql`to_char(to_date(${userProfiles.dob}, 'YYYY-MM-DD'), 'MM-DD') = ${ist.monthDay}`,
                 sql`${userProfiles.dob} ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'`
               )

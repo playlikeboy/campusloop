@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { getDb } from "@/db";
 import { institutionDomains, institutions, userProfiles } from "@/db/schema";
 import { hexclaveServerApp } from "@/hexclave/server";
+import { BIRTH_DATE_LOCKED, isBirthDateChangeAllowed } from "@/lib/age";
 import { runInBackground } from "@/lib/background";
 import { sendEmail } from "@/lib/email";
 import { buildWelcomeEmail } from "@/lib/email-templates";
@@ -60,7 +61,9 @@ export async function completeOnboarding(formData: FormData): Promise<Onboarding
   });
   if (!fields.ok) return { success: false, error: fields.error, step: fields.step };
   const { course, branch, year, bio, dob, interests } = fields.value;
-  const isDobPrivate = formData.get("isDobPrivate") === "true" || formData.get("isDobPrivate") === "on";
+  // Private unless the member says otherwise. null means the form didn't ask.
+  const dobPrivacy = formData.get("isDobPrivate");
+  const isDobPrivate = dobPrivacy !== "false";
 
   // Campus Preview (aspirant) fields. An aspirant has no year of study, and
   // picks the campuses they are aiming for instead of a branch.
@@ -155,8 +158,11 @@ export async function completeOnboarding(formData: FormData): Promise<Onboarding
   });
   const existingProfile = await db.query.userProfiles.findFirst({
     where: eq(userProfiles.userId, user.id),
-    columns: { id: true, onboardingCompleted: true, isCollegeVerified: true },
+    columns: { id: true, onboardingCompleted: true, isCollegeVerified: true, dob: true },
   });
+  if (dob && !isBirthDateChangeAllowed(existingProfile?.dob, dob)) {
+    return { success: false, error: BIRTH_DATE_LOCKED, step: 0 };
+  }
   const wasAlreadyOnboarded = Boolean(existingProfile?.onboardingCompleted);
 
   const rawUsername = email.split("@")[0] || "student";
@@ -209,8 +215,10 @@ export async function completeOnboarding(formData: FormData): Promise<Onboarding
           username: username.trim().toLowerCase(),
           displayName: displayName.trim(),
           avatarUrl: cleanAvatarUrl,
-          dob,
-          isDobPrivate,
+          // An empty answer never wipes a saved birth date (that would undo an
+          // 18+ block), and a privacy choice made earlier stays unless the form asked.
+          ...(dob ? { dob } : {}),
+          ...(dobPrivacy !== null || (dob && !existingProfile?.dob) ? { isDobPrivate } : {}),
           course,
           branch,
           year,

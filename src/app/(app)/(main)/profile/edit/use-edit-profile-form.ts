@@ -37,7 +37,7 @@ const EMPTY: EditProfileValues = {
   headline: "",
   gender: null,
   dob: "",
-  isDobPrivate: false,
+  isDobPrivate: true,
   course: "",
   branch: "",
   year: 1,
@@ -69,7 +69,8 @@ export function useEditProfileForm() {
       headline: profile.headline || "",
       gender: (profile.gender as Gender | null) ?? null,
       dob: profile.dob || "",
-      isDobPrivate: Boolean(profile.isDobPrivate),
+      // Without a saved birthday the stored "false" is only the column's default, so a first birthday starts hidden.
+      isDobPrivate: profile.dob ? Boolean(profile.isDobPrivate) : true,
       course: profile.course || "",
       branch: profile.branch || "",
       year: profile.year || 1,

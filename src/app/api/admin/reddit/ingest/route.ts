@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdminApi } from "@/app/admin/_lib/guard";
 import { getAllRedditSources, ingestRedditContent, redditClient } from "@/lib/reddit";
+import { isRedditIngestEnabled, REDDIT_INGEST_OFF } from "@/lib/reddit/enabled";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,7 @@ export async function GET() {
     const isConfigured = redditClient.isConfigured();
 
     return NextResponse.json({
+      enabled: isRedditIngestEnabled(),
       configured: isConfigured,
       sources,
       totalSources: sources.length,
@@ -36,6 +38,13 @@ export async function POST(req: Request) {
   try {
     const auth = await requireAdminApi();
     if (!auth.authorized) return auth.errorResponse;
+
+    if (!isRedditIngestEnabled()) {
+      return NextResponse.json(
+        REDDIT_INGEST_OFF,
+        { status: 403 }
+      );
+    }
 
     const body = await req.json().catch(() => ({}));
     const { subreddit, limit, sort, dryRun } = body as {

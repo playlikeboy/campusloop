@@ -7,6 +7,7 @@ import {
   Check,
   Coins,
   Copy,
+  Flag,
   Link2,
   MessageCircle,
   MessageSquare,
@@ -14,6 +15,7 @@ import {
   Send,
   VenetianMask,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -45,6 +47,10 @@ import { voteComment } from "@/lib/api";
 import { haptics } from "@/lib/haptics";
 import { sounds } from "@/lib/sounds";
 import { cn, formatTimeAgo, getAvatarUrl, initialOf } from "@/lib/utils";
+
+const ReportDialog = dynamic(() => import("@/components/ui/report-dialog").then((m) => m.ReportDialog), {
+  ssr: false,
+});
 
 export interface CommentAuthor {
   id?: string;
@@ -106,6 +112,7 @@ export function CommentPermalinkView({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [mentionTrigger, setMentionTrigger] = useState<TriggerContext | null>(null);
   const [showMenu, setShowMenu] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const replyTextareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -306,8 +313,22 @@ export function CommentPermalinkView({
                   <Copy aria-hidden />
                   Copy text
                 </DropdownMenuItem>
+                {profile && comment.authorId !== profile.id && (
+                  <DropdownMenuItem variant="danger" onClick={() => setReporting(true)}>
+                    <Flag aria-hidden />
+                    Report comment
+                  </DropdownMenuItem>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
+            {reporting && (
+              <ReportDialog
+                postId={comment.postId}
+                commentId={comment.id}
+                isOpen
+                onClose={() => setReporting(false)}
+              />
+            )}
           </div>
         </div>
 

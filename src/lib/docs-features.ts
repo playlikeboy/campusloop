@@ -233,38 +233,38 @@ export const DOCS_FEATURES: DocsFeature[] = [
   {
     slug: "secret-crush",
     title: "Secret Crush Vault",
-    tagline: "Solving the game-theory asymmetry of campus crushes with zero-doxxing escrow.",
+    tagline: "Pick a crush in private. You both find out only if it is mutual.",
     category: "Connect",
     readTime: "4 min read",
     description:
-      "The Secret Crush Vault lets students register up to five campus crushes in a cryptographic escrow — identities are revealed if and only if interest is mutual, with zero risk of unilateral rejection.",
+      "The Secret Crush Vault lets students pick up to five campus crushes in private. Names are shown only when both people picked each other.",
     keywords: [
       "secret crush",
       "crush matching",
       "mutual crush reveal",
       "game theory social network",
-      "zero doxxing escrow",
+      "anonymous crush",
       "hostel confessions",
     ],
     hook: "Most college crushes die in silence for four years.\n\nNot because people aren't interested, but because confessing feelings in a tight-knit college environment is a terrible game-theoretic bet.\n\nIf you confess and they don't feel the same way, the social cost is catastrophic: awkwardness in lectures, teasing across hostel floors, and permanent embarrassment. So both people stay silent, graduate, and never find out.",
     problem:
       "The traditional campus crush confession is broken by radical risk asymmetry:\n- The confessor takes 100% of the vulnerability and social risk.\n- The recipient takes 0% of the risk.\n- If the interest isn't mutual, the confessor's vulnerability becomes hostel gossip by breakfast.\n\nBecause the penalty for a false positive is so high, students choose to do nothing. Thousands of mutual connections are lost every semester purely to social game theory.",
     shift:
-      "A sealed crush list eliminates the asymmetry.\n\nYou declare your crush privately by adding their verified campus handle to your vault.\nThey receive no notification.\nNo one on CampusLoop learns you added them unless they add you too.\n\nIf and only if that person independently adds YOUR verified handle to their vault, the system detects the bidirectional match and triggers a simultaneous mutual reveal alert to both inboxes.",
+      "A sealed crush list eliminates the asymmetry.\n\nYou declare your crush privately by adding their verified campus handle to your vault.\nThey hear that someone from their college added them, but never who.\nYour name shows only if they add you too.\n\nIf and only if that person independently adds YOUR verified handle to their vault, the system detects the bidirectional match and triggers a simultaneous mutual reveal alert to both inboxes.",
     howItWorks: [
       "Add up to 5 verified crushes: Search by name or verified handle and lock them into your private vault slots.",
-      "Zero notification promise: The recipient receives absolutely no ping, email, or indicator that someone added them.",
-      "Bidirectional escrow resolution: When both student records contain each other's IDs, the server unlocks a mutual-match event.",
+      "No name in the notice: The person hears that someone from their college added them. It never says who.",
+      "Mutual match: When you have both picked each other, the match opens for both of you.",
       "Instant private conversation: Both students receive a celebration banner and a direct chat thread unlocks automatically.",
     ],
     proofPoints: [
-      "Mathematically zero doxxing: Unilateral selections never leak under any circumstances.",
+      "Names stay hidden: Other members never see a one-sided pick with your name on it.",
       "Five-slot limit: Prevents spamming and ensures declarations represent genuine student sentiment.",
       "Real-time revocation: Remove or replace entries at any moment before a mutual match occurs.",
     ],
     takeaways: [
       "Social friction isn't solved by encouragement — it's solved by eliminating the asymmetry of vulnerability.",
-      "Zero-knowledge escrow lets students declare intent without risking hostel humiliation.",
+      "Your picks are stored on our server, which shows them to the other person only when they have picked you too, so students can declare intent without risking hostel humiliation.",
       "Mutual matching unlocks relationships that would otherwise have remained buried forever.",
     ],
     viralQuote:
@@ -272,7 +272,7 @@ export const DOCS_FEATURES: DocsFeature[] = [
     faq: [
       {
         q: "Will my crush ever know I added them if they don't add me back?",
-        a: "Never. The declaration is locked in the escrow table. No notification, email, or badge is ever dispatched for a unilateral declaration.",
+        a: "They hear that someone from their college added them, without a name. After three invites or for Loop Points they can also see the year and branch of the people who added them. Your name shows only on a mutual match.",
       },
       {
         q: "Can I change my 5 crush choices later?",

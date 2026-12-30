@@ -2,6 +2,7 @@ import { and, desc, eq, inArray, ne, notInArray, type SQL, sql } from "drizzle-o
 import { getDb } from "@/db";
 import { follows, userProfiles } from "@/db/schema";
 import { sharedInterestsBetween } from "@/lib/dating";
+import { isNotMinorSql } from "@/lib/dating-age";
 import { qdrant } from "@/lib/qdrant/client";
 import { COLLECTIONS } from "@/lib/qdrant/collections";
 import { generateEmbedding } from "@/lib/qdrant/embeddings";
@@ -151,6 +152,8 @@ export async function getRecommendedUsers(
     ne(userProfiles.id, viewer.id),
     eq(userProfiles.status, "ACTIVE"),
     eq(userProfiles.isAi, false),
+    // Members under 18 are never suggested to strangers. Search and their profile still find them.
+    isNotMinorSql(),
     ...(showSeeded ? [] : [eq(userProfiles.isSeeded, false)]),
     ne(userProfiles.institutionId, viewerInstitutionId),
   ];

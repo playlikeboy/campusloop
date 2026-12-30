@@ -1,13 +1,15 @@
 "use client";
 
 import { AlertTriangle, CheckCircle2, ChevronDown, Loader2, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { OverlayPortal } from "./overlay-portal";
 import { usePresence } from "./use-presence";
 
 interface ReportDialogProps {
   postId: string;
+  /** Set to report this comment on the post instead of the post itself. */
+  commentId?: string;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -20,13 +22,36 @@ const REPORT_REASONS = [
   { value: "OTHER", label: "Other Campus Guideline Violation" },
 ];
 
-export function ReportDialog({ postId, isOpen, onClose }: ReportDialogProps) {
+export function ReportDialog({ postId, commentId, isOpen, onClose }: ReportDialogProps) {
   const [reason, setReason] = useState("HARASSMENT");
   const [details, setDetails] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { mounted, state } = usePresence(isOpen);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // The comments panel underneath listens for Escape too, so this one hears it first and keeps it.
+  useEffect(() => {
+    if (!isOpen) return;
+    function handleKey(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      e.stopImmediatePropagation();
+      onClose();
+    }
+    window.addEventListener("keydown", handleKey, true);
+    return () => window.removeEventListener("keydown", handleKey, true);
+  }, [isOpen, onClose]);
+
+  // Focus goes into the dialog when it opens and back to the button that opened it.
+  useEffect(() => {
+    if (!isOpen || !mounted) return;
+    const opener = document.activeElement;
+    panelRef.current?.focus({ preventScroll: true });
+    return () => {
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, [isOpen, mounted]);
 
   if (!mounted) return null;
 
@@ -36,14 +61,16 @@ export function ReportDialog({ postId, isOpen, onClose }: ReportDialogProps) {
     setError(null);
 
     try {
-      const res = await fetch(`/api/posts/${postId}/report`, {
+      const target = commentId ? `/api/posts/${postId}/comments/${commentId}` : `/api/posts/${postId}`;
+      const res = await fetch(`${target}/report`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ reason, details }),
       });
 
       if (!res.ok) {
-        throw new Error("Failed to submit report");
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(data.error || "Failed to submit report");
       }
 
       setSuccess(true);
@@ -68,8 +95,13 @@ export function ReportDialog({ postId, isOpen, onClose }: ReportDialogProps) {
         onClick={onClose}
       >
         <div
+          ref={panelRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="report-title"
+          tabIndex={-1}
           data-state={state}
-          className="cl-panel relative w-full max-w-md rounded-lg border border-border bg-surface p-6 shadow-2xl"
+          className="cl-panel relative w-full max-w-md rounded-lg border border-border bg-surface p-6 shadow-2xl outline-none"
           onClick={(e) => e.stopPropagation()}
         >
           <button
@@ -86,7 +118,7 @@ export function ReportDialog({ postId, isOpen, onClose }: ReportDialogProps) {
               <AlertTriangle className="size-5" />
             </div>
             <div>
-              <h2 className="text-lg text-fg">Report post</h2>
+              <h2 id="report-title" className="text-lg text-fg">{commentId ? "Report comment" : "Report post"}</h2>
               <p className="text-xs text-fg-muted">Keep your campus safe and constructive</p>
             </div>
           </div>

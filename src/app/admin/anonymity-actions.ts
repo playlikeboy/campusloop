@@ -10,6 +10,7 @@ import { openSealedIdentity } from "@/lib/anonymity";
  * cookie path is deliberately NOT accepted here.
  */
 import { requireAdminProfile } from "./_lib/guard";
+import { cleanRevealReason, REVEAL_REASON_MIN } from "./_lib/reveal-reason";
 
 export type RevealedIdentity = {
   username: string;
@@ -21,9 +22,12 @@ export type RevealedIdentity = {
 
 export async function revealAnonymousAuthor(
   targetType: "POST" | "COMMENT",
-  targetId: string
+  targetId: string,
+  writtenReason: string
 ): Promise<RevealedIdentity> {
   const { db, profile } = await requireAdminProfile();
+  const reason = cleanRevealReason(writtenReason);
+  if (!reason) throw new Error(`Write a reason of at least ${REVEAL_REASON_MIN} characters`);
 
   let pseudonym: string | null = null;
   if (targetType === "POST") {
@@ -68,7 +72,8 @@ export async function revealAnonymousAuthor(
     targetType,
     targetId,
     action: "REVEAL_ANONYMOUS_AUTHOR",
-    reason: `Pseudonym ${pseudonym} resolved for moderation review`,
+    // The handle too, because the row it points at can be deleted later.
+    reason: `${reason} (handle ${pseudonym})`,
   });
 
   return {

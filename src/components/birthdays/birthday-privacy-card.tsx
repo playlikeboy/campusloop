@@ -3,6 +3,7 @@
 import { Cake, Plus } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { ageStatus } from "@/lib/age";
 
 interface BirthdayPrivacyCardProps {
   dob?: string | null;
@@ -13,6 +14,12 @@ interface BirthdayPrivacyCardProps {
 
 /** Your own birthday and who can see it. */
 export function BirthdayPrivacyCard({ dob, isPrivate, isSaving, onToggle }: BirthdayPrivacyCardProps) {
+  const isMinor = ageStatus(dob) === "minor";
+  let visibility = "Other students see the day and month, never the year.";
+  if (!dob) visibility = "So classmates can wish you on the day.";
+  else if (isMinor) visibility = "Hidden from everyone else until you turn 18.";
+  else if (isPrivate) visibility = "Hidden. Only you can see it.";
+
   return (
     <section
       aria-label="Your birthday"
@@ -23,15 +30,10 @@ export function BirthdayPrivacyCard({ dob, isPrivate, isSaving, onToggle }: Birt
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-fg">{dob ? `Your birthday: ${dob}` : "Add your birthday"}</p>
-        <p className="text-sm text-fg-muted">
-          {!dob
-            ? "So classmates can wish you on the day."
-            : isPrivate
-              ? "Hidden. Only you can see it."
-              : "Shown to other students on CampusLoop."}
-        </p>
+        <p className="text-sm text-fg-muted">{visibility}</p>
       </div>
-      {dob ? (
+      {/* The server leaves members under 18 out of the lists either way, so there is nothing to switch. */}
+      {isMinor ? null : dob ? (
         <Button variant="outline" size="row" loading={isSaving} onClick={onToggle} className="shrink-0">
           {isPrivate ? "Show it" : "Hide it"}
         </Button>

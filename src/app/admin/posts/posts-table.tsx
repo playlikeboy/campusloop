@@ -24,6 +24,7 @@ import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 
 import { AdminFilterRow } from "../_components/admin-filter-row";
+import { RevealAuthorDialog } from "../_components/reveal-author-dialog";
 import { type RevealedIdentity, revealAnonymousAuthor } from "../anonymity-actions";
 import {
   deletePost,
@@ -197,13 +198,13 @@ export function PostsTable({
     }
   }
 
-  async function confirmReveal() {
+  async function confirmReveal(reason: string) {
     if (!revealPostId) return;
     const postId = revealPostId;
     await runAction(
       postId,
       async () => {
-        const identity = await revealAnonymousAuthor("POST", postId);
+        const identity = await revealAnonymousAuthor("POST", postId, reason);
         setRevealed((prev) => ({ ...prev, [postId]: identity }));
         setRevealPostId(null);
       },
@@ -563,13 +564,11 @@ export function PostsTable({
         onConfirm={handleRestoreAllSeeded}
       />
 
-      <ConfirmDialog
+      <RevealAuthorDialog
         isOpen={Boolean(revealPostId)}
+        isLoading={Boolean(revealPostId && actionLoading === revealPostId)}
         onClose={() => setRevealPostId(null)}
-        title="Reveal the author?"
-        description="Only do this for safety or legal reasons. Your name is saved in the audit log."
-        confirmText="Reveal author"
-        onConfirm={confirmReveal}
+        onReveal={confirmReveal}
       />
 
       <ConfirmDialog

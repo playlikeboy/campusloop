@@ -6,6 +6,7 @@ import {
   swipes,
   userProfiles,
 } from "@/db/schema";
+import { isNotMinorSql, requireAdult } from "@/lib/dating-age";
 import { requireProfile } from "@/lib/require-profile";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +16,8 @@ export async function GET() {
     const auth = await requireProfile({ profileStatus: 403 });
     if (!auth.ok) return auth.response;
     const { profile } = auth;
+    const ageBlocked = await requireAdult(profile);
+    if (ageBlocked) return ageBlocked;
 
     const db = getDb();
 
@@ -49,9 +52,10 @@ export async function GET() {
 
     const matchedUserIds = mutualLikes.map((m) => m.swiperId);
 
-    // 3. Fetch matched user profiles
+    // 3. Fetch matched user profiles. Members known to be under 18 are left out;
+    // a match whose birth date we don't have stays readable.
     const matchedProfiles = await db.query.userProfiles.findMany({
-      where: inArray(userProfiles.id, matchedUserIds),
+      where: and(inArray(userProfiles.id, matchedUserIds), isNotMinorSql()),
       with: {
         institution: {
           columns: {

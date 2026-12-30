@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { userProfiles } from "@/db/schema";
+import { requireAdult } from "@/lib/dating-age";
 import { requireProfile } from "@/lib/require-profile";
 import { resolveGenderPreference } from "@/lib/dating";
 import { requireCapability } from "@/lib/trust-server";
@@ -31,6 +32,8 @@ export async function GET() {
     const auth = await requireProfile({ profileStatus: 403 });
     if (!auth.ok) return auth.response;
     const { profile } = auth;
+    const ageBlocked = await requireAdult(profile);
+    if (ageBlocked) return ageBlocked;
 
     const prefs = { ...DEFAULTS, ...(profile.datingPreferences ?? {}) };
     return NextResponse.json({
@@ -48,6 +51,8 @@ export async function PATCH(req: Request) {
     const auth = await requireProfile({ profileStatus: 403 });
     if (!auth.ok) return auth.response;
     const { profile } = auth;
+    const ageBlocked = await requireAdult(profile);
+    if (ageBlocked) return ageBlocked;
 
     const db = getDb();
 

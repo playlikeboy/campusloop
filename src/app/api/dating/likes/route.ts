@@ -2,6 +2,7 @@ import { and, eq, inArray, notInArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { swipes, userProfiles } from "@/db/schema";
+import { isNotMinorSql, requireAdult } from "@/lib/dating-age";
 import { requireProfile } from "@/lib/require-profile";
 import { requireCapability } from "@/lib/trust-server";
 
@@ -17,6 +18,8 @@ export async function GET() {
     const auth = await requireProfile({ profileStatus: 403 });
     if (!auth.ok) return auth.response;
     const { profile } = auth;
+    const ageBlocked = await requireAdult(profile);
+    if (ageBlocked) return ageBlocked;
 
     const db = getDb();
 
@@ -42,6 +45,7 @@ export async function GET() {
       where: and(
         inArray(userProfiles.id, pendingIds),
         eq(userProfiles.status, "ACTIVE"),
+        isNotMinorSql(),
         notInArray(userProfiles.id, [profile.id])
       ),
       with: { institution: true },

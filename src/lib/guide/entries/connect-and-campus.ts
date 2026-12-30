@@ -81,7 +81,8 @@ export const CONNECT_AND_CAMPUS: GuideEntry[] = [
     howToUse: [
       "Tap Chat in the mobile bar, or Message on a profile.",
       "Type, send photos, or record a voice note.",
-      "Tap the call icons for a voice or video call. The other person must accept.",
+      "Tap the call icons for a voice or video call. The other person must accept, and it rings on any page inside Chat.",
+      "During a call, tap the shield to block the person or report them.",
       "Use the conversation menu to mute, block or report.",
     ],
     useCases: [
@@ -91,13 +92,14 @@ export const CONNECT_AND_CAMPUS: GuideEntry[] = [
     privacy: [
       "Call audio and video go peer to peer between the two browsers. They are not routed through or recorded by CampusLoop servers.",
       "Blocked users cannot message or call you.",
+      "Members under 18 only start chats and calls with people who follow them back, and nobody else can start one with them.",
     ],
     investorAngle:
       "Messaging converts discovery (feed, match, marketplace) into relationships, which is what keeps students on a network for years.",
     faq: [{ q: "Are calls recorded?", a: "No. Media goes directly between the two devices." }],
     related: ["campus-match", "verification-and-safety"],
     keywords: ["student chat", "video call", "messages"],
-    updated: U,
+    updated: "2026-12-30",
   },
   {
     slug: "campus-match",
@@ -113,12 +115,13 @@ export const CONNECT_AND_CAMPUS: GuideEntry[] = [
     ],
     purpose: "A safer way to meet people on and around campus, where everyone is a verified student.",
     whyUse: [
-      "Only verified students, so no catfish from outside college.",
+      "Only verified students aged 18 and over, so no catfish from outside college.",
       "Your deck favours people likely to like you back, so fewer swipes go nowhere.",
       "Filter by campus or all of India and by who you want to see.",
     ],
     howToUse: [
-      "Open /matching. Set your gender once; it is required for matching.",
+      "Open /matching. Add your birth date if you have not yet: Campus Match is for people aged 18 and over.",
+      "Set your gender once; it is required for matching.",
       "Swipe right (or tap heart) to like, left to pass. Undo the last swipe if you change your mind.",
       "A mutual like is a match. Chat opens automatically.",
       "Check Likes to see who already liked you.",
@@ -134,6 +137,7 @@ export const CONNECT_AND_CAMPUS: GuideEntry[] = [
       "You are only shown to people whose own preferences include you.",
       "Others see only a rough distance like 'Within 5 km', never your location.",
       "Blocked users never appear in each other's decks.",
+      "Your birth date is used only to check your age here. Other people do not see it.",
     ],
     investorAngle:
       "Dating is a top driver of daily active use among 18 to 24 year olds. Verification removes the biggest trust problem of open dating apps, and reciprocal ranking increases match rates.",
@@ -147,7 +151,7 @@ export const CONNECT_AND_CAMPUS: GuideEntry[] = [
     related: ["secret-crush", "chat-and-calls", "nearby-location", "personalized-ranking"],
     keywords: ["college dating app", "campus match", "student dating India"],
     essaySlug: "campus-match",
-    updated: U,
+    updated: "2026-12-30",
   },
   {
     slug: "secret-crush",
@@ -156,25 +160,28 @@ export const CONNECT_AND_CAMPUS: GuideEntry[] = [
     category: "Connect",
     audiences: ["Students"],
     routes: [{ path: "/crush", label: "Crush vault" }],
-    purpose: "Remove the risk of rejection: nobody ever learns you picked them unless they picked you too.",
+    purpose: "Remove the risk of rejection: nobody sees your name unless they picked you too.",
     whyUse: ["Zero awkwardness if it isn't mutual.", "Works for people you already know on campus."],
     howToUse: [
-      "Open /crush.",
+      "Open /crush. It is for people aged 18 and over, so add your birth date if you have not yet.",
       "Search and add up to five students to your vault.",
       "If any of them also add you, you both get notified and can chat.",
       "Remove someone at any time.",
     ],
     useCases: [
-      { who: "Student", scenario: "Adds a lab partner; nothing happens unless the partner does the same." },
+      { who: "Student", scenario: "Adds a lab partner. The name stays hidden unless the partner does the same." },
     ],
-    privacy: ["Picks are never shown to anyone unless mutual."],
+    privacy: [
+      "The person you pick hears that someone from their college added them, but not who.",
+      "Your name is shown only when you have both picked each other.",
+    ],
     investorAngle:
       "A low-risk, high-curiosity mechanic that brings users back to check, with built-in virality when matches happen.",
-    faq: [{ q: "Will they know I added them?", a: "Only if they added you too." }],
+    faq: [{ q: "Will they know I added them?", a: "They hear that someone from their college did, without a name. They see that it was you only if they added you too." }],
     related: ["campus-match", "chat-and-calls"],
     keywords: ["secret crush", "mutual crush"],
     essaySlug: "secret-crush",
-    updated: U,
+    updated: "2026-12-30",
   },
   {
     slug: "nearby-location",
@@ -227,12 +234,15 @@ export const CONNECT_AND_CAMPUS: GuideEntry[] = [
     useCases: [
       { who: "Student", scenario: "Wishes a classmate they barely know, which starts a friendship." },
     ],
-    privacy: ["Students who set their date of birth to private do not appear."],
+    privacy: [
+      "Birthdays of new members are private until they choose to show them.",
+      "Others see the day and month only, never the year.",
+    ],
     investorAngle: "Birthdays drive recurring, positive interactions at zero content cost.",
     faq: [{ q: "How do I hide my birthday?", a: "Mark date of birth private in profile settings." }],
     related: ["profiles-and-follows"],
     keywords: ["birthdays"],
-    updated: U,
+    updated: "2026-12-30",
   },
   {
     slug: "communities",
@@ -328,6 +338,7 @@ export const CONNECT_AND_CAMPUS: GuideEntry[] = [
     whyUse: ["Look up any college and see its activity.", "Get your college added if it is missing."],
     howToUse: [
       "Search /colleges by name, city or state, or open one country's list, such as /colleges?country=NG.",
+      "On a country's page, tap a state to see only the colleges there.",
       "Open a college page to see its posts, people and details.",
       "Your own campus is at /campus.",
       "If your college is missing, fill in /college-request.",
@@ -345,7 +356,7 @@ export const CONNECT_AND_CAMPUS: GuideEntry[] = [
     ],
     related: ["getting-started", "aspirant-viewer-mode"],
     keywords: ["colleges by country", "Indian colleges list", "college hub"],
-    updated: "2026-12-28",
+    updated: "2026-12-30",
   },
   {
     slug: "articles",

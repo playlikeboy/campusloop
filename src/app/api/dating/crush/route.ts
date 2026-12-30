@@ -9,6 +9,8 @@ import {
   userProfiles,
 } from "@/db/schema";
 import { crushLimitsFor } from "@/lib/plans/perks";
+import { ageStatus } from "@/lib/age";
+import { isNotMinorSql, requireAdult } from "@/lib/dating-age";
 import { requireProfile } from "@/lib/require-profile";
 import { createNotification } from "@/lib/notifications";
 import { logAdminEvent } from "@/lib/telegram/admin-log";
@@ -31,12 +33,15 @@ export async function GET() {
     const auth = await requireProfile();
     if (!auth.ok) return auth.response;
     const { profile } = auth;
+    const ageBlocked = await requireAdult(profile);
+    if (ageBlocked) return ageBlocked;
     const { MAX_ACTIVE_SLOTS, MAX_ATTEMPTS_7_DAYS } = crushCaps(profile);
 
     const db = getDb();
 
-    // 1. Get sent active secret crushes with target profile
-    const sentCrushes = await db.query.secretCrushes.findMany({
+    // 1. Get sent active secret crushes with target profile. A target known to
+    // be under 18 is left out, here and in the slot count.
+    const sentRows = await db.query.secretCrushes.findMany({
       where: eq(secretCrushes.senderId, profile.id),
       with: {
         target: {
@@ -47,12 +52,16 @@ export async function GET() {
             avatarUrl: true,
             branch: true,
             year: true,
+            dob: true,
           },
         },
       },
       orderBy: (sc, { desc }) => [desc(sc.createdAt)],
       limit: 50,
     });
+    const sentCrushes = sentRows.flatMap(({ target: { dob, ...target }, ...crush }) =>
+      ageStatus(dob) === "minor" ? [] : [{ ...crush, target }]
+    );
 
     // 2. Count attempts in rolling 7 days
     const sevenDaysAgo = new Date(Date.now() - COOLDOWN_DAYS * 24 * 60 * 60 * 1000);
@@ -69,7 +78,8 @@ export async function GET() {
     const [receivedCountRow] = await db
       .select({ count: count() })
       .from(secretCrushes)
-      .where(and(eq(secretCrushes.targetId, profile.id), eq(secretCrushes.isMutual, false)));
+      .innerJoin(userProfiles, eq(userProfiles.id, secretCrushes.senderId))
+      .where(and(eq(secretCrushes.targetId, profile.id), eq(secretCrushes.isMutual, false), isNotMinorSql()));
 
     const receivedCrushesCount = Number(receivedCountRow?.count || 0);
 
@@ -102,6 +112,8 @@ export async function POST(req: NextRequest) {
     const auth = await requireProfile();
     if (!auth.ok) return auth.response;
     const { profile } = auth;
+    const ageBlocked = await requireAdult(profile);
+    if (ageBlocked) return ageBlocked;
     const { MAX_ACTIVE_SLOTS, MAX_ATTEMPTS_7_DAYS } = crushCaps(profile);
     const capabilityBlocked = await requireCapability(profile, "secret_crush");
     if (capabilityBlocked) return capabilityBlocked;
@@ -124,7 +136,8 @@ export async function POST(req: NextRequest) {
     });
 
     // AI accounts are not students and never take part in crush features.
-    if (!targetProfile || targetProfile.isAi) {
+    // Members not known to be 18 get the same answer, so it never says anything about their age.
+    if (!targetProfile || targetProfile.isAi || ageStatus(targetProfile.dob) !== "adult") {
       return NextResponse.json({ error: "Target student not found" }, { status: 404 });
     }
 
@@ -132,7 +145,8 @@ export async function POST(req: NextRequest) {
     const [activeCountRow] = await db
       .select({ count: count() })
       .from(secretCrushes)
-      .where(eq(secretCrushes.senderId, profile.id));
+      .innerJoin(userProfiles, eq(userProfiles.id, secretCrushes.targetId))
+      .where(and(eq(secretCrushes.senderId, profile.id), isNotMinorSql()));
 
     const activeCount = Number(activeCountRow?.count || 0);
     if (activeCount >= MAX_ACTIVE_SLOTS) {
@@ -320,6 +334,8 @@ export async function DELETE(req: NextRequest) {
     const auth = await requireProfile();
     if (!auth.ok) return auth.response;
     const { profile } = auth;
+    const ageBlocked = await requireAdult(profile);
+    if (ageBlocked) return ageBlocked;
 
     const db = getDb();
 

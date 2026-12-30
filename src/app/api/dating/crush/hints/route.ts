@@ -11,6 +11,7 @@ import {
   spendPoints,
 } from "@/lib/growth/engagement-prefs";
 import { formatBranchShort } from "@/lib/recommendations/recommended-users";
+import { isNotMinorSql, requireAdult } from "@/lib/dating-age";
 import { requireProfile } from "@/lib/require-profile";
 import { requireCapability } from "@/lib/trust-server";
 
@@ -33,7 +34,7 @@ async function loadState(profileId: string) {
       .select({ year: userProfiles.year, branch: userProfiles.branch })
       .from(secretCrushes)
       .innerJoin(userProfiles, eq(userProfiles.id, secretCrushes.senderId))
-      .where(and(eq(secretCrushes.targetId, profileId), eq(secretCrushes.isMutual, false))),
+      .where(and(eq(secretCrushes.targetId, profileId), eq(secretCrushes.isMutual, false), isNotMinorSql())),
   ]);
 
   const invites = fresh?.referralCount ?? 0;
@@ -66,6 +67,8 @@ async function loadState(profileId: string) {
 export async function GET() {
   const auth = await requireProfile();
   if (!auth.ok) return auth.response;
+  const ageBlocked = await requireAdult(auth.profile);
+  if (ageBlocked) return ageBlocked;
   try {
     return NextResponse.json(await loadState(auth.profile.id));
   } catch (error) {
@@ -78,6 +81,8 @@ export async function GET() {
 export async function POST() {
   const auth = await requireProfile();
   if (!auth.ok) return auth.response;
+  const ageBlocked = await requireAdult(auth.profile);
+  if (ageBlocked) return ageBlocked;
   const capabilityBlocked = await requireCapability(auth.profile, "secret_crush");
   if (capabilityBlocked) return capabilityBlocked;
   const profileId = auth.profile.id;

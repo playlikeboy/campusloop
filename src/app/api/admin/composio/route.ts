@@ -3,6 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/app/admin/_lib/guard";
 import { getDb } from "@/db";
 import { posts } from "@/db/schema";
+import { isRedditIngestEnabled, REDDIT_INGEST_OFF } from "@/lib/reddit/enabled";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,11 @@ export async function POST(req: NextRequest) {
     const { action, payload } = body;
 
     const db = getDb();
+
+    const isRedditAction = action === "fetch_reddit" || action === "import_reddit_post";
+    if (isRedditAction && !isRedditIngestEnabled()) {
+      return NextResponse.json(REDDIT_INGEST_OFF, { status: 403 });
+    }
 
     switch (action) {
       case "fetch_reddit": {

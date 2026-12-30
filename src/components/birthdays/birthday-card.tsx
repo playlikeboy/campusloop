@@ -18,9 +18,8 @@ export interface BirthdayStudent {
   avatarUrl?: string | null;
   course?: string | null;
   branch?: string | null;
-  gender?: string | null;
-  dob?: string | null;
   daysUntil?: number;
+  /** 1 to 12. The year is never sent. */
   birthMonth?: number;
   birthDay?: number;
   institution?: { id: string; name: string } | null;
@@ -34,11 +33,8 @@ interface BirthdayCardProps {
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function birthDate(s: BirthdayStudent): string {
-  if (s.birthMonth && s.birthDay) return `${MONTH_NAMES[s.birthMonth - 1]} ${s.birthDay}`;
-  if (!s.dob) return "";
-  const [, m, d] = s.dob.split("-");
-  const month = MONTH_NAMES[Number.parseInt(m, 10) - 1];
-  return month ? `${month} ${Number.parseInt(d, 10)}` : "";
+  const month = s.birthMonth ? MONTH_NAMES[s.birthMonth - 1] : undefined;
+  return month && s.birthDay ? `${month} ${s.birthDay}` : "";
 }
 
 /** One person in the birthdays list. Today's people get a Wish button. */

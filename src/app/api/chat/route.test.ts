@@ -67,6 +67,42 @@ describe("POST /api/chat (direct)", () => {
   });
 });
 
+describe("POST /api/chat with members under 18", () => {
+  const MINOR = `${new Date().getUTCFullYear() - 15}-01-01`;
+
+  it("starts no chat with someone who does not follow back, and does not say why", async () => {
+    db.rows.userProfiles = [{ id: "them", dob: MINOR, isAi: false }];
+    db.rows.follows = [];
+    const res = await open({ participantId: "them" });
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: "You can't message this person" });
+    expect(db.writes).toHaveLength(0);
+  });
+
+  it("starts one when both follow each other", async () => {
+    db.rows.userProfiles = [{ id: "them", dob: MINOR, isAi: false }];
+    db.rows.follows = [{ id: "f1" }];
+    db.query.conversations.findFirst.mockResolvedValue(undefined);
+    db.selectResults.push([]);
+    db.insertResults.push([{ id: "new-conv" }]);
+    expect((await open({ participantId: "them" })).status).toBe(200);
+  });
+
+  it("keeps a chat they already have", async () => {
+    db.rows.userProfiles = [{ id: "them", dob: MINOR, isAi: false }];
+    db.rows.conversations = [{ id: "existing" }];
+    expect((await open({ participantId: "them" })).status).toBe(200);
+  });
+
+  it("adds none of them to a group", async () => {
+    db.rows.userProfiles = [{ id: "me" }, { id: "them" }];
+    db.query.userProfiles.findFirst.mockResolvedValue({ id: "them", dob: MINOR, isAi: false });
+    const res = await open({ type: "GROUP", participantIds: ["them"] });
+    expect(res.status).toBe(403);
+    expect(db.writes).toHaveLength(0);
+  });
+});
+
 describe("POST /api/chat (group)", () => {
   it("caps groups at 50 members", async () => {
     const participantIds = Array.from({ length: 50 }, (_, i) => `u${i}`);

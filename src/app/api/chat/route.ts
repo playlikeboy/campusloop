@@ -4,8 +4,9 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { conversationParticipants, conversations, messages, userProfiles } from "@/db/schema";
 import { isBlockedEitherWay } from "@/lib/blocks";
-import { groupCreateError, openingMessageError } from "@/lib/chat-rules";
+import { directKeyFor, groupCreateError, openingMessageError } from "@/lib/chat-rules";
 import { findOrCreateDirectConversation } from "@/lib/direct-conversation";
+import { minorContactRefusal } from "@/lib/minor-contact";
 import { requireProfile } from "@/lib/require-profile";
 import { runInBackground } from "@/lib/background";
 import { handleBuddyChatMessage } from "@/lib/ai-buddy/chat";
@@ -297,8 +298,10 @@ export async function POST(req: Request) {
       }
 
       // Blocks hold in groups too: nobody can pull someone who blocked them (or whom they blocked) into a chat.
+      // Members under 18 are only added by people they follow back, and only add those.
       for (const u of validUsers) {
-        if (u.id !== profile.id && (await isBlockedEitherWay(profile.id, u.id))) {
+        if (u.id === profile.id) continue;
+        if ((await isBlockedEitherWay(profile.id, u.id)) || (await minorContactRefusal(profile, u.id))) {
           return NextResponse.json({ error: "You can't add one of the selected members" }, { status: 403 });
         }
       }
@@ -401,6 +404,16 @@ export async function POST(req: Request) {
 
     if (!targetUser) {
       return NextResponse.json({ error: "Target user not found" }, { status: 404 });
+    }
+
+    // Only new chats: a thread these two already have stays open to both.
+    const contactRefusal = await minorContactRefusal(profile, targetUserId);
+    if (contactRefusal) {
+      const existing = await db.query.conversations.findFirst({
+        where: eq(conversations.directKey, directKeyFor(profile.id, targetUserId)),
+        columns: { id: true },
+      });
+      if (!existing) return NextResponse.json({ error: contactRefusal }, { status: 403 });
     }
 
     // One DIRECT thread per pair: direct_key is unique, so a double click (two

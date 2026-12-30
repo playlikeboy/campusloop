@@ -9,6 +9,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { fieldClassName } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { RevealAuthorDialog } from "../_components/reveal-author-dialog";
 import { type RevealedIdentity, revealAnonymousAuthor } from "../anonymity-actions";
 import { deleteComment } from "./actions";
 
@@ -71,12 +72,12 @@ export function CommentsTable({ initialComments, page, totalPages }: CommentsTab
     }
   }
 
-  async function confirmReveal() {
+  async function confirmReveal(reason: string) {
     if (!revealCommentId) return;
     const commentId = revealCommentId;
     setActionLoading(commentId);
     try {
-      const identity = await revealAnonymousAuthor("COMMENT", commentId);
+      const identity = await revealAnonymousAuthor("COMMENT", commentId, reason);
       setRevealed((prev) => ({ ...prev, [commentId]: identity }));
       toast.success("Author revealed. This is saved in the audit log.");
       setRevealCommentId(null);
@@ -226,15 +227,11 @@ export function CommentsTable({ initialComments, page, totalPages }: CommentsTab
       </div>
 
       {/* Reveal Author Modal */}
-      <ConfirmDialog
+      <RevealAuthorDialog
         isOpen={Boolean(revealCommentId)}
-        title="Reveal the author?"
-        description="Only do this for safety or legal reasons. Your name is saved in the audit log."
-        confirmText="Reveal author"
-        variant="info"
-        isLoading={Boolean(actionLoading && revealCommentId && actionLoading === revealCommentId)}
+        isLoading={Boolean(revealCommentId && actionLoading === revealCommentId)}
         onClose={() => setRevealCommentId(null)}
-        onConfirm={confirmReveal}
+        onReveal={confirmReveal}
       />
 
       {/* Delete Comment Modal */}

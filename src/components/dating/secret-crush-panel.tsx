@@ -41,6 +41,10 @@ export function SecretCrushPanel({ onNavigate }: { onNavigate?: () => void }) {
     );
   }
 
+  if (crush.refusal) {
+    return <EmptyState bordered icon={Heart} title="Secret Crush isn't open to you" description={crush.refusal} />;
+  }
+
   if (crush.error && !crush.data) {
     return (
       <EmptyState

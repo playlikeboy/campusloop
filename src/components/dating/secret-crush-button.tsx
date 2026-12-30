@@ -23,7 +23,8 @@ export function SecretCrushButton({ targetId, targetName, className, iconOnly }:
   const loaded = !!crush.data;
 
   let note = `${targetName} is only told if they add you too.`;
-  if (alreadyAdded) note = `${targetName} is already on your crush list.`;
+  if (crush.refusal) note = crush.refusal;
+  else if (alreadyAdded) note = `${targetName} is already on your crush list.`;
   else if (loaded && !crush.canAdd)
     note =
       crush.attemptsLeft > 0
@@ -71,7 +72,7 @@ export function SecretCrushButton({ targetId, targetName, className, iconOnly }:
             onClick={() => setOpen(false)}
             className="mt-3 block text-center text-sm text-fg-muted underline-offset-4 hover:text-fg hover:underline"
           >
-            See your crush list
+            {crush.refusal ? "Open Secret Crush" : "See your crush list"}
           </Link>
         </DialogContent>
       </Dialog>

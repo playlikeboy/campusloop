@@ -4,6 +4,8 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { userProfiles } from "@/db/schema";
 import { hexclaveServerApp } from "@/hexclave/server";
+import { ageStatus, BIRTH_DATE_LOCKED, isBirthDateChangeAllowed } from "@/lib/age";
+import { getCampusOpen } from "@/lib/campus-unlock-server";
 import { requireProfile } from "@/lib/require-profile";
 import { getCachedAuthUser, invalidateProfileCache } from "@/lib/server-cache";
 import { sanitizeSocialLinks } from "@/lib/social-links";
@@ -30,7 +32,9 @@ export async function GET() {
       return NextResponse.json({ error: "Profile not found" }, { status: 404 });
     }
 
-    return NextResponse.json(profile);
+    // Static pages build their menu from this response. Left out while the campus is closed.
+    const campusOpen = await getCampusOpen(profile.institution);
+    return NextResponse.json({ ...profile, ...(campusOpen && { campusOpen: true }) });
   } catch (error) {
     console.error("Error fetching current user profile:", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
@@ -107,7 +111,23 @@ export async function PATCH(req: Request) {
     }
 
     if (body.dob !== undefined) {
-      updateData.dob = body.dob ? body.dob.trim() : null;
+      const nextDob = typeof body.dob === "string" && body.dob.trim() ? body.dob.trim() : null;
+      // The signed-in profile can be 30 seconds old, so the saved date is read again.
+      const saved = await db.query.userProfiles.findFirst({
+        where: eq(userProfiles.id, existingProfile.id),
+        columns: { dob: true },
+      });
+      // The settings form sends the whole profile, so an old malformed date that
+      // was not touched must not stop the other fields from being saved.
+      if (nextDob !== (saved?.dob?.trim() || null)) {
+        if (nextDob && ageStatus(nextDob) === "unknown") {
+          return NextResponse.json({ error: "Enter a real birth date." }, { status: 400 });
+        }
+        if (!isBirthDateChangeAllowed(saved?.dob, nextDob)) {
+          return NextResponse.json({ error: BIRTH_DATE_LOCKED, code: "BIRTH_DATE_LOCKED" }, { status: 403 });
+        }
+        updateData.dob = nextDob;
+      }
     }
 
     if (body.isDobPrivate !== undefined) {

@@ -1,11 +1,12 @@
 import { and, desc, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
-import { askMessages, posts, reports, userProfiles } from "@/db/schema";
+import { askMessages, comments, posts, reports, userProfiles } from "@/db/schema";
 import { privateMetadata } from "@/lib/seo";
 import { AdminPageHeader } from "../_components/admin-page-header";
 import { resolveAdminSession } from "../_lib/guard";
 import { AskReports } from "./ask-reports";
+import { CommentReports } from "./comment-reports";
 import { ReportsTable } from "./reports-table";
 
 export const metadata: Metadata = privateMetadata("Reports");
@@ -33,6 +34,26 @@ export default async function AdminReportsPage() {
     .where(and(eq(reports.status, "OPEN"), eq(reports.targetType, "POST")))
     .orderBy(desc(reports.createdAt));
 
+  const commentReports = await db
+    .select({
+      id: reports.id,
+      reason: reports.reason,
+      details: reports.details,
+      createdAt: reports.createdAt,
+      commentId: comments.id,
+      postId: comments.postId,
+      body: comments.body,
+      status: comments.status,
+      isAnonymous: comments.isAnonymous,
+      pseudonym: comments.pseudonym,
+      authorUsername: userProfiles.username,
+    })
+    .from(reports)
+    .innerJoin(comments, eq(reports.targetId, comments.id))
+    .leftJoin(userProfiles, eq(comments.authorId, userProfiles.id))
+    .where(and(eq(reports.status, "OPEN"), eq(reports.targetType, "COMMENT")))
+    .orderBy(desc(reports.createdAt));
+
   // Fails soft so the page still works before drizzle/manual/0019 is applied.
   const askReports = await db
     .select({
@@ -56,10 +77,11 @@ export default async function AdminReportsPage() {
       <AdminPageHeader
         title="Reports"
         description="Reports from students about posts, comments and people."
-        badge={<Badge variant="danger">{openReports.length + askReports.length} open</Badge>}
+        badge={<Badge variant="danger">{openReports.length + commentReports.length + askReports.length} open</Badge>}
       />
 
       <AskReports rows={askReports} />
+      <CommentReports rows={commentReports} />
       <ReportsTable initialReports={openReports} />
     </div>
   );

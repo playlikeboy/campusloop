@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { RevealAuthorDialog } from "../_components/reveal-author-dialog";
 import { type RevealedIdentity, revealAnonymousAuthor } from "../anonymity-actions";
 import { deletePost, dismissReport, hidePost, keepPost } from "./actions";
 
@@ -106,11 +107,11 @@ export function ReportsTable({ initialReports }: { initialReports: ReportRow[] }
     }, "Report dismissed");
   }
 
-  async function confirmReveal() {
+  async function confirmReveal(reason: string) {
     if (!revealPostId) return;
     const postId = revealPostId;
     await runAction(async () => {
-      const identity = await revealAnonymousAuthor("POST", postId);
+      const identity = await revealAnonymousAuthor("POST", postId, reason);
       setRevealed((prev) => ({ ...prev, [postId]: identity }));
       setRevealPostId(null);
     }, "Anonymous author revealed (Audit logged)");
@@ -364,15 +365,11 @@ export function ReportsTable({ initialReports }: { initialReports: ReportRow[] }
       )}
 
       {/* Confirmation Dialogs */}
-      <ConfirmDialog
+      <RevealAuthorDialog
         isOpen={Boolean(revealPostId)}
-        title="Reveal the author?"
-        description="Only do this for safety or legal reasons. Your name is saved in the audit log."
-        confirmText="Reveal author"
-        variant="info"
         isLoading={isLoading}
         onClose={() => setRevealPostId(null)}
-        onConfirm={confirmReveal}
+        onReveal={confirmReveal}
       />
 
       <ConfirmDialog

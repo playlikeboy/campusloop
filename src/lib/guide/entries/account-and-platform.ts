@@ -49,7 +49,7 @@ export const ACCOUNT_AND_PLATFORM: GuideEntry[] = [
       "Open Invite friends from the menu, or the Points tab on your profile.",
       "Copy your link, send it on WhatsApp, or show the QR code.",
       "You earn 50 LP when a friend joins with a verified college email.",
-      "See who invited the most students in your college under Top inviters.",
+      "See who invited the most students in your college, your country or everywhere under Top connectors.",
     ],
     useCases: [{ who: "Class rep", scenario: "Invites the whole section in the first week." }],
     investorAngle:
@@ -63,7 +63,7 @@ export const ACCOUNT_AND_PLATFORM: GuideEntry[] = [
     ],
     related: ["loop-points-and-streaks", "getting-started"],
     keywords: ["invite friends", "referral"],
-    updated: "2026-12-29",
+    updated: "2026-12-30",
   },
   {
     slug: "share-to-stories",
@@ -200,7 +200,10 @@ export const ACCOUNT_AND_PLATFORM: GuideEntry[] = [
     useCases: [
       { who: "Student", scenario: "Reports a harassing confession; it is removed and the author actioned." },
     ],
-    privacy: ["Reports are confidential."],
+    privacy: [
+      "Reports are confidential.",
+      "Members under 18 stay out of Campus Match, Secret Crush, birthdays and people suggestions.",
+    ],
     investorAngle:
       "Safety infrastructure (verification, filters, review queue, audit log) is costly to build and is a durable barrier to entry.",
     faq: [
@@ -212,7 +215,7 @@ export const ACCOUNT_AND_PLATFORM: GuideEntry[] = [
     related: ["privacy-and-anonymity", "admin-console", "verify-student-status"],
     keywords: ["safety", "report", "moderation"],
     essaySlug: "verification-safety",
-    updated: U,
+    updated: "2026-12-30",
   },
   {
     slug: "verify-student-status",

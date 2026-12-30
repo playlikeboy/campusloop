@@ -23,6 +23,8 @@ export function useSecretCrush(enabled = true) {
   const maxAttempts = data?.maxAttemptsIn7Days ?? 5;
   const attemptsLeft = data?.remainingAttemptsIn7Days ?? Math.max(0, maxAttempts - usedSlots);
   const canAdd = usedSlots < maxSlots && attemptsLeft > 0;
+  // A 403 is the age check (or a suspended account); its message is written for the member.
+  const refusal = !data && (error as { status?: number } | undefined)?.status === 403 ? (error as Error).message : null;
 
   /** Returns true when the crush was saved. */
   async function add(targetId: string, targetName: string): Promise<boolean> {
@@ -73,6 +75,7 @@ export function useSecretCrush(enabled = true) {
   return {
     data,
     error,
+    refusal,
     isLoading,
     reload: () => void mutate(),
     crushes,

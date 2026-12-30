@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -840,6 +841,10 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountDelta }
 // ─────────────────────────────────────────────────────────────
 
 /** Compact action in a comment row: 32px to the eye, 44px to the thumb. */
+const ReportDialog = dynamic(() => import("@/components/ui/report-dialog").then((m) => m.ReportDialog), {
+  ssr: false,
+});
+
 const ROW_ACTION =
   "relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-2 text-xs font-medium text-fg-muted transition-ui hover:bg-surface-muted hover:text-fg after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
@@ -868,6 +873,7 @@ function CommentRowItem({
 }) {
   // Two taps to delete: the first arms the button for a few seconds.
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [reporting, setReporting] = useState(false);
   useEffect(() => {
     if (!confirmingDelete) return;
     const t = setTimeout(() => setConfirmingDelete(false), 3500);
@@ -1011,7 +1017,26 @@ function CommentRowItem({
               {confirmingDelete ? "Tap again to delete" : "Delete"}
             </button>
           )}
+
+          {currentUserId && !isCurrentUser && !comment.id.startsWith("temp-") && (
+            <button
+              type="button"
+              onClick={() => setReporting(true)}
+              aria-label="Report comment"
+              className={cn(ROW_ACTION, "hover:text-danger")}
+            >
+              Report
+            </button>
+          )}
         </div>
+        {reporting && (
+          <ReportDialog
+            postId={comment.postId}
+            commentId={comment.id}
+            isOpen
+            onClose={() => setReporting(false)}
+          />
+        )}
       </div>
     </div>
   );

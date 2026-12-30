@@ -2,7 +2,8 @@
 
 import { AiBadge } from "@/components/ui/ai-badge";
 import { MAX_COMMENT_CHARS } from "@/constants/feed";
-import { Copy, Link2, MoreHorizontal, Pin, Trash2, VenetianMask } from "lucide-react";
+import { Copy, Flag, Link2, MoreHorizontal, Pin, Trash2, VenetianMask } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -36,6 +37,11 @@ import { haptics } from "@/lib/haptics";
 import { sounds } from "@/lib/sounds";
 import { isCollegeVerifiedUser } from "@/lib/user-verification";
 import { cn, formatTimeAgo, getAvatarUrl, initialOf } from "@/lib/utils";
+
+// Only loaded once someone opens it.
+const ReportDialog = dynamic(() => import("@/components/ui/report-dialog").then((m) => m.ReportDialog), {
+  ssr: false,
+});
 
 export type CommentWithAuthor = Omit<Comment, "createdAt" | "updatedAt"> & {
   createdAt: Date | string;
@@ -114,6 +120,7 @@ export function CommentItem({
   const [likesCount, setLikesCount] = useState(comment.likesCount || 0);
   const [isPinned, setIsPinned] = useState(Boolean(comment.isPinned));
   const [showMenu, setShowMenu] = useState(false);
+  const [showReport, setShowReport] = useState(false);
   const [replyMentionTrigger, setReplyMentionTrigger] = useState<TriggerContext | null>(null);
   const [lastTap, setLastTap] = useState(0);
   const [showHeartBurst, setShowHeartBurst] = useState(false);
@@ -384,10 +391,15 @@ export function CommentItem({
                   <Copy aria-hidden />
                   Copy text
                 </DropdownMenuItem>
-                {canDelete && (
+                {canDelete ? (
                   <DropdownMenuItem variant="danger" onClick={handleDeleteComment}>
                     <Trash2 aria-hidden />
                     Delete comment
+                  </DropdownMenuItem>
+                ) : (
+                  <DropdownMenuItem variant="danger" onClick={() => setShowReport(true)}>
+                    <Flag aria-hidden />
+                    Report comment
                   </DropdownMenuItem>
                 )}
               </DropdownMenuContent>
@@ -552,6 +564,18 @@ export function CommentItem({
           )}
         </div>
       </div>
+
+      {/* Clicks in the dialog bubble up here too; they must not count as a double tap on the comment. */}
+      {showReport && (
+        <div onClick={(e) => e.stopPropagation()}>
+          <ReportDialog
+            postId={postId || comment.postId}
+            commentId={comment.id}
+            isOpen={showReport}
+            onClose={() => setShowReport(false)}
+          />
+        </div>
+      )}
     </div>
   );
 }

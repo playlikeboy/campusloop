@@ -1,10 +1,29 @@
-import { and, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { userProfiles } from "@/db/schema";
+import { isNotMinorSql } from "@/lib/dating-age";
 import { requireProfile } from "@/lib/require-profile";
 
 export const dynamic = "force-dynamic";
+
+/** The public fields plus the birth date, which only this file reads. */
+interface Celebrant {
+  id: string;
+  username: string;
+  displayName: string;
+  avatarUrl: string | null;
+  course: string | null;
+  branch: string | null;
+  dob: string | null;
+  institution: { id: string; name: string } | null;
+}
+
+/** What other members get: the day and month of the birthday, never the year. */
+function toListEntry({ dob, ...person }: Celebrant) {
+  const [, birthMonth, birthDay] = (dob ?? "").split("-").map((part) => parseInt(part, 10));
+  return { ...person, birthMonth, birthDay };
+}
 
 export async function GET(req: Request) {
   try {
@@ -24,6 +43,8 @@ export async function GET(req: Request) {
       eq(userProfiles.status, "ACTIVE"),
       eq(userProfiles.isDobPrivate, false),
       isNotNull(userProfiles.dob),
+      // Members under 18 are not listed for anyone but themselves.
+      or(isNotMinorSql(), eq(userProfiles.id, currentProfile.id)),
     ];
 
     if (scope === "CAMPUS" && currentProfile.institutionId) {
@@ -51,6 +72,15 @@ export async function GET(req: Request) {
     const profiles = await db.query.userProfiles.findMany({
       where: and(...conditions),
       limit: 2000,
+      columns: {
+        id: true,
+        username: true,
+        displayName: true,
+        avatarUrl: true,
+        course: true,
+        branch: true,
+        dob: true,
+      },
       with: {
         institution: {
           columns: {
@@ -75,8 +105,6 @@ export async function GET(req: Request) {
     const upcomingCelebrants: Array<{
       profile: (typeof profiles)[number];
       daysUntil: number;
-      birthMonth: number;
-      birthDay: number;
     }> = [];
     const monthCelebrants: typeof profiles = [];
 
@@ -115,8 +143,6 @@ export async function GET(req: Request) {
         upcomingCelebrants.push({
           profile: p,
           daysUntil: diffDays,
-          birthMonth,
-          birthDay,
         });
       }
     }
@@ -125,44 +151,9 @@ export async function GET(req: Request) {
     upcomingCelebrants.sort((a, b) => a.daysUntil - b.daysUntil);
 
     return NextResponse.json({
-      today: todayCelebrants.map((p) => ({
-        id: p.id,
-        userId: p.userId,
-        username: p.username,
-        displayName: p.displayName,
-        avatarUrl: p.avatarUrl,
-        course: p.course,
-        branch: p.branch,
-        gender: p.gender,
-        dob: p.dob,
-        institution: p.institution,
-      })),
-      upcoming: upcomingCelebrants.slice(0, 30).map((u) => ({
-        id: u.profile.id,
-        userId: u.profile.userId,
-        username: u.profile.username,
-        displayName: u.profile.displayName,
-        avatarUrl: u.profile.avatarUrl,
-        course: u.profile.course,
-        branch: u.profile.branch,
-        gender: u.profile.gender,
-        dob: u.profile.dob,
-        daysUntil: u.daysUntil,
-        birthMonth: u.birthMonth,
-        birthDay: u.birthDay,
-        institution: u.profile.institution,
-      })),
-      byMonth: monthCelebrants.map((p) => ({
-        id: p.id,
-        userId: p.userId,
-        username: p.username,
-        displayName: p.displayName,
-        avatarUrl: p.avatarUrl,
-        course: p.course,
-        branch: p.branch,
-        dob: p.dob,
-        institution: p.institution,
-      })),
+      today: todayCelebrants.map(toListEntry),
+      upcoming: upcomingCelebrants.slice(0, 30).map((u) => ({ ...toListEntry(u.profile), daysUntil: u.daysUntil })),
+      byMonth: monthCelebrants.map(toListEntry),
       currentUserDob: currentProfile.dob,
       currentUserIsPrivate: currentProfile.isDobPrivate,
     });

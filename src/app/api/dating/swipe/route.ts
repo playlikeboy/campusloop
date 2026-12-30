@@ -7,6 +7,8 @@ import {
   swipes,
   userProfiles,
 } from "@/db/schema";
+import { ageStatus } from "@/lib/age";
+import { requireAdult } from "@/lib/dating-age";
 import { requireProfile } from "@/lib/require-profile";
 import { createNotification } from "@/lib/notifications";
 import { requireCapability } from "@/lib/trust-server";
@@ -16,6 +18,8 @@ export async function POST(req: Request) {
     const auth = await requireProfile({ profileStatus: 403 });
     if (!auth.ok) return auth.response;
     const { profile } = auth;
+    const ageBlocked = await requireAdult(profile);
+    if (ageBlocked) return ageBlocked;
 
     const db = getDb();
 
@@ -45,7 +49,8 @@ export async function POST(req: Request) {
       where: eq(userProfiles.id, targetId),
     });
 
-    if (!targetProfile) {
+    // Members under 18 get the same answer as a missing profile, so it never says anything about their age.
+    if (!targetProfile || ageStatus(targetProfile.dob) === "minor") {
       return NextResponse.json({ error: "Target profile not found" }, { status: 404 });
     }
 
@@ -161,6 +166,8 @@ export async function DELETE(req: Request) {
     const auth = await requireProfile({ profileStatus: 403 });
     if (!auth.ok) return auth.response;
     const { profile } = auth;
+    const ageBlocked = await requireAdult(profile);
+    if (ageBlocked) return ageBlocked;
 
     const db = getDb();
 

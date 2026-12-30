@@ -28,7 +28,7 @@ export interface SecretCrushResponse {
   receivedCrushesCount: number;
 }
 
-/** A row from /api/chat/search, trimmed to what the crush picker shows. */
+/** A row from /api/dating/crush/search. */
 export interface CrushSearchUser {
   id: string;
   username: string;

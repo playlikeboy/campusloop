@@ -51,7 +51,7 @@ export function CrushSearchDialog({
     setSearching(true);
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/chat/search?q=${encodeURIComponent(q)}`);
+        const res = await fetch(`/api/dating/crush/search?q=${encodeURIComponent(q)}`);
         if (!res.ok) throw new Error();
         const users = (await res.json()) as CrushSearchUser[];
         if (latest.current !== q) return;

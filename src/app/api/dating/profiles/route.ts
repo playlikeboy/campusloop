@@ -10,6 +10,7 @@ import {
   rankDatingCandidates,
   resolveGenderPreference,
 } from "@/lib/dating";
+import { isAdultSql, isNotMinorSql, requireAdult } from "@/lib/dating-age";
 import { distanceBucketLabel, getPointsFor, haversineKm } from "@/lib/geo/location";
 import { getViewerInstitutionId } from "@/lib/viewer";
 import { getShowSeededPosts } from "@/lib/platform-config";
@@ -35,6 +36,9 @@ export async function GET(req: Request) {
     if (!profile) {
       return NextResponse.json({ error: "Profile not found" }, { status: 404 });
     }
+
+    const ageBlocked = await requireAdult(profile);
+    if (ageBlocked) return ageBlocked;
 
     const capabilityBlocked = await requireCapability(profile, "campus_match", { countUsage: false });
     if (capabilityBlocked) return capabilityBlocked;
@@ -71,7 +75,8 @@ export async function GET(req: Request) {
       db
         .select({ id: swipes.swiperId })
         .from(swipes)
-        .where(and(eq(swipes.targetId, profile.id), eq(swipes.direction, "LIKE"))),
+        .innerJoin(userProfiles, eq(userProfiles.id, swipes.swiperId))
+        .where(and(eq(swipes.targetId, profile.id), eq(swipes.direction, "LIKE"), isNotMinorSql())),
       db
         .select({ blockerId: blocks.blockerId, blockedUserId: blocks.blockedUserId })
         .from(blocks)
@@ -89,6 +94,7 @@ export async function GET(req: Request) {
       ne(userProfiles.id, profile.id), // Exclude self
       eq(userProfiles.status, "ACTIVE"), // Only active students
       eq(userProfiles.isAi, false),
+      isAdultSql(), // Campus Match is 18+; an unknown age stays out of the deck too
       ...(showSeeded ? [] : [eq(userProfiles.isSeeded, false)]), // Conditionally filter synthetic profiles
       ne(userProfiles.institutionId, viewerInstitutionId), // Never surface viewer accounts
       sql`lower(coalesce(${userProfiles.datingPreferences}->>'isEnabled', 'true')) <> 'false'`, // Only users who haven't paused/opted-out

@@ -203,8 +203,10 @@ describe("MCP service routes are rate limited", async () => {
 describe("source guards", () => {
   it("course JSON-LD cannot close its <script> tag", () => {
     const src = read("src/app/(app)/(academics)/courses/[slug]/page.tsx");
-    expect(src).toContain("serializeJsonLd(jsonLd)");
-    expect(src).not.toContain("JSON.stringify(jsonLd)");
+    const scripts = src.match(/__html:[^}]*/g) ?? [];
+    expect(scripts.length).toBeGreaterThan(0);
+    for (const script of scripts) expect(script).toContain("serializeJsonLd(");
+    expect(src).not.toContain("JSON.stringify(");
   });
 
   it("MCP service keys are compared in constant time", () => {

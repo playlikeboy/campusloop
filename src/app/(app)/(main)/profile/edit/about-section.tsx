@@ -102,7 +102,7 @@ export function AboutSection({ values, set, nameError, usernameStatus }: AboutSe
             ]}
           />
         </div>
-        <FormField label="Birthday" hint="Used for birthday wishes on campus.">
+        <FormField label="Birthday" hint="Other students only ever see the day and month, and only if you show it.">
           <Input
             type="date"
             value={values.dob}
