@@ -216,7 +216,7 @@ export async function AuthorHub({ username, page }: { username: string; page: nu
             <ul className="space-y-1">
               {author.sameAs.map((url) => (
                 <li key={url}>
-                  <a href={url} rel="me noopener" target="_blank" className="text-brand-text hover:underline">
+                  <a href={url} rel="me noopener noreferrer" target="_blank" className="text-brand-text hover:underline">
                     {url.replace(/^https?:\/\/(www\.)?/, "")}
                   </a>
                 </li>

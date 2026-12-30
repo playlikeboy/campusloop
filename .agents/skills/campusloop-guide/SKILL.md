@@ -33,7 +33,7 @@ This skill provides AI agents with comprehensive context, architectural rules, c
 
 | Layer | Technology |
 |---|---|
-| **Framework** | Next.js 16.2.6 (App Router). **Production builds use webpack** (`next build --webpack`) — that is what OpenNext consumes |
+| **Framework** | Next.js 16.5 (App Router), built with Turbopack |
 | **Runtime & Hosting** | Cloudflare Workers via OpenNext (`@opennextjs/cloudflare`) |
 | **Database** | Neon Serverless PostgreSQL (`@neondatabase/serverless`) |
 | **ORM** | Drizzle ORM (`drizzle-orm`, `drizzle-kit`) |
@@ -45,7 +45,7 @@ This skill provides AI agents with comprehensive context, architectural rules, c
 | **State & Data Fetching** | SWR with centralized helpers (`src/lib/api.ts`) |
 | **UI & Styling** | Tailwind CSS v4, Motion (`motion`), Lucide Icons, Sonner toasts, Radix/Base UI |
 | **Rich Text Editor** | Tiptap (`@tiptap/react`, `@tiptap/starter-kit`) |
-| **Lint / Format** | ESLint (`bun run lint`, required in CI); Biome for formatting |
+| **Lint / Format** | oxlint (`bun run lint`, required in CI); Biome for formatting |
 | **Tests** | Vitest (`bun run test`); CI also runs lint, typecheck and the design check |
 
 ---
@@ -246,15 +246,7 @@ Pushes are **payload-free VAPID "tickles"**. The service worker (`public/sw.js`)
    bun run deploy
    ```
 
-### Build memory budget
+### Build
 
-The webpack production build compiles ~700 files. On an **8 GB machine it used to be SIGKILLed by the OS** mid-build, surfacing as an opaque `signal: 'SIGKILL'` from OpenNext rather than an out-of-memory message. Four settings hold peak RSS down:
+The build uses Turbopack and takes one to two minutes. `experimental.memoryBasedWorkersCount` in `next.config.ts` and `--max-old-space-size=5120` in the `build` script keep it inside the memory of a small machine.
 
-| Setting | Where | Effect |
-|---|---|---|
-| `experimental.webpackMemoryOptimizations` | `next.config.ts` | Frees webpack's cached module sources between compilations |
-| `experimental.webpackBuildWorker` | `next.config.ts` | Each compilation gets a short-lived worker whose heap is reclaimed on exit |
-| `experimental.memoryBasedWorkersCount` | `next.config.ts` | Sizes the static-generation pool from free memory, not CPU count |
-| `NODE_OPTIONS='--max-old-space-size=5120'` | `package.json` `build` script | Raises the V8 ceiling from the 2.2 GB default |
-
-**Do not remove these to "clean up" the config.** And note: a `next dev` server left running in another project holds ~1 GB — on 8 GB, stop other dev servers before building.

@@ -19,22 +19,18 @@ const nextConfig: NextConfig = {
       static: 600,
     },
     // ── Build memory budget ──
-    webpackMemoryOptimizations: true,
-    webpackBuildWorker: true,
     memoryBasedWorkersCount: true,
     optimizePackageImports: [
       // Server code imports only `HexclaveServerApp`. Without this, every page that checks the
       // session also shipped the SDK's whole client UI (about 400 KB compressed).
       "@hexclave/next",
       "lucide-react",
-      "framer-motion",
       "motion",
       "date-fns",
       "@tiptap/react",
       "@tiptap/starter-kit",
       "sonner",
       "swr",
-      "@radix-ui/react-icons",
       "@animateicons/react",
     ],
   },

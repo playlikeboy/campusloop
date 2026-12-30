@@ -121,7 +121,7 @@ export function clampSentence(text: string, max: number): string {
   const stop = Math.max(room.lastIndexOf(". "), room.lastIndexOf("! "), room.lastIndexOf("? "));
   if (stop > max * 0.6) return room.slice(0, stop + 1);
   const space = room.lastIndexOf(" ");
-  return `${room.slice(0, space > max * 0.6 ? space : max - 1).replace(/[\s,;:.\-]+$/, "")}…`;
+  return `${room.slice(0, space > max * 0.6 ? space : max - 1).replace(/[\s,;:.-]+$/, "")}…`;
 }
 
 export function gameSlug(title: string): string {
@@ -249,7 +249,7 @@ export function blockReason(title: string, tags: string, description: string): B
 /** A title we can show: mostly plain letters and not a keyword list. */
 export function isCleanTitle(title: string): boolean {
   if (title.length < 3 || title.length > 40) return false;
-  if (!/^[A-Za-z0-9 .:'!&+,\-]+$/.test(title)) return false;
+  if (!/^[A-Za-z0-9 .:'!&+,-]+$/.test(title)) return false;
   if (!/[A-Za-z]{3}/.test(title)) return false;
   if (/\b(games?|for (girls|boys|kids)|online|free|unblocked|html5)\b/i.test(title)) return false;
   return title.split(" ").length <= 6;

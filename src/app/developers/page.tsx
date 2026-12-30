@@ -219,6 +219,7 @@ export default function DevelopersPage() {
               .
             </p>
             <p className="mt-3 break-all font-mono text-sm">
+              {/* oxlint-disable-next-line nextjs/no-html-link-for-pages -- a text file, not a page */}
               <a href="/developers/SKILL.md" className="font-semibold text-brand-text hover:underline">
                 {SKILL_URL}
               </a>

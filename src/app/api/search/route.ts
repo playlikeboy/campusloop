@@ -10,7 +10,6 @@ import {
   comments,
   communities,
   events,
-  institutions,
   posts,
   userProfiles,
   votes,

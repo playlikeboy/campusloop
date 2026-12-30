@@ -1,7 +1,7 @@
 import { ilike, or } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
-import { academicResources, communities, institutions, userProfiles } from "@/db/schema";
+import { academicResources, communities, userProfiles } from "@/db/schema";
 import { getTrendingHashtags } from "@/lib/trending-hashtags";
 import type { SearchSuggestionItem } from "@/lib/search/types";
 import { collegeSearch } from "@/lib/colleges/search";

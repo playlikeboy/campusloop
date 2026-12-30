@@ -6,8 +6,8 @@
  * Optional COMPOSIO_API_KEY / GOOGLE_DRIVE_API_KEY used for enhanced Google Drive folder imports.
  */
 
-import { COURSE_CATEGORIES, type CourseLevel, parseVideoUrl } from "./format";
-import type { CourseInput, LectureInput, SectionInput } from "./validate";
+import { type CourseLevel, parseVideoUrl } from "./format";
+import type { LectureInput, SectionInput } from "./validate";
 
 export type PlaylistPlatform = "youtube" | "dailymotion" | "archiveorg" | "drive" | "links";
 

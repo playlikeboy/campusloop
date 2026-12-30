@@ -248,7 +248,7 @@ async function main() {
 
         // Prepare extra_data
         const updatedExtra = {
-          ...(college.extra_data || {}),
+          ...college.extra_data,
           ...(wikiUrl ? { wikipediaUrl: wikiUrl } : {}),
         };
 

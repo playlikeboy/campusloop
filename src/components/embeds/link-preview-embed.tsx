@@ -4,7 +4,7 @@ import { ExternalLink, Globe } from "lucide-react";
 import useSWR from "swr";
 import { fetcher } from "@/lib/api";
 import { isMediaImageUrl } from "@/lib/embeds";
-import { MEMBER_LINK_REL } from "@/lib/member-link-rel";
+import { MemberLink } from "@/components/ui/member-link";
 
 interface LinkPreviewEmbedProps {
   url: string;
@@ -65,10 +65,8 @@ export function LinkPreviewEmbed({ url }: LinkPreviewEmbedProps) {
   }
 
   return (
-    <a
+    <MemberLink
       href={url}
-      target="_blank"
-      rel={MEMBER_LINK_REL}
       onClick={(e) => e.stopPropagation()}
       className="mt-3 block overflow-hidden rounded-lg border border-border bg-surface hover:bg-surface-muted transition-ui shadow-xs group"
     >
@@ -114,6 +112,6 @@ export function LinkPreviewEmbed({ url }: LinkPreviewEmbedProps) {
           <p className="text-xs text-fg-muted line-clamp-2 leading-relaxed">{data.description}</p>
         )}
       </div>
-    </a>
+    </MemberLink>
   );
 }

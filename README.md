@@ -55,7 +55,7 @@ GitHub Actions builds each APK when its folder changes and uploads it to the mat
 - **Hosting:** Cloudflare Workers via OpenNext, KV incremental cache (R2 is switched off for now), D1 tag cache
 - **Push:** Web Push (RFC 8291, VAPID) and Expo push
 - **Feed ranking:** value model with per-post engagement stats, test pools for new posts and a personal interest vector ([docs/RECOMMENDATION_ALGORITHMS_DEEP_DIVE.md](docs/RECOMMENDATION_ALGORITHMS_DEEP_DIVE.md))
-- **Tooling:** Bun, TypeScript, Vitest, ESLint, Biome
+- **Tooling:** Bun, TypeScript 7, Vitest, oxlint, Biome
 
 ## Project layout
 

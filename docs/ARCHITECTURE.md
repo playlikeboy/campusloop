@@ -437,27 +437,14 @@ bun run dev
 bun run deploy
 ```
 
-### Build Memory Budget
+### Build
 
-The production build compiles ~700 source files and ~115k lines through webpack.
-On a 16 GB machine this is unremarkable; on **8 GB it used to be SIGKILLed by the
-macOS memory manager** partway through `Creating an optimized production build`,
-surfacing as an opaque `signal: 'SIGKILL'` from OpenNext rather than an
-out-of-memory message.
-
-Four settings hold peak resident memory down — three in
-[`next.config.ts`](../next.config.ts), one in the build script:
+The production build runs through Turbopack. It compiles the app in under a minute and needs about 3 GB of memory. Two settings keep that memory down on small machines:
 
 | Setting | What it does |
 | :--- | :--- |
-| `experimental.webpackMemoryOptimizations` | Frees webpack's cached module sources between compilations |
-| `experimental.webpackBuildWorker` | Runs each compilation in its own short-lived worker, so its heap is reclaimed on exit |
-| `experimental.memoryBasedWorkersCount` | Sizes the static-generation worker pool from *free memory* rather than CPU count |
-| `NODE_OPTIONS='--max-old-space-size=5120'` | Raises the V8 heap ceiling from the 2.2 GB default without inviting an OS-level kill |
-
-**Operational note**: a `next dev` server left running in another project holds
-~700 MB–1 GB. On an 8 GB machine, stop other dev servers before building — the
-config above buys headroom, it does not create RAM.
+| `experimental.memoryBasedWorkersCount` | Sizes the static-generation worker pool from free memory instead of the number of CPU cores |
+| `NODE_OPTIONS='--max-old-space-size=5120'` | Raises the memory ceiling of Node, which is 2.2 GB by default |
 
 ### Git & Deployment Policy:
 - Every step is committed atomically with conventional commit prefixes (`feat:`, `fix:`, `refactor:`).

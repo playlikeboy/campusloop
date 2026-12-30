@@ -84,6 +84,7 @@ export default function GuideHubPage() {
 
         <p className="mt-12 text-sm text-fg-subtle">
           Using an AI assistant? The whole guide is also available as{" "}
+          {/* oxlint-disable-next-line nextjs/no-html-link-for-pages -- a text file, not a page */}
           <a
             href="/llms-full.txt"
             className="text-brand-text underline underline-offset-4 hover:no-underline"

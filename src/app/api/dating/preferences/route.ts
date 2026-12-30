@@ -35,7 +35,7 @@ export async function GET() {
     const ageBlocked = await requireAdult(profile);
     if (ageBlocked) return ageBlocked;
 
-    const prefs = { ...DEFAULTS, ...(profile.datingPreferences ?? {}) };
+    const prefs = { ...DEFAULTS, ...profile.datingPreferences };
     return NextResponse.json({
       preferences: prefs,
       recommendedGender: resolveGenderPreference(profile.gender, null),
@@ -60,7 +60,7 @@ export async function PATCH(req: Request) {
     if (capabilityBlocked) return capabilityBlocked;
 
     const body = (await req.json()) as Partial<DatingPreferences>;
-    const current = { ...DEFAULTS, ...(profile.datingPreferences ?? {}) };
+    const current = { ...DEFAULTS, ...profile.datingPreferences };
 
     const next: DatingPreferences = {
       gender: GENDERS.includes(body.gender as never)

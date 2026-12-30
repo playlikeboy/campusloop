@@ -81,6 +81,8 @@ SANITY_API_WRITE_TOKEN=your_sanity_editor_or_admin_token
 ---
 
 ### Step 3: Seed the Campus Dataset
+The app itself does not depend on Sanity. Install the packages for this folder first, without saving them: `bun add --no-save sanity @sanity/client groq`.
+
 You can seed in either of two ways:
 
 #### Option A: Sanity CLI (Recommended)

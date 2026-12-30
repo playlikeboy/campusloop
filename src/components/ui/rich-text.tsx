@@ -19,10 +19,10 @@ import { PostEmbedRenderer } from "@/components/embeds/post-embed-renderer";
 import { AudioPlayer } from "@/components/media/audio-player";
 import { DocumentCard } from "@/components/media/document-card";
 import { VideoPlayer } from "@/components/media/video-player";
+import { MemberLink } from "@/components/ui/member-link";
 import { hasAttachedVideoContent, isMediaImageUrl, isMediaVideoUrl } from "@/lib/embeds";
 import { extractMediaAttachments } from "@/lib/media-attachments";
 import { cleanPostHtml } from "@/lib/html-sanitize";
-import { MEMBER_LINK_REL } from "@/lib/member-link-rel";
 import {
   internalPath,
   isSafeHref,
@@ -187,17 +187,15 @@ export function RichText({
           );
         } else if (isSafeHref(href)) {
           parts.push(
-            <a
+            <MemberLink
               key={`link-${tokenMatch.index}`}
               href={href}
-              target="_blank"
-              rel={MEMBER_LINK_REL}
               onClick={(e) => e.stopPropagation()}
               className="text-brand-text font-semibold hover:underline"
             >
               {tokenMatch[3]}
               <ExternalLink className="ml-0.5 inline size-3 align-baseline opacity-70" aria-hidden />
-            </a>
+            </MemberLink>
           );
         } else {
           parts.push(tokenMatch[3]);
@@ -301,17 +299,15 @@ export function RichText({
                 {linkLabel(raw)}
               </Link>
             ) : (
-              <a
+              <MemberLink
                 key={`url-${tokenMatch.index}`}
                 href={raw}
-                target="_blank"
-                rel={MEMBER_LINK_REL}
                 onClick={(e) => e.stopPropagation()}
                 title={raw}
                 className="text-brand-text font-semibold hover:underline [overflow-wrap:anywhere]"
               >
                 {linkLabel(raw)}
-              </a>
+              </MemberLink>
             )
           );
         }

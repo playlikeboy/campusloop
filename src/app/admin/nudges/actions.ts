@@ -312,7 +312,7 @@ export async function sendNudgeTestToMe(messageInput: unknown, channels: ManualC
     const [me] = await loadCandidatesByIds(db, [profile.id]);
     const stats = me ? (await loadNudgeStats(db, [me], { now, needs: ALL_NEEDS })).stats.get(profile.id) : undefined;
     // Real numbers when the admin has them; otherwise sample numbers (it's a test, marked as such).
-    const vars = { ...SAMPLE_VARS, ...(stats?.vars ?? {}) };
+    const vars = { ...SAMPLE_VARS, ...stats?.vars };
     for (const [k, v] of Object.entries(stats?.vars ?? {})) if (typeof v === "number" && v <= 0) (vars as Record<string, unknown>)[k] = (SAMPLE_VARS as Record<string, unknown>)[k];
 
     let title: string;
