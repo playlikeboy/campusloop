@@ -1,9 +1,11 @@
 import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
+import { canViewStoriesOf } from "@/app/api/stories/_access";
 import { getDb } from "@/db";
-import { stories, storyHighlights } from "@/db/schema";
+import { storyHighlights } from "@/db/schema";
 import { requireProfile } from "@/lib/require-profile";
+import { loadHighlightStories } from "../_stories";
 
 export const dynamic = "force-dynamic";
 
@@ -11,8 +13,12 @@ interface RouteParams {
   params: Promise<{ id: string }>;
 }
 
-export async function GET(req: Request, { params }: RouteParams) {
+export async function GET(_req: Request, { params }: RouteParams) {
   try {
+    const auth = await requireProfile();
+    if (!auth.ok) return auth.response;
+    const { profile } = auth;
+
     const { id } = await params;
     const db = getDb();
 
@@ -23,33 +29,20 @@ export async function GET(req: Request, { params }: RouteParams) {
       },
     });
 
-    if (!highlight) {
+    if (!highlight?.user || !(await canViewStoriesOf(profile.id, highlight.user))) {
       return NextResponse.json({ error: "Highlight not found" }, { status: 404 });
     }
 
-    const storyIds = (highlight.storyIds as string[]) || [];
-    let populatedStories: any[] = [];
-
-    if (storyIds.length > 0) {
-      const rawStories = await db.query.stories.findMany({
-        where: and(inArray(stories.id, storyIds), isNull(stories.deletedAt)),
-        with: {
-          user: { columns: PUBLIC_PROFILE_COLUMNS },
-          likes: true,
-        },
-      });
-
-      // Maintain user's ordered selection
-      const map = new Map(rawStories.map((s) => [s.id, s]));
-      populatedStories = storyIds.map((sid) => map.get(sid)).filter(Boolean);
-    }
+    // Keeps the order the owner picked
+    const storyIds = highlight.storyIds ?? [];
+    const storiesById = await loadHighlightStories(storyIds, profile.id);
 
     return NextResponse.json({
       id: highlight.id,
       title: highlight.title,
       coverUrl: highlight.coverUrl,
       author: highlight.user,
-      stories: populatedStories,
+      stories: storyIds.flatMap((storyId) => storiesById.get(storyId) ?? []),
     });
   } catch (error) {
     console.error("Error fetching highlight details:", error);

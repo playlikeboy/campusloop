@@ -1,7 +1,7 @@
 import { AcademicsSwitch } from "@/components/courses/academics-switch";
 import { FirstVisitNotificationPrompt } from "@/components/notifications/first-visit-notification-prompt";
 import { AppShell } from "@/components/shells/app-shell";
-import { getCachedAuthUser, getCachedUserProfile, toShellProfile } from "@/lib/server-cache";
+import { getCachedAuthUser, getCachedUserProfile, loadShellProfile } from "@/lib/server-cache";
 import { isViewerProfile } from "@/lib/viewer";
 import { getClientTrust } from "@/lib/trust-server";
 
@@ -15,7 +15,7 @@ export default async function AcademicsLayout({ children }: { children: React.Re
   return (
     <AppShell
       trust={await getClientTrust(signedIn ? profile : null)}
-      profile={signedIn ? toShellProfile(profile) : undefined}
+      profile={signedIn ? await loadShellProfile(profile) : undefined}
       collegeName={viewerMode ? "Viewer Mode" : (profile?.institution?.name ?? undefined)}
       isAdmin={profile?.role === "ADMIN"}
       isViewer={viewerMode}

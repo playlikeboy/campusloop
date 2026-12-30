@@ -29,6 +29,7 @@ import { StoryStickerStack } from "@/components/stories/story-stickers";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { OverlayPortal } from "@/components/ui/overlay-portal";
 import { haptics } from "@/lib/haptics";
+import { localWords, wordLabel } from "@/lib/local-words";
 import { sounds } from "@/lib/sounds";
 import { uploadImageToImgBB } from "@/lib/upload";
 import { cn, initialOf } from "@/lib/utils";
@@ -41,7 +42,7 @@ interface StoryCreatorProps {
     displayName: string;
     username: string;
     avatarUrl: string | null;
-    institution?: { name: string } | null;
+    institution?: { name: string; countryCode?: string | null } | null;
   };
 }
 
@@ -76,8 +77,9 @@ export function StoryCreator({ profile, initialText = "", initialMediaUrl = null
   const { background, text: textClasses } = splitStoryClasses(savedClasses);
 
   const college = profile.institution?.name?.split(",")[0].trim();
-  const placeSuggestions = [college, "Library", "Canteen", "Hostel", "Sports ground"].filter(
-    (p): p is string => Boolean(p)
+  const hostel = wordLabel(localWords(profile.institution?.countryCode).hostel);
+  const placeSuggestions = [college, "Library", "Canteen", hostel, "Sports ground"].filter((p): p is string =>
+    Boolean(p)
   );
 
   // Lock body scroll while the full-screen editor is open

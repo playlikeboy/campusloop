@@ -13,6 +13,7 @@ import { FeedCard } from "@/components/ui/feed-card";
 import { Input } from "@/components/ui/input";
 import { Pagination } from "@/components/ui/pagination";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { COMMUNITY_CATEGORIES } from "@/constants/community-categories";
 import type { FeedPost } from "@/hooks/use-feed";
 import { haptics } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
@@ -67,14 +68,7 @@ interface Props {
 
 const CATEGORY_DEFINITIONS = [
   { id: "All", label: "All" },
-  { id: "Tech & Coding", label: "Tech & coding" },
-  { id: "Academics & Placements", label: "Study & placements" },
-  { id: "Campus Life", label: "Campus life" },
-  { id: "Gaming & Anime", label: "Gaming & anime" },
-  { id: "Music & Arts", label: "Music & arts" },
-  { id: "Career & Startups", label: "Careers & startups" },
-  { id: "Sports & Fitness", label: "Sports & fitness" },
-  { id: "Campus Services", label: "Campus services" },
+  ...COMMUNITY_CATEGORIES.filter((c) => c.id !== "General"),
 ] as const;
 
 const TABS = [

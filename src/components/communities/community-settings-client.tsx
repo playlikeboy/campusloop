@@ -22,17 +22,8 @@ import { RadioGroup, RadioOption } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { COMMUNITY_CATEGORIES, currentCommunityCategory } from "@/constants/community-categories";
 import { cn } from "@/lib/utils";
-
-const CATEGORIES = [
-  "Tech & Coding",
-  "Music & Arts",
-  "Gaming & Anime",
-  "Sports & Fitness",
-  "Academics & Placements",
-  "Memes & Culture",
-  "General",
-];
 
 type Privacy = "PUBLIC" | "PRIVATE" | "UNLISTED";
 
@@ -81,7 +72,12 @@ export function CommunitySettingsClient({ community }: CommunitySettingsClientPr
 
   const [name, setName] = useState(community.name);
   const [description, setDescription] = useState(community.description || "");
-  const [category, setCategory] = useState(community.category || "General");
+  const savedCategory = currentCommunityCategory(community.category);
+  const [category, setCategory] = useState(savedCategory);
+  // A category that is no longer offered stays on the list of a community that has it.
+  const categories = COMMUNITY_CATEGORIES.some((cat) => cat.id === savedCategory)
+    ? COMMUNITY_CATEGORIES
+    : [...COMMUNITY_CATEGORIES, { id: savedCategory, label: savedCategory }];
   const [privacy, setPrivacy] = useState<Privacy>((community.privacy as Privacy) || "PUBLIC");
   const [allowAnonymousPosts, setAllowAnonymousPosts] = useState(community.allowAnonymousPosts ?? true);
   const [verifiedOnlyPosting, setVerifiedOnlyPosting] = useState(community.verifiedOnlyPosting ?? false);
@@ -183,9 +179,9 @@ export function CommunitySettingsClient({ community }: CommunitySettingsClientPr
               <fieldset className="space-y-2">
                 <legend className="mb-2 text-sm font-semibold text-fg">Category</legend>
                 <div className="flex flex-wrap gap-2">
-                  {CATEGORIES.map((cat) => (
-                    <Chip key={cat} selected={category === cat} onSelectedChange={() => setCategory(cat)}>
-                      {cat}
+                  {categories.map((cat) => (
+                    <Chip key={cat.id} selected={category === cat.id} onSelectedChange={() => setCategory(cat.id)}>
+                      {cat.label}
                     </Chip>
                   ))}
                 </div>

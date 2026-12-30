@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type MouseEvent, useEffect, useRef } from "react";
-import useSWR from "swr";
 import type { IconHandle } from "@/components/ui/motion-icon";
 import { MOBILE_BOTTOM_ITEMS, type NavItem, ROUTES } from "@/constants/navigation";
+import { useUnreadChats } from "@/hooks/use-unread-chats";
 import { cn } from "@/lib/utils";
 import { NavIcon } from "./nav-icons";
 import { formatCount, HERE_STICKER, isPathActive, navPress, shouldHideBottomNav } from "./nav-utils";
@@ -13,29 +13,6 @@ import { formatCount, HERE_STICKER, isPathActive, navPress, shouldHideBottomNav 
 interface AppBottomNavProps {
   /** Hide Chat for preview accounts and signed-out visitors. */
   restricted?: boolean;
-}
-
-interface InboxRow {
-  unreadCount?: number;
-  isMuted?: boolean;
-}
-
-/** Same key and payload as the inbox (messenger-view), so SWR shares one request. */
-const inboxFetcher = async (url: string): Promise<InboxRow[]> => {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Inbox ${res.status}`);
-  return res.json();
-};
-
-/** Conversations with unread messages, muted ones left out. */
-function useUnreadChats(enabled: boolean) {
-  const { data } = useSWR<InboxRow[]>(enabled ? "/api/chat" : null, inboxFetcher, {
-    refreshInterval: 60_000,
-    dedupingInterval: 20_000,
-    revalidateOnFocus: true,
-  });
-  if (!Array.isArray(data)) return 0;
-  return data.filter((c) => (c.unreadCount ?? 0) > 0 && !c.isMuted).length;
 }
 
 export function isBottomTabActive(pathname: string, item: NavItem) {

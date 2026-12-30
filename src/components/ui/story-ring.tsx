@@ -3,6 +3,7 @@
 import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { StoryAvatarItem } from "@/components/stories/story-avatar-item";
+import { areAllSeen, isStorySeen, useSeenStories } from "@/components/stories/story-seen";
 import { useProfile } from "@/hooks/use-profile";
 import { formatTimeAgo } from "@/lib/utils";
 
@@ -32,32 +33,18 @@ interface StoryRingProps {
 export function StoryRing({ users }: StoryRingProps) {
   const { profile } = useProfile();
   const router = useRouter();
+  useSeenStories();
 
   const myStoryGroup = users.find((u) => u.id === profile?.id);
   // Unseen trays first (stable sort keeps the server's closeness order within each half).
   const otherUsers = users
     .filter((u) => u.id !== profile?.id)
-    .map((u, idx) => ({ u, idx, seen: u.stories.every((st) => isStorySeen(st.id)) }))
+    .map((u, idx) => ({ u, idx, seen: areAllSeen(u.stories) }))
     .sort((a, b) => Number(a.seen) - Number(b.seen) || a.idx - b.idx)
     .map(({ u }) => u);
 
-  function isStorySeen(storyId: string) {
-    if (typeof window === "undefined") return false;
-    try {
-      return localStorage.getItem(`cl_seen_story_${storyId}`) === "1";
-    } catch {
-      return false;
-    }
-  }
-
+  // The viewer marks each story as seen when it shows it.
   function handleOpenStory(storyId: string) {
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem(`cl_seen_story_${storyId}`, "1");
-      } catch {
-        // ignore
-      }
-    }
     router.push(`/story/${storyId}`);
   }
 
@@ -84,7 +71,7 @@ export function StoryRing({ users }: StoryRingProps) {
           displayName="You"
           avatarUrl={profile?.avatarUrl ?? null}
           subtitle={formatTimeAgo(myStoryGroup.stories[0].createdAt)}
-          hasUnseen
+          hasUnseen={!areAllSeen(myStoryGroup.stories)}
           onClick={() => handleOpenStory(myStoryGroup.stories[0].id)}
         />
       )}
@@ -93,7 +80,7 @@ export function StoryRing({ users }: StoryRingProps) {
         const firstStory = userGroup.stories[0];
         if (!firstStory) return null;
 
-        const allSeen = userGroup.stories.every((s) => isStorySeen(s.id));
+        const allSeen = areAllSeen(userGroup.stories);
         const timeAgo = formatTimeAgo(firstStory.createdAt);
         // Resume at the first story not yet watched.
         const startStory = userGroup.stories.find((s) => !isStorySeen(s.id)) ?? firstStory;

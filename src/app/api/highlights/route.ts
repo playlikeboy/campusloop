@@ -1,82 +1,63 @@
-import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { NextResponse } from "next/server";
+import { canViewStoriesOf } from "@/app/api/stories/_access";
 import { getDb } from "@/db";
 import { stories, storyHighlights, userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
+import { isAllowedUploadUrl } from "@/lib/post-rules";
 import { requireProfile } from "@/lib/require-profile";
 import { requireCapability } from "@/lib/trust-server";
+import { loadHighlightStories } from "./_stories";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * GET /api/highlights?userId= | ?username= — someone's highlights, or your own
+ * without a query. Signed-in members only: logged-out profiles don't show them.
+ */
 export async function GET(req: Request) {
   try {
+    const auth = await requireProfile();
+    if (!auth.ok) return auth.response;
+    const { profile } = auth;
+
     const { searchParams } = new URL(req.url);
     const queryUserId = searchParams.get("userId");
     const queryUsername = searchParams.get("username");
 
     const db = getDb();
-    let targetProfileId = queryUserId;
+    const owner =
+      queryUserId || queryUsername
+        ? await db.query.userProfiles.findFirst({
+            where: queryUserId ? eq(userProfiles.id, queryUserId) : eq(userProfiles.username, queryUsername ?? ""),
+            columns: { id: true, status: true },
+          })
+        : profile;
 
-    if (!targetProfileId && queryUsername) {
-      const p = await db.query.userProfiles.findFirst({
-        where: eq(userProfiles.username, queryUsername),
-      });
-      targetProfileId = p?.id || null;
-    }
-
-    if (!targetProfileId) {
-      const user = await hexclaveServerApp.getUser();
-      if (user) {
-        const p = await db.query.userProfiles.findFirst({
-          where: eq(userProfiles.userId, user.id),
-        });
-        targetProfileId = p?.id || null;
-      }
-    }
-
-    if (!targetProfileId) {
+    // An empty list, not an error, so a block is never announced.
+    if (!owner || !(await canViewStoriesOf(profile.id, owner))) {
       return NextResponse.json([]);
     }
 
     const highlights = await db.query.storyHighlights.findMany({
-      where: eq(storyHighlights.userId, targetProfileId),
+      where: eq(storyHighlights.userId, owner.id),
       orderBy: [desc(storyHighlights.createdAt)],
       limit: 100,
     });
 
-    // Populate story previews for each highlight
-    const allStoryIds = Array.from(new Set(highlights.flatMap((h) => (h.storyIds as string[]) || [])));
-
-    const storiesMap = new Map<string, any>();
-    if (allStoryIds.length > 0) {
-      const fetchedStories = await db.query.stories.findMany({
-        where: and(inArray(stories.id, allStoryIds), isNull(stories.deletedAt)),
-        with: {
-          user: { columns: PUBLIC_PROFILE_COLUMNS },
-          likes: true,
-        },
-      });
-      for (const s of fetchedStories) {
-        storiesMap.set(s.id, s);
-      }
-    }
+    const storiesById = await loadHighlightStories(
+      highlights.flatMap((h) => h.storyIds ?? []),
+      profile.id
+    );
 
     const formatted = highlights.map((h) => {
-      const sIds = (h.storyIds as string[]) || [];
-      const populatedStories = sIds.map((sid) => storiesMap.get(sid)).filter(Boolean);
-
-      const cover =
-        h.coverUrl ||
-        populatedStories.find((s) => s.mediaUrl)?.mediaUrl ||
-        populatedStories[0]?.mediaUrl ||
-        null;
+      const storyIds = h.storyIds ?? [];
+      const populatedStories = storyIds.flatMap((id) => storiesById.get(id) ?? []);
 
       return {
         id: h.id,
         title: h.title,
-        coverUrl: cover,
-        storiesCount: sIds.length,
+        coverUrl: h.coverUrl || populatedStories.find((s) => s.mediaUrl)?.mediaUrl || null,
+        storiesCount: storyIds.length,
         stories: populatedStories,
         createdAt: h.createdAt,
       };
@@ -113,6 +94,10 @@ export async function POST(req: Request) {
 
     if (!storyIds || !Array.isArray(storyIds) || storyIds.length === 0) {
       return NextResponse.json({ error: "At least one story must be selected" }, { status: 400 });
+    }
+
+    if (coverUrl && !isAllowedUploadUrl(coverUrl)) {
+      return NextResponse.json({ error: "The cover must be a photo uploaded through CampusLoop." }, { status: 400 });
     }
 
     // Verify all stories belong to this user

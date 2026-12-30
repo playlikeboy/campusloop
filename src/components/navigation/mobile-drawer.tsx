@@ -10,7 +10,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SignOutButton } from "@/components/ui/sign-out-button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
-import { DRAWER_SECTIONS, ROUTES } from "@/constants/navigation";
+import { DRAWER_SECTIONS, ROUTES, withCampusItems } from "@/constants/navigation";
 import { activePlan } from "@/lib/plans/catalog";
 import type { ShellProfile } from "@/lib/server-cache";
 import { cn, getAvatarUrl, getCollegeShortName, initialOf } from "@/lib/utils";
@@ -147,7 +147,7 @@ export function MobileDrawer({
         </button>
       </div>
 
-      {DRAWER_SECTIONS.map((section) => (
+      {withCampusItems(DRAWER_SECTIONS, profile?.campusOpen).map((section) => (
         <DrawerSection key={section.group} title={section.group}>
           {section.items.map((item) => {
             if (isViewer && item.href === ROUTES.chat) return null;

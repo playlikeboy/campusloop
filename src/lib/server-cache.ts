@@ -5,6 +5,7 @@ import { cache } from "react";
 import { getDb } from "@/db";
 import { comments, communities, institutions, posts, type UserProfile, userProfiles } from "@/db/schema";
 import { hexclaveServerApp } from "@/hexclave/server";
+import { getCampusOpen } from "@/lib/campus-unlock-server";
 import { IsolateCache } from "@/lib/isolate-cache";
 import { readBearerToken, verifyAppBearer } from "@/lib/oauth/bearer";
 
@@ -166,10 +167,10 @@ async function loadBareProfile(userId: string) {
 }
 
 /**
- * User Profile with Institution relation, memoized per request and cached per
- * isolate for 30s by Hexclave user id. Missing profiles are not cached (the
- * onboarding flow creates one right after). Returned objects are shared across
- * requests: treat them as read-only.
+ * User Profile with Institution relation, memoized
+ * per request and cached per isolate for 30s by Hexclave user id. Missing
+ * profiles are not cached (the onboarding flow creates one right after).
+ * Returned objects are shared across requests: treat them as read-only.
  */
 export const getCachedUserProfile = cache(async (userId: string) => {
   if (!userId) return null;
@@ -214,7 +215,10 @@ export type ShellProfile = Pick<
   "id" | "username" | "displayName" | "avatarUrl" | "points" | "onboardingCompleted" | "feedVisibility" | "role"
 > &
   /** Plus / Pro pass, for the account menu's "Your plan" / "Get Plus" item. */
-  Partial<Pick<UserProfile, "plan" | "planExpiresAt">>;
+  Partial<Pick<UserProfile, "plan" | "planExpiresAt">> & {
+    /** The college is busy enough for the campus board and stories (src/lib/campus-unlock.ts). */
+    campusOpen?: boolean;
+  };
 
 export function toShellProfile(profile: ShellProfile): ShellProfile;
 export function toShellProfile(profile: ShellProfile | null | undefined): ShellProfile | undefined;
@@ -232,6 +236,22 @@ export function toShellProfile(profile: ShellProfile | null | undefined): ShellP
     plan: profile.plan,
     planExpiresAt: profile.planExpiresAt,
   };
+}
+
+type ShellSource = ShellProfile & { institution?: Parameters<typeof getCampusOpen>[0] };
+
+/**
+ * `toShellProfile` plus the campus features flag, for the layouts that render
+ * the app shell. Kept out of `getCachedUserProfile` so API routes never wait
+ * for the campus count.
+ */
+export async function loadShellProfile(
+  profile: ShellSource | null | undefined
+): Promise<ShellProfile | undefined> {
+  if (!profile) return undefined;
+  const campusOpen = await getCampusOpen(profile.institution);
+  // Left out while the campus is closed, so nothing tells a member that it is.
+  return { ...toShellProfile(profile), ...(campusOpen && { campusOpen: true }) };
 }
 
 /** Test hook: empties every isolate cache in this module. */

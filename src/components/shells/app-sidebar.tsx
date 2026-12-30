@@ -7,11 +7,12 @@ import { AnimatedIcon, useIconHandle } from "@/components/ui/motion-icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { SeasonLogoEmblem } from "@/components/seasons/season-logo-emblem";
 import { BrandLogo } from "@/components/ui/brand-logo";
-import { DESKTOP_NAV_SECTIONS, type NavItem, ROUTES } from "@/constants/navigation";
+import { DESKTOP_NAV_SECTIONS, type NavItem, ROUTES, withCampusItems } from "@/constants/navigation";
+import { useUnreadChats } from "@/hooks/use-unread-chats";
 import type { ShellProfile } from "@/lib/server-cache";
 import { cn, getAvatarUrl, initialOf } from "@/lib/utils";
 import { NavIcon } from "./nav-icons";
-import { HERE_STICKER, isPathActive, navPress, profileHref } from "./nav-utils";
+import { formatCount, HERE_STICKER, isPathActive, navPress, profileHref } from "./nav-utils";
 
 interface AppSidebarProps {
   profile?: ShellProfile;
@@ -31,6 +32,7 @@ export function AppSidebar({ profile, isAdmin, isViewer }: AppSidebarProps) {
   const pathname = usePathname() || ROUTES.home;
   const avatar = profile ? getAvatarUrl(profile.avatarUrl, profile.username) : "";
   const postIcon = useIconHandle();
+  const unreadChats = useUnreadChats(Boolean(profile));
 
   return (
     <aside
@@ -67,7 +69,7 @@ export function AppSidebar({ profile, isAdmin, isViewer }: AppSidebarProps) {
         )}
 
         <div className="space-y-4">
-          {DESKTOP_NAV_SECTIONS.map((section) => {
+          {withCampusItems(DESKTOP_NAV_SECTIONS, profile?.campusOpen).map((section) => {
             const items = section.items.filter((item) => !(isViewer && item.href === ROUTES.chat));
             if (items.length === 0) return null;
             // A group with one row (Events, Chat) needs no heading; the row says it.
@@ -85,7 +87,12 @@ export function AppSidebar({ profile, isAdmin, isViewer }: AppSidebarProps) {
                 )}
                 <ul className="space-y-0.5">
                   {items.map((item) => (
-                    <SidebarRow key={item.href} item={item} active={isPathActive(pathname, item.href)} />
+                    <SidebarRow
+                      key={item.href}
+                      item={item}
+                      active={isPathActive(pathname, item.href)}
+                      unread={item.href === ROUTES.chat ? unreadChats : 0}
+                    />
                   ))}
                 </ul>
               </section>
@@ -138,10 +145,10 @@ export function AppSidebar({ profile, isAdmin, isViewer }: AppSidebarProps) {
   );
 }
 
-function SidebarRow({ item, active }: { item: NavItem; active: boolean }) {
+function SidebarRow({ item, active, unread }: { item: NavItem; active: boolean; unread: number }) {
   return (
     <li>
-      <SidebarLink item={item} active={active} />
+      <SidebarLink item={item} active={active} unread={unread} />
     </li>
   );
 }
@@ -150,10 +157,13 @@ function SidebarRow({ item, active }: { item: NavItem; active: boolean }) {
 function SidebarLink({
   item,
   active,
+  unread = 0,
   prefetch = true,
 }: {
   item: NavItem;
   active: boolean;
+  /** Unread count shown at the end of the row. */
+  unread?: number;
   prefetch?: boolean;
 }) {
   const icon = useIconHandle();
@@ -166,6 +176,7 @@ function SidebarLink({
         icon.ref.current?.startAnimation();
       }}
       {...icon.handlers}
+      aria-label={unread > 0 ? `${item.label}, ${unread} unread` : undefined}
       aria-current={active ? "page" : undefined}
       className={cn(
         rowClass,
@@ -176,6 +187,14 @@ function SidebarLink({
     >
       <NavIcon ref={icon.ref} href={item.href} icon={item.icon} size={20} active={active} />
       <span className="truncate">{item.label}</span>
+      {unread > 0 && (
+        <span
+          aria-hidden="true"
+          className="ml-auto flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-danger px-1.5 font-sans text-xs font-bold tabular-nums leading-none text-danger-fg"
+        >
+          {formatCount(unread)}
+        </span>
+      )}
     </Link>
   );
 }

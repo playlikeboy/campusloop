@@ -6,12 +6,14 @@ import { BoardPage } from "@/components/shells/board-page";
 import { CommunityLinks } from "@/components/growth/community-links";
 import { NavBadge } from "@/components/shells/nav-badge";
 import { BlueskyIcon, LinkedinIcon, TelegramIcon, XIcon } from "@/components/ui/social-icons";
-import { MORE_HUB_SECTIONS, type NavItem } from "@/constants/navigation";
+import { MORE_HUB_SECTIONS, type NavItem, withCampusItems } from "@/constants/navigation";
 import { SOCIAL_LINKS } from "@/constants/socials";
 import { useProfile } from "@/hooks/use-profile";
 
 interface MoreClientProps {
   isAdmin?: boolean;
+  /** The college is busy enough for the campus board and stories. */
+  campusOpen?: boolean;
 }
 
 const ROW =
@@ -67,7 +69,7 @@ const SOCIALS = [
 ] as const;
 
 /** Every place in the app, grouped the same way as the menu. */
-export function MoreClient({ isAdmin: propIsAdmin }: MoreClientProps) {
+export function MoreClient({ isAdmin: propIsAdmin, campusOpen }: MoreClientProps) {
   const { profile } = useProfile();
   const isAdmin = propIsAdmin ?? profile?.role === "ADMIN";
 
@@ -79,7 +81,7 @@ export function MoreClient({ isAdmin: propIsAdmin }: MoreClientProps) {
       className="space-y-6 pb-24"
     >
 
-      {MORE_HUB_SECTIONS.map((section) => {
+      {withCampusItems(MORE_HUB_SECTIONS, campusOpen).map((section) => {
         const headingId = `more-${section.id ?? section.group}`;
         return (
           <section key={section.group} aria-labelledby={headingId} className="space-y-2">

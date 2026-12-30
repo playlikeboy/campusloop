@@ -43,6 +43,7 @@ export function useClientShellProfile(server: ClientShellState): ClientShellStat
       onboardingCompleted: true,
       feedVisibility: (profile.feedVisibility ?? "ALL") as ShellProfile["feedVisibility"],
       role: (profile.role ?? "STUDENT") as ShellProfile["role"],
+      campusOpen: (profile as { campusOpen?: boolean }).campusOpen,
     },
     collegeName: isViewer ? "Viewer Mode" : (profile.institution?.name ?? undefined),
     isAdmin: profile.role === "ADMIN",

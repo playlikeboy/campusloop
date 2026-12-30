@@ -1,17 +1,60 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
-import { stories, storyLikes } from "@/db/schema";
+import { stories, storyLikes, userProfiles } from "@/db/schema";
 import { requireProfile } from "@/lib/require-profile";
 import { runInBackground } from "@/lib/background";
 import { createNotification } from "@/lib/notifications";
 import { requireCapability } from "@/lib/trust-server";
-import { isBlockedEitherWay } from "@/lib/blocks";
+import { canViewStoriesOf } from "../../_access";
 
 export const dynamic = "force-dynamic";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
+}
+
+const MAX_LIKERS = 100;
+
+/** Who liked a story, newest first. Only the person who posted it can ask. */
+export async function GET(_req: Request, { params }: RouteParams) {
+  try {
+    const auth = await requireProfile({ profileStatus: 403 });
+    if (!auth.ok) return auth.response;
+    const { profile } = auth;
+
+    const { id } = await params;
+    const db = getDb();
+
+    const story = await db.query.stories.findFirst({
+      where: eq(stories.id, id),
+      columns: { userId: true, deletedAt: true },
+    });
+    if (!story || story.deletedAt) {
+      return NextResponse.json({ error: "Story not found" }, { status: 404 });
+    }
+    if (story.userId !== profile.id) {
+      return NextResponse.json({ error: "Only the person who posted a story can see who liked it" }, { status: 403 });
+    }
+
+    const likers = await db
+      .select({
+        id: userProfiles.id,
+        displayName: userProfiles.displayName,
+        username: userProfiles.username,
+        avatarUrl: userProfiles.avatarUrl,
+      })
+      .from(storyLikes)
+      .innerJoin(userProfiles, eq(userProfiles.id, storyLikes.userId))
+      .where(eq(storyLikes.storyId, id))
+      .orderBy(desc(storyLikes.createdAt))
+      .limit(MAX_LIKERS);
+
+    return NextResponse.json({ likers });
+  } catch (error) {
+    console.error("GET /api/stories/[id]/like error:", error);
+    return NextResponse.json({ error: "Failed to load likes" }, { status: 500 });
+  }
 }
 
 export async function POST(req: Request, { params }: RouteParams) {
@@ -28,9 +71,10 @@ export async function POST(req: Request, { params }: RouteParams) {
 
     const targetStory = await db.query.stories.findFirst({
       where: eq(stories.id, id),
+      with: { user: { columns: { id: true, status: true } } },
     });
 
-    if (!targetStory || targetStory.deletedAt) {
+    if (!targetStory?.user || targetStory.deletedAt) {
       return NextResponse.json({ error: "Story not found" }, { status: 404 });
     }
 
@@ -43,8 +87,9 @@ export async function POST(req: Request, { params }: RouteParams) {
       await db.delete(storyLikes).where(eq(storyLikes.id, existingLike.id));
       liked = false;
     } else {
-      if (await isBlockedEitherWay(profile.id, targetStory.userId)) {
-        return NextResponse.json({ error: "You can't like this story" }, { status: 403 });
+      // Taking your own like back stays possible after a block.
+      if (!(await canViewStoriesOf(profile.id, targetStory.user))) {
+        return NextResponse.json({ error: "Story not found" }, { status: 404 });
       }
       await db.insert(storyLikes).values({
         storyId: id,

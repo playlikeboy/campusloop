@@ -20,7 +20,7 @@ import { getFollowCounts, getFollowState } from "@/lib/follows";
 import { getShowSeededPosts } from "@/lib/platform-config";
 import { absoluteUrl, breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
-import { toShellProfile } from "@/lib/server-cache";
+import { loadShellProfile } from "@/lib/server-cache";
 import { getClientTrust } from "@/lib/trust-server";
 
 interface VanityProfileProps {
@@ -112,7 +112,7 @@ export default async function VanityProfilePage({ params, searchParams }: Vanity
     return (
       <AppShell
         trust={await getClientTrust(viewer)}
-        profile={toShellProfile(viewer)}
+        profile={await loadShellProfile(viewer)}
         collegeName={college?.name ?? "Your college"}
         isAdmin={viewer.role === "ADMIN"}
       >

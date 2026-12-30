@@ -17,6 +17,7 @@ interface HighlightItem {
 
 const fetcher = async (url: string): Promise<HighlightItem[]> => {
   const res = await fetch(url);
+  if (!res.ok) throw new Error(`Highlights request failed with status ${res.status}`);
   return res.json() as Promise<HighlightItem[]>;
 };
 

@@ -2,6 +2,8 @@ import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { cache } from "react";
+import { canViewStoriesOf, getStoryLikeSummaries } from "@/app/api/stories/_access";
 import { getDb } from "@/db";
 import { stories, storyHighlights, userProfiles } from "@/db/schema";
 import { hexclaveServerApp } from "@/hexclave/server";
@@ -13,31 +15,22 @@ interface PageProps {
   params: Promise<{ id: string }>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { id } = await params;
-  const db = getDb();
-  const story = await db.query.stories.findFirst({
-    where: and(eq(stories.id, id), isNull(stories.deletedAt)),
-    with: { user: { columns: PUBLIC_PROFILE_COLUMNS } },
-  });
-  // Stories are private and last 24 hours: never indexed.
-  return privateMetadata(story?.user ? `Story by ${story.user.displayName}` : "Story");
-}
-
-export default async function StoryPage({ params }: PageProps) {
-  const { id } = await params;
+/**
+ * The signed-in member and the story, or a null story when they may not open
+ * it. Shared by the title and the page, so the title never names an author the
+ * page then refuses to show.
+ */
+const loadStoryForViewer = cache(async (id: string) => {
   const user = await hexclaveServerApp.getUser();
-  if (!user) redirect("/sign-in");
+  if (!user) return { user: null, profile: null, story: null };
 
   const db = getDb();
   const profile = await db.query.userProfiles.findFirst({
     where: eq(userProfiles.userId, user.id),
   });
+  if (!profile) return { user, profile: null, story: null };
 
-  if (!profile) redirect("/onboarding");
-
-  // Fetch story details with user and likes
-  const rawStory = await db.query.stories.findFirst({
+  const story = await db.query.stories.findFirst({
     where: and(eq(stories.id, id), isNull(stories.deletedAt)),
     with: {
       user: {
@@ -46,13 +39,26 @@ export default async function StoryPage({ params }: PageProps) {
           institution: true,
         },
       },
-      likes: true,
     },
   });
+  const isAllowed = story?.user ? await canViewStoriesOf(profile.id, story.user) : false;
+  return { user, profile, story: isAllowed ? story : null };
+});
 
-  if (!rawStory?.user) {
-    notFound();
-  }
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { story } = await loadStoryForViewer((await params).id);
+  // Stories are private and last 24 hours: never indexed.
+  return privateMetadata(story?.user ? `Story by ${story.user.displayName}` : "Story");
+}
+
+export default async function StoryPage({ params }: PageProps) {
+  const { id } = await params;
+  const { user, profile, story: rawStory } = await loadStoryForViewer(id);
+  if (!user) redirect("/sign-in");
+  if (!profile) redirect("/onboarding");
+  if (!rawStory?.user) notFound();
+
+  const db = getDb();
 
   // An expired story stays visible only to its owner (archive) or when it is pinned in a highlight.
   if (rawStory.expiresAt <= new Date() && rawStory.userId !== profile.id) {
@@ -69,8 +75,7 @@ export default async function StoryPage({ params }: PageProps) {
   const tray = await getStoryTray(profile.id).catch(() => []);
   const { prevStoryId, nextStoryId } = adjacentStoryIds(tray, id);
 
-  const initialLiked = rawStory.likes ? rawStory.likes.some((l) => l.userId === profile.id) : false;
-  const initialLikesCount = rawStory.likes ? rawStory.likes.length : 0;
+  const likes = (await getStoryLikeSummaries([id], profile.id)).get(id);
 
   const formattedStory = {
     id: rawStory.id,
@@ -94,8 +99,8 @@ export default async function StoryPage({ params }: PageProps) {
       currentUserId={profile.id}
       prevStoryId={prevStoryId}
       nextStoryId={nextStoryId}
-      initialLiked={initialLiked}
-      initialLikesCount={initialLikesCount}
+      initialLiked={likes?.hasLiked ?? false}
+      initialLikesCount={likes?.likesCount ?? 0}
     />
   );
 }

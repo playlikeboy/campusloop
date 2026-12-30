@@ -485,7 +485,8 @@ export async function GET(req: NextRequest) {
     }
 
     if (tab === "all" || tab === "gaming") {
-      const conditions: any[] = [];
+      // A lobby carries its roster and voice link, so it stays inside its own campus.
+      const conditions: any[] = [eq(gamingLobbies.institutionId, profile.institutionId)];
       if (cursorDate) conditions.push(lt(gamingLobbies.createdAt, cursorDate));
       const rows = await db.query.gamingLobbies.findMany({
         where: conditions.length ? and(...conditions) : undefined,

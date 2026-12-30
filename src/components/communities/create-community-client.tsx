@@ -21,16 +21,8 @@ import { RadioGroup, RadioOption } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { haptics } from "@/lib/haptics";
+import { COMMUNITY_CATEGORIES } from "@/constants/community-categories";
 import { sounds } from "@/lib/sounds";
-
-const CATEGORIES = [
-  { id: "Tech & Coding", label: "Tech & coding" },
-  { id: "Cultural & Arts", label: "Culture & arts" },
-  { id: "Gaming & Anime", label: "Gaming & anime" },
-  { id: "Sports & Fitness", label: "Sports & fitness" },
-  { id: "Academics & Placements", label: "Studies & careers" },
-  { id: "General", label: "General" },
-] as const;
 
 type Privacy = "PUBLIC" | "PRIVATE" | "UNLISTED";
 
@@ -70,7 +62,7 @@ export function CreateCommunityClient() {
   ]);
 
   const derivedSlug = useMemo(() => slugify(customSlug.trim() || name), [customSlug, name]);
-  const categoryLabel = CATEGORIES.find((c) => c.id === category)?.label ?? category;
+  const categoryLabel = COMMUNITY_CATEGORIES.find((c) => c.id === category)?.label ?? category;
 
   function handleAddRule() {
     if (rules.length >= MAX_COMMUNITY_RULES) {
@@ -156,7 +148,7 @@ export function CreateCommunityClient() {
               <fieldset>
                 <legend className="mb-2 text-sm font-semibold text-fg">Topic</legend>
                 <div className="flex flex-wrap gap-2">
-                  {CATEGORIES.map((cat) => (
+                  {COMMUNITY_CATEGORIES.map((cat) => (
                     <Chip
                       key={cat.id}
                       selected={category === cat.id}

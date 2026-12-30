@@ -1,32 +1,15 @@
 "use client";
 
-import { CameraOff, ShieldAlert } from "lucide-react";
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
+import { CameraOff, ShieldAlert, Volume2 } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { createSmartInterval, type SmartIntervalController } from "@/hooks/use-smart-interval";
-import { CallEngine, type CallState } from "@/lib/calls/call-engine";
+import type { CallState } from "@/lib/calls/call-engine";
+import type { CallSession } from "@/lib/calls/call-session";
 import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
 import { initialOf } from "@/lib/utils";
 import { CallControls } from "./call-controls";
-
-interface ActiveCallOverlayProps {
-  callId: string;
-  isCaller: boolean;
-  type: "audio" | "video";
-  partner: {
-    id: string;
-    displayName: string;
-    avatarUrl?: string | null;
-    username?: string;
-  };
-  remotePeerId?: string;
-  onCallEnded: () => void;
-}
+import { CallSafetyDialog } from "./call-safety-dialog";
 
 const STATE_LABEL: Record<CallState, string> = {
   IDLE: "Starting…",
@@ -46,148 +29,83 @@ function formatSeconds(secs: number) {
   return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
 }
 
+/** Whole seconds since the call connected. Zero until then. */
+function useCallSeconds(connectedAt: number | null) {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    if (connectedAt === null) return;
+    const tick = () => setSeconds(Math.floor((Date.now() - connectedAt) / 1000));
+    tick();
+    const interval = setInterval(tick, 1000);
+    return () => clearInterval(interval);
+  }, [connectedAt]);
+  return seconds;
+}
+
+/**
+ * Plays the other person. Sound always comes from this element, in voice and
+ * video calls, so they are heard even when a camera was refused.
+ */
+function RemoteAudio({ stream }: { stream: MediaStream | null }) {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [blocked, setBlocked] = useState(false);
+
+  const play = () => {
+    audioRef.current?.play().then(
+      () => setBlocked(false),
+      (error: DOMException) => {
+        // AbortError only means a newer stream replaced this one.
+        if (error.name === "NotAllowedError") setBlocked(true);
+      }
+    );
+  };
+
+  useEffect(() => {
+    if (!audioRef.current) return;
+    audioRef.current.srcObject = stream;
+    if (stream) play();
+  }, [stream]);
+
+  return (
+    <>
+      {/* biome-ignore lint/a11y/useMediaCaption: live WebRTC stream */}
+      <audio ref={audioRef} autoPlay />
+      {blocked && (
+        <Button className="relative z-20 mx-auto" onClick={play}>
+          <Volume2 aria-hidden="true" />
+          Turn on sound
+        </Button>
+      )}
+    </>
+  );
+}
+
 /** Full-screen call in the night palette: remote video (or avatar), self view, timer, controls. */
-export function ActiveCallOverlay({
-  callId,
-  isCaller,
-  type,
-  partner,
-  remotePeerId,
-  onCallEnded,
-}: ActiveCallOverlayProps) {
-  const [callState, setCallState] = useState<CallState>("CONNECTING");
+export function ActiveCallOverlay({ session }: { session: CallSession }) {
+  const { type, partner } = session;
+  const view = useSyncExternalStore(session.subscribe, session.getView, session.getView);
+  const { state: callState, connectedAt, localStream, remoteStream } = view;
+  const seconds = useCallSeconds(connectedAt);
   const [micMuted, setMicMuted] = useState(false);
-  const [cameraOff, setCameraOff] = useState(type === "audio");
-  const [duration, setDuration] = useState(0);
+  const [cameraMuted, setCameraMuted] = useState(false);
   const [safetyOpen, setSafetyOpen] = useState(false);
 
   const localVideoRef = useRef<HTMLVideoElement | null>(null);
   const remoteVideoRef = useRef<HTMLVideoElement | null>(null);
-  const engineRef = useRef<CallEngine | null>(null);
-  // The parent re-renders while it polls; keep the latest callback without restarting the call.
-  const onEndedRef = useRef(onCallEnded);
-  useEffect(() => {
-    onEndedRef.current = onCallEnded;
-  }, [onCallEnded]);
+
+  // A refused camera leaves a video call with sound only, on either side.
+  const hasCamera = Boolean(localStream?.getVideoTracks().length);
+  const cameraOff = cameraMuted || !hasCamera;
+  const showRemoteVideo = type === "video" && Boolean(remoteStream?.getVideoTracks().length);
 
   useEffect(() => {
-    if (callState !== "CONNECTED") return;
-    const interval = setInterval(() => setDuration((d) => d + 1), 1000);
-    return () => clearInterval(interval);
-  }, [callState]);
-
+    if (localVideoRef.current) localVideoRef.current.srcObject = localStream;
+  }, [localStream]);
   useEffect(() => {
-    let poll: SmartIntervalController | null = null;
-    let cancelled = false;
-    const engine = new CallEngine({
-      onStateChange: (state, err) => {
-        setCallState(state);
-        if (err) toast.error(err);
-      },
-      onLocalStream: (stream) => {
-        if (localVideoRef.current) localVideoRef.current.srcObject = stream;
-      },
-      onRemoteStream: (stream) => {
-        if (remoteVideoRef.current) remoteVideoRef.current.srcObject = stream;
-      },
-      onClose: () => {
-        sounds.pop();
-        toast.info("Call ended");
-        onEndedRef.current();
-      },
-    });
-    engineRef.current = engine;
-    const media = { video: type === "video", audio: true };
+    if (remoteVideoRef.current) remoteVideoRef.current.srcObject = remoteStream;
+  }, [remoteStream, showRemoteVideo]);
 
-    async function start() {
-      try {
-        const myPeerId = await engine.initPeer();
-        if (isCaller) {
-          if (remotePeerId) {
-            engine.callPeer(remotePeerId, media);
-            return;
-          }
-          // Wait for the other person to answer: 2s backing off to 4s while it
-          // rings, paused on hidden tabs (one check fires when visible again).
-          if (cancelled) return;
-          poll = createSmartInterval(
-            async () => {
-              try {
-                const res = await fetch(`/api/calls/${callId}`);
-                const data = (await res.json()) as { call?: { status?: string; receiverPeerId?: string } };
-                if (data?.call?.status === "ACCEPTED" && data.call.receiverPeerId) {
-                  poll?.stop();
-                  engine.callPeer(data.call.receiverPeerId, media);
-                  return true;
-                }
-                if (data?.call?.status === "DECLINED" || data?.call?.status === "ENDED") {
-                  poll?.stop();
-                  toast.info(`${partner.displayName} didn't pick up`);
-                  onEndedRef.current();
-                  return true;
-                }
-              } catch {
-                // Keep waiting; the next poll retries.
-              }
-              return false;
-            },
-            { baseMs: 2000, maxMs: 4000 }
-          );
-          poll.start();
-        } else {
-          await fetch(`/api/calls/${callId}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "ACCEPT", receiverPeerId: myPeerId }),
-          });
-          await engine.answerIncomingCall(media);
-        }
-      } catch {
-        toast.error("Couldn't start the call. Allow microphone and camera access, then try again.");
-      }
-    }
-
-    void start();
-    return () => {
-      cancelled = true;
-      poll?.stop();
-      engine.destroy();
-    };
-  }, [callId, isCaller, type, remotePeerId, partner.displayName]);
-
-  function toggleMic() {
-    if (!engineRef.current) return;
-    setMicMuted(!engineRef.current.toggleMicrophone());
-  }
-
-  function toggleCamera() {
-    if (!engineRef.current) return;
-    setCameraOff(!engineRef.current.toggleCamera());
-  }
-
-  async function switchCamera() {
-    if (!engineRef.current) return;
-    haptics.medium();
-    await engineRef.current.switchCamera();
-  }
-
-  async function endCall() {
-    sounds.pop();
-    haptics.medium();
-    try {
-      await fetch(`/api/calls/${callId}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "END" }),
-      });
-    } catch {
-      // Ending locally is enough; the server times the call out.
-    }
-    engineRef.current?.destroy();
-    onEndedRef.current();
-  }
-
-  const status = callState === "CONNECTED" ? formatSeconds(duration) : STATE_LABEL[callState];
+  const status = callState === "CONNECTED" ? formatSeconds(seconds) : STATE_LABEL[callState];
   const initials = initialOf(partner.displayName);
 
   return (
@@ -198,9 +116,9 @@ export function ActiveCallOverlay({
       className="dark fixed inset-0 z-(--z-modal) flex h-dvh w-full flex-col justify-between overflow-hidden bg-bg text-fg select-none"
     >
       <div className="absolute inset-0 flex items-center justify-center">
-        {type === "video" ? (
-          // biome-ignore lint/a11y/useMediaCaption: live WebRTC stream
-          <video ref={remoteVideoRef} autoPlay playsInline className="size-full object-cover" />
+        {showRemoteVideo ? (
+          // Muted: RemoteAudio plays the sound.
+          <video ref={remoteVideoRef} autoPlay playsInline muted className="size-full object-cover" />
         ) : (
           <div className="flex flex-col items-center gap-4 p-6 text-center">
             <Avatar className="size-32">
@@ -210,7 +128,7 @@ export function ActiveCallOverlay({
               </AvatarFallback>
             </Avatar>
             <h2 className="max-w-full font-display text-3xl font-bold break-words">{partner.displayName}</h2>
-            <p className="text-lg text-fg-muted tabular-nums" aria-live="polite">
+            <p className="text-lg text-fg-muted tabular-nums" aria-live={connectedAt ? "off" : "polite"}>
               {status}
             </p>
           </div>
@@ -225,7 +143,7 @@ export function ActiveCallOverlay({
               muted
               className="size-full scale-x-[-1] object-cover"
             />
-            {cameraOff && (
+            {localStream && cameraOff && (
               <div className="absolute inset-0 flex items-center justify-center bg-surface text-fg-muted">
                 <CameraOff className="size-6" aria-label="Your camera is off" />
               </div>
@@ -235,7 +153,7 @@ export function ActiveCallOverlay({
       </div>
 
       <header className="relative z-20 flex items-center justify-between p-4 pt-[max(1rem,env(safe-area-inset-top))]">
-        {type === "video" ? (
+        {showRemoteVideo ? (
           <div className="flex min-w-0 items-center gap-3 rounded-full bg-surface py-1.5 pr-4 pl-1.5 shadow-lg">
             <Avatar className="size-9">
               <AvatarImage src={partner.avatarUrl || ""} alt="" />
@@ -245,9 +163,7 @@ export function ActiveCallOverlay({
             </Avatar>
             <div className="min-w-0">
               <p className="truncate text-sm leading-tight font-semibold">{partner.displayName}</p>
-              <p className="text-xs text-fg-muted tabular-nums" aria-live="polite">
-                {status}
-              </p>
+              <p className="text-xs text-fg-muted tabular-nums">{status}</p>
             </div>
           </div>
         ) : (
@@ -263,36 +179,33 @@ export function ActiveCallOverlay({
         </button>
       </header>
 
+      <RemoteAudio stream={remoteStream} />
+
       <div className="relative z-20 flex justify-center px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <CallControls
-          isVideo={type === "video"}
+          isVideo={type === "video" && (hasCamera || !localStream)}
           micMuted={micMuted}
           cameraOff={cameraOff}
-          onToggleMic={toggleMic}
-          onToggleCamera={toggleCamera}
-          onSwitchCamera={() => void switchCamera()}
-          onEnd={() => void endCall()}
+          onToggleMic={() => setMicMuted(!session.toggleMicrophone())}
+          onToggleCamera={() => setCameraMuted(!session.toggleCamera())}
+          onSwitchCamera={() => {
+            haptics.medium();
+            void session.switchCamera();
+          }}
+          onEnd={() => {
+            haptics.medium();
+            session.hangUp();
+          }}
         />
       </div>
 
-      <Dialog open={safetyOpen} onOpenChange={setSafetyOpen}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Feel unsafe?</DialogTitle>
-            <DialogDescription>
-              End the call now. Then tell us what happened so we can look into it.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col gap-2">
-            <Button variant="danger" onClick={() => void endCall()}>
-              End call
-            </Button>
-            <Button variant="secondary" asChild>
-              <Link href="/safety">Report a problem</Link>
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <CallSafetyDialog
+        open={safetyOpen}
+        onOpenChange={setSafetyOpen}
+        partner={partner}
+        callType={type}
+        onHangUp={session.hangUp}
+      />
     </div>
   );
 }

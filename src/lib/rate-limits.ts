@@ -73,6 +73,7 @@ export const RATE_LIMITS: RateRule[] = [
   { prefix: "/api/reels", methods: "WRITE", max: 60, windowSec: 60, store: "redis" },
   { prefix: "/api/posts", methods: "WRITE", max: 60, windowSec: 60, store: "redis" },
   { prefix: "/api/chat", methods: "WRITE", max: 60, windowSec: 60, store: "redis" },
+  { prefix: "/api/calls", methods: "WRITE", max: 20, windowSec: 60, store: "redis" },
   { prefix: "/api/communities", methods: "WRITE", max: 60, windowSec: 60, store: "redis" },
   { prefix: "/api/profile", methods: "WRITE", max: 60, windowSec: 60, store: "redis" },
   // Anonymous ask links take writes from signed-out visitors; the route also counts per sender hash.

@@ -5,6 +5,7 @@ import {
   CommunitiesIndexClient,
   type CommunityItem,
 } from "@/components/communities/communities-index-client";
+import { currentCommunityCategory, LEGACY_ARTS_CATEGORY } from "@/constants/community-categories";
 import { getDb } from "@/db";
 import { communities, communityMembers, posts } from "@/db/schema";
 import type { FeedPost } from "@/hooks/use-feed";
@@ -111,7 +112,7 @@ export default async function CommunitiesPage({
     if (tab === "explore" && category !== "All") {
       if (category === "Music & Arts") {
         communityFilters.push(
-          or(eq(communities.category, "Music & Arts"), eq(communities.category, "Cultural & Arts"))
+          or(eq(communities.category, "Music & Arts"), eq(communities.category, LEGACY_ARTS_CATEGORY))
         );
       } else {
         communityFilters.push(eq(communities.category, category));
@@ -200,7 +201,7 @@ export default async function CommunitiesPage({
   const categoryCounts: Record<string, number> = { All: totalCommunities };
   for (const c of categoryCountsRaw) {
     if (c.category) {
-      const key = c.category === "Cultural & Arts" ? "Music & Arts" : c.category;
+      const key = currentCommunityCategory(c.category);
       categoryCounts[key] = (categoryCounts[key] || 0) + Number(c.count || 0);
     }
   }

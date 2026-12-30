@@ -89,8 +89,8 @@ jobs:
         # DB URLs, so no database secrets are needed or used here.
         run: bun run test
 
-      - name: Design System Guard (report)
-        run: bun run check:design
+      - name: Design System Guard
+        run: bun run check:design:strict
 
       # Same as `bun run deploy`, plus `populateCache remote` between build and deploy:
       # it seeds the KV incremental cache (R2 while enabled) and creates the D1 `revalidations` tag-cache
@@ -123,3 +123,5 @@ jobs:
           NEXT_PUBLIC_GIPHY_API_KEY: ${{ secrets.NEXT_PUBLIC_GIPHY_API_KEY }}
           # Inlined into the client at build time; without it no browser can subscribe to push.
           NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}
+          # Optional STUN/TURN list for calls (docs/WEBRTC_CALLING_DESIGN.md). Empty means the default STUN servers.
+          NEXT_PUBLIC_ICE_SERVERS: ${{ secrets.NEXT_PUBLIC_ICE_SERVERS }}

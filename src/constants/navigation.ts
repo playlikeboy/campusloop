@@ -8,6 +8,7 @@ import {
   Bookmark,
   BookOpen,
   Calendar,
+  CirclePlus,
   Compass,
   FileText,
   Flame,
@@ -27,6 +28,7 @@ import {
   MessageCircle,
   MessageCircleQuestion,
   MessageSquare,
+  Pin,
   PlayCircle,
   School,
   ScrollText,
@@ -123,6 +125,7 @@ export const ROUTES = {
  * Left out of every menu on purpose, because almost nobody used them: stories,
  * Secret Crush, birthdays and the campus board. Their pages, data and links
  * (profile, search, notifications) still work. See docs/APP_UI_REBUILD.md.
+ * The campus board and stories come back for a busy college: CAMPUS_ITEMS below.
  */
 export const NAV_GROUPS: NavGroup[] = [
   {
@@ -218,6 +221,30 @@ export const EXTERNAL_PRODUCTS: NavItem[] = OTHER_PRODUCTS.map((p) => ({
 }));
 
 const ALL_ITEMS = [...NAV_GROUPS, MORE_GROUP].flatMap((g) => g.items);
+
+/** Shown only at a college with enough active members (src/lib/campus-unlock.ts). */
+export const CAMPUS_ITEMS: NavItem[] = [
+  {
+    icon: Pin,
+    href: ROUTES.board,
+    label: "Campus board",
+    desc: "Housing, rides, lost and found, buy and sell",
+  },
+  { icon: CirclePlus, href: ROUTES.stories, label: "Stories", desc: "Share a photo or a note for 24 hours" },
+];
+
+/** Adds the campus rows to the Campus group, after Events. A closed campus changes nothing. */
+export function withCampusItems(sections: NavGroup[], campusOpen: boolean | undefined): NavGroup[] {
+  if (!campusOpen) return sections;
+  return sections.map((section) =>
+    section.id === "home"
+      ? {
+          ...section,
+          items: section.items.flatMap((item) => (item.href === ROUTES.events ? [item, ...CAMPUS_ITEMS] : [item])),
+        }
+      : section
+  );
+}
 
 /** Desktop sidebar: the three groups, then More. */
 export const DESKTOP_NAV_SECTIONS: NavGroup[] = [

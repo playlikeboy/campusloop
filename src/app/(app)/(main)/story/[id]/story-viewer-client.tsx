@@ -1,6 +1,7 @@
 "use client";
 
 import { Bookmark, ChevronLeft, ChevronRight, Heart, Loader2, Send, Share2, Trash2, X } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -8,6 +9,7 @@ import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { decodeStoryText, splitStoryClasses } from "@/components/stories/story-format";
 import { StoryHighlightDialog } from "@/components/stories/story-highlight-dialog";
+import { markStorySeen } from "@/components/stories/story-seen";
 import { StoryStickerStack } from "@/components/stories/story-stickers";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -17,6 +19,12 @@ import { haptics } from "@/lib/haptics";
 import { SITE_URL } from "@/lib/seo";
 import { sounds } from "@/lib/sounds";
 import { cn, initialOf } from "@/lib/utils";
+
+// Only the author opens it, so nobody else downloads it.
+const StoryLikersDialog = dynamic(
+  () => import("@/components/stories/story-likers-dialog").then((m) => m.StoryLikersDialog),
+  { ssr: false }
+);
 
 interface StoryViewerClientProps {
   story: {
@@ -47,7 +55,8 @@ const glassless =
   "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-black/45 text-white transition-ui hover:bg-black/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white";
 
 /** One dark translucent bar holds the reply field and the actions, so they read as a single control. */
-const actionBar = "flex w-full min-w-0 items-center gap-1 rounded-full border border-white/25 bg-black/55 p-1 shadow-lg";
+const actionBar =
+  "flex w-full min-w-0 items-center gap-1 rounded-full border border-white/25 bg-black/55 p-1 shadow-lg";
 
 /** A borderless round button that sits inside the action bar. */
 const barButton =
@@ -91,6 +100,7 @@ export function StoryViewerClient({
   const [isHeld, setIsHeld] = useState(false);
   const [showHighlightDialog, setShowHighlightDialog] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [showLikers, setShowLikers] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [posted, setPosted] = useState("");
 
@@ -102,15 +112,18 @@ export function StoryViewerClient({
 
   const { background, text: textClasses } = splitStoryClasses(story.backgroundColor);
   const { stickers, body } = decodeStoryText(story.text);
-  const paused = isHeld || replyText.trim().length > 0 || showHighlightDialog || showDeleteConfirm;
+  const dialogOpen = showHighlightDialog || showDeleteConfirm || showLikers;
+  const paused = isHeld || replyText.trim().length > 0 || dialogOpen;
 
   useEffect(() => setPosted(timeAgo(story.createdAt)), [story.createdAt]);
+  useEffect(() => markStorySeen(story.id), [story.id]);
 
   // Stories replace each other in history, so Back always leaves the viewer.
   const closeViewer = useCallback(() => {
     haptics.light();
     const cameFromApp =
-      window.history.length > 1 && (!document.referrer || new URL(document.referrer).origin === window.location.origin);
+      window.history.length > 1 &&
+      (!document.referrer || new URL(document.referrer).origin === window.location.origin);
     if (cameFromApp) router.back();
     else router.replace("/feeds");
   }, [router]);
@@ -139,7 +152,7 @@ export function StoryViewerClient({
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if (replyText.length > 0 || showHighlightDialog || showDeleteConfirm) return;
+      if (replyText.length > 0 || dialogOpen) return;
       const el = e.target as HTMLElement | null;
       if (el?.closest("input, textarea, [contenteditable='true']")) return;
       if (e.key === "ArrowLeft") navigatePrev();
@@ -148,7 +161,7 @@ export function StoryViewerClient({
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [navigatePrev, navigateNext, closeViewer, replyText, showHighlightDialog, showDeleteConfirm]);
+  }, [navigatePrev, navigateNext, closeViewer, replyText, dialogOpen]);
 
   async function handleDeleteStory() {
     setIsDeleting(true);
@@ -283,7 +296,8 @@ export function StoryViewerClient({
       role="dialog"
       aria-modal="true"
       aria-label={`Story by ${story.author.displayName}`}
-      className="dark fixed inset-0 z-(--z-modal) flex h-dvh touch-manipulation select-none items-center justify-center bg-black md:p-4">
+      className="dark fixed inset-0 z-(--z-modal) flex h-dvh touch-manipulation select-none items-center justify-center bg-black md:p-4"
+    >
       <button
         type="button"
         onClick={navigatePrev}
@@ -349,10 +363,12 @@ export function StoryViewerClient({
         )}
 
         {/* Progress + author */}
-        <header className={cn(
+        <header
+          className={cn(
             "relative z-20 flex w-full flex-col gap-2.5 px-3 pt-[max(0.75rem,calc(env(safe-area-inset-top)+0.5rem))] pb-3",
             story.mediaUrl && "bg-linear-to-b from-black/60 to-transparent"
-          )}>
+          )}
+        >
           <StoryProgress
             key={story.id}
             count={1}
@@ -477,8 +493,20 @@ export function StoryViewerClient({
               className={cn(barButton, "w-auto min-w-11 gap-1.5 px-3")}
             >
               <Heart className={cn("size-5", liked && "fill-danger text-danger")} aria-hidden />
-              {likesCount > 0 && <span className="text-sm font-semibold tabular-nums">{likesCount}</span>}
+              {!isOwner && likesCount > 0 && (
+                <span className="text-sm font-semibold tabular-nums">{likesCount}</span>
+              )}
             </button>
+            {isOwner && likesCount > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowLikers(true)}
+                aria-label={`${likesCount} ${likesCount === 1 ? "like" : "likes"}. See who liked your story`}
+                className={cn(barButton, "text-sm font-semibold tabular-nums underline underline-offset-4")}
+              >
+                {likesCount}
+              </button>
+            )}
 
             <button type="button" onClick={handleShare} className={barButton} aria-label="Share story">
               <Share2 className="size-5" aria-hidden />
@@ -517,6 +545,8 @@ export function StoryViewerClient({
           storyMediaUrl={story.mediaUrl}
         />
       )}
+
+      {isOwner && showLikers && <StoryLikersDialog open onOpenChange={setShowLikers} storyId={story.id} />}
     </div>,
     document.body
   );

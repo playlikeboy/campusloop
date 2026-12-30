@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { FirstVisitNotificationPrompt } from "@/components/notifications/first-visit-notification-prompt";
 import { AppShell } from "@/components/shells/app-shell";
-import { getCachedAuthUser, getCachedUserProfile, toShellProfile } from "@/lib/server-cache";
+import { getCachedAuthUser, getCachedUserProfile, loadShellProfile } from "@/lib/server-cache";
 import { isViewerProfile } from "@/lib/viewer";
 import { getClientTrust } from "@/lib/trust-server";
 import { MotionProvider } from "@/components/ui/motion-provider";
@@ -38,7 +38,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
   return (
     <AppShell
       trust={await getClientTrust(profile)}
-      profile={toShellProfile(profile)}
+      profile={await loadShellProfile(profile)}
       collegeName={viewerMode ? "Viewer Mode" : (college?.name ?? "Campus")}
       isAdmin={profile?.role === "ADMIN"}
       isViewer={viewerMode}

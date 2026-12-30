@@ -1,9 +1,12 @@
 "use client";
 
 import { Phone, PhoneOff, Video } from "lucide-react";
+import { useEffect } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { sounds } from "@/lib/sounds";
 import { initialOf } from "@/lib/utils";
+
+const RING_EVERY_MS = 2500;
 
 interface IncomingCallModalProps {
   incomingCall: {
@@ -24,6 +27,13 @@ interface IncomingCallModalProps {
 export function IncomingCallModal({ incomingCall, onAccept, onDecline }: IncomingCallModalProps) {
   const { caller, type } = incomingCall;
   const kind = type === "video" ? "video call" : "voice call";
+
+  // Silent when the person turned sounds off or has not touched the page yet.
+  useEffect(() => {
+    sounds.ring();
+    const interval = setInterval(() => sounds.ring(), RING_EVERY_MS);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <div className="dark fixed inset-0 z-(--z-modal) flex items-end justify-center bg-overlay p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none sm:items-center sm:p-4">

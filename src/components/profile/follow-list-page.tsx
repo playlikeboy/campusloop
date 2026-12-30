@@ -9,7 +9,7 @@ import { institutions, userProfiles } from "@/db/schema";
 import { hexclaveServerApp } from "@/hexclave/server";
 import { type FollowDirection, getFollowCounts, getFollowListPage } from "@/lib/follows";
 import { buildMetadata } from "@/lib/seo";
-import { toShellProfile } from "@/lib/server-cache";
+import { loadShellProfile } from "@/lib/server-cache";
 import { getClientTrust } from "@/lib/trust-server";
 
 type Direction = FollowDirection;
@@ -103,7 +103,7 @@ export async function FollowListPageView({
   return (
     <AppShell
       trust={await getClientTrust(currentProfile)}
-      profile={toShellProfile(currentProfile)}
+      profile={await loadShellProfile(currentProfile)}
       collegeName={college?.name ?? "Your college"}
       isAdmin={currentProfile.role === "ADMIN"}
     >

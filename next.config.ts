@@ -210,6 +210,8 @@ const nextConfig: NextConfig = {
         ["/utilities", "/board"],
         ["/campus", "/board"],
         ["/hub", "/board"],
+        ["/global", "/feeds"],
+        ["/polls", "/posts/POLL"],
         ["/random/:path*", "/feeds"],
         ["/gaming/:path*", "/feeds"],
         ["/gaming-arena", "/feeds"],

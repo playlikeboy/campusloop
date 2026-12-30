@@ -422,7 +422,7 @@ export function MessengerPane({
 
   const startCall = (type: "audio" | "video") => {
     if (!participant) return;
-    void calls.startCall(type, {
+    calls.startCall(type, {
       id: participant.id,
       displayName: participant.displayName || "Student",
       avatarUrl: participant.avatarUrl,
@@ -432,26 +432,17 @@ export function MessengerPane({
 
   // Calls render in a portal so they still show while this pane is hidden (phone inbox view).
   const callUi =
-    (calls.incomingCall || calls.activeCall) && typeof document !== "undefined"
+    (calls.incomingCall || calls.session) && typeof document !== "undefined"
       ? createPortal(
           <>
-            {calls.incomingCall && !calls.activeCall && (
+            {calls.incomingCall && !calls.session && (
               <IncomingCallModal
                 incomingCall={calls.incomingCall}
                 onAccept={calls.acceptIncoming}
                 onDecline={() => void calls.declineIncoming()}
               />
             )}
-            {calls.activeCall && (
-              <ActiveCallOverlay
-                callId={calls.activeCall.callId}
-                isCaller={calls.activeCall.isCaller}
-                type={calls.activeCall.type}
-                partner={calls.activeCall.partner}
-                remotePeerId={calls.activeCall.remotePeerId}
-                onCallEnded={calls.endActiveCall}
-              />
-            )}
+            {calls.session && <ActiveCallOverlay session={calls.session} />}
           </>,
           document.body
         )
