@@ -10,6 +10,7 @@ const PAGES: SitemapEntry[] = [
   { path: "/academics", priority: 0.9, changefreq: "daily" },
   { path: "/academics/study-material/sources", priority: 0.8, changefreq: "daily" },
   { path: "/courses", priority: 0.9, changefreq: "daily" },
+  { path: "/tools/attendance", priority: 0.8, changefreq: "monthly" },
   { path: "/articles", priority: 0.8, changefreq: "daily" },
   { path: "/events", priority: 0.8, changefreq: "daily" },
   { path: "/communities", priority: 0.8, changefreq: "daily" },

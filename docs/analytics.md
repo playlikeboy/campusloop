@@ -10,6 +10,7 @@ CampusLoop measures two things in two places:
 | What | Where |
 | --- | --- |
 | gtag wrapper, user properties, event helpers | `src/lib/browser/ga4.ts` |
+| Events of Originals | `src/lib/browser/ga4-originals.ts` |
 | Script tag, SPA page views, user properties, user_id, inferred sign_up/login | `src/features/analytics/components/google-analytics.tsx` |
 | Admin page | `src/app/admin/analytics/` |
 | Product SQL (real users = `user_profiles.is_seeded = false`) | `src/server/admin/analytics-queries.ts` |
@@ -40,6 +41,9 @@ GA4 recommended events keep their standard names so GA4 reports pick them up.
 | `course_join_click` | custom | `course_id`, `placement` | Sign-up button on a course page or at the end of the free lectures | `trackCourseJoinClick` |
 | `lecture_start` | custom | `course_id`, `lecture_id`, `signed_in` | A lecture starts playing | `trackLectureStart` |
 | `lecture_watch_5min` | custom, **key event** | `course_id`, `lecture_id`, `signed_in` | Five minutes of one lecture watched | `trackLectureWatch5Min` |
+| `episode_start` | custom | `show`, `episode`, `early`, `item_id`, `content_type` (`episode`) | An episode of Originals starts playing. `early` = a member before Instagram | `trackEpisodeStart` |
+| `episode_complete` | custom | same as `episode_start` | An episode played to the end | `trackEpisodeComplete` |
+| `episode_join_click` | custom | `show`, `episode`, `placement` (`episode_cover`, `player_end`, `next_episode`, `show_page`) | A guest went from an episode to sign-up | `trackEpisodeJoinClick` |
 | `study_reminder_set` | custom | `course_id`, `days`, `content_type` | Picked the day they study next, after a finished lecture | `trackStudyReminderSet` |
 | `lecture_complete` | custom | `course_id`, `lecture_id`, `content_type` | Lecture marked done | `trackLectureComplete` |
 | `chat_send` | custom | `scope` (`dm`/`group`/`story_reply`), `content_type` | Chat message sent | `trackChatSend` |

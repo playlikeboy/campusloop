@@ -7,10 +7,11 @@ import { GET as colleges } from "./colleges.xml/route";
 import { GET as communities } from "./communities.xml/route";
 import { GET as events } from "./events.xml/route";
 import { GET as games } from "./games.xml/route";
+import { GET as originals } from "./originals.xml/route";
 import { GET as posts } from "./posts.xml/route";
 import { GET as statics } from "./static.xml/route";
 
-const SITEMAPS = { academics, articles, colleges, communities, events, games, posts, static: statics };
+const SITEMAPS = { academics, articles, colleges, communities, events, games, originals, posts, static: statics };
 
 describe("sitemap index (sitemap.xml)", () => {
   it("lists only public, indexable sitemaps", async () => {

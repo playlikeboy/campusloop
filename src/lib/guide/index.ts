@@ -1,6 +1,7 @@
 import { ACADEMICS_AND_MARKETPLACE } from "./entries/academics-and-marketplace";
 import { ACCOUNT_AND_PLATFORM } from "./entries/account-and-platform";
 import { CONNECT_AND_CAMPUS } from "./entries/connect-and-campus";
+import { ORIGINALS_AND_TOOLS } from "./entries/originals-and-tools";
 import { START_AND_SOCIAL } from "./entries/start-and-social";
 import type { GuideCategory, GuideEntry } from "./types";
 
@@ -22,6 +23,7 @@ export const GUIDES: GuideEntry[] = [
   ...START_AND_SOCIAL,
   ...CONNECT_AND_CAMPUS,
   ...ACADEMICS_AND_MARKETPLACE,
+  ...ORIGINALS_AND_TOOLS,
   ...ACCOUNT_AND_PLATFORM,
 ];
 

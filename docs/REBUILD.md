@@ -33,6 +33,8 @@ Read with:
 | Confessions | `/confessions` | **Discover** | Moderated posts, never private anonymous messages |
 | Colleges | `/colleges`, `/college/*` | **Discover** | Every college page stays public |
 | Articles | `/articles/*` | **Discover** | Search traffic |
+| Originals | `/originals/*` | **Archive**, linked from the Instagram page and the sitemap | Our own series. They bring Instagram followers to the site. See `ORIGINALS.md` |
+| Attendance calculator | `/tools/attendance` | **Archive**, linked from the sitemap and Seventy-Five | Search traffic |
 | Play hub and daily trivia | `/play`, `/play/trivia` | **Discover** | A daily habit that needs nobody else |
 | Hashtags | `/hashtag/*` | **Discover**, trending row | |
 | Saved | `/saved` | **Profile** | Posts and notes on one screen |
