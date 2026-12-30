@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decideAccess } from "./user-sanctions";
+import { decideAccess, hasPublicPage } from "./user-sanctions";
 
 describe("decideAccess", () => {
   const now = new Date("2026-12-05T12:00:00Z");
@@ -22,5 +22,16 @@ describe("decideAccess", () => {
   it("keeps an open-ended suspension", () => {
     const d = decideAccess("SUSPENDED", null, now);
     expect(d.ok).toBe(false);
+  });
+});
+
+describe("hasPublicPage", () => {
+  it("takes the page of a banned member down and keeps everyone else's", () => {
+    expect(hasPublicPage({ username: "spammer", status: "BANNED" })).toBe(false);
+    expect(hasPublicPage({ username: "asha", status: "ACTIVE" })).toBe(true);
+    expect(hasPublicPage({ username: "asha", status: "SUSPENDED" })).toBe(true);
+  });
+  it("keeps the official account's page", () => {
+    expect(hasPublicPage({ username: "campusloop", status: "BANNED" })).toBe(true);
   });
 });

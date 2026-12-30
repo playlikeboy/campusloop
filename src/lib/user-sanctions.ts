@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { userProfiles } from "@/db/schema";
 import { userSanctions } from "@/db/schema/admin";
+import { OFFICIAL_USERNAME } from "@/lib/invite-loop/rules";
 import { invalidateProfileCache } from "@/lib/server-cache";
 
 /**
@@ -42,6 +43,14 @@ export function decideAccess(
     };
   }
   return { ok: true };
+}
+
+/**
+ * Pure rule, unit-tested: a banned member has no public page. The official
+ * account keeps its page, because polls and welcome posts go out under it.
+ */
+export function hasPublicPage(profile: { username: string; status: string }): boolean {
+  return profile.status !== "BANNED" || profile.username === OFFICIAL_USERNAME;
 }
 
 /**

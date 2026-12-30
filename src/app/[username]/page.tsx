@@ -22,6 +22,7 @@ import { absoluteUrl, breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
 import { loadShellProfile } from "@/lib/server-cache";
 import { getClientTrust } from "@/lib/trust-server";
+import { hasPublicPage } from "@/lib/user-sanctions";
 
 interface VanityProfileProps {
   params: Promise<{ username: string }>;
@@ -39,13 +40,12 @@ function parseHandle(raw: string) {
   return { hasAt: decoded.startsWith("@"), username: decoded.replace(/^@/, "") };
 }
 
-/** A banned member has no public page. */
 async function findProfile(username: string) {
   const row = await getDb().query.userProfiles.findFirst({
     where: or(eq(userProfiles.username, username), sql`lower(${userProfiles.username}) = lower(${username})`),
     with: { institution: true },
   });
-  return row?.status === "BANNED" ? undefined : row;
+  return row && hasPublicPage(row) ? row : undefined;
 }
 
 export async function generateMetadata({ params }: VanityProfileProps): Promise<Metadata> {
