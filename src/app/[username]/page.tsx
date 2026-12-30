@@ -8,21 +8,21 @@ import {
   toFeedPosts,
 } from "@/app/(app)/(main)/profile/load-profile-posts";
 import { ProfileClientView } from "@/app/(app)/(main)/profile/profile-client";
-import { toProfileView } from "@/components/profile/profile-view-model";
-import { PublicProfileView } from "@/components/profile/public/public-profile-view";
-import { AppShell } from "@/components/shells/app-shell";
-import { MotionProvider } from "@/components/ui/motion-provider";
-import { ProfileSkeleton } from "@/components/ui/skeleton-card";
-import { getDb } from "@/db";
-import { academicPlaylists, academicResources, articles, institutions, userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { getFollowCounts, getFollowState } from "@/lib/follows";
-import { getShowSeededPosts } from "@/lib/platform-config";
+import { toProfileView } from "@/features/profile/lib/profile-view-model";
+import { PublicProfileView } from "@/features/profile/components/public/public-profile-view";
+import { AppShell } from "@/features/shell/components/app-shell";
+import { MotionProvider } from "@/ui/motion-provider";
+import { ProfileSkeleton } from "@/ui/skeleton-card";
+import { getDb } from "@/server/db";
+import { academicPlaylists, academicResources, articles, institutions, userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { getFollowCounts, getFollowState } from "@/server/social/follows";
+import { getShowSeededPosts } from "@/server/platform/platform-config";
 import { absoluteUrl, breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
-import { loadShellProfile } from "@/lib/server-cache";
-import { getClientTrust } from "@/lib/trust-server";
-import { hasPublicPage } from "@/lib/user-sanctions";
+import { loadShellProfile } from "@/server/platform/server-cache";
+import { getClientTrust } from "@/server/auth/trust-server";
+import { hasPublicPage } from "@/server/auth/user-sanctions";
 
 interface VanityProfileProps {
   params: Promise<{ username: string }>;

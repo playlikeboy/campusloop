@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { checkCampusUpgradeEligibility } from "@/lib/campus-upgrade";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { checkCampusUpgradeEligibility } from "@/server/colleges/campus-upgrade";
 
 export const dynamic = "force-dynamic";
 

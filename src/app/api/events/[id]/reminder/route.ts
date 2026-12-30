@@ -4,9 +4,9 @@ import { NextResponse } from "next/server";
 
 const nanoid = (len = 12) => randomUUID().replace(/-/g, "").slice(0, len);
 
-import { getDb } from "@/db";
-import { eventRegistrations, events } from "@/db/schema";
-import { requireProfile } from "@/lib/require-profile";
+import { getDb } from "@/server/db";
+import { eventRegistrations, events } from "@/server/db/schema";
+import { requireProfile } from "@/server/auth/require-profile";
 
 export const dynamic = "force-dynamic";
 

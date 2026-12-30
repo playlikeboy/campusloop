@@ -2,12 +2,12 @@
 
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import type { contentStatusEnum } from "@/db/schema";
-import { moderationActions, posts } from "@/db/schema";
-import { getShowSeededPosts, setShowSeededPosts } from "@/lib/platform-config";
+import type { contentStatusEnum } from "@/server/db/schema";
+import { moderationActions, posts } from "@/server/db/schema";
+import { getShowSeededPosts, setShowSeededPosts } from "@/server/platform/platform-config";
 
-import type { Db } from "../_lib/db-context";
-import { getAdminDb, requireAdminProfile } from "../_lib/guard";
+import type { Db } from "@/app/admin/_lib/db-context";
+import { getAdminDb, requireAdminProfile } from "@/app/admin/_lib/guard";
 
 type PostStatus = (typeof contentStatusEnum.enumValues)[number];
 

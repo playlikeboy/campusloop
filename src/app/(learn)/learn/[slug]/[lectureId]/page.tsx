@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { PlayerShell } from "@/components/courses/learn/player-shell";
-import { guestView } from "@/lib/courses/guest-view";
+import { PlayerShell } from "@/features/courses/components/learn/player-shell";
+import { guestView } from "@/server/courses/guest-view";
 import {
   canEditCourse,
   currentProfile,
@@ -9,7 +9,7 @@ import {
   getCourseDetail,
   getViewerState,
   trackCourseInterest,
-} from "@/lib/courses/server";
+} from "@/server/courses/server";
 import { privateMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";

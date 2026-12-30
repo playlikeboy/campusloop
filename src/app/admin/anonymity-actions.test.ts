@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { moderationActions } from "@/db/schema";
+import { moderationActions } from "@/server/db/schema";
 import { createFakeDb, type FakeDb, fakeProfile } from "@/test/fake-db";
 
 let db: FakeDb;
@@ -7,7 +7,7 @@ let db: FakeDb;
 vi.mock("./_lib/guard", () => ({
   requireAdminProfile: vi.fn(async () => ({ db, profile: fakeProfile({ id: "admin", role: "ADMIN" }) })),
 }));
-vi.mock("@/lib/anonymity", () => ({ openSealedIdentity: () => "author" }));
+vi.mock("@/server/posts/anonymity", () => ({ openSealedIdentity: () => "author" }));
 
 const { revealAnonymousAuthor } = await import("./anonymity-actions");
 const { cleanRevealReason, REVEAL_REASON_MAX } = await import("./_lib/reveal-reason");

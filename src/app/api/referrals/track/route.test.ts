@@ -5,7 +5,7 @@ const state = vi.hoisted(() => ({
   members: new Map<string, { username: string }>(),
 }));
 
-vi.mock("@/db", async () => {
+vi.mock("@/server/db", async () => {
   const { PgDialect } = await import("drizzle-orm/pg-core");
   const dialect = new PgDialect();
   // biome-ignore lint/suspicious/noExplicitAny: test double for drizzle SQL objects

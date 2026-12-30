@@ -1,13 +1,13 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
+import { getDb } from "@/server/db";
 import {
   conversationParticipants,
   swipes,
   userProfiles,
-} from "@/db/schema";
-import { isNotMinorSql, requireAdult } from "@/lib/dating-age";
-import { requireProfile } from "@/lib/require-profile";
+} from "@/server/db/schema";
+import { isNotMinorSql, requireAdult } from "@/server/dating/dating-age";
+import { requireProfile } from "@/server/auth/require-profile";
 
 export const dynamic = "force-dynamic";
 

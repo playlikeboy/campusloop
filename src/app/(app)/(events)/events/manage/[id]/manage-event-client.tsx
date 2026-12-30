@@ -6,15 +6,15 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
-import { EVENT_STATUS, type EventStatus } from "@/components/events/event-status";
-import { BoardPage } from "@/components/shells/board-page";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { EmptyState } from "@/components/ui/empty-state";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { Skeleton } from "@/components/ui/skeleton";
-import { fetcher } from "@/lib/api";
+import { EVENT_STATUS, type EventStatus } from "@/features/events/lib/event-status";
+import { BoardPage } from "@/features/shell/components/board-page";
+import { Badge } from "@/ui/badge";
+import { Button } from "@/ui/button";
+import { ConfirmDialog } from "@/ui/confirm-dialog";
+import { EmptyState } from "@/ui/empty-state";
+import { SegmentedControl } from "@/ui/segmented-control";
+import { Skeleton } from "@/ui/skeleton";
+import { fetcher } from "@/lib/browser/api";
 import { LatestRegistrations, ManageLinks, type ManageRegistration } from "./manage-event-parts";
 
 interface ManageEventClientProps {

@@ -1,8 +1,8 @@
 import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { DOCS_FEATURES } from "@/lib/docs-features";
-import { GUIDE_CATEGORIES, GUIDES } from "./index";
+import { DOCS_FEATURES } from "./docs-features";
+import { GUIDE_CATEGORIES, GUIDES } from "@/lib/guide";
 import { buildLlmsFullTxt, buildLlmsTxt } from "./llms";
 
 /** All App Router page paths, with route groups like (main) stripped. */

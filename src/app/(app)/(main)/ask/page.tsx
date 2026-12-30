@@ -1,10 +1,10 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { redirect } from "next/navigation";
-import { getDb } from "@/db";
-import { askMessages } from "@/db/schema";
-import { ensureAskSettings } from "@/lib/ask/server";
+import { getDb } from "@/server/db";
+import { askMessages } from "@/server/db/schema";
+import { ensureAskSettings } from "@/server/ask/server";
 import { privateMetadata } from "@/lib/seo";
-import { getCachedAuthUser, getCachedBareProfile } from "@/lib/server-cache";
+import { getCachedAuthUser, getCachedBareProfile } from "@/server/platform/server-cache";
 import { AskInbox } from "./ask-inbox";
 
 export const metadata = privateMetadata("Anonymous messages");

@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/app/admin/_lib/guard";
-import { academicResources } from "@/db/schema";
+import { academicResources } from "@/server/db/schema";
 
 export const dynamic = "force-dynamic";
 

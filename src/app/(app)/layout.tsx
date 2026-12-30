@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { PresenceHeartbeat } from "@/components/pwa/presence-heartbeat";
-import { MaintenanceBanner } from "@/components/shells/maintenance-banner";
-import { AppPullToRefresh } from "@/components/ui/app-pull-to-refresh";
-import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
-import { checkProfileAccess } from "@/lib/user-sanctions";
+import { PresenceHeartbeat } from "@/features/pwa/components/presence-heartbeat";
+import { MaintenanceBanner } from "@/features/shell/components/maintenance-banner";
+import { AppPullToRefresh } from "@/ui/app-pull-to-refresh";
+import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
+import { checkProfileAccess } from "@/server/auth/user-sanctions";
 
 /**
  * Default for everything behind auth: stay out of search indexes.

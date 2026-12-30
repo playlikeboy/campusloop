@@ -5,13 +5,13 @@ let db: FakeDb;
 let profile = fakeProfile();
 const awardPoints = vi.fn(async () => ({ credited: -5 }));
 
-vi.mock("@/db", () => ({ getDb: () => db }));
-vi.mock("@/lib/require-profile", () => ({
+vi.mock("@/server/db", () => ({ getDb: () => db }));
+vi.mock("@/server/auth/require-profile", () => ({
   requireProfile: vi.fn(async () => ({ ok: true, user: { id: "user-me" }, profile })),
 }));
-vi.mock("@/lib/qdrant/indexer", () => ({ indexPostVector: vi.fn(async () => {}) }));
-vi.mock("@/lib/server-cache", () => ({ getCachedAuthUser: vi.fn(async () => null) }));
-vi.mock("@/lib/gamification-server", () => ({ awardPoints }));
+vi.mock("@/server/qdrant/indexer", () => ({ indexPostVector: vi.fn(async () => {}) }));
+vi.mock("@/server/platform/server-cache", () => ({ getCachedAuthUser: vi.fn(async () => null) }));
+vi.mock("@/server/social/gamification-server", () => ({ awardPoints }));
 
 const { GET, PATCH, DELETE } = await import("./route");
 

@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { getGrowthPrefs, setRemindersEnabled } from "@/lib/growth/engagement-prefs";
-import { requireProfile } from "@/lib/require-profile";
+import { getGrowthPrefs, setRemindersEnabled } from "@/server/growth/engagement-prefs";
+import { requireProfile } from "@/server/auth/require-profile";
 
 export const dynamic = "force-dynamic";
 

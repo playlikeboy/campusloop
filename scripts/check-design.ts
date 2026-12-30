@@ -4,7 +4,7 @@
  * Everywhere in src/ it reports: gradient text, transition-all, decorative
  * backdrop blur, thick coloured side stripes, the retired Plus Jakarta face,
  * full-screen layers with a raw z-index, and sticky headers under the app bar.
- * Outside src/styles and src/components/ui it also reports: hex colours,
+ * Outside src/ui it also reports: hex colours,
  * arbitrary colour classes (-[#…]), raw Tailwind palette classes, rounded-[Npx],
  * inline style colours, emoji in markup, and font imports other than the four
  * the system allows. `// ds-allow: <reason>` on the same or previous line
@@ -18,13 +18,13 @@ const SRC = join(ROOT, "src");
 const STRICT = process.argv.includes("--strict");
 const JSON_OUT = process.argv.includes("--json");
 
-const EXEMPT_DIRS = [join(SRC, "styles"), join(SRC, "components", "ui")];
+const EXEMPT_DIRS = [join(SRC, "ui")];
 // Email HTML, external-platform brand marks and the XSL stylesheet cannot read CSS variables.
 const EXEMPT_FILES = new Set<string>([
   "src/app/globals.css",
   "src/app/sitemap.xsl/route.ts",
-  "src/lib/social-links.ts",
-  "src/lib/email-templates.ts",
+  "src/lib/account/social-links.ts",
+  "src/lib/email/email-templates.ts",
   "src/app/api/admin/outreach/send/route.ts",
 ]);
 

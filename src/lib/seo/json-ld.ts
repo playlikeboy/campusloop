@@ -1,4 +1,4 @@
-import { SOCIAL_SAME_AS } from "@/constants/social";
+import { SOCIAL_SAME_AS } from "@/config/social";
 import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./constants";
 
 /**

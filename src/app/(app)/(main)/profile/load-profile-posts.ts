@@ -1,9 +1,9 @@
-import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
+import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
 import { and, desc, eq, inArray, ne, or } from "drizzle-orm";
-import { getDb } from "@/db";
-import { externalPosts, posts } from "@/db/schema";
-import type { ExternalPostInfo, FeedPost } from "@/hooks/use-feed";
-import { campusOnlyVisibleSql, communityPostVisibleSql } from "@/lib/post-visibility";
+import { getDb } from "@/server/db";
+import { externalPosts, posts } from "@/server/db/schema";
+import type { ExternalPostInfo, FeedPost } from "@/features/feed/hooks/use-feed";
+import { campusOnlyVisibleSql, communityPostVisibleSql } from "@/server/posts/post-visibility";
 
 /** Media and Reddit mirror info for a set of posts. Failures return an empty map. */
 export async function loadExternalPosts(postIds: string[]) {

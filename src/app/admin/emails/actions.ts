@@ -7,8 +7,8 @@ import {
   emailCampaigns,
   emailTemplates,
   moderationActions,
-} from "@/db/schema";
-import { sendEmail } from "@/lib/email";
+} from "@/server/db/schema";
+import { sendEmail } from "@/server/platform/email";
 import {
   buildCampaignMessage,
   cancelCampaign,
@@ -16,8 +16,8 @@ import {
   enqueueRecipients,
   isMissingEmailTable,
   processCampaignQueue,
-} from "@/lib/email-campaigns/queue";
-import { allowEmailAction } from "@/lib/email-campaigns/rate-limit";
+} from "@/server/email-campaigns/queue";
+import { allowEmailAction } from "@/server/email-campaigns/rate-limit";
 import type { CampaignContent, CampaignVariables } from "@/lib/email-campaigns/render";
 import { safeUrl } from "@/lib/email-campaigns/render";
 import {
@@ -27,8 +27,8 @@ import {
   normalizeSegment,
   resolveSegment,
   variablesForRow,
-} from "@/lib/email-campaigns/segments";
-import { requireAdminProfile } from "../_lib/guard";
+} from "@/server/email-campaigns/segments";
+import { requireAdminProfile } from "@/app/admin/_lib/guard";
 
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 

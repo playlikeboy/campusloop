@@ -1,10 +1,10 @@
 import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { getDb } from "@/db";
-import { posts, userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { deriveAnonHandle } from "@/lib/anonymity";
+import { getDb } from "@/server/db";
+import { posts, userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { deriveAnonHandle } from "@/server/posts/anonymity";
 import { privateMetadata } from "@/lib/seo";
 import { PostEditClient } from "./post-edit-client";
 

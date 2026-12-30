@@ -5,14 +5,14 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
-import { TicketCard, type TicketEvent } from "@/components/events/ticket-card";
-import { BOARD_INSET, BoardPage } from "@/components/shells/board-page";
-import { Button } from "@/components/ui/button";
-import { CaptionTabCount, CaptionTabMark, captionTabClass } from "@/components/ui/caption-tab";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Skeleton } from "@/components/ui/skeleton";
-import { fetcher } from "@/lib/api";
+import { TicketCard, type TicketEvent } from "@/features/events/components/ticket-card";
+import { BOARD_INSET, BoardPage } from "@/features/shell/components/board-page";
+import { Button } from "@/ui/button";
+import { CaptionTabCount, CaptionTabMark, captionTabClass } from "@/ui/caption-tab";
+import { ConfirmDialog } from "@/ui/confirm-dialog";
+import { EmptyState } from "@/ui/empty-state";
+import { Skeleton } from "@/ui/skeleton";
+import { fetcher } from "@/lib/browser/api";
 import { cn } from "@/lib/utils";
 
 export function MyTicketsClient({

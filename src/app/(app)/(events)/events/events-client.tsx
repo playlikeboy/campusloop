@@ -4,20 +4,20 @@ import { CalendarDays, History, Plus, Search, SlidersHorizontal, Ticket, X } fro
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
-import { EventCard, EventCardSkeleton, type EventItem, isEventClosed } from "@/components/events/event-card";
+import { EventCard, EventCardSkeleton, type EventItem, isEventClosed } from "@/features/events/components/event-card";
 import {
   countActiveFilters,
   DEFAULT_EVENT_FILTERS,
   type EventFilters,
   EventFiltersSheet,
-} from "@/components/events/event-filters-sheet";
-import { BOARD_INSET, BoardPage } from "@/components/shells/board-page";
-import { Button } from "@/components/ui/button";
-import { CaptionTabMark, captionTabClass } from "@/components/ui/caption-tab";
-import { Chip } from "@/components/ui/chip";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Input } from "@/components/ui/input";
-import { fetcher } from "@/lib/api";
+} from "@/features/events/components/event-filters-sheet";
+import { BOARD_INSET, BoardPage } from "@/features/shell/components/board-page";
+import { Button } from "@/ui/button";
+import { CaptionTabMark, captionTabClass } from "@/ui/caption-tab";
+import { Chip } from "@/ui/chip";
+import { EmptyState } from "@/ui/empty-state";
+import { Input } from "@/ui/input";
+import { fetcher } from "@/lib/browser/api";
 import { cn } from "@/lib/utils";
 
 type ActiveTab = "ALL" | "CLOSING_SOON" | "REGISTERED";

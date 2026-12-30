@@ -4,16 +4,16 @@ import { ArrowLeft, ArrowRight, EyeOff, Globe, HeartCrack, Users } from "lucide-
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
-import { DatingCardSkeleton } from "@/components/dating/dating-card-skeleton";
-import { DatingMatchModal } from "@/components/dating/dating-match-modal";
-import { GenderGate } from "@/components/dating/gender-gate";
-import { candidatePhotos } from "@/components/dating/swipe-card";
-import { type Candidate, SwipeActions, SwipeDeck } from "@/components/dating/swipe-deck";
-import { LocationOptInCard } from "@/components/geo/location-opt-in-card";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { useProfile } from "@/hooks/use-profile";
-import { fetcher } from "@/lib/api";
+import { DatingCardSkeleton } from "@/features/dating/components/dating-card-skeleton";
+import { DatingMatchModal } from "@/features/dating/components/dating-match-modal";
+import { GenderGate } from "@/features/dating/components/gender-gate";
+import { candidatePhotos } from "@/features/dating/components/swipe-card";
+import { type Candidate, SwipeActions, SwipeDeck } from "@/features/dating/components/swipe-deck";
+import { LocationOptInCard } from "@/features/geo/components/location-opt-in-card";
+import { Button } from "@/ui/button";
+import { EmptyState } from "@/ui/empty-state";
+import { useProfile } from "@/features/session/hooks/use-profile";
+import { fetcher } from "@/lib/browser/api";
 
 type MatchResult = {
   matched: boolean;

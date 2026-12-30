@@ -16,16 +16,16 @@ import {
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { fieldClassName } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/ui/badge";
+import { Button } from "@/ui/button";
+import { ConfirmDialog } from "@/ui/confirm-dialog";
+import { fieldClassName } from "@/ui/input";
+import { Switch } from "@/ui/switch";
 import { cn } from "@/lib/utils";
 
-import { AdminFilterRow } from "../_components/admin-filter-row";
-import { RevealAuthorDialog } from "../_components/reveal-author-dialog";
-import { type RevealedIdentity, revealAnonymousAuthor } from "../anonymity-actions";
+import { AdminFilterRow } from "@/app/admin/_components/admin-filter-row";
+import { RevealAuthorDialog } from "@/app/admin/_components/reveal-author-dialog";
+import { type RevealedIdentity, revealAnonymousAuthor } from "@/app/admin/anonymity-actions";
 import {
   deletePost,
   restoreAllSeededPosts,

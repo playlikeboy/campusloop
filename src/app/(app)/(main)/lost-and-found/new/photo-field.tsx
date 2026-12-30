@@ -3,10 +3,10 @@
 import { Camera, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { Spinner } from "@/components/ui/spinner";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
-import { uploadImageToImgBB } from "@/lib/upload";
+import { Spinner } from "@/ui/spinner";
+import { haptics } from "@/lib/browser/haptics";
+import { sounds } from "@/lib/browser/sounds";
+import { uploadImageToImgBB } from "@/features/media/lib/upload";
 
 interface PhotoFieldProps {
   value: string | null;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ACHIEVEMENTS_BY_KEY } from "@/constants/play";
+import { ACHIEVEMENTS_BY_KEY } from "@/config/play";
 import {
   buildApplausePost,
   buildInviteMessage,

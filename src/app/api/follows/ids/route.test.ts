@@ -4,8 +4,8 @@ import { createFakeDb, type FakeDb, fakeProfile } from "@/test/fake-db";
 let db: FakeDb;
 let signedIn = true;
 
-vi.mock("@/db", () => ({ getDb: () => db }));
-vi.mock("@/lib/require-profile", () => ({
+vi.mock("@/server/db", () => ({ getDb: () => db }));
+vi.mock("@/server/auth/require-profile", () => ({
   requireProfile: vi.fn(async () =>
     signedIn
       ? { ok: true, user: { id: "user-me" }, profile: fakeProfile() }

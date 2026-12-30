@@ -1,5 +1,5 @@
 import { privateMetadata } from "@/lib/seo";
-import { LikesClient } from "../../dating/likes/likes-client";
+import { LikesClient } from "@/app/(dating)/dating/likes/likes-client";
 
 export const metadata = privateMetadata("Likes");
 

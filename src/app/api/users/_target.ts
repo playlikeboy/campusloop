@@ -1,6 +1,6 @@
 import { eq, or } from "drizzle-orm";
-import { getDb } from "@/db";
-import { userProfiles } from "@/db/schema";
+import { getDb } from "@/server/db";
+import { userProfiles } from "@/server/db/schema";
 
 /** Resolves a profile by id or username (leading @ allowed). */
 export async function findTargetProfile(idOrUsername: string) {

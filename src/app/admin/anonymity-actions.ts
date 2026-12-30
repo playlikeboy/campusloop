@@ -1,8 +1,8 @@
 "use server";
 
 import { eq } from "drizzle-orm";
-import { anonIdentityVault, comments, moderationActions, posts, userProfiles } from "@/db/schema";
-import { openSealedIdentity } from "@/lib/anonymity";
+import { anonIdentityVault, comments, moderationActions, posts, userProfiles } from "@/server/db/schema";
+import { openSealedIdentity } from "@/server/posts/anonymity";
 
 /**
  * Identity reveal is the single most sensitive operation in the product.

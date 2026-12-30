@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { badRequest, requirePlayer, serverError } from "@/lib/play/server/context";
-import { serveQuestion } from "@/lib/play/server/trivia";
+import { badRequest, requirePlayer, serverError } from "@/server/play/context";
+import { serveQuestion } from "@/server/play/trivia";
 
 export const dynamic = "force-dynamic";
 

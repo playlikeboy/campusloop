@@ -2,9 +2,9 @@ import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { getDb } from "@/db";
-import { userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
+import { getDb } from "@/server/db";
+import { userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { privateMetadata } from "@/lib/seo";
 import { ArticleEditorClient } from "./article-editor-client";
 

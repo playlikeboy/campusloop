@@ -4,15 +4,15 @@ import { Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { BoardPage } from "@/components/shells/board-page";
-import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { FormField } from "@/components/ui/form-field";
-import { Input } from "@/components/ui/input";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { Textarea } from "@/components/ui/textarea";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
+import { BoardPage } from "@/features/shell/components/board-page";
+import { Button } from "@/ui/button";
+import { Chip } from "@/ui/chip";
+import { FormField } from "@/ui/form-field";
+import { Input } from "@/ui/input";
+import { SegmentedControl } from "@/ui/segmented-control";
+import { Textarea } from "@/ui/textarea";
+import { haptics } from "@/lib/browser/haptics";
+import { sounds } from "@/lib/browser/sounds";
 import { PhotoField } from "./photo-field";
 
 interface Props {

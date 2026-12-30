@@ -1,11 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { recordAdminAction } from "@/lib/admin/audit";
-import { assertAdminRateLimit } from "@/lib/admin/rate-limit";
-import { getShowSeededPosts, setShowSeededPosts } from "@/lib/platform-config";
-import { type BannerTone, FLAG_KEYS, getPlatformFlags, savePlatformFlag } from "@/lib/platform-flags";
-import { requireAdminProfile } from "../_lib/guard";
+import { recordAdminAction } from "@/server/admin/audit";
+import { assertAdminRateLimit } from "@/server/admin/rate-limit";
+import { getShowSeededPosts, setShowSeededPosts } from "@/server/platform/platform-config";
+import { type BannerTone, FLAG_KEYS, getPlatformFlags, savePlatformFlag } from "@/server/platform/platform-flags";
+import { requireAdminProfile } from "@/app/admin/_lib/guard";
 
 export type SettingResult = { ok: true; message: string } | { ok: false; error: string };
 

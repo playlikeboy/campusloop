@@ -2,13 +2,13 @@
 
 import { ChevronRight, ExternalLink, Shield } from "lucide-react";
 import Link from "next/link";
-import { BoardPage } from "@/components/shells/board-page";
-import { CommunityLinks } from "@/components/growth/community-links";
-import { NavBadge } from "@/components/shells/nav-badge";
-import { BlueskyIcon, LinkedinIcon, TelegramIcon, XIcon } from "@/components/ui/social-icons";
-import { MORE_HUB_SECTIONS, type NavItem, withCampusItems } from "@/constants/navigation";
-import { SOCIAL_LINKS } from "@/constants/socials";
-import { useProfile } from "@/hooks/use-profile";
+import { BoardPage } from "@/features/shell/components/board-page";
+import { CommunityLinks } from "@/features/growth/components/community-links";
+import { NavBadge } from "@/features/shell/components/nav-badge";
+import { BlueskyIcon, LinkedinIcon, TelegramIcon, XIcon } from "@/ui/social-icons";
+import { MORE_HUB_SECTIONS, type NavItem, withCampusItems } from "@/config/navigation";
+import { SOCIAL_LINKS } from "@/config/socials";
+import { useProfile } from "@/features/session/hooks/use-profile";
 
 interface MoreClientProps {
   isAdmin?: boolean;

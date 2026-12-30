@@ -3,14 +3,14 @@
 import { HeartCrack, MessageCircle, MessageCircleHeart } from "lucide-react";
 import Link from "next/link";
 import useSWR from "swr";
-import { formatStudyYear, initials } from "@/components/dating/crush-types";
-import { BOARD_COLUMN } from "@/components/shells/board-page";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Sticker } from "@/components/ui/stickers";
-import { fetcher } from "@/lib/api";
+import { formatStudyYear, initials } from "@/features/dating/lib/crush-types";
+import { BOARD_COLUMN } from "@/features/shell/components/board-page";
+import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
+import { Button } from "@/ui/button";
+import { EmptyState } from "@/ui/empty-state";
+import { Skeleton } from "@/ui/skeleton";
+import { Sticker } from "@/ui/stickers";
+import { fetcher } from "@/lib/browser/api";
 import { cn, getAvatarUrl } from "@/lib/utils";
 
 interface MatchedUser {

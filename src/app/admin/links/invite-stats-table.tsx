@@ -1,4 +1,4 @@
-import { getInviterStats } from "@/lib/referrals/admin-stats";
+import { getInviterStats } from "@/server/referrals/admin-stats";
 
 /** Invite clicks, joins and credited joins per member. Server component. */
 export async function InviteStatsTable() {

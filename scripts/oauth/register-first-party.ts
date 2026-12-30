@@ -10,8 +10,8 @@
  */
 import { neon } from "@neondatabase/serverless";
 import { SENSITIVE_SCOPES, SUPPORTED_SCOPES } from "../../src/lib/oauth/config";
-import { sha256, randomToken } from "../../src/lib/oauth/crypto";
-import { isValidRedirectUri } from "../../src/lib/oauth/policy";
+import { sha256, randomToken } from "../../src/server/oauth/crypto";
+import { isValidRedirectUri } from "../../src/server/oauth/policy";
 
 const [key, name, uris, homepage] = process.argv.slice(2);
 if (!key || !name || !uris) {

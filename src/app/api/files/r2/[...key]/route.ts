@@ -1,10 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
-import { getDb } from "@/db";
-import { userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { getR2Object } from "@/lib/r2";
-import { timingSafeCompare } from "@/lib/security/timing";
+import { getDb } from "@/server/db";
+import { userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { getR2Object } from "@/server/platform/r2";
+import { timingSafeCompare } from "@/server/security/timing";
 
 export const dynamic = "force-dynamic";
 interface RouteParams {

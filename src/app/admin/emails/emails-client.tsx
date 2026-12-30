@@ -14,12 +14,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { fieldClassName, Input } from "@/components/ui/input";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Badge } from "@/ui/badge";
+import { Button } from "@/ui/button";
+import { Chip } from "@/ui/chip";
+import { ConfirmDialog } from "@/ui/confirm-dialog";
+import { fieldClassName, Input } from "@/ui/input";
+import { SegmentedControl } from "@/ui/segmented-control";
 import { EMAIL_PRESETS, type EmailPreset } from "@/lib/email-campaigns/presets";
 import {
   type CampaignContent,

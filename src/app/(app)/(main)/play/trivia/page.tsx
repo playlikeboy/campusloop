@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { TriviaClient } from "@/components/play/trivia/trivia-client";
-import { requirePagePlayer } from "@/lib/play/server/page-player";
+import { TriviaClient } from "@/features/play/components/trivia/trivia-client";
+import { requirePagePlayer } from "@/server/play/page-player";
 import { privateMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = privateMetadata("Campus Trivia");

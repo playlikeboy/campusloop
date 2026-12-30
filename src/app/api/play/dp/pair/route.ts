@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getBlockedIds, requirePlayer, serverError } from "@/lib/play/server/context";
-import { pickDpPair } from "@/lib/play/server/dp";
+import { getBlockedIds, requirePlayer, serverError } from "@/server/play/context";
+import { pickDpPair } from "@/server/play/dp";
 
 export const dynamic = "force-dynamic";
 

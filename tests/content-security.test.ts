@@ -93,26 +93,26 @@ const mockDb = {
   select: mockDbSelect,
 };
 
-vi.mock("@/db", () => ({
+vi.mock("@/server/db", () => ({
   getDb: () => mockDb,
 }));
 
-vi.mock("@/hexclave/server", () => ({
+vi.mock("@/server/auth/hexclave", () => ({
   hexclaveServerApp: {
     getUser: vi.fn(async () => mockUser),
   },
 }));
 
-vi.mock("@/lib/viewer", () => ({
+vi.mock("@/server/auth/viewer", () => ({
   rejectViewerWrite: vi.fn(async () => null),
   isViewerProfile: vi.fn(async () => false),
 }));
 
-vi.mock("@/lib/qdrant/indexer", () => ({
+vi.mock("@/server/qdrant/indexer", () => ({
   indexPostVector: vi.fn(async () => {}),
 }));
 
-vi.mock("@/lib/notifications", () => ({
+vi.mock("@/server/notifications/notifications", () => ({
   createNotification: vi.fn(async () => true),
   notifyMentions: vi.fn(async () => {}),
   cleanNotificationSnippet: vi.fn((text: string, maxLength = 120) => {
@@ -127,7 +127,7 @@ vi.mock("@/lib/notifications", () => ({
   }),
 }));
 
-vi.mock("@/lib/post-notifications", () => ({
+vi.mock("@/server/posts/post-notifications", () => ({
   notifyFollowersOfNewPost: vi.fn(async () => {}),
 }));
 
@@ -140,8 +140,8 @@ import { POST as voteComment } from "@/app/api/posts/[id]/comments/[commentId]/v
 import { POST as swipeDating } from "@/app/api/dating/swipe/route";
 import {
   assertCanCreateCommunityPost,
-} from "@/lib/communities";
-import { followUser, unfollowUser } from "@/lib/follows";
+} from "@/server/communities/communities";
+import { followUser, unfollowUser } from "@/server/social/follows";
 
 describe("Content, Social, Feed & Dating Security Hardening", () => {
   beforeEach(() => {
@@ -853,7 +853,7 @@ describe("Content, Social, Feed & Dating Security Hardening", () => {
   // ==========================================================================
   // PHASE 18: Follow System Concurrency
   // ==========================================================================
-  describe("PHASE 18 — Follow System Concurrency (src/lib/follows.ts)", () => {
+  describe("PHASE 18 — Follow System Concurrency (src/server/social/follows.ts)", () => {
     it("rejects self-follow in followUser", async () => {
       await expect(followUser("user_same", "user_same")).rejects.toThrow(
         "Cannot follow yourself"

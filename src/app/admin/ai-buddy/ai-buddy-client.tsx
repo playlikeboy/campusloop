@@ -3,12 +3,12 @@
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/ui/button";
+import { Input } from "@/ui/input";
+import { Switch } from "@/ui/switch";
+import { Textarea } from "@/ui/textarea";
 import { type ChainStep, STEP_KIND_LABEL } from "@/lib/ai-buddy/chain";
-import type { BuddyBehaviour, BuddySettings } from "@/lib/ai-buddy/settings";
+import type { BuddyBehaviour, BuddySettings } from "@/server/ai-buddy/settings";
 import { cn } from "@/lib/utils";
 import { resumeAiToAi, testAiBuddyPrompt, updateAiBuddySettings } from "./actions";
 

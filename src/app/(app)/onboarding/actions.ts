@@ -2,27 +2,27 @@
 
 import { and, count, eq, inArray, ne } from "drizzle-orm";
 import { cookies } from "next/headers";
-import { getDb } from "@/db";
-import { institutionDomains, institutions, userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { BIRTH_DATE_LOCKED, isBirthDateChangeAllowed } from "@/lib/age";
-import { runInBackground } from "@/lib/background";
-import { sendEmail } from "@/lib/email";
-import { buildWelcomeEmail } from "@/lib/email-templates";
-import { followUser } from "@/lib/follows";
-import { findWhitelistedDomain } from "@/lib/institutions";
-import { createNotification } from "@/lib/notifications";
-import { getRecommendedUsers } from "@/lib/recommendations/recommended-users";
-import { seedInterestVector } from "@/lib/recommendations/interest-vector";
-import { attachInviter } from "@/lib/referrals/attach";
+import { getDb } from "@/server/db";
+import { institutionDomains, institutions, userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { BIRTH_DATE_LOCKED, isBirthDateChangeAllowed } from "@/lib/dates/age";
+import { runInBackground } from "@/server/platform/background";
+import { sendEmail } from "@/server/platform/email";
+import { buildWelcomeEmail } from "@/lib/email/email-templates";
+import { followUser } from "@/server/social/follows";
+import { findWhitelistedDomain } from "@/server/colleges/institutions";
+import { createNotification } from "@/server/notifications/notifications";
+import { getRecommendedUsers } from "@/server/recommendations/recommended-users";
+import { seedInterestVector } from "@/server/recommendations/interest-vector";
+import { attachInviter } from "@/server/referrals/attach";
 import { INVITE_COOKIE, REF_COOKIE, resolveInviterUsername } from "@/lib/referrals/invite";
-import { RETURN_TO_COOKIE } from "@/lib/return-to";
-import { verifyHuman } from "@/lib/security/turnstile";
-import { logAdminEvent } from "@/lib/telegram/admin-log";
-import { invalidateProfileCache } from "@/lib/server-cache";
+import { RETURN_TO_COOKIE } from "@/lib/account/return-to";
+import { verifyHuman } from "@/server/security/turnstile";
+import { logAdminEvent } from "@/server/telegram/admin-log";
+import { invalidateProfileCache } from "@/server/platform/server-cache";
 import { defaultCharacterAvatarUrl, isPlaceholderAvatarUrl } from "@/lib/avatars/characters";
-import { validateDisplayName, validateUsername } from "@/lib/validation";
-import { getViewerInstitutionId } from "@/lib/viewer";
+import { validateDisplayName, validateUsername } from "@/lib/account/validation";
+import { getViewerInstitutionId } from "@/server/auth/viewer";
 import { parseOnboardingFields } from "./onboarding-fields";
 
 export type OnboardingResult =
@@ -120,7 +120,7 @@ export async function completeOnboarding(formData: FormData): Promise<Onboarding
   const isVerifiedCollegeEmail = Boolean(whitelistedDomain) && user.primaryEmailVerified;
 
   // Everyone else joins the college they picked as an unverified member (what
-  // they can do is set on /admin/access, see src/lib/trust.ts). An aspirant
+  // they can do is set on /admin/access, see src/lib/account/trust.ts). An aspirant
   // who isn't in college yet picks none and lands in the Campus Preview hub.
   // Either way they can verify later without losing anything.
   let institutionId: string;

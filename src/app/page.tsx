@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { FAQS, LANDING_SEO } from "@/components/landing/landing-copy";
-import { LandingNav } from "@/components/landing/landing-nav";
-import { LandingPage } from "@/components/landing/landing-page";
-import { PwaLaunchRedirect } from "@/components/pwa/pwa-launch-redirect";
-import { MarketingShell } from "@/components/shells/marketing-shell";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { getPublicStats } from "@/lib/public-stats";
+import { FAQS, LANDING_SEO } from "@/features/landing/lib/landing-copy";
+import { LandingNav } from "@/features/landing/components/landing-nav";
+import { LandingPage } from "@/features/landing/components/landing-page";
+import { PwaLaunchRedirect } from "@/features/pwa/components/pwa-launch-redirect";
+import { MarketingShell } from "@/features/shell/components/marketing-shell";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { getPublicStats } from "@/server/platform/public-stats";
 import { buildMetadata, SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
 

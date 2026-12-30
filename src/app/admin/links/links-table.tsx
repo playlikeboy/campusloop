@@ -5,11 +5,11 @@ import { useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 import { useEscapeKey } from "@/app/admin/_components/use-escape-key";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { fieldClassName } from "@/components/ui/input";
-import { fetcher } from "@/lib/api";
+import { Button, buttonVariants } from "@/ui/button";
+import { fieldClassName } from "@/ui/input";
+import { fetcher } from "@/lib/browser/api";
 import { cn, formatTimeAgo } from "@/lib/utils";
-import { AdminStatStrip } from "../_components/admin-stat-strip";
+import { AdminStatStrip } from "@/app/admin/_components/admin-stat-strip";
 
 interface ShortLinkItem {
   id: string;

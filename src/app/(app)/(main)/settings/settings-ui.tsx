@@ -4,7 +4,7 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type * as React from "react";
 import { useEffect, useState } from "react";
-import { Switch } from "@/components/ui/switch";
+import { Switch } from "@/ui/switch";
 
 /** Reads and writes one browser preference. Storage can be blocked, so every access is guarded. */
 export function useLocalPref<T extends string>(key: string, fallback: T, allowed: readonly T[]) {

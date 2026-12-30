@@ -1,7 +1,7 @@
 import { desc, eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { requireAdminApi } from "@/app/admin/_lib/guard";
-import { linkClicks, shortLinks } from "@/db/schema";
+import { linkClicks, shortLinks } from "@/server/db/schema";
 
 export const dynamic = "force-dynamic";
 

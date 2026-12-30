@@ -4,9 +4,9 @@ import { ChevronLeft, ChevronRight, Edit3, Globe, PlusIcon, School, Search, Tras
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { fieldClassName } from "@/components/ui/input";
+import { Button, buttonVariants } from "@/ui/button";
+import { ConfirmDialog } from "@/ui/confirm-dialog";
+import { fieldClassName } from "@/ui/input";
 import { cn } from "@/lib/utils";
 import { addDomain, deleteCollege, removeDomain } from "./actions";
 import { type CollegeEditData, EditCollegeModal } from "./edit-college-modal";

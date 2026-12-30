@@ -1,22 +1,22 @@
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { academicResources } from "@/db/schema";
-import { requireProfile } from "@/lib/require-profile";
-import { validateResourceUrl } from "@/lib/academics/pdf-validator";
-import { containsPattern, escapeLike } from "@/lib/academics/search-pattern";
-import { rewardAcademicUpload } from "@/lib/academics/upload-reward";
-import { runInBackground } from "@/lib/background";
-import { indexAcademicResourceVector } from "@/lib/qdrant/indexer";
+import { getDb } from "@/server/db";
+import { academicResources } from "@/server/db/schema";
+import { requireProfile } from "@/server/auth/require-profile";
+import { validateResourceUrl } from "@/server/academics/pdf-validator";
+import { containsPattern, escapeLike } from "@/server/academics/search-pattern";
+import { rewardAcademicUpload } from "@/server/academics/upload-reward";
+import { runInBackground } from "@/server/platform/background";
+import { indexAcademicResourceVector } from "@/server/qdrant/indexer";
 import {
   getPersonalizedAcademicFeed,
   searchAcademicResourcesVector,
-} from "@/lib/recommendations/academic-recommendations";
-import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
-import { recordStreakActivity } from "@/lib/streaks/streak-service";
-import { refuseMemberLink } from "@/lib/moderation/member-spam";
-import { requireCapability } from "@/lib/trust-server";
-import { logAdminEvent } from "@/lib/telegram/admin-log";
+} from "@/server/recommendations/academic-recommendations";
+import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
+import { recordStreakActivity } from "@/server/streaks/streak-service";
+import { refuseMemberLink } from "@/server/moderation/member-spam";
+import { requireCapability } from "@/server/auth/trust-server";
+import { logAdminEvent } from "@/server/telegram/admin-log";
 
 export const dynamic = "force-dynamic";
 

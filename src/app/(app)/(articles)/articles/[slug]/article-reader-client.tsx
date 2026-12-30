@@ -3,28 +3,28 @@
 import { ArrowLeft, Edit3 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { ArticleCard } from "@/components/articles/article-card";
-import { ArticleCommentsSection } from "@/components/articles/article-comments-section";
-import { ArticleListenButton } from "@/components/articles/article-listen-button";
+import { ArticleCard } from "@/features/articles/components/article-card";
+import { ArticleCommentsSection } from "@/features/articles/components/article-comments-section";
+import { ArticleListenButton } from "@/features/articles/components/article-listen-button";
 import {
   type ArticleSource,
   ArticleRelatedBox,
   ArticleSources,
   type InBodyLink,
-} from "@/components/articles/article-seo-parts";
+} from "@/features/articles/components/article-seo-parts";
 import {
   ArticleAuthorCard,
   ArticleByline,
   ArticleEngagementBar,
-} from "@/components/articles/article-reader-parts";
-import { ArticleToc } from "@/components/articles/article-toc";
-import { ReadingProgress } from "@/components/articles/reading-progress";
-import { useArticleEngagement } from "@/components/articles/use-article-engagement";
-import { MarkdownContent } from "@/components/common/markdown-content";
-import { BOARD_COLUMN, BOARD_INSET } from "@/components/shells/board-page";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { getCategoryMeta } from "@/constants/articles";
+} from "@/features/articles/components/article-reader-parts";
+import { ArticleToc } from "@/features/articles/components/article-toc";
+import { ReadingProgress } from "@/features/articles/components/reading-progress";
+import { useArticleEngagement } from "@/features/articles/hooks/use-article-engagement";
+import { MarkdownContent } from "@/features/articles/components/markdown-content";
+import { BOARD_COLUMN, BOARD_INSET } from "@/features/shell/components/board-page";
+import { Badge } from "@/ui/badge";
+import { Button } from "@/ui/button";
+import { getCategoryMeta } from "@/config/articles";
 import { type Byline, EDITORIAL_BIO } from "@/lib/articles/byline";
 import { splitAfterSecondSection, stripLeadingTitle } from "@/lib/articles/seo";
 import { cn } from "@/lib/utils";

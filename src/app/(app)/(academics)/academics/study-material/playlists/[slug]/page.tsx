@@ -1,6 +1,6 @@
-import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
+import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
 import type { Metadata } from "next";
-import { getDb } from "@/db";
+import { getDb } from "@/server/db";
 import { buildMetadata } from "@/lib/seo";
 import { PlaylistDetailClient } from "./playlist-detail-client";
 

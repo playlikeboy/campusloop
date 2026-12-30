@@ -16,10 +16,10 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/ui/badge";
 import { privateMetadata } from "@/lib/seo";
 import { cn, initialOf } from "@/lib/utils";
-import { resolveAdminSession } from "../../_lib/guard";
+import { resolveAdminSession } from "@/app/admin/_lib/guard";
 import { UserActions } from "./user-actions";
 import { getUserDetail, getUserEventCounts, getUserTimeline, type TimelineKind } from "./detail-query";
 

@@ -1,27 +1,27 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { storyHighlights, storyLikes } from "@/db/schema";
+import { storyHighlights, storyLikes } from "@/server/db/schema";
 import { createFakeDb, type FakeDb, fakeProfile } from "@/test/fake-db";
 
 let db: FakeDb;
 let blocked = false;
 let signedIn = true;
 
-vi.mock("@/db", () => ({ getDb: () => db }));
-vi.mock("@/lib/blocks", () => ({ isBlockedEitherWay: vi.fn(async () => blocked) }));
-vi.mock("@/lib/require-profile", () => ({
+vi.mock("@/server/db", () => ({ getDb: () => db }));
+vi.mock("@/server/social/blocks", () => ({ isBlockedEitherWay: vi.fn(async () => blocked) }));
+vi.mock("@/server/auth/require-profile", () => ({
   requireProfile: vi.fn(async () =>
     signedIn
       ? { ok: true, user: { id: "user-me" }, profile: fakeProfile({ status: "ACTIVE" }) }
       : { ok: false, response: Response.json({ error: "Unauthorized" }, { status: 401 }) }
   ),
 }));
-vi.mock("@/lib/trust-server", () => ({ requireCapability: vi.fn(async () => null) }));
-vi.mock("@/lib/notifications", () => ({ createNotification: vi.fn(async () => undefined) }));
+vi.mock("@/server/auth/trust-server", () => ({ requireCapability: vi.fn(async () => null) }));
+vi.mock("@/server/notifications/notifications", () => ({ createNotification: vi.fn(async () => undefined) }));
 
 const { canViewStoriesOf } = await import("./_access");
 const like = await import("./[id]/like/route");
-const highlights = await import("../highlights/route");
-const highlight = await import("../highlights/[id]/route");
+const highlights = await import("@/app/api/highlights/route");
+const highlight = await import("@/app/api/highlights/[id]/route");
 
 const ctx = { params: Promise.resolve({ id: "s1" }) };
 const req = (url = "http://x/api") => new Request(url);

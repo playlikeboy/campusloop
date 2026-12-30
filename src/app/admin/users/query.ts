@@ -1,12 +1,12 @@
 import "server-only";
 
 import { type SQL, sql } from "drizzle-orm";
-import type { UserFilters } from "@/lib/admin/user-filters";
-import type { Db } from "../_lib/db-context";
+import type { UserFilters } from "@/server/admin/user-filters";
+import type { Db } from "@/app/admin/_lib/db-context";
 
 /**
  * SQL for the /admin/users table and its CSV export, built only from a parsed
- * UserFilters object (src/lib/admin/user-filters.ts). Seeded and AI accounts
+ * UserFilters object (src/server/admin/user-filters.ts). Seeded and AI accounts
  * are never listed. Every value is a bound parameter; sort columns come from a
  * fixed map.
  */

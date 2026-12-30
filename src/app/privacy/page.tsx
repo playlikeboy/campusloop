@@ -8,8 +8,8 @@ import {
   DocTable,
   LegalDocHeader,
   MailLink,
-} from "@/components/marketing/legal-doc";
-import { MarketingShell } from "@/components/shells/marketing-shell";
+} from "@/features/marketing/components/legal-doc";
+import { MarketingShell } from "@/features/shell/components/marketing-shell";
 import { breadcrumbJsonLd, buildMetadata, SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
 

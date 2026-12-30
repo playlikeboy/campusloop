@@ -1,5 +1,5 @@
-import { allGames, gameCategories, gameCategoryPath, gamePath, GAMES_PATH, isIndexableGame } from "@/lib/games/catalog";
-import { buildUrlset, type SitemapEntry, xmlResponse } from "@/lib/seo/sitemap";
+import { allGames, gameCategories, gameCategoryPath, gamePath, GAMES_PATH, isIndexableGame } from "@/server/games/catalog";
+import { buildUrlset, type SitemapEntry, xmlResponse } from "@/server/seo/sitemap";
 import { withSitemapCache } from "@/app/sitemaps/cache-headers";
 
 /**

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { AppShell } from "@/components/shells/app-shell";
-import { getCachedAuthUser, getCachedUserProfile, loadShellProfile } from "@/lib/server-cache";
-import { isViewerProfile } from "@/lib/viewer";
-import { getClientTrust } from "@/lib/trust-server";
+import { AppShell } from "@/features/shell/components/app-shell";
+import { getCachedAuthUser, getCachedUserProfile, loadShellProfile } from "@/server/platform/server-cache";
+import { isViewerProfile } from "@/server/auth/viewer";
+import { getClientTrust } from "@/server/auth/trust-server";
 
 // Only the title template lives here. Each page sets its own canonical and
 // robots, so the editor and dashboard never inherit the public /articles URL.

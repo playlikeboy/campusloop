@@ -1,10 +1,10 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { userBehaviorEvents, userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { getRedis } from "@/lib/redis";
-import { recordImpressionDeltas } from "@/lib/recommendations/engagement-stats";
+import { getDb } from "@/server/db";
+import { userBehaviorEvents, userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { getRedis } from "@/server/platform/redis";
+import { recordImpressionDeltas } from "@/server/recommendations/engagement-stats";
 
 export const dynamic = "force-dynamic";
 

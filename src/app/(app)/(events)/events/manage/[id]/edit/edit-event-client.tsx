@@ -6,18 +6,18 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
-import { MarkdownEditor } from "@/components/common/markdown-editor";
-import { EVENT_STATUS, type EventStatus } from "@/components/events/event-status";
-import { ManageHeader } from "@/components/events/manage-header";
-import { BOARD_COLUMN, BOARD_INSET } from "@/components/shells/board-page";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { FormField } from "@/components/ui/form-field";
-import { Input } from "@/components/ui/input";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { Skeleton } from "@/components/ui/skeleton";
-import { fetcher } from "@/lib/api";
-import { uploadImageToImgBB } from "@/lib/upload";
+import { MarkdownEditor } from "@/features/articles/components/markdown-editor";
+import { EVENT_STATUS, type EventStatus } from "@/features/events/lib/event-status";
+import { ManageHeader } from "@/features/events/components/manage-header";
+import { BOARD_COLUMN, BOARD_INSET } from "@/features/shell/components/board-page";
+import { Button } from "@/ui/button";
+import { EmptyState } from "@/ui/empty-state";
+import { FormField } from "@/ui/form-field";
+import { Input } from "@/ui/input";
+import { SegmentedControl } from "@/ui/segmented-control";
+import { Skeleton } from "@/ui/skeleton";
+import { fetcher } from "@/lib/browser/api";
+import { uploadImageToImgBB } from "@/features/media/lib/upload";
 import { cn } from "@/lib/utils";
 import {
   EVENT_TYPES,
@@ -25,8 +25,8 @@ import {
   toLocalInput,
   VISIBILITY_OPTIONS,
   type Visibility,
-} from "../../../new/event-form-options";
-import { FormSection, OptionTiles } from "../../../new/form-parts";
+} from "@/app/(app)/(events)/events/new/event-form-options";
+import { FormSection, OptionTiles } from "@/app/(app)/(events)/events/new/form-parts";
 
 interface EditEventClientProps {
   eventId: string;

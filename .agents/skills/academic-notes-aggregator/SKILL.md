@@ -27,7 +27,7 @@ CampusLoop solves this through:
 
 ## 🏗️ 2. Database Schema & Architecture
 
-### A. `academic_resources` Table (`src/db/schema/academic-resources.ts`)
+### A. `academic_resources` Table (`src/server/db/schema/academic-resources.ts`)
 | Field | Type | Description |
 |---|---|---|
 | `id` | `text` (CUID) | Unique resource identifier |
@@ -84,7 +84,7 @@ await trackUserBehavior({
 });
 ```
 
-### Feed Scoring Algorithm (`src/lib/recommendations/academic-recommendations.ts`)
+### Feed Scoring Algorithm (`src/server/recommendations/academic-recommendations.ts`)
 The feed ranks notes based on student academic context:
 - **Same Semester & Subject Match**: +60 points
 - **User's Preferred Resource Type** (based on saved items & upvotes): +30 points
@@ -96,7 +96,7 @@ The feed ranks notes based on student academic context:
 
 ## 🤖 4. "Study with AI Agents" Specification
 
-The academic study bar (`src/components/academics/academic-ai-study-bar.tsx`) provides 1-tap integrations:
+The academic study bar (`src/features/academics/components/academic-ai-study-bar.tsx`) provides 1-tap integrations:
 
 1. **ChatGPT One-Tap (`Teach Me on ChatGPT ↗`)**:
    Generates a structured syllabus-grounded prompt including:
@@ -120,7 +120,7 @@ The academic study bar (`src/components/academics/academic-ai-study-bar.tsx`) pr
 
 ## 🛡️ 5. Zero-404 Validation Rule & PDF Verification
 
-### Strict PDF Health Check Pipeline (`src/lib/academics/pdf-validator.ts`)
+### Strict PDF Health Check Pipeline (`src/server/academics/pdf-validator.ts`)
 Before any resource is created via `/api/academics` or seed scripts, it must pass health verification:
 ```ts
 import { validateAcademicResourceUrl } from "@/lib/academics/pdf-validator";

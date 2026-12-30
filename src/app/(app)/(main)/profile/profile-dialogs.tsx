@@ -1,8 +1,8 @@
 "use client";
 
 import { Camera, Crop, Eye, Smile } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/ui/dialog";
 
 interface AvatarOptionsDialogProps {
   open: boolean;

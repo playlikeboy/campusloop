@@ -31,7 +31,7 @@ For traffic use Google Analytics (property in `docs/analytics.md`) and Search Co
 | Watches the first lectures without an account | `/learn/[slug]/[lectureId]` | `src/components/courses/learn`, mainly `join-gate.tsx` |
 | Signs up | `/sign-up` | `src/components/auth` |
 | Onboards on one screen when they came for a course | `/onboarding` | `src/app/(app)/onboarding` |
-| Comes back to the lecture they stopped at | feed card, email and push | `src/components/feed/continue-course-card.tsx`, `src/lib/nudges/course-*.ts` |
+| Comes back to the lecture they stopped at | feed card, email and push | `src/features/feed/components/continue-course-card.tsx`, `src/lib/nudges/course-*.ts` |
 | Meets people | feed, communities, chat | `src/components/feed` |
 
 Find the step that loses the most people, and work on that one. Do not add a new feature to fix a step that people never reach.
@@ -43,7 +43,7 @@ Find the step that loses the most people, and work on that one. Do not add a new
 - Reminders: only in `src/lib/nudges`. At most one email a week for each person, always with an unsubscribe link. Never add a second sender.
 - Never invent members, posts, reviews or statistics to make the site look busy.
 - Removing a menu entry is fine when nobody uses it. Deleting member data is not.
-- Add an event in `src/lib/analytics/ga4.ts` for a new step, and list it in `docs/analytics.md`.
+- Add an event in `src/lib/browser/ga4.ts` for a new step, and list it in `docs/analytics.md`.
 
 ## 4. Judge the result
 

@@ -1,15 +1,15 @@
 import { eq } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { userProfiles } from "@/db/schema";
+import { getDb } from "@/server/db";
+import { userProfiles } from "@/server/db/schema";
 import {
   getMutedChannelsFor,
   isMuteChannel,
   type MuteChannel,
   muteActor,
   unmuteActor,
-} from "@/lib/notification-preferences";
-import { getCachedAuthUser } from "@/lib/server-cache";
+} from "@/server/notifications/notification-preferences";
+import { getCachedAuthUser } from "@/server/platform/server-cache";
 
 export const dynamic = "force-dynamic";
 

@@ -3,8 +3,8 @@
 import { ArrowLeft, Ghost } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { DrawerLink, DrawerPanel, DrawerSection } from "@/components/navigation/drawer-panel";
-import { ADMIN_NAV_SECTIONS } from "@/constants/navigation";
+import { DrawerLink, DrawerPanel, DrawerSection } from "@/features/shell/components/drawer-panel";
+import { ADMIN_NAV_SECTIONS } from "@/config/navigation";
 
 const ALL_ITEMS = ADMIN_NAV_SECTIONS.flatMap((g) => g.items);
 

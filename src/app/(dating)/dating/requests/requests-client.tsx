@@ -1,7 +1,7 @@
 "use client";
 
-import { SecretCrushPanel } from "@/components/dating/secret-crush-panel";
-import { BOARD_COLUMN, BOARD_INSET } from "@/components/shells/board-page";
+import { SecretCrushPanel } from "@/features/dating/components/secret-crush-panel";
+import { BOARD_COLUMN, BOARD_INSET } from "@/features/shell/components/board-page";
 import { cn } from "@/lib/utils";
 
 export function RequestsClient() {

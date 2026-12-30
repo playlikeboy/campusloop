@@ -1,8 +1,8 @@
-import { AgeGate } from "@/components/dating/age-gate";
-import { BoardPage } from "@/components/shells/board-page";
-import { currentAgeStatus } from "@/lib/dating-age";
+import { AgeGate } from "@/features/dating/components/age-gate";
+import { BoardPage } from "@/features/shell/components/board-page";
+import { currentAgeStatus } from "@/server/dating/dating-age";
 import { privateMetadata } from "@/lib/seo";
-import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
+import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
 import { CrushClient } from "./crush-client";
 
 export const metadata = privateMetadata("Secret Crush");

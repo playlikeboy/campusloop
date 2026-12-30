@@ -1,10 +1,10 @@
 import { desc, ilike, sql } from "drizzle-orm";
 import type { Metadata } from "next";
-import { Badge } from "@/components/ui/badge";
-import { comments } from "@/db/schema";
+import { Badge } from "@/ui/badge";
+import { comments } from "@/server/db/schema";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "../_components/admin-page-header";
-import { resolveAdminSession } from "../_lib/guard";
+import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
+import { resolveAdminSession } from "@/app/admin/_lib/guard";
 import { CommentsTable } from "./comments-table";
 
 export const metadata: Metadata = privateMetadata("Comments");

@@ -1,9 +1,9 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { GuideHubClient } from "@/components/guide/guide-hub-client";
-import { PageIntro } from "@/components/marketing/page-hero";
-import { CTABand } from "@/components/marketing/system";
-import { MarketingShell } from "@/components/shells/marketing-shell";
+import { GuideHubClient } from "@/features/guide/components/guide-hub-client";
+import { PageIntro } from "@/features/marketing/components/page-hero";
+import { CTABand } from "@/features/marketing/components/system";
+import { MarketingShell } from "@/features/shell/components/marketing-shell";
 import { GUIDE_CATEGORIES, GUIDES, PRODUCT_OVERVIEW } from "@/lib/guide";
 import { breadcrumbJsonLd, buildMetadata, SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";

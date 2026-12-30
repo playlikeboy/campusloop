@@ -1,7 +1,7 @@
 import "server-only";
 
 import { type SQL, sql } from "drizzle-orm";
-import type { Db } from "../_lib/db-context";
+import type { Db } from "@/app/admin/_lib/db-context";
 
 /**
  * Moderation queue: posts, comments and confessions in one list, with their

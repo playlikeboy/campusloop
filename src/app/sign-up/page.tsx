@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { AuthSplitLayout } from "@/components/auth/auth-split-layout";
-import { AuthStateCleaner } from "@/components/auth/auth-state-cleaner";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { sanitizeReturnTo } from "@/lib/auth-redirect";
-import { safeReturnTo } from "@/lib/return-to";
-import { getReturnToCourse } from "@/lib/return-to-course";
-import { getInstitutionAllowedDomains } from "@/lib/institutions";
+import { AuthSplitLayout } from "@/features/auth/components/auth-split-layout";
+import { AuthStateCleaner } from "@/features/auth/components/auth-state-cleaner";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { sanitizeReturnTo } from "@/lib/account/auth-redirect";
+import { safeReturnTo } from "@/lib/account/return-to";
+import { getReturnToCourse } from "@/server/courses/return-to-course";
+import { getInstitutionAllowedDomains } from "@/server/colleges/institutions";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({

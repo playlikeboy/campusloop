@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AdminShell } from "@/components/shells/admin-shell";
+import { AdminShell } from "@/features/admin/components/admin-shell";
 import { resolveAdminSession } from "./_lib/guard";
 import { getInboxCounts } from "./_lib/inbox";
 

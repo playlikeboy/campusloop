@@ -1,4 +1,4 @@
-import type { OauthClient } from "@/db/schema";
+import type { OauthClient } from "@/server/db/schema";
 
 /** Browser (PUBLIC, PKCE) apps may call the token endpoint from the origins of their registered redirect URIs. */
 export function tokenCorsHeaders(origin: string | null, client?: OauthClient | null): Record<string, string> {

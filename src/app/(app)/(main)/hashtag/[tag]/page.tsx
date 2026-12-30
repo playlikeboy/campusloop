@@ -1,10 +1,10 @@
 import { and, eq, ilike } from "drizzle-orm";
 import type { Metadata } from "next";
-import { getDb } from "@/db";
-import { externalPosts, posts } from "@/db/schema";
+import { getDb } from "@/server/db";
+import { externalPosts, posts } from "@/server/db/schema";
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
-import { indexablePostsWhere } from "@/lib/seo/public-posts";
+import { indexablePostsWhere } from "@/server/seo/public-posts";
 import HashtagFeed from "./hashtag-feed";
 
 interface PageProps {

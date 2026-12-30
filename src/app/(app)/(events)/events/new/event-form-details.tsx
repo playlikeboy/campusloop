@@ -3,12 +3,12 @@
 import { FileText, Plus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { MarkdownEditor } from "@/components/common/markdown-editor";
-import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { FormField } from "@/components/ui/form-field";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
+import { MarkdownEditor } from "@/features/articles/components/markdown-editor";
+import { Button } from "@/ui/button";
+import { Chip } from "@/ui/chip";
+import { FormField } from "@/ui/form-field";
+import { Input } from "@/ui/input";
+import { Switch } from "@/ui/switch";
 import {
   AUDIENCE_OPTIONS,
   DESCRIPTION_TEMPLATE,

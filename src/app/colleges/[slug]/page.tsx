@@ -1,5 +1,5 @@
 import { permanentRedirect } from "next/navigation";
-import { getCachedInstitution } from "@/lib/server-cache";
+import { getCachedInstitution } from "@/server/platform/server-cache";
 
 interface PageProps {
   params: Promise<{ slug: string }>;

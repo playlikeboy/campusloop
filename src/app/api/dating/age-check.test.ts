@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { secretCrushAttempts, secretCrushes, swipes } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
+import { secretCrushAttempts, secretCrushes, swipes } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { createFakeDb, type FakeDb, fakeProfile } from "@/test/fake-db";
 
 const ADULT = "2001-06-05";
@@ -11,17 +11,17 @@ const MINOR = `${new Date().getUTCFullYear() - 15}-01-01`;
 let db: FakeDb;
 let profile = fakeProfile({ dob: ADULT });
 
-vi.mock("@/db", () => ({ getDb: () => db }));
-vi.mock("@/lib/require-profile", () => ({
+vi.mock("@/server/db", () => ({ getDb: () => db }));
+vi.mock("@/server/auth/require-profile", () => ({
   requireProfile: vi.fn(async () => ({ ok: true, user: { id: "user-me" }, profile })),
 }));
-vi.mock("@/lib/trust-server", () => ({ requireCapability: vi.fn(async () => null) }));
-vi.mock("@/lib/notifications", () => ({ createNotification: vi.fn(async () => undefined) }));
-vi.mock("@/lib/telegram/admin-log", () => ({ logAdminEvent: vi.fn() }));
-vi.mock("@/lib/direct-conversation", () => ({
+vi.mock("@/server/auth/trust-server", () => ({ requireCapability: vi.fn(async () => null) }));
+vi.mock("@/server/notifications/notifications", () => ({ createNotification: vi.fn(async () => undefined) }));
+vi.mock("@/server/telegram/admin-log", () => ({ logAdminEvent: vi.fn() }));
+vi.mock("@/server/chat/direct-conversation", () => ({
   findOrCreateDirectConversation: vi.fn(async () => ({ id: "conv-1", created: true })),
 }));
-vi.mock("@/lib/growth/engagement-prefs", () => ({
+vi.mock("@/server/growth/engagement-prefs", () => ({
   getGrowthPrefs: vi.fn(async () => ({ crushHintsUnlocked: true })),
   isMissingTable: () => false,
   markCrushHintsUnlocked: vi.fn(),

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DELETE, GET, OPTIONS, PATCH, POST, PUT } from "./route";
 
 // Mock the database layer to test the route logic cleanly and reliably
-vi.mock("@/db", () => {
+vi.mock("@/server/db", () => {
   const sampleEvents = [
     {
       id: "event_remote_101",

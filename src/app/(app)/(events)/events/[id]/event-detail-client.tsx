@@ -17,9 +17,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import useSWR, { mutate } from "swr";
-import { BrandedQrModal } from "@/components/common/branded-qr-modal";
-import { eventModeLabel, eventTypeLabel } from "@/components/events/event-card";
-import { GoingSticker } from "@/components/events/event-countdown-tag";
+import { BrandedQrModal } from "@/features/sharing/components/branded-qr-modal";
+import { eventModeLabel, eventTypeLabel } from "@/features/events/components/event-card";
+import { GoingSticker } from "@/features/events/components/event-countdown-tag";
 import {
   EventAbout,
   EventAttendees,
@@ -27,21 +27,21 @@ import {
   EventHost,
   EventPrizes,
   EventRelated,
-} from "@/components/events/event-detail-sections";
-import { EventRegisterDialog } from "@/components/events/event-register-dialog";
-import { BOARD_COLUMN, BOARD_INSET } from "@/components/shells/board-page";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Skeleton } from "@/components/ui/skeleton";
-import { CountdownSticker, LoopPointsSticker } from "@/components/ui/stickers";
-import { useProfile } from "@/hooks/use-profile";
-import { hasAuthCookie } from "@/lib/auth-cookie";
-import { fetcher } from "@/lib/api";
-import { type CalendarEvent, downloadAppleCalendarIcs, openGoogleCalendar } from "@/lib/calendar";
-import { haptics } from "@/lib/haptics";
-import { useViewerLocale } from "@/hooks/use-viewer-locale";
-import { eventLocale, formatDate } from "@/lib/locale-format";
+} from "@/features/events/components/event-detail-sections";
+import { EventRegisterDialog } from "@/features/events/components/event-register-dialog";
+import { BOARD_COLUMN, BOARD_INSET } from "@/features/shell/components/board-page";
+import { Badge } from "@/ui/badge";
+import { Button } from "@/ui/button";
+import { EmptyState } from "@/ui/empty-state";
+import { Skeleton } from "@/ui/skeleton";
+import { CountdownSticker, LoopPointsSticker } from "@/ui/stickers";
+import { useProfile } from "@/features/session/hooks/use-profile";
+import { hasAuthCookie } from "@/features/auth/lib/auth-cookie";
+import { fetcher } from "@/lib/browser/api";
+import { type CalendarEvent, downloadAppleCalendarIcs, openGoogleCalendar } from "@/features/events/lib/calendar";
+import { haptics } from "@/lib/browser/haptics";
+import { useViewerLocale } from "@/ui/hooks/use-viewer-locale";
+import { eventLocale, formatDate } from "@/lib/dates/locale-format";
 import { cn } from "@/lib/utils";
 
 interface EventDetailClientProps {

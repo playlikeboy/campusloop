@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
+import { getDb } from "@/server/db";
 
 export const dynamic = "force-dynamic";
 

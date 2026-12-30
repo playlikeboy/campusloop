@@ -2,8 +2,8 @@
 
 import { Calendar, Compass, Ghost, Home, Users } from "lucide-react";
 import Link from "next/link";
-import { HERE_STICKER, navPress } from "@/components/shells/nav-utils";
-import { ScrollRail } from "@/components/ui/scroll-rail";
+import { HERE_STICKER, navPress } from "@/features/shell/lib/nav-utils";
+import { ScrollRail } from "@/ui/scroll-rail";
 import { cn } from "@/lib/utils";
 
 const HOME_TABS = [

@@ -3,9 +3,9 @@
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { institutionDomains, institutions } from "@/db/schema";
+import { institutionDomains, institutions } from "@/server/db/schema";
 
-import { getAdminDb } from "../_lib/guard";
+import { getAdminDb } from "@/app/admin/_lib/guard";
 
 function slugify(text: string): string {
   return text

@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { NotificationPreferencesPanel } from "@/components/notifications/notification-preferences-panel";
-import { PushNotificationToggle } from "@/components/notifications/push-notification-toggle";
-import { Button } from "@/components/ui/button";
-import { SignOutButton } from "@/components/ui/sign-out-button";
+import { NotificationPreferencesPanel } from "@/features/notifications/components/notification-preferences-panel";
+import { PushNotificationToggle } from "@/features/notifications/components/push-notification-toggle";
+import { Button } from "@/ui/button";
+import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { SettingsLink, SettingsRow, SettingsSection } from "./settings-ui";
 
 export function NotificationsSection() {

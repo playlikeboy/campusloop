@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { runSafetyCheck } from "@/lib/moderation/rules";
+import { runSafetyCheck } from "@/server/moderation/rules";
 import {
   ASK_BODY_MAX,
   ASK_PROMPTS,

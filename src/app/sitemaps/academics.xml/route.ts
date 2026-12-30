@@ -1,8 +1,8 @@
 import { and, desc, eq } from "drizzle-orm";
-import { getDb } from "@/db";
-import { academicResources, courses } from "@/db/schema";
+import { getDb } from "@/server/db";
+import { academicResources, courses } from "@/server/db/schema";
 import { categorySlug } from "@/lib/courses/catalog-params";
-import { type SitemapEntry, sitemapFromQuery } from "@/lib/seo/sitemap";
+import { type SitemapEntry, sitemapFromQuery } from "@/server/seo/sitemap";
 import { withSitemapCache } from "@/app/sitemaps/cache-headers";
 
 export const dynamic = "force-dynamic";

@@ -1,12 +1,12 @@
 "use client";
 
-import type { DedicatedHubType } from "@/components/communities/hub-types";
-import { Chip } from "@/components/ui/chip";
-import { FormField } from "@/components/ui/form-field";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { SearchableCombobox } from "@/components/ui/searchable-combobox";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import type { DedicatedHubType } from "@/features/board/lib/hub-types";
+import { Chip } from "@/ui/chip";
+import { FormField } from "@/ui/form-field";
+import { Input } from "@/ui/input";
+import { Label } from "@/ui/label";
+import { SearchableCombobox } from "@/ui/searchable-combobox";
+import { SegmentedControl } from "@/ui/segmented-control";
 import {
   CONDITION_OPTIONS,
   GAME_OPTIONS,

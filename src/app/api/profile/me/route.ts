@@ -1,15 +1,15 @@
-import { isAnonHandleSealedToSomeoneElse } from "@/lib/anon-handle";
+import { isAnonHandleSealedToSomeoneElse } from "@/server/posts/anon-handle";
 import { and, eq, ne, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { ageStatus, BIRTH_DATE_LOCKED, isBirthDateChangeAllowed } from "@/lib/age";
-import { getCampusOpen } from "@/lib/campus-unlock-server";
-import { requireProfile } from "@/lib/require-profile";
-import { getCachedAuthUser, invalidateProfileCache } from "@/lib/server-cache";
-import { sanitizeSocialLinks } from "@/lib/social-links";
-import { validateDisplayName, validateUsername } from "@/lib/validation";
+import { getDb } from "@/server/db";
+import { userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { ageStatus, BIRTH_DATE_LOCKED, isBirthDateChangeAllowed } from "@/lib/dates/age";
+import { getCampusOpen } from "@/server/colleges/campus-unlock-server";
+import { requireProfile } from "@/server/auth/require-profile";
+import { getCachedAuthUser, invalidateProfileCache } from "@/server/platform/server-cache";
+import { sanitizeSocialLinks } from "@/lib/account/social-links";
+import { validateDisplayName, validateUsername } from "@/lib/account/validation";
 
 export const dynamic = "force-dynamic";
 

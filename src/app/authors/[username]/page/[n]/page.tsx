@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { authorPagePath, parsePageParam } from "@/lib/articles/seo";
-import { AuthorHub, authorHubMetadata } from "../../../author-hub";
+import { AuthorHub, authorHubMetadata } from "@/app/authors/author-hub";
 
 type Props = { params: Promise<{ username: string; n: string }> };
 

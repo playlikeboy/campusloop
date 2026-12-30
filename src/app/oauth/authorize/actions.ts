@@ -1,9 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { checkAuthorizeRequest, errorRedirect, successRedirect } from "@/lib/oauth/authorize";
-import { createCode, upsertGrant } from "@/lib/oauth/store";
-import { getCachedSessionUser, getCachedUserProfile } from "@/lib/server-cache";
+import { checkAuthorizeRequest, errorRedirect, successRedirect } from "@/server/oauth/authorize";
+import { createCode, upsertGrant } from "@/server/oauth/store";
+import { getCachedSessionUser, getCachedUserProfile } from "@/server/platform/server-cache";
 
 /**
  * Consent decision. The original request is re-validated from its query

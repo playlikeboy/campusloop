@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { PageSpinner } from "@/components/shells/page-loading";
+import { PageSpinner } from "@/features/shell/components/page-loading";
 import { buildMetadata } from "@/lib/seo";
-import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
+import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
 import { AcademicsSearchClient } from "./search-client";
 
 interface SearchPageProps {

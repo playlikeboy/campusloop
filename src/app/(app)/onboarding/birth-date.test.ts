@@ -1,17 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { hexclaveServerApp } from "@/hexclave/server";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { createFakeDb, type FakeDb } from "@/test/fake-db";
 
 const MINOR = `${new Date().getUTCFullYear() - 15}-01-01`;
 
 let db: FakeDb;
-vi.mock("@/db", () => ({ getDb: () => db }));
+vi.mock("@/server/db", () => ({ getDb: () => db }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined, delete: () => undefined }) }));
-vi.mock("@/lib/institutions", () => ({ findWhitelistedDomain: async () => ({ institutionId: "inst-1" }) }));
-vi.mock("@/lib/viewer", () => ({ getViewerInstitutionId: async () => "viewer-hub" }));
-vi.mock("@/lib/referrals/attach", () => ({ attachInviter: vi.fn(async () => undefined) }));
-vi.mock("@/lib/email", () => ({ sendEmail: vi.fn(async () => undefined) }));
-vi.mock("@/lib/telegram/admin-log", () => ({ logAdminEvent: vi.fn() }));
+vi.mock("@/server/colleges/institutions", () => ({ findWhitelistedDomain: async () => ({ institutionId: "inst-1" }) }));
+vi.mock("@/server/auth/viewer", () => ({ getViewerInstitutionId: async () => "viewer-hub" }));
+vi.mock("@/server/referrals/attach", () => ({ attachInviter: vi.fn(async () => undefined) }));
+vi.mock("@/server/platform/email", () => ({ sendEmail: vi.fn(async () => undefined) }));
+vi.mock("@/server/telegram/admin-log", () => ({ logAdminEvent: vi.fn() }));
 
 const { completeOnboarding } = await import("./actions");
 

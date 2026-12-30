@@ -4,13 +4,13 @@ import { Bot, ChevronLeft, ChevronRight, Eye, SearchIcon, Trash2, VenetianMask }
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { fieldClassName } from "@/components/ui/input";
+import { Badge } from "@/ui/badge";
+import { Button, buttonVariants } from "@/ui/button";
+import { ConfirmDialog } from "@/ui/confirm-dialog";
+import { fieldClassName } from "@/ui/input";
 import { cn } from "@/lib/utils";
-import { RevealAuthorDialog } from "../_components/reveal-author-dialog";
-import { type RevealedIdentity, revealAnonymousAuthor } from "../anonymity-actions";
+import { RevealAuthorDialog } from "@/app/admin/_components/reveal-author-dialog";
+import { type RevealedIdentity, revealAnonymousAuthor } from "@/app/admin/anonymity-actions";
 import { deleteComment } from "./actions";
 
 interface CommentRow {

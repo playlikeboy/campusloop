@@ -114,16 +114,16 @@ sequenceDiagram
 ```
 
 ### Key Components:
-- **Server Session Verification**: Handled via `hexclaveServerApp.getUser()` in [`src/hexclave/server.ts`](../src/hexclave/server.ts).
-- **Client Profile Hook**: [`src/hooks/use-profile.ts`](../src/hooks/use-profile.ts) powers client-side profile caching, verification status, and optimistic updates.
-- **Campus Preview (Viewer Mode)**: Controlled via [`src/lib/viewer.ts`](../src/lib/viewer.ts) and gated through [`src/lib/capabilities.ts`](../src/lib/capabilities.ts), so every write API refuses a viewer through a single capability check rather than scattered role comparisons. A preview profile is an ordinary `user_profiles` row parked in a reserved "Viewer Hub" institution — no separate account type and no schema fork.
-- **Campus upgrade path**: [`src/lib/campus-upgrade.ts`](../src/lib/campus-upgrade.ts) plus the two-step `POST /api/profile/upgrade-campus` and `.../confirm` endpoints. Step one attaches the college address to the auth account as an unverified, non-primary contact channel and emails a verification link; step two applies the upgrade only once the provider reports the channel verified. Eligibility is re-checked at both steps. The institution is derived from a whitelisted domain in `institution_domains` — never from a client-supplied id — and addresses already bound to another profile or auth account are refused. The upgrade happens **in place**: the college channel is promoted to primary and sign-in-capable while the personal address is retained as a secondary recovery channel, so the same profile row keeps every dependent record (posts, saved posts, follows, points).
+- **Server Session Verification**: Handled via `hexclaveServerApp.getUser()` in [`src/server/auth/hexclave.ts`](../src/server/auth/hexclave.ts).
+- **Client Profile Hook**: [`src/features/session/hooks/use-profile.ts`](../src/features/session/hooks/use-profile.ts) powers client-side profile caching, verification status, and optimistic updates.
+- **Campus Preview (Viewer Mode)**: Controlled via [`src/server/auth/viewer.ts`](../src/server/auth/viewer.ts) and gated through [`src/lib/account/capabilities.ts`](../src/lib/account/capabilities.ts), so every write API refuses a viewer through a single capability check rather than scattered role comparisons. A preview profile is an ordinary `user_profiles` row parked in a reserved "Viewer Hub" institution — no separate account type and no schema fork.
+- **Campus upgrade path**: [`src/server/colleges/campus-upgrade.ts`](../src/server/colleges/campus-upgrade.ts) plus the two-step `POST /api/profile/upgrade-campus` and `.../confirm` endpoints. Step one attaches the college address to the auth account as an unverified, non-primary contact channel and emails a verification link; step two applies the upgrade only once the provider reports the channel verified. Eligibility is re-checked at both steps. The institution is derived from a whitelisted domain in `institution_domains` — never from a client-supplied id — and addresses already bound to another profile or auth account are refused. The upgrade happens **in place**: the college channel is promoted to primary and sign-in-capable while the personal address is retained as a secondary recovery channel, so the same profile row keeps every dependent record (posts, saved posts, follows, points).
 
 ---
 
 ## 4. Database Architecture & Schema Topology
 
-The database is built on **Neon Serverless PostgreSQL** and managed through **Drizzle ORM**. The schema is split by domain across [`src/db/schema/`](../src/db/schema/) (26 modules — `posts`, `users`, `chat`, `notifications`, `dating`, `commercial-marketplace`, …), with every table and relation re-exported through [`src/db/schema.ts`](../src/db/schema.ts) so application code has one import site.
+The database is built on **Neon Serverless PostgreSQL** and managed through **Drizzle ORM**. The schema is split by domain across [`src/server/db/schema/index/`](../src/server/db/schema/index/) (26 modules — `posts`, `users`, `chat`, `notifications`, `dating`, `commercial-marketplace`, …), with every table and relation re-exported through [`src/server/db/schema/index.ts`](../src/server/db/schema/index.ts) so application code has one import site.
 
 > **Schema changes reach the database through `bun run db:push`.** The generated `drizzle/` migration chain is stale — its newest snapshot predates most of the current schema, so `drizzle-kit generate` emits a full recreate of every table rather than a delta. Explicit, idempotent DDL for hand-applying against a production Neon branch lives in [`drizzle/manual/`](../drizzle/manual/).
 
@@ -195,7 +195,7 @@ erDiagram
 ## 5. Core Feature Engines
 
 ### 5.1 Feed & Ranking Engine
-Located in [`src/lib/feed.ts`](../src/lib/feed.ts) and [`src/app/api/feed/route.ts`](../src/app/api/feed/route.ts):
+Located in [`src/server/feed/feed.ts`](../src/server/feed/feed.ts) and [`src/app/api/feed/route.ts`](../src/app/api/feed/route.ts):
 - **Scope Modes**:
   - `CAMPUS`: Filtered strictly by `userProfiles.institutionId = profile.institutionId`.
   - `GLOBAL`: Surfaces posts from every college worldwide.
@@ -217,12 +217,12 @@ Located in [`src/lib/feed.ts`](../src/lib/feed.ts) and [`src/app/api/feed/route.
   - Strict isolation prevents moderators or users from linking anonymous confessions to real student profiles.
 
 ### 5.2 Campus Match & Dating Engine
-Located in [`src/components/dating/swipe-deck.tsx`](../src/components/dating/swipe-deck.tsx) and [`src/app/api/dating/`](../src/app/api/dating/):
+Located in [`src/features/dating/components/swipe-deck.tsx`](../src/features/dating/components/swipe-deck.tsx) and [`src/app/api/dating/`](../src/app/api/dating/):
 - **Fluid Gesture Mechanics**: Framer Motion draggable cards with velocity-based release detection (`offset.x > 80 || velocity.x > 400`).
 - **Zero-Lag Image Preloading**: Background image preloader (`new Image().src = ...`) warms up the next 5 candidates in browser memory.
-- **Respectable Unsplash Portrait Engine**: High-res, verified Unsplash college portraits in [`src/constants/dating-photos.ts`](../src/constants/dating-photos.ts) replacing cartoon/Dicebear avatars.
+- **Respectable Unsplash Portrait Engine**: High-res, verified Unsplash college portraits in [`src/config/dating-photos.ts`](../src/config/dating-photos.ts) replacing cartoon/Dicebear avatars.
 - **Circular PFP Indicator**: Circular avatar rendered directly before the student's name on full-screen cards.
-- **Compatibility Scoring**: Multi-factor algorithm in [`src/lib/dating.ts`](../src/lib/dating.ts) evaluating shared interests, college proximity, and reciprocal likes.
+- **Compatibility Scoring**: Multi-factor algorithm in [`src/server/dating/dating.ts`](../src/server/dating/dating.ts) evaluating shared interests, college proximity, and reciprocal likes.
 - **Secret Crush Escrow**: Unilateral crushes remain 100% encrypted until a mutual crush occurs.
 
 ### 5.3 Stories & Ephemeral Vibes
@@ -251,12 +251,12 @@ Located in [`src/components/calls/`](../src/components/calls/), [`src/lib/calls/
 - **Mobile Camera Flipping**: Front/rear camera toggling with direct WebRTC video sender track replacement.
 
 ### 5.7 User Behavior Analytics & Collaborative Personalization
-Located in [`src/lib/user-behavior.ts`](../src/lib/user-behavior.ts) and [`src/app/api/behavior/`](../src/app/api/behavior/):
+Located in [`src/server/platform/user-behavior.ts`](../src/server/platform/user-behavior.ts) and [`src/app/api/behavior/`](../src/app/api/behavior/):
 - **Dual-Layer Ingestion**: Ultra-fast writes to Upstash Redis sorted sets (`user:<id>:recents:<type>` & `user:<id>:interests`) coupled with durable audit rows in `user_behavior_events`.
 - **Real-Time Feed & Discover Boosting**: Dynamic weighting of user dwell time, clicks, search queries, and friend interactions to supercharge For You feed recommendations.
 
 ### 5.8 Editorial Feed Curation (Boosts)
-Located in [`src/lib/feed-boosts.ts`](../src/lib/feed-boosts.ts), [`src/app/api/admin/feed-boosts/`](../src/app/api/admin/feed-boosts/) and the console at `/admin/feed`.
+Located in [`src/server/feed/feed-boosts.ts`](../src/server/feed/feed-boosts.ts), [`src/app/api/admin/feed-boosts/`](../src/app/api/admin/feed-boosts/) and the console at `/admin/feed`.
 
 Admins can promote or bury a **single post** or **every post by a student**, scoped globally or to one campus, for a fixed window or indefinitely.
 
@@ -292,9 +292,9 @@ So a boost carries a `mode`, and the tier sorts *ahead of* the organic score:
 The result is O(1) per candidate row with **zero extra database round trips**, and when nothing is boosted the expression is omitted entirely — the generated `ORDER BY` is byte-identical to what it was before this feature existed. The active set is capped at 200 rows, which also bounds the generated SQL. If both Redis and Postgres are unreachable the loader returns an empty set: curation failing must never take the feed down with it.
 
 ### 5.9 Notification & Push Delivery Engine
-Located in [`src/lib/notifications.ts`](../src/lib/notifications.ts), [`src/lib/notification-preferences.ts`](../src/lib/notification-preferences.ts), [`src/lib/web-push.ts`](../src/lib/web-push.ts) and [`src/app/api/notifications/`](../src/app/api/notifications/):
+Located in [`src/server/notifications/notifications.ts`](../src/server/notifications/notifications.ts), [`src/server/notifications/notification-preferences.ts`](../src/server/notifications/notification-preferences.ts), [`src/server/notifications/web-push.ts`](../src/server/notifications/web-push.ts) and [`src/app/api/notifications/`](../src/app/api/notifications/):
 
-**Payload-free push ("tickles").** Pushes are VAPID-authenticated wake-ups carrying *no* encrypted body. The service worker ([`public/sw.js`](../public/sw.js)) wakes, calls `/api/notifications/latest` over the student's **own session**, and renders from that. Notification content therefore never passes through Google's, Apple's or Mozilla's push infrastructure — and there is no hand-rolled RFC 8291 payload encryption to get wrong. `src/lib/web-push.ts` signs the VAPID JWT with Web Crypto, so it runs on workerd where the Node-`crypto`-based `web-push` package cannot.
+**Payload-free push ("tickles").** Pushes are VAPID-authenticated wake-ups carrying *no* encrypted body. The service worker ([`public/sw.js`](../public/sw.js)) wakes, calls `/api/notifications/latest` over the student's **own session**, and renders from that. Notification content therefore never passes through Google's, Apple's or Mozilla's push infrastructure — and there is no hand-rolled RFC 8291 payload encryption to get wrong. `src/server/notifications/web-push.ts` signs the VAPID JWT with Web Crypto, so it runs on workerd where the Node-`crypto`-based `web-push` package cannot.
 
 ```mermaid
 sequenceDiagram
@@ -332,9 +332,9 @@ sequenceDiagram
 
 **Fan-out economics.** `createNotificationsForMany` is deliberately not a loop over `createNotification`: the mute/preference filter is batched into two `IN` queries and the rows land in one multi-value insert, so a post reaching a thousand followers costs a bounded number of round trips rather than a thousand. Pushes go out in waves of 25 so one worker invocation never opens hundreds of simultaneous sockets, and the audience is capped at **500** recipients — mutual friends are ordered first, so when a popular account exceeds the cap the people who lose the push are one-way followers, not actual friends.
 
-**Message notifications** ([`src/lib/chat-notifications.ts`](../src/lib/chat-notifications.ts)) additionally respect the per-conversation `conversation_participants.is_muted` flag, and **collapse**: any still-unread `MESSAGE` row for the same thread is cleared before the newest one is written, so a rapid back-and-forth leaves one entry per conversation instead of a wall. Read rows are left alone — they are history, not a backlog.
+**Message notifications** ([`src/server/chat/chat-notifications.ts`](../src/server/chat/chat-notifications.ts)) additionally respect the per-conversation `conversation_participants.is_muted` flag, and **collapse**: any still-unread `MESSAGE` row for the same thread is cleared before the newest one is written, so a rapid back-and-forth leaves one entry per conversation instead of a wall. Read rows are left alone — they are history, not a backlog.
 
-**Followed-post notifications** ([`src/lib/post-notifications.ts`](../src/lib/post-notifications.ts)) are the one place anonymity and notifications collide. **Anonymous posts never fan out.** A confession carries no author id and must not carry an actor id either — a "your friend just posted" ping sitting beside an anonymous post would deanonymize it by correlation. The guard lives inside the helper rather than at the call site, so it cannot be forgotten.
+**Followed-post notifications** ([`src/server/posts/post-notifications.ts`](../src/server/posts/post-notifications.ts)) are the one place anonymity and notifications collide. **Anonymous posts never fan out.** A confession carries no author id and must not carry an actor id either — a "your friend just posted" ping sitting beside an anonymous post would deanonymize it by correlation. The guard lives inside the helper rather than at the call site, so it cannot be forgotten.
 
 **Failure posture.** Every notification path is fire-and-forget and swallows its own errors: a failed push must never fail the message, post or like that triggered it. The preference/mute lookups **fail open** — if the check itself errors the notification is still delivered, on the grounds that a dropped alert is worse than an extra one.
 
@@ -342,7 +342,7 @@ sequenceDiagram
 Located in [`src/lib/qdrant/`](../src/lib/qdrant/) and [`src/lib/recommendations/`](../src/lib/recommendations/):
 - **Zero-Downtime Dual Layer**: Qdrant Cloud Vector Database acts strictly as an asynchronous enhancement layer.
 - **Circuit Breaker & Strict Timeout**: Every Qdrant call is wrapped in a 600ms strict timeout and failure circuit breaker. If Qdrant is unavailable, the application automatically falls back 100% to PostgreSQL relational queries with zero latency penalty or downtime for users.
-- **384-Dim Dense Embeddings**: Zero-dependency serverless vector generator ([`src/lib/qdrant/embeddings.ts`](../src/lib/qdrant/embeddings.ts)) producing L2-normalized vectors for Cosine similarity.
+- **384-Dim Dense Embeddings**: Zero-dependency serverless vector generator ([`src/server/qdrant/embeddings.ts`](../src/server/qdrant/embeddings.ts)) producing L2-normalized vectors for Cosine similarity.
 - **Related Campus Threads**: Related discussions widget on the post page rendering semantic thread recommendations with similarity vibe score badges.
 - **Non-Blocking Background Indexing**: Asynchronously indexes newly created posts and student profiles without delaying API responses.
 
@@ -350,7 +350,7 @@ Located in [`src/lib/qdrant/`](../src/lib/qdrant/) and [`src/lib/recommendations
 
 ## 6. Gamification & Loop Points (LP) Engine
 
-Engine defined in [`src/lib/feed.ts`](../src/lib/feed.ts) and [`src/lib/gamification.ts`](../src/lib/gamification.ts):
+Engine defined in [`src/server/feed/feed.ts`](../src/server/feed/feed.ts) and [`src/lib/account/gamification.ts`](../src/lib/account/gamification.ts):
 
 | Action | Loop Points (LP) Reward |
 | :--- | :--- |
@@ -371,12 +371,12 @@ Engine defined in [`src/lib/feed.ts`](../src/lib/feed.ts) and [`src/lib/gamifica
 
 CampusLoop includes an in-browser sensory feedback engine designed for native app feel without loading external MP3 files:
 
-- **Synthesized Web Audio (`src/lib/sounds.ts`)**:
+- **Synthesized Web Audio (`src/lib/browser/sounds.ts`)**:
   - `sounds.pop()`: Crisp dual-frequency sine pop for Likes and Heart reactions.
   - `sounds.ting()`: Dual-tone crystalline chime (1760 Hz & 2637 Hz) for Reposts and Publishing.
   - `sounds.tap()`: Subtle tactile audio tick for navigation tabs and pills.
   - `sounds.archive()`: Metallic latch sound.
-- **Physical Haptics (`src/lib/haptics.ts`)**:
+- **Physical Haptics (`src/lib/browser/haptics.ts`)**:
   - `haptics.light()`: 10ms micro-pulse for tab clicks.
   - `haptics.impact()`: 25ms firm buzz for upvotes and likes.
   - `haptics.celebration()`: Dual-cadence burst `[20ms, 40ms, 20ms]` for mutual matches and reposts.
@@ -393,7 +393,7 @@ Located in [`src/lib/moderation/`](../src/lib/moderation/) and policy routes:
   - **Information Technology Act, 2000** & **IT Intermediary Rules, 2021**: Dedicated Grievance Redressal Officer with 24hr acknowledgement and 15-day resolution SLA.
   - **UGC Anti-Ragging Regulations, 2009**: Zero-tolerance digital hazing policy with direct escalation pathways.
   - **DPDP Act, 2023 (Digital Personal Data Protection)**: Full user data export and deletion rights.
-- **Document Design System**: Monochrome document layouts in [`src/components/marketing/legal-doc.tsx`](../src/components/marketing/legal-doc.tsx) powering `/privacy`, `/terms`, `/safety`, and `/contact`.
+- **Document Design System**: Monochrome document layouts in [`src/features/marketing/components/legal-doc.tsx`](../src/features/marketing/components/legal-doc.tsx) powering `/privacy`, `/terms`, `/safety`, and `/contact`.
 
 ---
 

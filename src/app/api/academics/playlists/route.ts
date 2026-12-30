@@ -1,12 +1,12 @@
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { academicPlaylistItems, academicPlaylists, institutions, userProfiles } from "@/db/schema";
-import { containsPattern } from "@/lib/academics/search-pattern";
-import { refuseMemberLink } from "@/lib/moderation/member-spam";
-import { requireProfile } from "@/lib/require-profile";
-import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
-import { requireCapability } from "@/lib/trust-server";
+import { getDb } from "@/server/db";
+import { academicPlaylistItems, academicPlaylists, institutions, userProfiles } from "@/server/db/schema";
+import { containsPattern } from "@/server/academics/search-pattern";
+import { refuseMemberLink } from "@/server/moderation/member-spam";
+import { requireProfile } from "@/server/auth/require-profile";
+import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
+import { requireCapability } from "@/server/auth/trust-server";
 
 export const dynamic = "force-dynamic";
 

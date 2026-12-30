@@ -1,8 +1,8 @@
 import "server-only";
 
 import { and, count, desc, eq, gte, sql } from "drizzle-orm";
-import type { getDb } from "@/db";
-import { institutionRequests, institutions, oauthClients, posts, reports, userProfiles } from "@/db/schema";
+import type { getDb } from "@/server/db";
+import { institutionRequests, institutions, oauthClients, posts, reports, userProfiles } from "@/server/db/schema";
 
 type Db = ReturnType<typeof getDb>;
 

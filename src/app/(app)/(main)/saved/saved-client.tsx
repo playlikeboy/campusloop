@@ -4,15 +4,15 @@ import { Bookmark, Search } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import useSWR from "swr";
-import { BOARD_COLUMN } from "@/components/shells/board-page";
-import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { EmptyState } from "@/components/ui/empty-state";
-import { FeedCard } from "@/components/ui/feed-card";
-import { Input } from "@/components/ui/input";
-import { FeedSkeleton } from "@/components/ui/skeleton-card";
-import type { FeedPost } from "@/hooks/use-feed";
-import { fetcher } from "@/lib/api";
+import { BOARD_COLUMN } from "@/features/shell/components/board-page";
+import { Button } from "@/ui/button";
+import { Chip } from "@/ui/chip";
+import { EmptyState } from "@/ui/empty-state";
+import { FeedCard } from "@/features/feed/components/feed-card";
+import { Input } from "@/ui/input";
+import { FeedSkeleton } from "@/ui/skeleton-card";
+import type { FeedPost } from "@/features/feed/hooks/use-feed";
+import { fetcher } from "@/lib/browser/api";
 import { cn } from "@/lib/utils";
 
 const CATEGORIES: { id: string; label: string; keywords?: string[] }[] = [

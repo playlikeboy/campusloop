@@ -1,9 +1,9 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { telegramLinks, telegramLinkTokens } from "@/db/schema";
-import { requireProfile } from "@/lib/require-profile";
-import { generateLinkToken, hashLinkToken, LINK_TOKEN_TTL_MS, linkDeepLink } from "@/lib/telegram/tokens";
+import { getDb } from "@/server/db";
+import { telegramLinks, telegramLinkTokens } from "@/server/db/schema";
+import { requireProfile } from "@/server/auth/require-profile";
+import { generateLinkToken, hashLinkToken, LINK_TOKEN_TTL_MS, linkDeepLink } from "@/server/telegram/tokens";
 
 export const dynamic = "force-dynamic";
 

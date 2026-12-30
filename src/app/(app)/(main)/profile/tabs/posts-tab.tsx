@@ -2,11 +2,11 @@
 
 import { PenLine } from "lucide-react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { FeedCard } from "@/components/ui/feed-card";
-import { Spinner } from "@/components/ui/spinner";
-import type { FeedPost } from "@/hooks/use-feed";
+import { Button } from "@/ui/button";
+import { EmptyState } from "@/ui/empty-state";
+import { FeedCard } from "@/features/feed/components/feed-card";
+import { Spinner } from "@/ui/spinner";
+import type { FeedPost } from "@/features/feed/hooks/use-feed";
 
 interface PostsTabProps {
   posts: FeedPost[];

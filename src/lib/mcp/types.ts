@@ -1,4 +1,4 @@
-import type { userProfiles } from "@/db/schema";
+import type { userProfiles } from "@/server/db/schema";
 
 export type UserProfileRecord = typeof userProfiles.$inferSelect;
 

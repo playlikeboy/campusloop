@@ -1,10 +1,10 @@
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { communities, communityMembers, userProfiles } from "@/db/schema";
-import { notifyCommunityJoinApproved } from "@/lib/community-notifications";
-import { requireProfile } from "@/lib/require-profile";
+import { getDb } from "@/server/db";
+import { communities, communityMembers, userProfiles } from "@/server/db/schema";
+import { notifyCommunityJoinApproved } from "@/server/communities/community-notifications";
+import { requireProfile } from "@/server/auth/require-profile";
 
 export const dynamic = "force-dynamic";
 

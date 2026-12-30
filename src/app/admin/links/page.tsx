@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "../_components/admin-page-header";
-import { resolveAdminSession } from "../_lib/guard";
+import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
+import { resolveAdminSession } from "@/app/admin/_lib/guard";
 import { InviteStatsTable } from "./invite-stats-table";
 import { AdminLinksClient } from "./links-table";
 

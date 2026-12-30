@@ -1,11 +1,11 @@
 "use client";
 
-import { InviteCard } from "@/components/invite/invite-card";
-import { ProfileBadgesCard } from "@/components/play/profile-badges-card";
-import { ProfileStreakCard } from "@/components/streaks/profile-streak-card";
-import { LoopPointsSticker } from "@/components/ui/stickers";
-import { LP_ACTION_REWARDS } from "@/constants/gamification";
-import { CLOUT_TIERS, getCloutTier } from "@/lib/gamification";
+import { InviteCard } from "@/features/invite/components/invite-card";
+import { ProfileBadgesCard } from "@/features/play/components/profile-badges-card";
+import { ProfileStreakCard } from "@/features/streaks/components/profile-streak-card";
+import { LoopPointsSticker } from "@/ui/stickers";
+import { LP_ACTION_REWARDS } from "@/config/gamification";
+import { CLOUT_TIERS, getCloutTier } from "@/lib/account/gamification";
 
 const WAYS_TO_EARN: { label: string; points: number }[] = [
   { label: "A friend joins with your link", points: LP_ACTION_REWARDS.REFERRAL_SIGNUP },

@@ -3,12 +3,12 @@
 import { ImageIcon, Shuffle, Upload, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { FormField } from "@/components/ui/form-field";
-import { Input } from "@/components/ui/input";
-import { haptics } from "@/lib/haptics";
-import { uploadImageToImgBB } from "@/lib/upload";
+import { Button } from "@/ui/button";
+import { Chip } from "@/ui/chip";
+import { FormField } from "@/ui/form-field";
+import { Input } from "@/ui/input";
+import { haptics } from "@/lib/browser/haptics";
+import { uploadImageToImgBB } from "@/features/media/lib/upload";
 import { cn } from "@/lib/utils";
 import {
   EVENT_TYPES,

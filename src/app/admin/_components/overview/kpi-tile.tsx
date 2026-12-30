@@ -1,7 +1,7 @@
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { compact, formatDelta } from "@/lib/admin/metrics";
-import type { Kpi } from "../../_lib/overview-queries";
+import type { Kpi } from "@/app/admin/_lib/overview-queries";
 import { cn } from "@/lib/utils";
 
 /**

@@ -1,8 +1,8 @@
-import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
+import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
 import { and, desc, eq } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { articles, userProfiles } from "@/db/schema";
+import { getDb } from "@/server/db";
+import { articles, userProfiles } from "@/server/db/schema";
 
 export const dynamic = "force-dynamic";
 

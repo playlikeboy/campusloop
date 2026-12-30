@@ -1,8 +1,8 @@
 import { sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
+import { getDb } from "@/server/db";
 import { NUDGE_COMMENTS } from "@/lib/invite-loop/rules";
-import { requireProfile } from "@/lib/require-profile";
+import { requireProfile } from "@/server/auth/require-profile";
 
 export const dynamic = "force-dynamic";
 

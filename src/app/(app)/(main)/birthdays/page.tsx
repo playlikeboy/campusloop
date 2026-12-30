@@ -1,4 +1,4 @@
-import { BirthdaysClient } from "@/components/birthdays/birthdays-client";
+import { BirthdaysClient } from "@/features/birthdays/components/birthdays-client";
 import { privateMetadata } from "@/lib/seo";
 
 export const metadata = privateMetadata("Birthdays");

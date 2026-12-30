@@ -4,7 +4,7 @@ import { NextRequest } from "next/server";
 vi.mock("server-only", () => ({}));
 // Never touch a real database from unit tests. Empty category/author tables
 // exercise the built-in fallbacks the MCP tools return when the DB is unseeded.
-vi.mock("@/db", async () =>
+vi.mock("@/server/db", async () =>
   (await import("@/test/mock-db")).mockDbModule({
     tables: {
       articles: [
@@ -30,7 +30,7 @@ vi.mock("@/db", async () =>
   }),
 );
 
-import { GET, OPTIONS, POST } from "@/app/mcp/articles/route";
+import { GET, OPTIONS, POST } from "./route";
 import { GET as getOpenApi } from "@/app/mcp/articles/openapi.json/route";
 
 const VALID_API_KEY = process.env.MCP_ARTICLES_API_KEY || process.env.MCP_API_KEY || "test-mcp-articles-key";

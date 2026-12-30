@@ -3,8 +3,8 @@
 import { Check, Copy, Mail } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { haptics } from "@/lib/haptics";
+import { Button, buttonVariants } from "@/ui/button";
+import { haptics } from "@/lib/browser/haptics";
 
 interface SupportDesk {
   id: string;

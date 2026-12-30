@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { SEASON_STORAGE } from "@/constants/seasons";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
+import { SegmentedControl } from "@/ui/segmented-control";
+import { SEASON_STORAGE } from "@/config/seasons";
+import { haptics } from "@/lib/browser/haptics";
+import { sounds } from "@/lib/browser/sounds";
 import { SettingsRow, SettingsSection, SwitchRow, useLocalPref } from "./settings-ui";
 
 const BOOL = ["true", "false"] as const;

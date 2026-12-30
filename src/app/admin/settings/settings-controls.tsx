@@ -3,9 +3,9 @@
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Switch } from "@/components/ui/switch";
-import type { BannerTone, MaintenanceBanner } from "@/lib/platform-flags";
+import { ConfirmDialog } from "@/ui/confirm-dialog";
+import { Switch } from "@/ui/switch";
+import type { BannerTone, MaintenanceBanner } from "@/server/platform/platform-flags";
 import { cn } from "@/lib/utils";
 import { type SettingResult, saveMaintenanceBanner, setSeededPostsVisible, setSignupsOpen } from "./actions";
 

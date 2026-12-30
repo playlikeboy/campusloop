@@ -1,6 +1,6 @@
 "use client";
 
-import { BoardPage } from "@/components/shells/board-page";
+import { BoardPage } from "@/features/shell/components/board-page";
 import { DeviceSection, MoreSection, NotificationsSection } from "./account-section";
 import { AppSection, FeedSection, MessagesSection } from "./preferences-sections";
 import { ProfileSection } from "./profile-section";

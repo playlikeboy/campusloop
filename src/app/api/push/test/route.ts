@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { pushExpoTestToProfile } from "@/lib/expo-push";
-import { pushTestToUser } from "@/lib/push-dispatch";
-import { requireProfile } from "@/lib/require-profile";
-import { getVapidKeys } from "@/lib/web-push";
+import { pushExpoTestToProfile } from "@/server/notifications/expo-push";
+import { pushTestToUser } from "@/server/notifications/push-dispatch";
+import { requireProfile } from "@/server/auth/require-profile";
+import { getVapidKeys } from "@/server/notifications/web-push";
 
 export const dynamic = "force-dynamic";
 

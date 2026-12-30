@@ -1,9 +1,9 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { userProfiles } from "@/db/schema";
-import { getUserStreakState } from "@/lib/streaks/streak-service";
-import { getCachedAuthUser } from "@/lib/server-cache";
+import { getDb } from "@/server/db";
+import { userProfiles } from "@/server/db/schema";
+import { getUserStreakState } from "@/server/streaks/streak-service";
+import { getCachedAuthUser } from "@/server/platform/server-cache";
 
 export const dynamic = "force-dynamic";
 

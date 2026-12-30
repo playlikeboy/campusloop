@@ -2,8 +2,8 @@
 
 import { ImageIcon } from "lucide-react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
+import { Button } from "@/ui/button";
+import { EmptyState } from "@/ui/empty-state";
 
 interface PhotosTabProps {
   photos: string[];

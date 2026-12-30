@@ -5,13 +5,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
-import { formatStudyYear } from "@/components/dating/crush-types";
-import { DatingMatchModal } from "@/components/dating/dating-match-modal";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Sticker } from "@/components/ui/stickers";
-import { fetcher } from "@/lib/api";
+import { formatStudyYear } from "@/features/dating/lib/crush-types";
+import { DatingMatchModal } from "@/features/dating/components/dating-match-modal";
+import { Button } from "@/ui/button";
+import { EmptyState } from "@/ui/empty-state";
+import { Skeleton } from "@/ui/skeleton";
+import { Sticker } from "@/ui/stickers";
+import { fetcher } from "@/lib/browser/api";
 import { getAvatarUrl } from "@/lib/utils";
 
 type Admirer = {

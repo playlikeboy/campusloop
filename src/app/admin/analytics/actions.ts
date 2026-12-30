@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getAdminDb } from "../_lib/guard";
-import { clearGa4Cache, fetchLiveSnapshot, ga4LiveConfigured, storeSnapshot } from "../_lib/ga4-report";
+import { getAdminDb } from "@/app/admin/_lib/guard";
+import { clearGa4Cache, fetchLiveSnapshot, ga4LiveConfigured, storeSnapshot } from "@/app/admin/_lib/ga4-report";
 
 export type RefreshResult = { ok: true; fetchedAt: string } | { ok: false; error: string };
 

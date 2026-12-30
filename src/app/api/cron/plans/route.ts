@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { expireStaleOrders, runPlanSweep } from "@/lib/plans/server";
-import { timingSafeCompare } from "@/lib/security/timing";
+import { expireStaleOrders, runPlanSweep } from "@/server/plans/server";
+import { timingSafeCompare } from "@/server/security/timing";
 
 export const dynamic = "force-dynamic";
 

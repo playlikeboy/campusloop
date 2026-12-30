@@ -1,4 +1,4 @@
-import { buildCampaignEmailHtml, CAMPAIGN_BODY_STYLES } from "@/lib/email-templates";
+import { buildCampaignEmailHtml, CAMPAIGN_BODY_STYLES } from "@/lib/email/email-templates";
 import { SITE_URL } from "@/lib/seo/constants";
 
 /**

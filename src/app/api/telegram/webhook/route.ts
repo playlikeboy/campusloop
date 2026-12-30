@@ -1,13 +1,13 @@
-import { buddyReplyForTelegram } from "@/lib/ai-buddy/telegram";
+import { buddyReplyForTelegram } from "@/server/ai-buddy/telegram";
 import { type NextRequest, NextResponse } from "next/server";
-import { runInBackground } from "@/lib/background";
-import { recordTelegramPoll } from "@/lib/polls/scheduler";
-import { createTelegramApi } from "@/lib/telegram/api";
-import { handleUpdate } from "@/lib/telegram/handler";
-import { createServerTelegramMembers } from "@/lib/telegram/members";
-import { secretMatches } from "@/lib/telegram/secret";
-import { createServerTelegramStore } from "@/lib/telegram/store";
-import type { TgUpdate } from "@/lib/telegram/types";
+import { runInBackground } from "@/server/platform/background";
+import { recordTelegramPoll } from "@/server/polls/scheduler";
+import { createTelegramApi } from "@/server/telegram/api";
+import { handleUpdate } from "@/server/telegram/handler";
+import { createServerTelegramMembers } from "@/server/telegram/members";
+import { secretMatches } from "@/server/telegram/secret";
+import { createServerTelegramStore } from "@/server/telegram/store";
+import type { TgUpdate } from "@/server/telegram/types";
 
 export const dynamic = "force-dynamic";
 

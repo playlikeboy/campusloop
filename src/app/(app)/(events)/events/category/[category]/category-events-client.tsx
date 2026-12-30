@@ -1,6 +1,6 @@
 "use client";
 
-import { EventsClient } from "../../events-client";
+import { EventsClient } from "@/app/(app)/(events)/events/events-client";
 
 interface CategoryEventsClientProps {
   category: string;

@@ -1,11 +1,11 @@
 import { FlaskConical } from "lucide-react";
 import type { Metadata } from "next";
-import { getRankingExperimentReadout } from "@/lib/recommendations/experiment-readout";
-import { RANKING_EXPERIMENT } from "@/lib/recommendations/experiments";
+import { getRankingExperimentReadout } from "@/server/recommendations/experiment-readout";
+import { RANKING_EXPERIMENT } from "@/server/recommendations/experiments";
 import { privateMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
-import { AdminPageHeader } from "../_components/admin-page-header";
-import { resolveAdminSession } from "../_lib/guard";
+import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
+import { resolveAdminSession } from "@/app/admin/_lib/guard";
 
 export const metadata: Metadata = privateMetadata("Ranking experiments");
 

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { requireProfile } from "@/lib/require-profile";
-import { getRecommendedUsers } from "@/lib/recommendations/recommended-users";
+import { requireProfile } from "@/server/auth/require-profile";
+import { getRecommendedUsers } from "@/server/recommendations/recommended-users";
 
 export const dynamic = "force-dynamic";
 

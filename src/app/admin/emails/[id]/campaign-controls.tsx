@@ -4,9 +4,9 @@ import { Ban, RefreshCw, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { cancelEmailCampaign, getEmailCampaignProgress, processEmailQueueNow } from "../actions";
+import { Button } from "@/ui/button";
+import { ConfirmDialog } from "@/ui/confirm-dialog";
+import { cancelEmailCampaign, getEmailCampaignProgress, processEmailQueueNow } from "@/app/admin/emails/actions";
 
 /** Live progress (polls every 5s while running), cancel, and "send a batch now". */
 export function CampaignControls({ id, status, queued }: { id: string; status: string; queued: number }) {

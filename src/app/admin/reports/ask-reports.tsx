@@ -4,7 +4,7 @@ import { EyeOff, Undo2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/ui/button";
 import { formatTimeAgo } from "@/lib/utils";
 import { keepAskMessageHidden, restoreAskMessage } from "./actions";
 

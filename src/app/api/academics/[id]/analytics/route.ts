@@ -1,11 +1,11 @@
 import { and, eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { academicResources, academicResourceVotes, savedAcademicResources } from "@/db/schema";
-import { getRedis } from "@/lib/redis";
-import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
-import { recordStreakActivity } from "@/lib/streaks/streak-service";
-import { trackUserBehavior } from "@/lib/user-behavior";
+import { getDb } from "@/server/db";
+import { academicResources, academicResourceVotes, savedAcademicResources } from "@/server/db/schema";
+import { getRedis } from "@/server/platform/redis";
+import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
+import { recordStreakActivity } from "@/server/streaks/streak-service";
+import { trackUserBehavior } from "@/server/platform/user-behavior";
 
 export const dynamic = "force-dynamic";
 
@@ -13,8 +13,8 @@ interface RouteParams {
   params: Promise<{ id: string }>;
 }
 
-import { analyticsRateLimitCache } from "@/lib/analytics-cache";
-import { runInBackground } from "@/lib/background";
+import { analyticsRateLimitCache } from "@/server/platform/analytics-cache";
+import { runInBackground } from "@/server/platform/background";
 
 async function checkAndApplyRateLimit(key: string, ttlSeconds: number): Promise<boolean> {
   const redisClient = getRedis();

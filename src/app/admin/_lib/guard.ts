@@ -4,10 +4,10 @@ import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { type UserProfile, userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { timingSafeCompare } from "@/lib/security/timing";
+import { getDb } from "@/server/db";
+import { type UserProfile, userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { timingSafeCompare } from "@/server/security/timing";
 import { isVerifiedAdminUser } from "./session";
 
 type Db = ReturnType<typeof getDb>;

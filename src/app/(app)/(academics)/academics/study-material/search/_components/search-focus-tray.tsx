@@ -1,8 +1,8 @@
 "use client";
 
 import { Clock } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
+import { Button } from "@/ui/button";
+import { Chip } from "@/ui/chip";
 import { POPULAR_CURRICULUM_CODES, TRENDING_TOPICS } from "./search-options";
 
 interface SearchFocusTrayProps {

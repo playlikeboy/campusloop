@@ -1,5 +1,5 @@
 import { privateMetadata } from "@/lib/seo";
-import { DatingAppClient } from "../dating/dating-app-client";
+import { DatingAppClient } from "@/app/(dating)/dating/dating-app-client";
 
 export const metadata = privateMetadata("Campus Match");
 

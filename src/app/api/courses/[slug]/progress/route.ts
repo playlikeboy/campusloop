@@ -1,10 +1,10 @@
 import { and, eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { courseEnrollments, courseLectureProgress, courseLectures } from "@/db/schema";
-import { runInBackground } from "@/lib/background";
-import { certificateStatus, ensureEnrollment, findPublishedCourse, getViewerState, refreshCourseStats, requireProfile } from "@/lib/courses/server";
-import { recordStreakActivity } from "@/lib/streaks/streak-service";
+import { getDb } from "@/server/db";
+import { courseEnrollments, courseLectureProgress, courseLectures } from "@/server/db/schema";
+import { runInBackground } from "@/server/platform/background";
+import { certificateStatus, ensureEnrollment, findPublishedCourse, getViewerState, refreshCourseStats, requireProfile } from "@/server/courses/server";
+import { recordStreakActivity } from "@/server/streaks/streak-service";
 
 export const dynamic = "force-dynamic";
 

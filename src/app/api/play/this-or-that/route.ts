@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { syncAchievementsSafe } from "@/lib/play/server/achievements";
-import { badRequest, requirePlayer, serverError } from "@/lib/play/server/context";
-import { getThisOrThat, totPicksFor, voteThisOrThat } from "@/lib/play/server/this-or-that";
+import { syncAchievementsSafe } from "@/server/play/achievements";
+import { badRequest, requirePlayer, serverError } from "@/server/play/context";
+import { getThisOrThat, totPicksFor, voteThisOrThat } from "@/server/play/this-or-that";
 
 export const dynamic = "force-dynamic";
 

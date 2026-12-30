@@ -1,11 +1,11 @@
 import { Download } from "lucide-react";
 import type { Metadata } from "next";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import type { PollRunRow } from "@/lib/polls/report";
+import { Badge } from "@/ui/badge";
+import { Button } from "@/ui/button";
+import type { PollRunRow } from "@/server/polls/report";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "../_components/admin-page-header";
-import { resolveAdminSession } from "../_lib/guard";
+import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
+import { resolveAdminSession } from "@/app/admin/_lib/guard";
 import { loadPollReport } from "./data";
 
 export const metadata: Metadata = privateMetadata("Polls");

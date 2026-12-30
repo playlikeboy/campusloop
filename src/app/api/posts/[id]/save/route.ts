@@ -1,9 +1,9 @@
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { posts, reelBookmarks, reels, savedPosts, userProfiles } from "@/db/schema";
-import { getCachedAuthUser } from "@/lib/server-cache";
-import { bumpPostStat } from "@/lib/recommendations/engagement-stats";
+import { getDb } from "@/server/db";
+import { posts, reelBookmarks, reels, savedPosts, userProfiles } from "@/server/db/schema";
+import { getCachedAuthUser } from "@/server/platform/server-cache";
+import { bumpPostStat } from "@/server/recommendations/engagement-stats";
 
 export const dynamic = "force-dynamic";
 

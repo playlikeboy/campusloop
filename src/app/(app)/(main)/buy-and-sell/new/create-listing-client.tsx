@@ -5,15 +5,15 @@ import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 import { mutate } from "swr";
-import { BoardPage } from "@/components/shells/board-page";
-import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { FormField } from "@/components/ui/form-field";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
+import { BoardPage } from "@/features/shell/components/board-page";
+import { Button } from "@/ui/button";
+import { Chip } from "@/ui/chip";
+import { FormField } from "@/ui/form-field";
+import { Input } from "@/ui/input";
+import { Switch } from "@/ui/switch";
+import { Textarea } from "@/ui/textarea";
+import { haptics } from "@/lib/browser/haptics";
+import { sounds } from "@/lib/browser/sounds";
 import { ListingPhotos } from "./listing-photos";
 
 interface CreateListingClientProps {

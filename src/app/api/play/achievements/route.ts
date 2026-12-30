@@ -1,9 +1,9 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { userProfiles } from "@/db/schema";
-import { listAchievements, syncAchievementsSafe } from "@/lib/play/server/achievements";
-import { requirePlayer, serverError } from "@/lib/play/server/context";
+import { getDb } from "@/server/db";
+import { userProfiles } from "@/server/db/schema";
+import { listAchievements, syncAchievementsSafe } from "@/server/play/achievements";
+import { requirePlayer, serverError } from "@/server/play/context";
 
 export const dynamic = "force-dynamic";
 

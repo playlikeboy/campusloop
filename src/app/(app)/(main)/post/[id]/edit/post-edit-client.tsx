@@ -22,19 +22,19 @@ import {
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Input } from "@/components/ui/input";
-import { RichText } from "@/components/ui/rich-text";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { Textarea } from "@/components/ui/textarea";
-import { MAX_POST_CHARS } from "@/constants/feed";
-import type { Institution, Post, UserProfile } from "@/db/schema";
-import { updatePost } from "@/lib/api";
-import { hasAttachedVideoContent } from "@/lib/embeds";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
+import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
+import { Button } from "@/ui/button";
+import { ConfirmDialog } from "@/ui/confirm-dialog";
+import { Input } from "@/ui/input";
+import { RichText } from "@/features/posts/components/rich-text";
+import { SegmentedControl } from "@/ui/segmented-control";
+import { Textarea } from "@/ui/textarea";
+import { MAX_POST_CHARS } from "@/config/feed";
+import type { Institution, Post, UserProfile } from "@/server/db/schema";
+import { updatePost } from "@/lib/browser/api";
+import { hasAttachedVideoContent } from "@/lib/content/embeds";
+import { haptics } from "@/lib/browser/haptics";
+import { sounds } from "@/lib/browser/sounds";
 import { cn, formatTimeAgo, getAvatarUrl, getCollegeShortName } from "@/lib/utils";
 
 /** The counter turns amber once this many characters are left. */

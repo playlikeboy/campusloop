@@ -2,12 +2,12 @@
 
 import { ArrowUp, Heart, VenetianMask, X } from "lucide-react";
 import { useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { Sticker } from "@/components/ui/stickers";
+import { Button } from "@/ui/button";
+import { Chip } from "@/ui/chip";
+import { Sticker } from "@/ui/stickers";
 import { TASTE_QUIZ_MIN } from "@/lib/growth/constants";
-import type { TastePost } from "@/lib/growth/taste-quiz";
-import { useLocalWords } from "@/lib/local-words-hook";
+import type { TastePost } from "@/server/growth/taste-quiz";
+import { useLocalWords } from "@/features/posts/hooks/use-local-words";
 import { cn } from "@/lib/utils";
 import { interestLabel, POPULAR_INTERESTS } from "./onboarding-options";
 

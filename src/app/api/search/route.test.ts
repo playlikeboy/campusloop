@@ -6,10 +6,10 @@ import { createFakeDb, type FakeDb } from "@/test/fake-db";
 let db: FakeDb;
 const formatApiFeedPosts = vi.fn(async (rows: unknown[]) => rows);
 
-vi.mock("@/db", () => ({ getDb: () => db }));
-vi.mock("@/lib/feed", () => ({ formatApiFeedPosts }));
-vi.mock("@/lib/platform-config", () => ({ getShowSeededPosts: vi.fn(async () => true) }));
-vi.mock("@/lib/search-history", () => ({ rememberSearch: vi.fn(async () => {}) }));
+vi.mock("@/server/db", () => ({ getDb: () => db }));
+vi.mock("@/server/feed/feed", () => ({ formatApiFeedPosts }));
+vi.mock("@/server/platform/platform-config", () => ({ getShowSeededPosts: vi.fn(async () => true) }));
+vi.mock("@/server/search/search-history", () => ({ rememberSearch: vi.fn(async () => {}) }));
 
 const { GET } = await import("./route");
 const dialect = new PgDialect();

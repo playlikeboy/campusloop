@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { StatusScreen } from "@/components/shells/status-screen";
-import { buttonVariants } from "@/components/ui/button";
+import { StatusScreen } from "@/features/shell/components/status-screen";
+import { buttonVariants } from "@/ui/button";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {

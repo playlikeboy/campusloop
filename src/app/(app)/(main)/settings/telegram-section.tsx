@@ -1,8 +1,8 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { TelegramIcon } from "@/components/ui/social-icons";
-import { useTelegramLink } from "@/components/telegram/use-telegram-link";
+import { Button } from "@/ui/button";
+import { TelegramIcon } from "@/ui/social-icons";
+import { useTelegramLink } from "@/features/telegram/hooks/use-telegram-link";
 import { SettingsRow, SettingsSection, SwitchRow } from "./settings-ui";
 
 /** Link @campusloopbot: Loop Points for helping in the group, and optional DM alerts. */

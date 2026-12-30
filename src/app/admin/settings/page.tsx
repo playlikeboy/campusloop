@@ -1,15 +1,15 @@
 import { ArrowRight, Bot, BellRing, Mail, Send, ShieldCheck, Snowflake } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
-import { getShowSeededPosts } from "@/lib/platform-config";
-import { getPlatformFlags } from "@/lib/platform-flags";
-import { getSeasonSetting } from "@/lib/seasons/server";
+import { Badge } from "@/ui/badge";
+import { getShowSeededPosts } from "@/server/platform/platform-config";
+import { getPlatformFlags } from "@/server/platform/platform-flags";
+import { getSeasonSetting } from "@/server/seasons/server";
 import { privateMetadata } from "@/lib/seo";
-import type { MemberAccessSettings } from "@/lib/trust";
-import { getMemberAccess } from "@/lib/trust-server";
-import { AdminPageHeader } from "../_components/admin-page-header";
-import { resolveAdminSession } from "../_lib/guard";
+import type { MemberAccessSettings } from "@/lib/account/trust";
+import { getMemberAccess } from "@/server/auth/trust-server";
+import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
+import { resolveAdminSession } from "@/app/admin/_lib/guard";
 import { SettingsControls } from "./settings-controls";
 
 export const metadata: Metadata = privateMetadata("Platform settings");

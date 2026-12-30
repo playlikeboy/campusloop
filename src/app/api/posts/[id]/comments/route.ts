@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
+import { getDb } from "@/server/db";
 import {
   anonIdentityVault,
   comments,
@@ -10,23 +10,23 @@ import {
   reelComments,
   reels,
   userProfiles,
-} from "@/db/schema";
-import { requireProfile } from "@/lib/require-profile";
-import { deriveAnonHandle, openSealedIdentity, sealIdentity } from "@/lib/anonymity";
-import { hidesAuthor, hidesCommentActor } from "@/lib/confession-privacy";
-import { runInBackground } from "@/lib/background";
-import { refuseMemberLink, refuseSpamComment } from "@/lib/moderation/member-spam";
-import { runSafetyCheck } from "@/lib/moderation/rules";
-import { cleanNotificationSnippet, createNotification, notifyMentions } from "@/lib/notifications";
-import { recordStreakActivity } from "@/lib/streaks/streak-service";
-import { getCachedAuthUser } from "@/lib/server-cache";
-import { bumpPostStat } from "@/lib/recommendations/engagement-stats";
-import { MAX_COMMENT_CHARS } from "@/constants/feed";
-import { rewardFirstNewcomerReply } from "@/lib/newcomer-help/sweep";
-import { viewerCanReadPost } from "@/lib/post-visibility";
-import { requireCapability } from "@/lib/trust-server";
-import { isBlockedEitherWay } from "@/lib/blocks";
-import { canSeePostThread, isAllowedUploadUrl, isStaffRole, replyToUserIdIsValid } from "@/lib/post-rules";
+} from "@/server/db/schema";
+import { requireProfile } from "@/server/auth/require-profile";
+import { deriveAnonHandle, openSealedIdentity, sealIdentity } from "@/server/posts/anonymity";
+import { hidesAuthor, hidesCommentActor } from "@/lib/content/confession-privacy";
+import { runInBackground } from "@/server/platform/background";
+import { refuseMemberLink, refuseSpamComment } from "@/server/moderation/member-spam";
+import { runSafetyCheck } from "@/server/moderation/rules";
+import { cleanNotificationSnippet, createNotification, notifyMentions } from "@/server/notifications/notifications";
+import { recordStreakActivity } from "@/server/streaks/streak-service";
+import { getCachedAuthUser } from "@/server/platform/server-cache";
+import { bumpPostStat } from "@/server/recommendations/engagement-stats";
+import { MAX_COMMENT_CHARS } from "@/config/feed";
+import { rewardFirstNewcomerReply } from "@/server/newcomer-help/sweep";
+import { viewerCanReadPost } from "@/server/posts/post-visibility";
+import { requireCapability } from "@/server/auth/trust-server";
+import { isBlockedEitherWay } from "@/server/social/blocks";
+import { canSeePostThread, isAllowedUploadUrl, isStaffRole, replyToUserIdIsValid } from "@/server/posts/post-rules";
 
 interface RouteParams {
   params: Promise<{ id: string }>;

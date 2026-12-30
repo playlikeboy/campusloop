@@ -1,19 +1,19 @@
-import { campusOnlyVisibleSql, communityPostVisibleSql } from "@/lib/post-visibility";
-import { notAiAuthor } from "@/lib/ai-buddy/sql";
+import { campusOnlyVisibleSql, communityPostVisibleSql } from "@/server/posts/post-visibility";
+import { notAiAuthor } from "@/server/ai-buddy/sql";
 import { and, eq, gte, inArray, isNull, lt, ne, or, type SQL, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { posts, userProfiles } from "@/db/schema";
-import { formatApiFeedPosts, normalizeApiFeedSort, resolveFeedPage } from "@/lib/feed";
-import { authorWeeklyCapSql } from "@/lib/feed-author-cap";
-import { getSeededMixConfig, getShowSeededPosts } from "@/lib/platform-config";
-import { interleaveSeeded, seededPageSplit } from "@/lib/seeded-mix";
-import { getRankingVariant } from "@/lib/recommendations/experiments";
-import { EMPTY_AFFINITY, getViewerAffinity } from "@/lib/recommendations/viewer-affinity";
-import { IsolateCache } from "@/lib/isolate-cache";
-import { getRedis } from "@/lib/redis";
-import { isViewerProfile } from "@/lib/viewer";
-import { getCachedAuthUser } from "@/lib/server-cache";
+import { getDb } from "@/server/db";
+import { posts, userProfiles } from "@/server/db/schema";
+import { formatApiFeedPosts, normalizeApiFeedSort, resolveFeedPage } from "@/server/feed/feed";
+import { authorWeeklyCapSql } from "@/server/feed/feed-author-cap";
+import { getSeededMixConfig, getShowSeededPosts } from "@/server/platform/platform-config";
+import { interleaveSeeded, seededPageSplit } from "@/server/feed/seeded-mix";
+import { getRankingVariant } from "@/server/recommendations/experiments";
+import { EMPTY_AFFINITY, getViewerAffinity } from "@/server/recommendations/viewer-affinity";
+import { IsolateCache } from "@/server/platform/isolate-cache";
+import { getRedis } from "@/server/platform/redis";
+import { isViewerProfile } from "@/server/auth/viewer";
+import { getCachedAuthUser } from "@/server/platform/server-cache";
 
 export const dynamic = "force-dynamic";
 
@@ -285,7 +285,7 @@ export async function GET(req: Request) {
       if (effectiveVisibility === "anonymous") {
         conditions.push(eq(posts.isAnonymous, true));
       } else if (effectiveVisibility === "verified") {
-        // Verified only: named posts by verified students (see src/lib/trust.ts).
+        // Verified only: named posts by verified students (see src/lib/account/trust.ts).
         conditions.push(eq(posts.isAnonymous, false));
         conditions.push(
           sql`${posts.authorId} IN (SELECT ${userProfiles.id} FROM ${userProfiles} WHERE ${userProfiles.isCollegeVerified} = true OR ${userProfiles.role} = 'ADMIN')`
@@ -341,7 +341,7 @@ export async function GET(req: Request) {
 
     // Seeded posts: a person's own posts list is left alone. Everywhere else
     // they never appear in Latest, and in ranked sorts they are capped to the
-    // configured share of each page (see src/lib/seeded-mix.ts).
+    // configured share of each page (see src/server/feed/seeded-mix.ts).
     const seededAllowed = showSeeded || (authorFeed && showSeededGlobal);
     const mixSeeded = showSeeded && !authorFeed && sort !== "latest";
     if (!seededAllowed || (!authorFeed && sort === "latest")) {

@@ -3,13 +3,13 @@ import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { emailCampaignRecipients, emailCampaigns, userProfiles } from "@/db/schema";
+import { emailCampaignRecipients, emailCampaigns, userProfiles } from "@/server/db/schema";
 import { describeSegment, normalizeSegment } from "@/lib/email-campaigns/segment-spec";
 import { privateMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
-import { AdminPageHeader } from "../../_components/admin-page-header";
-import { resolveAdminSession } from "../../_lib/guard";
-import { CampaignStatusBadge, ProgressBar } from "../campaign-ui";
+import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
+import { resolveAdminSession } from "@/app/admin/_lib/guard";
+import { CampaignStatusBadge, ProgressBar } from "@/app/admin/emails/campaign-ui";
 import { CampaignControls } from "./campaign-controls";
 
 export const metadata: Metadata = privateMetadata("Email campaign");

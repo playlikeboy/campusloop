@@ -1,4 +1,4 @@
-import { type LocalWords, wordLabel } from "@/lib/local-words";
+import { type LocalWords, wordLabel } from "@/lib/content/local-words";
 
 /** Choice lists for onboarding. Values are stored on the profile, so keep them stable. */
 

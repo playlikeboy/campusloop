@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { runInBackground } from "@/lib/background";
-import { logInviteClick } from "@/lib/referrals/clicks";
+import { runInBackground } from "@/server/platform/background";
+import { logInviteClick } from "@/server/referrals/clicks";
 import { buildJoinTarget, cleanInviteCode, INVITE_COOKIE, inviteCookieOptions } from "@/lib/referrals/invite";
 
 export const dynamic = "force-dynamic";

@@ -2,9 +2,9 @@
 
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { oauthClients } from "@/db/schema";
+import { oauthClients } from "@/server/db/schema";
 import { SENSITIVE_SCOPES } from "@/lib/oauth/config";
-import { requireAdminProfile } from "../_lib/guard";
+import { requireAdminProfile } from "@/app/admin/_lib/guard";
 
 type Action = "approve" | "reject" | "suspend" | "activate" | "first-party" | "third-party";
 

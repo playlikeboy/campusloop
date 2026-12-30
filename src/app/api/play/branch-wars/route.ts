@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getBranchWars } from "@/lib/play/server/branch-wars";
-import { requirePlayer, serverError } from "@/lib/play/server/context";
+import { getBranchWars } from "@/server/play/branch-wars";
+import { requirePlayer, serverError } from "@/server/play/context";
 import { previousWeekKey, weekEndsAt, weekKey } from "@/lib/play/week";
 
 export const dynamic = "force-dynamic";

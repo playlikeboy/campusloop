@@ -1,7 +1,7 @@
 import { eq, or, sql } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { articles } from "@/db/schema";
+import { getDb } from "@/server/db";
+import { articles } from "@/server/db/schema";
 
 export const dynamic = "force-dynamic";
 

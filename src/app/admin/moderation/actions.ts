@@ -2,11 +2,11 @@
 
 import { and, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { comments, posts, reports } from "@/db/schema";
-import { type AdminAction, recordAdminAction } from "@/lib/admin/audit";
-import { assertAdminRateLimit } from "@/lib/admin/rate-limit";
-import { createNotification } from "@/lib/notifications";
-import { requireAdminProfile } from "../_lib/guard";
+import { comments, posts, reports } from "@/server/db/schema";
+import { type AdminAction, recordAdminAction } from "@/server/admin/audit";
+import { assertAdminRateLimit } from "@/server/admin/rate-limit";
+import { createNotification } from "@/server/notifications/notifications";
+import { requireAdminProfile } from "@/app/admin/_lib/guard";
 
 /**
  * Bulk moderation over posts, comments and confessions. Keys are

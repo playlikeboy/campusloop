@@ -3,16 +3,16 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { articles, comments, emailUnsubscribes, institutions, posts, userProfiles } from "@/db/schema";
-import { userSanctions } from "@/db/schema/admin";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { type AdminAction, recordAdminAction } from "@/lib/admin/audit";
-import { type AdminLimitBucket, assertAdminRateLimit } from "@/lib/admin/rate-limit";
-import { sendEmail } from "@/lib/email";
-import { createNotification } from "@/lib/notifications";
-import { creditInviteSafely } from "@/lib/referrals/credit";
-import { invalidateProfileCache } from "@/lib/server-cache";
-import { requireAdminProfile } from "../_lib/guard";
+import { articles, comments, emailUnsubscribes, institutions, posts, userProfiles } from "@/server/db/schema";
+import { userSanctions } from "@/server/db/schema/admin";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { type AdminAction, recordAdminAction } from "@/server/admin/audit";
+import { type AdminLimitBucket, assertAdminRateLimit } from "@/server/admin/rate-limit";
+import { sendEmail } from "@/server/platform/email";
+import { createNotification } from "@/server/notifications/notifications";
+import { creditInviteSafely } from "@/server/referrals/credit";
+import { invalidateProfileCache } from "@/server/platform/server-cache";
+import { requireAdminProfile } from "@/app/admin/_lib/guard";
 
 /**
  * Admin actions on one member. Every action:
@@ -148,7 +148,7 @@ const MAX_SUSPEND_DAYS = 365;
 
 /**
  * status = BANNED, or SUSPENDED for `days` (0 = until lifted). Enforced in
- * requireProfile (src/lib/user-sanctions.ts); the member's sessions are also
+ * requireProfile (src/server/auth/user-sanctions.ts); the member's sessions are also
  * revoked so the change bites at once. `hideContent` also takes down
  * everything they published; nothing is deleted, so it can be put back.
  */

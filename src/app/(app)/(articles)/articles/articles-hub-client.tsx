@@ -5,17 +5,17 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import useSWR from "swr";
-import { ArticleCard } from "@/components/articles/article-card";
-import { ArticleRowsSkeleton } from "@/components/articles/article-rows-skeleton";
-import { ArticlesHubFilters } from "@/components/articles/articles-hub-filters";
-import { ArticlesRightSidebar } from "@/components/articles/articles-right-sidebar";
-import { BOARD_INSET, BoardPage } from "@/components/shells/board-page";
-import { CollegeScopeControl } from "@/components/ui/college-scope-control";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import type { ArticleCategoryGroupKey, ArticleFeedTab } from "@/constants/articles";
-import { fetcher } from "@/lib/api";
-import { haptics } from "@/lib/haptics";
+import { ArticleCard } from "@/features/articles/components/article-card";
+import { ArticleRowsSkeleton } from "@/features/articles/components/article-rows-skeleton";
+import { ArticlesHubFilters } from "@/features/articles/components/articles-hub-filters";
+import { ArticlesRightSidebar } from "@/features/articles/components/articles-right-sidebar";
+import { BOARD_INSET, BoardPage } from "@/features/shell/components/board-page";
+import { CollegeScopeControl } from "@/features/colleges/components/college-scope-control";
+import { Button } from "@/ui/button";
+import { EmptyState } from "@/ui/empty-state";
+import type { ArticleCategoryGroupKey, ArticleFeedTab } from "@/config/articles";
+import { fetcher } from "@/lib/browser/api";
+import { haptics } from "@/lib/browser/haptics";
 import { cn } from "@/lib/utils";
 
 interface ArticlesHubClientProps {

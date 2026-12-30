@@ -1,7 +1,7 @@
 "use client";
 
 import type * as React from "react";
-import { haptics } from "@/lib/haptics";
+import { haptics } from "@/lib/browser/haptics";
 import { cn } from "@/lib/utils";
 import type { FormOption } from "./event-form-options";
 

@@ -7,7 +7,7 @@ import {
   findInstitutionByDomain,
   getInstitutionAllowedDomains,
   validateEmailDomainForInstitution,
-} from "@/lib/institutions";
+} from "@/server/colleges/institutions";
 
 describe("College Student Email Formats & Subdomain Resolution", () => {
   describe("getCandidateParentDomains", () => {

@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { FormField } from "@/components/ui/form-field";
-import { Input } from "@/components/ui/input";
+import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
+import { FormField } from "@/ui/form-field";
+import { Input } from "@/ui/input";
 import { initialOf } from "@/lib/utils";
 
 interface Suggestion {

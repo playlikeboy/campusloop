@@ -3,18 +3,18 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, inArray, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { devicePushTokens, emailUnsubscribes, engagementPrefs, moderationActions, pushSubscriptions } from "@/db/schema";
-import { nudgeSends } from "@/db/schema/nudges";
-import { allowEmailAction } from "@/lib/email-campaigns/rate-limit";
+import { devicePushTokens, emailUnsubscribes, engagementPrefs, moderationActions, pushSubscriptions } from "@/server/db/schema";
+import { nudgeSends } from "@/server/db/schema/nudges";
+import { allowEmailAction } from "@/server/email-campaigns/rate-limit";
 import { safeUrl } from "@/lib/email-campaigns/render";
-import { describeSegment, isDeliverableEmail, normalizeSegment, resolveSegment } from "@/lib/email-campaigns/segments";
+import { describeSegment, isDeliverableEmail, normalizeSegment, resolveSegment } from "@/server/email-campaigns/segments";
 import { istInfo, parseClock, renderNudge } from "@/lib/nudges/engine";
-import { type AutopilotResult, type CustomNudgeContent, drainNudgeQueue, isMissingNudgeTable, runAutopilot } from "@/lib/nudges/run";
-import { deliverEmail, deliverPush } from "@/lib/nudges/send";
-import { getNudgeSettings, saveNudgeConfig, setAutopilot, setNewMemberAutopilot } from "@/lib/nudges/settings";
-import { ALL_NEEDS, loadCandidatesByIds, loadNudgeStats } from "@/lib/nudges/stats";
+import { type AutopilotResult, type CustomNudgeContent, drainNudgeQueue, isMissingNudgeTable, runAutopilot } from "@/server/nudges/run";
+import { deliverEmail, deliverPush } from "@/server/nudges/send";
+import { getNudgeSettings, saveNudgeConfig, setAutopilot, setNewMemberAutopilot } from "@/server/nudges/settings";
+import { ALL_NEEDS, loadCandidatesByIds, loadNudgeStats } from "@/server/nudges/stats";
 import { fillVariables, SAMPLE_VARS, TEMPLATE_BY_KEY } from "@/lib/nudges/templates";
-import { requireAdminProfile } from "../_lib/guard";
+import { requireAdminProfile } from "@/app/admin/_lib/guard";
 
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 type Db = Awaited<ReturnType<typeof requireAdminProfile>>["db"];

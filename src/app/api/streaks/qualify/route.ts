@@ -1,10 +1,10 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { STREAK_QUALIFYING_EVENTS, type StreakEventType } from "@/constants/streaks";
-import { getDb } from "@/db";
-import { userProfiles } from "@/db/schema";
-import { recordStreakActivity } from "@/lib/streaks/streak-service";
-import { getCachedAuthUser } from "@/lib/server-cache";
+import { STREAK_QUALIFYING_EVENTS, type StreakEventType } from "@/config/streaks";
+import { getDb } from "@/server/db";
+import { userProfiles } from "@/server/db/schema";
+import { recordStreakActivity } from "@/server/streaks/streak-service";
+import { getCachedAuthUser } from "@/server/platform/server-cache";
 
 export const dynamic = "force-dynamic";
 

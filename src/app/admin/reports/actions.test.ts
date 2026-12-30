@@ -8,7 +8,7 @@ const db = drizzle(async (sql, params) => {
 });
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("../_lib/guard", () => ({
+vi.mock("@/app/admin/_lib/guard", () => ({
   getAdminDb: vi.fn(async () => db),
   requireAdminProfile: vi.fn(async () => ({ profile: { id: "admin-1" } })),
 }));

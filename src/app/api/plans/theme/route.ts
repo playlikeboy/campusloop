@@ -1,11 +1,11 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { userProfiles } from "@/db/schema";
+import { getDb } from "@/server/db";
+import { userProfiles } from "@/server/db/schema";
 import { hasPerk } from "@/lib/plans/catalog";
 import { isProfileThemeKey } from "@/lib/plans/themes";
-import { requireProfile } from "@/lib/require-profile";
-import { invalidateProfileCache } from "@/lib/server-cache";
+import { requireProfile } from "@/server/auth/require-profile";
+import { invalidateProfileCache } from "@/server/platform/server-cache";
 
 export const dynamic = "force-dynamic";
 

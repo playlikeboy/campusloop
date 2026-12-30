@@ -1,11 +1,11 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { APP_OAUTH_COOKIE, APP_OAUTH_COOKIE_MAX_AGE, isAllowedProviderUrl } from "@/lib/native-app/oauth-handoff";
+import { APP_OAUTH_COOKIE, APP_OAUTH_COOKIE_MAX_AGE, isAllowedProviderUrl } from "@/server/native-app/oauth-handoff";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Opened by the CampusLoop Web Android app in a Custom Tab. Marks this browser as being in an
- * app sign-in, then forwards to the OAuth provider. See src/lib/native-app/oauth-handoff.ts.
+ * app sign-in, then forwards to the OAuth provider. See src/server/native-app/oauth-handoff.ts.
  */
 export function GET(req: NextRequest) {
   const to = req.nextUrl.searchParams.get("to");

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { STREAK_FREEZE_COST_LP, STREAK_FREEZE_MAX } from "@/lib/growth/constants";
-import { addStreakFreeze, getGrowthPrefs, isMissingTable, refundPoints, spendPoints } from "@/lib/growth/engagement-prefs";
-import { requireProfile } from "@/lib/require-profile";
+import { addStreakFreeze, getGrowthPrefs, isMissingTable, refundPoints, spendPoints } from "@/server/growth/engagement-prefs";
+import { requireProfile } from "@/server/auth/require-profile";
 
 export const dynamic = "force-dynamic";
 

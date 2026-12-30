@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { MyLearningClient } from "@/components/courses/my-learning-client";
-import { currentProfile } from "@/lib/courses/server";
+import { MyLearningClient } from "@/features/courses/components/my-learning-client";
+import { currentProfile } from "@/server/courses/server";
 import { privateMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";

@@ -1,16 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { communities, communityMembers, communityWebhooks, posts, userProfiles } from "@/db/schema";
-import { runInBackground } from "@/lib/background";
-import { isMemberAdvert, LOOKS_LIKE_ADVERT } from "@/lib/moderation/member-spam";
-import { decidePostStatus } from "@/lib/moderation/post-status";
-import { runSafetyCheck } from "@/lib/moderation/rules";
-import { notifyMentions } from "@/lib/notifications";
-import { indexPostVector } from "@/lib/qdrant/indexer";
-import { timingSafeCompare } from "@/lib/security/timing";
-import { checkProfileAccess } from "@/lib/user-sanctions";
+import { getDb } from "@/server/db";
+import { communities, communityMembers, communityWebhooks, posts, userProfiles } from "@/server/db/schema";
+import { runInBackground } from "@/server/platform/background";
+import { isMemberAdvert, LOOKS_LIKE_ADVERT } from "@/server/moderation/member-spam";
+import { decidePostStatus } from "@/server/moderation/post-status";
+import { runSafetyCheck } from "@/server/moderation/rules";
+import { notifyMentions } from "@/server/notifications/notifications";
+import { indexPostVector } from "@/server/qdrant/indexer";
+import { timingSafeCompare } from "@/server/security/timing";
+import { checkProfileAccess } from "@/server/auth/user-sanctions";
 
 interface RouteProps {
   params: Promise<{ id: string }>;

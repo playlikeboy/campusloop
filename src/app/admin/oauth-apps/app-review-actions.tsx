@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/ui/button";
 import { moderateOauthApp } from "./actions";
 
 export function AppReviewActions({

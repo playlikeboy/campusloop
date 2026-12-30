@@ -1,8 +1,8 @@
 import { desc } from "drizzle-orm";
-import { getDb } from "@/db";
-import { pollResults } from "@/db/schema";
-import { appPollCounts } from "@/lib/polls/scheduler";
-import { buildPollReport, type PollRunRow } from "@/lib/polls/report";
+import { getDb } from "@/server/db";
+import { pollResults } from "@/server/db/schema";
+import { appPollCounts } from "@/server/polls/scheduler";
+import { buildPollReport, type PollRunRow } from "@/server/polls/report";
 
 /** All poll runs, with live counts for open app polls. */
 export async function loadPollReport() {

@@ -21,16 +21,16 @@ import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
-import { CollegeScopeControl } from "@/components/ui/college-scope-control";
-import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { EmptyState } from "@/components/ui/empty-state";
-import { FeedCard } from "@/components/ui/feed-card";
-import { FeedSkeleton } from "@/components/ui/skeleton-card";
-import { useFeed } from "@/hooks/use-feed";
-import { useProfile } from "@/hooks/use-profile";
-import { fetcher } from "@/lib/api";
-import { getHashtagTheme, type HashtagTheme } from "@/lib/hashtag-meta";
+import { CollegeScopeControl } from "@/features/colleges/components/college-scope-control";
+import { Button } from "@/ui/button";
+import { Chip } from "@/ui/chip";
+import { EmptyState } from "@/ui/empty-state";
+import { FeedCard } from "@/features/feed/components/feed-card";
+import { FeedSkeleton } from "@/ui/skeleton-card";
+import { useFeed } from "@/features/feed/hooks/use-feed";
+import { useProfile } from "@/features/session/hooks/use-profile";
+import { fetcher } from "@/lib/browser/api";
+import { getHashtagTheme, type HashtagTheme } from "@/lib/content/hashtag-meta";
 import { cn } from "@/lib/utils";
 
 interface HashtagApiResponse {

@@ -4,17 +4,17 @@ import { Ban, Check, Copy, EyeOff, Flag, Inbox, MessageSquareReply, MoreHorizont
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { buildAskAnswerImage, buildAskLinkStoryImage, shareOrDownloadImage } from "@/components/ask/ask-story-image";
-import { BoardPage } from "@/components/shells/board-page";
-import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { EmptyState } from "@/components/ui/empty-state";
-import { InstagramIcon } from "@/components/ui/social-icons";
-import { Switch } from "@/components/ui/switch";
-import { trackShare } from "@/lib/analytics/ga4";
+import { buildAskAnswerImage, buildAskLinkStoryImage, shareOrDownloadImage } from "@/features/ask/lib/ask-story-image";
+import { BoardPage } from "@/features/shell/components/board-page";
+import { Button } from "@/ui/button";
+import { Chip } from "@/ui/chip";
+import { ConfirmDialog } from "@/ui/confirm-dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/ui/dropdown-menu";
+import { EmptyState } from "@/ui/empty-state";
+import { InstagramIcon } from "@/ui/social-icons";
+import { Switch } from "@/ui/switch";
+import { trackShare } from "@/lib/browser/ga4";
 import {
   ASK_ANSWER_MAX,
   ASK_PROMPTS,

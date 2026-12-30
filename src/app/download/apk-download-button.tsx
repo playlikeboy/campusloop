@@ -1,8 +1,8 @@
 "use client";
 
 import { Download } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { type ApkVariant, trackApkDownload } from "@/lib/analytics/ga4";
+import { Button } from "@/ui/button";
+import { type ApkVariant, trackApkDownload } from "@/lib/browser/ga4";
 
 const RELEASES = "https://github.com/playlikeboy/campusloop/releases/download";
 

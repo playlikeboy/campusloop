@@ -4,7 +4,7 @@ import { RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/ui/button";
 import { refreshGa4Snapshot } from "./actions";
 
 export function RefreshGa4Button({ enabled }: { enabled: boolean }) {

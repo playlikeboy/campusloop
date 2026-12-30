@@ -1,6 +1,6 @@
 "use client";
 
-import { Chip } from "@/components/ui/chip";
+import { Chip } from "@/ui/chip";
 import { cn } from "@/lib/utils";
 
 export interface AdminFilterOption<T extends string> {

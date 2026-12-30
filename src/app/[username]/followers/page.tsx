@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { FollowListPageView, generateFollowListMetadata } from "@/components/profile/follow-list-page";
+import { FollowListPageView, generateFollowListMetadata } from "@/features/profile/components/follow-list-page";
 
 interface FollowersPageProps {
   params: Promise<{ username: string }>;

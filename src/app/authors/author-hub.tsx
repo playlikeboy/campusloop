@@ -3,24 +3,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { ArticleLinkList, PageLinks } from "@/components/articles/article-link-list";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { getCategoryMeta } from "@/constants/articles";
-import { getDb } from "@/db";
-import { userProfiles } from "@/db/schema";
+import { ArticleLinkList, PageLinks } from "@/features/articles/components/article-link-list";
+import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
+import { getCategoryMeta } from "@/config/articles";
+import { getDb } from "@/server/db";
+import { userProfiles } from "@/server/db/schema";
 import { EDITORIAL_BIO, EDITORIAL_NAME, EDITORIAL_USERNAME } from "@/lib/articles/byline";
 import {
   categoryCounts,
   editorialArticlesWhere,
   listArticles,
   personArticlesWhere,
-} from "@/lib/articles/hub-queries";
+} from "@/server/articles/hub-queries";
 import { ARTICLE_CATEGORY_PAGE_SIZE, authorPagePath, categoryPagePath, clampDescription } from "@/lib/articles/seo";
 import { authorProfileJsonLd, breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
-import { PLATFORM_MAP, resolvePlatformUrl } from "@/lib/social-links";
+import { PLATFORM_MAP, resolvePlatformUrl } from "@/lib/account/social-links";
 import { initialOf } from "@/lib/utils";
-import { VIEWER_INSTITUTION_SLUG } from "@/lib/viewer";
+import { VIEWER_INSTITUTION_SLUG } from "@/server/auth/viewer";
 
 type AuthorInfo = {
   kind: "Person" | "Organization";

@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { secretCrushes, userProfiles } from "@/db/schema";
+import { getDb } from "@/server/db";
+import { secretCrushes, userProfiles } from "@/server/db/schema";
 import { CRUSH_HINT_COST_LP, CRUSH_HINT_INVITES } from "@/lib/growth/constants";
 import {
   getGrowthPrefs,
@@ -9,11 +9,11 @@ import {
   markCrushHintsUnlocked,
   refundPoints,
   spendPoints,
-} from "@/lib/growth/engagement-prefs";
-import { formatBranchShort } from "@/lib/recommendations/recommended-users";
-import { isNotMinorSql, requireAdult } from "@/lib/dating-age";
-import { requireProfile } from "@/lib/require-profile";
-import { requireCapability } from "@/lib/trust-server";
+} from "@/server/growth/engagement-prefs";
+import { formatBranchShort } from "@/server/recommendations/recommended-users";
+import { isNotMinorSql, requireAdult } from "@/server/dating/dating-age";
+import { requireProfile } from "@/server/auth/require-profile";
+import { requireCapability } from "@/server/auth/trust-server";
 
 export const dynamic = "force-dynamic";
 

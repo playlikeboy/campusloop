@@ -1,9 +1,9 @@
-import { isAllowedPushEndpoint } from "@/lib/web-push";
+import { isAllowedPushEndpoint } from "@/server/notifications/web-push";
 import { and, eq } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { pushSubscriptions, userProfiles } from "@/db/schema";
-import { getCachedAuthUser } from "@/lib/server-cache";
+import { getDb } from "@/server/db";
+import { pushSubscriptions, userProfiles } from "@/server/db/schema";
+import { getCachedAuthUser } from "@/server/platform/server-cache";
 
 export const dynamic = "force-dynamic";
 

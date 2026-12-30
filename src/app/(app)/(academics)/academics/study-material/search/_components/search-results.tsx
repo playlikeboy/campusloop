@@ -2,10 +2,10 @@
 
 import { Library, Loader2, SearchX, Upload } from "lucide-react";
 import Link from "next/link";
-import { AcademicCard } from "@/components/communities/academic-card";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Skeleton } from "@/components/ui/skeleton";
+import { AcademicCard } from "@/features/academics/components/academic-card";
+import { Button } from "@/ui/button";
+import { EmptyState } from "@/ui/empty-state";
+import { Skeleton } from "@/ui/skeleton";
 
 interface SearchResultsProps {
   isPlaylistsTab: boolean;

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSeasonSetting } from "@/lib/seasons/server";
+import { getSeasonSetting } from "@/server/seasons/server";
 
 export const dynamic = "force-dynamic";
 

@@ -6,16 +6,16 @@ const profile = fakeProfile({ id: "me" });
 const isBlockedEitherWay = vi.fn(async () => false);
 const viewerCanReadPost = vi.fn(async () => true);
 
-vi.mock("@/db", () => ({ getDb: () => db }));
-vi.mock("@/lib/require-profile", () => ({
+vi.mock("@/server/db", () => ({ getDb: () => db }));
+vi.mock("@/server/auth/require-profile", () => ({
   requireProfile: vi.fn(async () => ({ ok: true, user: { id: "user-me" }, profile })),
 }));
-vi.mock("@/lib/trust-server", () => ({ requireCapability: vi.fn(async () => null) }));
-vi.mock("@/lib/blocks", () => ({ isBlockedEitherWay }));
-vi.mock("@/lib/post-visibility", () => ({ viewerCanReadPost }));
-vi.mock("@/lib/background", () => ({ runInBackground: vi.fn() }));
-vi.mock("@/lib/notifications", () => ({ createNotification: vi.fn(async () => true) }));
-vi.mock("@/lib/recommendations/engagement-stats", () => ({ bumpPostStat: vi.fn() }));
+vi.mock("@/server/auth/trust-server", () => ({ requireCapability: vi.fn(async () => null) }));
+vi.mock("@/server/social/blocks", () => ({ isBlockedEitherWay }));
+vi.mock("@/server/posts/post-visibility", () => ({ viewerCanReadPost }));
+vi.mock("@/server/platform/background", () => ({ runInBackground: vi.fn() }));
+vi.mock("@/server/notifications/notifications", () => ({ createNotification: vi.fn(async () => true) }));
+vi.mock("@/server/recommendations/engagement-stats", () => ({ bumpPostStat: vi.fn() }));
 
 const { POST } = await import("./route");
 const vote = (value: number) =>

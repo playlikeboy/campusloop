@@ -1,10 +1,10 @@
 import { and, eq, ne, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { communities, communityMembers, userProfiles } from "@/db/schema";
-import { getCachedAuthUser } from "@/lib/server-cache";
-import { adjustCommunityPoints, COMMUNITY_JOIN_POINTS } from "@/lib/social-points";
+import { getDb } from "@/server/db";
+import { communities, communityMembers, userProfiles } from "@/server/db/schema";
+import { getCachedAuthUser } from "@/server/platform/server-cache";
+import { adjustCommunityPoints, COMMUNITY_JOIN_POINTS } from "@/server/social/social-points";
 
 export const dynamic = "force-dynamic";
 

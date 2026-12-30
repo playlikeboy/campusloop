@@ -5,17 +5,17 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
-import { ManageHeader } from "@/components/events/manage-header";
-import { BOARD_COLUMN, BOARD_INSET } from "@/components/shells/board-page";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Input } from "@/components/ui/input";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { Skeleton } from "@/components/ui/skeleton";
-import { fetcher } from "@/lib/api";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
+import { ManageHeader } from "@/features/events/components/manage-header";
+import { BOARD_COLUMN, BOARD_INSET } from "@/features/shell/components/board-page";
+import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
+import { Button } from "@/ui/button";
+import { EmptyState } from "@/ui/empty-state";
+import { Input } from "@/ui/input";
+import { SegmentedControl } from "@/ui/segmented-control";
+import { Skeleton } from "@/ui/skeleton";
+import { fetcher } from "@/lib/browser/api";
+import { haptics } from "@/lib/browser/haptics";
+import { sounds } from "@/lib/browser/sounds";
 import { cn, initialOf } from "@/lib/utils";
 
 interface RegistrationItem {

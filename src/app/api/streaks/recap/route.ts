@@ -1,12 +1,12 @@
 import { and, desc, eq, gte } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { STREAK_MILESTONES } from "@/constants/streaks";
-import { getDb } from "@/db";
-import { userProfiles, userStreakMilestones } from "@/db/schema";
+import { STREAK_MILESTONES } from "@/config/streaks";
+import { getDb } from "@/server/db";
+import { userProfiles, userStreakMilestones } from "@/server/db/schema";
 import { STREAK_FREEZE_COST_LP, STREAK_FREEZE_MAX } from "@/lib/growth/constants";
-import { getGrowthPrefs } from "@/lib/growth/engagement-prefs";
-import { requireProfile } from "@/lib/require-profile";
-import { getWeeklyRecap } from "@/lib/streaks/weekly-recap";
+import { getGrowthPrefs } from "@/server/growth/engagement-prefs";
+import { requireProfile } from "@/server/auth/require-profile";
+import { getWeeklyRecap } from "@/server/streaks/weekly-recap";
 
 export const dynamic = "force-dynamic";
 

@@ -3,10 +3,10 @@
 import { CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { useHumanCheck } from "@/components/security/use-human-check";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { FormField } from "@/components/ui/form-field";
-import { Input } from "@/components/ui/input";
+import { useHumanCheck } from "@/features/security/hooks/use-human-check";
+import { Button, buttonVariants } from "@/ui/button";
+import { FormField } from "@/ui/form-field";
+import { Input } from "@/ui/input";
 
 /** The server answered and said no: its message already tells the reader what to do. */
 class ServerRefusal extends Error {}

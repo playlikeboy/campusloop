@@ -1,15 +1,15 @@
 "use client";
 
-import { Chip } from "@/components/ui/chip";
-import { FormField } from "@/components/ui/form-field";
-import { Input } from "@/components/ui/input";
-import { SearchableSelect } from "@/components/ui/searchable-select";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
-import { UsernameStatusHint } from "@/components/ui/username-status";
-import { getBranchOptionsForDegree } from "@/constants";
-import type { useUsernameAvailability } from "@/hooks/use-username-availability";
+import { Chip } from "@/ui/chip";
+import { FormField } from "@/ui/form-field";
+import { Input } from "@/ui/input";
+import { SearchableSelect } from "@/ui/searchable-select";
+import { SegmentedControl } from "@/ui/segmented-control";
+import { Switch } from "@/ui/switch";
+import { Textarea } from "@/ui/textarea";
+import { UsernameStatusHint } from "@/features/profile/components/username-status";
+import { getBranchOptionsForDegree } from "@/config";
+import type { useUsernameAvailability } from "@/features/profile/hooks/use-username-availability";
 import type { EditProfileValues, Gender } from "./use-edit-profile-form";
 
 const COURSES = ["B.Tech", "B.Arch", "BCA", "BBA", "B.Com", "MBBS", "M.Tech", "MCA", "MBA", "PhD"];

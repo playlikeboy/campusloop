@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { currentProfile, getCourseDetail, getViewerState } from "@/lib/courses/server";
+import { currentProfile, getCourseDetail, getViewerState } from "@/server/courses/server";
 
 export const dynamic = "force-dynamic";
 

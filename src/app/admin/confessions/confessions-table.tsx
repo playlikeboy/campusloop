@@ -5,13 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Button, buttonVariants } from "@/ui/button";
+import { Chip } from "@/ui/chip";
+import { ConfirmDialog } from "@/ui/confirm-dialog";
 import { cn } from "@/lib/utils";
-import { RevealAuthorDialog } from "../_components/reveal-author-dialog";
-import { type RevealedIdentity, revealAnonymousAuthor } from "../anonymity-actions";
-import { deletePost, setPostStatus } from "../posts/actions";
+import { RevealAuthorDialog } from "@/app/admin/_components/reveal-author-dialog";
+import { type RevealedIdentity, revealAnonymousAuthor } from "@/app/admin/anonymity-actions";
+import { deletePost, setPostStatus } from "@/app/admin/posts/actions";
 
 export interface ConfessionItem {
   id: string;

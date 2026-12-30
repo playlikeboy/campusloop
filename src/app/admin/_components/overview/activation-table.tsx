@@ -1,4 +1,4 @@
-import { ACTIVATION_STEPS, type ActivationFunnel, activationPct } from "@/lib/admin/activation";
+import { ACTIVATION_STEPS, type ActivationFunnel, activationPct } from "@/server/admin/activation";
 import { cn } from "@/lib/utils";
 import { EmptyNote } from "./blocks";
 

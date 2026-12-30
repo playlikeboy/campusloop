@@ -45,9 +45,9 @@ mock.module("@/lib/viewer", () => ({
   rejectViewerWrite: mock(async () => null),
 }));
 
-import * as actualCapabilities from "@/lib/capabilities";
-import * as actualNotifications from "@/lib/notifications";
-import * as actualUserBehavior from "@/lib/user-behavior";
+import * as actualCapabilities from "@/lib/account/capabilities";
+import * as actualNotifications from "@/server/notifications/notifications";
+import * as actualUserBehavior from "@/server/platform/user-behavior";
 
 mock.module("@/lib/capabilities", () => ({
   ...actualCapabilities,
@@ -234,7 +234,7 @@ const { GET: getEventRoute } = await import("@/app/api/events/[id]/route");
 const { POST: analyticsRoute } = await import(
   "@/app/api/academics/[id]/analytics/route"
 );
-const { clearAnalyticsRateLimits } = await import("@/lib/analytics-cache");
+const { clearAnalyticsRateLimits } = await import("@/server/platform/analytics-cache");
 
 describe("CampusLoop Security & Integrity Test Suite", () => {
   beforeEach(() => {

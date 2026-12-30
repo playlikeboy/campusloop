@@ -3,8 +3,8 @@
 import "./globals.css";
 import Link from "next/link";
 import { useEffect } from "react";
-import { StatusScreen } from "@/components/shells/status-screen";
-import { Button } from "@/components/ui/button";
+import { StatusScreen } from "@/features/shell/components/status-screen";
+import { Button } from "@/ui/button";
 
 /** Last-resort screen when the root layout itself fails. Renders its own html and body. */
 export default function GlobalError({

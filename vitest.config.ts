@@ -1,6 +1,6 @@
 import { defineConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
-import { loadLocalEnv } from "./src/lib/load-env";
+import { loadLocalEnv } from "./src/server/platform/load-env";
 
 loadLocalEnv();
 

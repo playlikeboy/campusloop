@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { validateEmailDomainForInstitution } from "@/lib/institutions";
+import { validateEmailDomainForInstitution } from "@/server/colleges/institutions";
 
 export const dynamic = "force-dynamic";
 

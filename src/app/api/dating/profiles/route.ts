@@ -1,20 +1,20 @@
 import { and, eq, inArray, ne, notInArray, or, type SQL, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDatingCandidatePhotoSet } from "@/constants/dating-photos";
-import { getDb } from "@/db";
-import { blocks, swipes, userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
+import { getDatingCandidatePhotoSet } from "@/config/dating-photos";
+import { getDb } from "@/server/db";
+import { blocks, swipes, userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
 import {
   type CandidateMarketStats,
   isMutualGenderMatch,
   rankDatingCandidates,
   resolveGenderPreference,
-} from "@/lib/dating";
-import { isAdultSql, isNotMinorSql, requireAdult } from "@/lib/dating-age";
-import { distanceBucketLabel, getPointsFor, haversineKm } from "@/lib/geo/location";
-import { getViewerInstitutionId } from "@/lib/viewer";
-import { getShowSeededPosts } from "@/lib/platform-config";
-import { requireCapability } from "@/lib/trust-server";
+} from "@/server/dating/dating";
+import { isAdultSql, isNotMinorSql, requireAdult } from "@/server/dating/dating-age";
+import { distanceBucketLabel, getPointsFor, haversineKm } from "@/server/geo/location";
+import { getViewerInstitutionId } from "@/server/auth/viewer";
+import { getShowSeededPosts } from "@/server/platform/platform-config";
+import { requireCapability } from "@/server/auth/trust-server";
 
 export const dynamic = "force-dynamic";
 

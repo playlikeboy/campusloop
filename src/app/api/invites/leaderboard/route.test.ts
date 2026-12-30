@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const getDb = vi.hoisted(() => vi.fn());
-vi.mock("@/db", () => ({ getDb }));
-vi.mock("@/lib/server-cache", () => ({ getCachedAuthUser: vi.fn(async () => ({ id: "auth-1" })) }));
+vi.mock("@/server/db", () => ({ getDb }));
+vi.mock("@/server/platform/server-cache", () => ({ getCachedAuthUser: vi.fn(async () => ({ id: "auth-1" })) }));
 
 import { createMockDb } from "@/test/mock-db";
 import { GET } from "./route";

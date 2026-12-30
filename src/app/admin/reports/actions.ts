@@ -2,10 +2,10 @@
 
 import { and, eq, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { askMessages, comments, moderationActions, posts, reports } from "@/db/schema";
+import { askMessages, comments, moderationActions, posts, reports } from "@/server/db/schema";
 
-import type { Db } from "../_lib/db-context";
-import { getAdminDb, requireAdminProfile } from "../_lib/guard";
+import type { Db } from "@/app/admin/_lib/db-context";
+import { getAdminDb, requireAdminProfile } from "@/app/admin/_lib/guard";
 
 type ReportStatus = "OPEN" | "REVIEWING" | "RESOLVED" | "REJECTED";
 

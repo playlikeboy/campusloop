@@ -33,7 +33,7 @@ The app has five tabs:
 | **Learn** (`/courses`, `/academics`) | Free courses, notes and past papers for your branch |
 | **Chat** (`/chat`) | Direct messages and group chats with your batch |
 
-Also inside: events (`/events`), the campus board (`/board`), Secret Crush (`/crush`), your profile with streaks and Loop Points (`/profile`), invites, and push notifications for replies, events and streaks. The tabs are defined in [`src/constants/navigation.ts`](src/constants/navigation.ts).
+Also inside: events (`/events`), the campus board (`/board`), Secret Crush (`/crush`), your profile with streaks and Loop Points (`/profile`), invites, and push notifications for replies, events and streaks. The tabs are defined in [`src/config/navigation.ts`](src/config/navigation.ts).
 
 ## Android betas
 
@@ -63,7 +63,7 @@ GitHub Actions builds each APK when its folder changes and uploads it to the mat
 src/app/            routes (App Router); (app)/(main) holds the logged-in tabs
 src/components/     UI, shells, feature components
 src/lib/            feed ranking, push, growth, auth helpers, analytics
-src/db/schema/      Drizzle schema
+src/server/db/schema/index/      Drizzle schema
 drizzle/manual/     hand-applied SQL for production
 apps/mobile/        Expo Android app
 apps/capacitor/     Capacitor Android app

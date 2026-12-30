@@ -1,9 +1,9 @@
 import { and, desc, eq, ilike, ne, or, type SQL, sql } from "drizzle-orm";
-import { notAiAuthor } from "@/lib/ai-buddy/sql";
+import { notAiAuthor } from "@/server/ai-buddy/sql";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { institutions, posts, userProfiles } from "@/db/schema";
-import { getShowSeededPosts } from "@/lib/platform-config";
+import { getDb } from "@/server/db";
+import { institutions, posts, userProfiles } from "@/server/db/schema";
+import { getShowSeededPosts } from "@/server/platform/platform-config";
 
 export const dynamic = "force-dynamic";
 

@@ -8,9 +8,9 @@ import {
   type DocSectionRef,
   LegalDocHeader,
   MailLink,
-} from "@/components/marketing/legal-doc";
-import { MarketingShell } from "@/components/shells/marketing-shell";
-import { buttonVariants } from "@/components/ui/button";
+} from "@/features/marketing/components/legal-doc";
+import { MarketingShell } from "@/features/shell/components/marketing-shell";
+import { buttonVariants } from "@/ui/button";
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
 import { DemoCredentials } from "./demo-client";

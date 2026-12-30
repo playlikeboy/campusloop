@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scrolledPastFraction } from "@/hooks/feed-prefetch";
+import { scrolledPastFraction } from "@/features/feed/hooks/feed-prefetch";
 import { isLoopWrap, summarizeReelView } from "./telemetry";
 
 describe("reel telemetry", () => {

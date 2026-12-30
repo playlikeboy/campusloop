@@ -3,14 +3,14 @@
 import { randomUUID } from "node:crypto";
 import { and, desc, eq, or, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { getDb } from "@/db";
-import { communities, communityMembers, communityWebhooks, posts, userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { notifyCommunityJoinApproved, notifyCommunityJoinRequest } from "@/lib/community-notifications";
-import { assertCapability } from "@/lib/trust-server";
-import { adjustCommunityPoints, COMMUNITY_JOIN_POINTS } from "@/lib/social-points";
-import { isMemberAdvert, LOOKS_LIKE_ADVERT } from "@/lib/moderation/member-spam";
-import { assertNotSanctioned } from "@/lib/user-sanctions";
+import { getDb } from "@/server/db";
+import { communities, communityMembers, communityWebhooks, posts, userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { notifyCommunityJoinApproved, notifyCommunityJoinRequest } from "@/server/communities/community-notifications";
+import { assertCapability } from "@/server/auth/trust-server";
+import { adjustCommunityPoints, COMMUNITY_JOIN_POINTS } from "@/server/social/social-points";
+import { isMemberAdvert, LOOKS_LIKE_ADVERT } from "@/server/moderation/member-spam";
+import { assertNotSanctioned } from "@/server/auth/user-sanctions";
 
 export interface CreateCommunityInput {
   name: string;

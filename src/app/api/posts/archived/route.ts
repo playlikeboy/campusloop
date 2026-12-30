@@ -1,10 +1,10 @@
-import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
+import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
 import { and, desc, eq, lt } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { posts } from "@/db/schema";
+import { getDb } from "@/server/db";
+import { posts } from "@/server/db/schema";
 import { parseBefore, parseLimit } from "@/lib/pagination";
-import { requireProfile } from "@/lib/require-profile";
+import { requireProfile } from "@/server/auth/require-profile";
 
 export const dynamic = "force-dynamic";
 

@@ -1,8 +1,8 @@
 import { and, eq, or } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { eventRegistrations, events } from "@/db/schema";
-import { requireProfile } from "@/lib/require-profile";
+import { getDb } from "@/server/db";
+import { eventRegistrations, events } from "@/server/db/schema";
+import { requireProfile } from "@/server/auth/require-profile";
 
 export const dynamic = "force-dynamic";
 

@@ -1,13 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { askLoopy, describeAttempts } from "@/lib/ai-buddy/ask";
+import { askLoopy, describeAttempts } from "@/server/ai-buddy/ask";
 import { normalizeChain } from "@/lib/ai-buddy/chain";
-import { getPersona, systemPromptFor } from "@/lib/ai-buddy/personas";
-import { type BuddyMode, buildFeatures } from "@/lib/ai-buddy/request";
-import { type BuddySettings, parseBuddySettings } from "@/lib/ai-buddy/settings";
-import { getBuddySettings, logAction, resumeBreaker, saveBuddySettings } from "@/lib/ai-buddy/store";
-import { requireAdminProfile } from "../_lib/guard";
+import { getPersona, systemPromptFor } from "@/server/ai-buddy/personas";
+import { type BuddyMode, buildFeatures } from "@/server/ai-buddy/request";
+import { type BuddySettings, parseBuddySettings } from "@/server/ai-buddy/settings";
+import { getBuddySettings, logAction, resumeBreaker, saveBuddySettings } from "@/server/ai-buddy/store";
+import { requireAdminProfile } from "@/app/admin/_lib/guard";
 
 /** Saves switches and the model chain. The breaker state is never changed here. */
 export async function updateAiBuddySettings(input: BuddySettings): Promise<BuddySettings> {

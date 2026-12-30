@@ -3,10 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { useProfile } from "@/hooks/use-profile";
-import type { SocialLinks } from "@/lib/social-links";
-import { uploadImageToImgBB } from "@/lib/upload";
-import { validateDisplayName, validateUsername } from "@/lib/validation";
+import { useProfile } from "@/features/session/hooks/use-profile";
+import type { SocialLinks } from "@/lib/account/social-links";
+import { uploadImageToImgBB } from "@/features/media/lib/upload";
+import { validateDisplayName, validateUsername } from "@/lib/account/validation";
 import { MAX_GALLERY_PHOTOS } from "./gallery-section";
 
 export type Gender = "MALE" | "FEMALE" | "OTHER";

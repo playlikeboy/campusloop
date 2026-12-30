@@ -1,4 +1,4 @@
-import { extractYouTubeId } from "@/lib/embeds";
+import { extractYouTubeId } from "@/lib/content/embeds";
 
 export interface YoutubeEmbedInfo {
   videoId: string | null;

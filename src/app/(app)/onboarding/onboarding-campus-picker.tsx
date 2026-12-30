@@ -3,12 +3,12 @@
 import { Check, School, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
-import { CountryBadge } from "@/components/colleges/country-badge";
-import { type College, useColleges } from "@/hooks/use-colleges";
+import { Button } from "@/ui/button";
+import { Chip } from "@/ui/chip";
+import { Input } from "@/ui/input";
+import { Skeleton } from "@/ui/skeleton";
+import { CountryBadge } from "@/features/colleges/components/country-badge";
+import { type College, useColleges } from "@/features/colleges/hooks/use-colleges";
 import { collegePlace } from "@/lib/country";
 import { cn } from "@/lib/utils";
 import { MAX_DREAM_CAMPUSES } from "./onboarding-options";

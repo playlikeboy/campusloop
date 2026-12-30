@@ -1,8 +1,8 @@
 import { and, desc, eq, ne, or, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getDb } from "@/db";
-import { eventRegistrations, events } from "@/db/schema";
+import { getDb } from "@/server/db";
+import { eventRegistrations, events } from "@/server/db/schema";
 import { breadcrumbJsonLd, buildMetadata, eventJsonLd, ogImageUrl } from "@/lib/seo";
 import { fitDescription, fitTitle } from "@/lib/seo/describe";
 import { JsonLd } from "@/lib/seo/json-ld-script";

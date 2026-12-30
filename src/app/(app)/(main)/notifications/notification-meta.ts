@@ -1,4 +1,4 @@
-import { baseNotificationType } from "@/lib/notification-anonymity";
+import { baseNotificationType } from "@/lib/notifications/notification-anonymity";
 import {
   AtSign,
   Bell,
@@ -19,7 +19,7 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
-import type { NotificationItem } from "@/hooks/use-notifications";
+import type { NotificationItem } from "@/features/notifications/hooks/use-notifications";
 
 /** Colour by meaning: crush = Campus Match, reward = Loop Points, brand = everything else. */
 export type NotificationTone = "brand" | "crush" | "reward";

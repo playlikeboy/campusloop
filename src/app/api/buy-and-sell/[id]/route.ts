@@ -1,8 +1,8 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { marketplaceItems } from "@/db/schema";
-import { requireProfile } from "@/lib/require-profile";
+import { getDb } from "@/server/db";
+import { marketplaceItems } from "@/server/db/schema";
+import { requireProfile } from "@/server/auth/require-profile";
 
 export const dynamic = "force-dynamic";
 

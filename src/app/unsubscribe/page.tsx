@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { StatusScreen } from "@/components/shells/status-screen";
-import { Button } from "@/components/ui/button";
-import { getDb } from "@/db";
-import { isMissingEmailTable } from "@/lib/email-campaigns/queue";
-import { getProfileForUnsubscribe, maskEmail } from "@/lib/email-campaigns/unsubscribe";
-import { verifyUnsubscribeToken } from "@/lib/email-campaigns/unsubscribe-token";
+import { StatusScreen } from "@/features/shell/components/status-screen";
+import { Button } from "@/ui/button";
+import { getDb } from "@/server/db";
+import { isMissingEmailTable } from "@/server/email-campaigns/queue";
+import { getProfileForUnsubscribe, maskEmail } from "@/server/email-campaigns/unsubscribe";
+import { verifyUnsubscribeToken } from "@/server/email-campaigns/unsubscribe-token";
 import { privateMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = privateMetadata("Email settings");

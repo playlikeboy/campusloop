@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const listStatePages = vi.hoisted(() => vi.fn());
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
-vi.mock("@/lib/colleges/directory", async (original) => ({ ...(await original<object>()), listStatePages }));
-vi.mock("@/db", async () =>
+vi.mock("@/server/colleges/directory", async (original) => ({ ...(await original<object>()), listStatePages }));
+vi.mock("@/server/db", async () =>
   (await import("@/test/mock-db")).mockDbModule({
     selectRows: [{ id: "c1", slug: "mit", createdAt: new Date("2026-09-01"), updatedAt: null }],
   })

@@ -20,8 +20,8 @@ import {
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { CollegeCombobox } from "@/components/common/college-combobox";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { CollegeCombobox } from "@/features/colleges/components/college-combobox";
+import { ConfirmDialog } from "@/ui/confirm-dialog";
 import { cn } from "@/lib/utils";
 import {
   type ActionResult,
@@ -36,7 +36,7 @@ import {
   setShadowLimit,
   setUserVerified,
   unbanUser,
-} from "../actions";
+} from "@/app/admin/users/actions";
 
 type U = {
   id: string;

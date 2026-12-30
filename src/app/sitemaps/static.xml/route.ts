@@ -1,6 +1,6 @@
-import { getDocsSlugs } from "@/lib/docs-features";
+import { getDocsSlugs } from "@/lib/guide/docs-features";
 import { GUIDES } from "@/lib/guide";
-import { buildUrlset, type SitemapEntry, xmlResponse } from "@/lib/seo/sitemap";
+import { buildUrlset, type SitemapEntry, xmlResponse } from "@/server/seo/sitemap";
 import { withSitemapCache } from "@/app/sitemaps/cache-headers";
 
 /** Hand-maintained public pages. Needs no database, so it never fails. */

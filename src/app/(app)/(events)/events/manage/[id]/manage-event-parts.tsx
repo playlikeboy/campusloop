@@ -2,8 +2,8 @@
 
 import { BarChart3, ChevronRight, Megaphone, QrCode, Settings, Users } from "lucide-react";
 import Link from "next/link";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge, type BadgeVariant } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
+import { Badge, type BadgeVariant } from "@/ui/badge";
 import { formatTimeAgo, initialOf } from "@/lib/utils";
 
 const REG_STATUS: Record<string, { label: string; variant: BadgeVariant }> = {

@@ -1,13 +1,13 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { runPollsTick } from "@/lib/polls/scheduler";
-import { timingSafeCompare } from "@/lib/security/timing";
-import { droppedLogsOn, sendAdminLog } from "@/lib/telegram/admin-log";
-import { formatDigest } from "@/lib/telegram/admin-log-format";
-import { createTelegramApi } from "@/lib/telegram/api";
-import { TELEGRAM_GROUP_CHAT_ID } from "@/lib/telegram/config";
-import { loadDigestStats } from "@/lib/telegram/digest";
-import { leaderboardMessage } from "@/lib/telegram/messages";
-import { telegramLeaderboard, telegramPointsAwardedSince } from "@/lib/telegram/points";
+import { runPollsTick } from "@/server/polls/scheduler";
+import { timingSafeCompare } from "@/server/security/timing";
+import { droppedLogsOn, sendAdminLog } from "@/server/telegram/admin-log";
+import { formatDigest } from "@/server/telegram/admin-log-format";
+import { createTelegramApi } from "@/server/telegram/api";
+import { TELEGRAM_GROUP_CHAT_ID } from "@/server/telegram/config";
+import { loadDigestStats } from "@/server/telegram/digest";
+import { leaderboardMessage } from "@/server/telegram/messages";
+import { telegramLeaderboard, telegramPointsAwardedSince } from "@/server/telegram/points";
 
 export const dynamic = "force-dynamic";
 

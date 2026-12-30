@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { AcademicWatchClient } from "@/components/academics/academic-watch-client";
+import { AcademicWatchClient } from "@/features/academics/components/academic-watch-client";
 import { getEffectiveModules } from "@/lib/academics/modules";
-import { resolveAcademicResource } from "@/lib/academics/slug";
+import { resolveAcademicResource } from "@/server/academics/slug";
 import { privateMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";

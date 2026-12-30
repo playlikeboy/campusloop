@@ -9,24 +9,24 @@ const notifyMentions = vi.fn(async () => {});
 const isBlockedEitherWay = vi.fn(async () => false);
 const viewerCanReadPost = vi.fn(async () => true);
 
-vi.mock("@/db", () => ({ getDb: () => db }));
-vi.mock("@/lib/require-profile", () => ({
+vi.mock("@/server/db", () => ({ getDb: () => db }));
+vi.mock("@/server/auth/require-profile", () => ({
   requireProfile: vi.fn(async () => ({ ok: true, user: { id: "user-me" }, profile })),
 }));
-vi.mock("@/lib/trust-server", () => ({ requireCapability: vi.fn(async () => null) }));
-vi.mock("@/lib/server-cache", () => ({ getCachedAuthUser: vi.fn(async () => authUser) }));
-vi.mock("@/lib/notifications", () => ({
+vi.mock("@/server/auth/trust-server", () => ({ requireCapability: vi.fn(async () => null) }));
+vi.mock("@/server/platform/server-cache", () => ({ getCachedAuthUser: vi.fn(async () => authUser) }));
+vi.mock("@/server/notifications/notifications", () => ({
   createNotification,
   notifyMentions,
   cleanNotificationSnippet: (t: string) => t,
 }));
-vi.mock("@/lib/blocks", () => ({ isBlockedEitherWay }));
-vi.mock("@/lib/post-visibility", () => ({ viewerCanReadPost }));
-vi.mock("@/lib/background", () => ({ runInBackground: (p: Promise<unknown>) => p?.catch?.(() => {}) }));
-vi.mock("@/lib/streaks/streak-service", () => ({ recordStreakActivity: vi.fn(async () => {}) }));
-vi.mock("@/lib/recommendations/engagement-stats", () => ({ bumpPostStat: vi.fn() }));
+vi.mock("@/server/social/blocks", () => ({ isBlockedEitherWay }));
+vi.mock("@/server/posts/post-visibility", () => ({ viewerCanReadPost }));
+vi.mock("@/server/platform/background", () => ({ runInBackground: (p: Promise<unknown>) => p?.catch?.(() => {}) }));
+vi.mock("@/server/streaks/streak-service", () => ({ recordStreakActivity: vi.fn(async () => {}) }));
+vi.mock("@/server/recommendations/engagement-stats", () => ({ bumpPostStat: vi.fn() }));
 const safetyStatus = { value: "PUBLISHED" };
-vi.mock("@/lib/moderation/rules", () => ({
+vi.mock("@/server/moderation/rules", () => ({
   runSafetyCheck: vi.fn(() => ({ status: safetyStatus.value, riskScore: 0, blocked: false, messages: [] })),
 }));
 

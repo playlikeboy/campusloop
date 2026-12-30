@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { boostPost } from "@/lib/plans/boost";
-import { requireProfile } from "@/lib/require-profile";
+import { boostPost } from "@/server/plans/boost";
+import { requireProfile } from "@/server/auth/require-profile";
 
 export const dynamic = "force-dynamic";
 

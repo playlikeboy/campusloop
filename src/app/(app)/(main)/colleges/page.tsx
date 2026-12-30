@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { CollegesSkeleton } from "@/components/ui/skeleton-card";
+import { CollegesSkeleton } from "@/ui/skeleton-card";
 import {
   COLLEGE_DIRECTORY_STATES,
   type CollegeDirectoryPage,
@@ -11,9 +11,9 @@ import {
   getCollegeDirectoryPage,
   listStatePages,
   STATE_PAGE_MIN_COLLEGES,
-} from "@/lib/colleges/directory";
+} from "@/server/colleges/directory";
 import { countryName, inPlace, isForeignCountry, normalizeCountryCode } from "@/lib/country";
-import { getPublicStats } from "@/lib/public-stats";
+import { getPublicStats } from "@/server/platform/public-stats";
 import { absoluteUrl, breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { fitDescription } from "@/lib/seo/describe";
 import { JsonLd } from "@/lib/seo/json-ld-script";

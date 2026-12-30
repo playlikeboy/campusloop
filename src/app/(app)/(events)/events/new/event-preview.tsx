@@ -1,7 +1,7 @@
 "use client";
 
 import { Calendar, Check, Circle, MapPin, Trophy } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/ui/badge";
 import { cn } from "@/lib/utils";
 import { EVENT_TYPES, type EventFormState, MODES } from "./event-form-options";
 

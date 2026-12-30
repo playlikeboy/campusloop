@@ -1,14 +1,14 @@
 import { and, eq, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { communities, communityMembers, userProfiles } from "@/db/schema";
-import { runInBackground } from "@/lib/background";
-import { notifyCommunityJoinRequest } from "@/lib/community-notifications";
-import { recordStreakActivity } from "@/lib/streaks/streak-service";
-import { getCachedAuthUser } from "@/lib/server-cache";
-import { requireCapability } from "@/lib/trust-server";
-import { adjustCommunityPoints, COMMUNITY_JOIN_POINTS } from "@/lib/social-points";
+import { getDb } from "@/server/db";
+import { communities, communityMembers, userProfiles } from "@/server/db/schema";
+import { runInBackground } from "@/server/platform/background";
+import { notifyCommunityJoinRequest } from "@/server/communities/community-notifications";
+import { recordStreakActivity } from "@/server/streaks/streak-service";
+import { getCachedAuthUser } from "@/server/platform/server-cache";
+import { requireCapability } from "@/server/auth/trust-server";
+import { adjustCommunityPoints, COMMUNITY_JOIN_POINTS } from "@/server/social/social-points";
 
 export const dynamic = "force-dynamic";
 

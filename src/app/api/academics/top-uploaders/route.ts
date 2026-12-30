@@ -1,7 +1,7 @@
 import { desc, eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { academicResources, userProfiles } from "@/db/schema";
+import { getDb } from "@/server/db";
+import { academicResources, userProfiles } from "@/server/db/schema";
 
 export const dynamic = "force-dynamic";
 

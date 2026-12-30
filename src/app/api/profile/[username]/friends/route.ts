@@ -1,4 +1,4 @@
-import { getFollowListResponse } from "@/lib/follow-list-route";
+import { getFollowListResponse } from "@/server/social/follow-list-route";
 
 export const dynamic = "force-dynamic";
 

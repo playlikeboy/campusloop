@@ -1,13 +1,13 @@
 import { and, count, desc, eq, ilike, or } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { lostAndFoundItems, userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { requireProfile } from "@/lib/require-profile";
-import { runInBackground } from "@/lib/background";
-import { recordStreakActivity } from "@/lib/streaks/streak-service";
-import { refuseMemberLink } from "@/lib/moderation/member-spam";
-import { requireCapability } from "@/lib/trust-server";
+import { getDb } from "@/server/db";
+import { lostAndFoundItems, userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { requireProfile } from "@/server/auth/require-profile";
+import { runInBackground } from "@/server/platform/background";
+import { recordStreakActivity } from "@/server/streaks/streak-service";
+import { refuseMemberLink } from "@/server/moderation/member-spam";
+import { requireCapability } from "@/server/auth/trust-server";
 
 export const dynamic = "force-dynamic";
 

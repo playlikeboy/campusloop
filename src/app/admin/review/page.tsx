@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/ui/badge";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "../_components/admin-page-header";
-import { resolveAdminSession } from "../_lib/guard";
-import { getPendingReviewPosts } from "../_lib/queries";
+import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
+import { resolveAdminSession } from "@/app/admin/_lib/guard";
+import { getPendingReviewPosts } from "@/app/admin/_lib/queries";
 import { ReviewQueueClient } from "./review-queue-client";
 
 export const metadata: Metadata = privateMetadata("Review queue");

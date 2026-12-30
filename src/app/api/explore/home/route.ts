@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { loadExploreHome, type ExploreViewer } from "@/lib/explore/home";
-import type { ExploreScope } from "@/lib/explore/types";
-import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
+import { loadExploreHome, type ExploreViewer } from "@/server/explore/home";
+import type { ExploreScope } from "@/server/explore/types";
+import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
 
 export const dynamic = "force-dynamic";
 

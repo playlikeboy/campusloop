@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
-import { InitialEvents } from "../../initial-events";
+import { InitialEvents } from "@/app/(app)/(events)/events/initial-events";
 import { CategoryEventsClient } from "./category-events-client";
 
 interface CategoryPageProps {

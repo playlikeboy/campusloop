@@ -1,10 +1,10 @@
 import { and, desc, eq } from "drizzle-orm";
 import type { Metadata } from "next";
-import { Badge } from "@/components/ui/badge";
-import { askMessages, comments, posts, reports, userProfiles } from "@/db/schema";
+import { Badge } from "@/ui/badge";
+import { askMessages, comments, posts, reports, userProfiles } from "@/server/db/schema";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "../_components/admin-page-header";
-import { resolveAdminSession } from "../_lib/guard";
+import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
+import { resolveAdminSession } from "@/app/admin/_lib/guard";
 import { AskReports } from "./ask-reports";
 import { CommentReports } from "./comment-reports";
 import { ReportsTable } from "./reports-table";

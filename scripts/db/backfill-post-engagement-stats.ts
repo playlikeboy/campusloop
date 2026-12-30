@@ -16,7 +16,7 @@
  */
 import { neon } from "@neondatabase/serverless";
 
-import { loadLocalEnv } from "../../src/lib/load-env";
+import { loadLocalEnv } from "../../src/server/platform/load-env";
 
 const LONG_DWELL_MS = 8000;
 const SKIP_DWELL_MS = 1200;

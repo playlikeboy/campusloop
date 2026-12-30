@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { archivePost, deletePost } from "@/app/(app)/(main)/post/actions";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { FeedCard } from "@/components/ui/feed-card";
-import { Skeleton } from "@/components/ui/skeleton";
-import type { FeedPost } from "@/hooks/use-feed";
+import { Button } from "@/ui/button";
+import { EmptyState } from "@/ui/empty-state";
+import { FeedCard } from "@/features/feed/components/feed-card";
+import { Skeleton } from "@/ui/skeleton";
+import type { FeedPost } from "@/features/feed/hooks/use-feed";
 
 /** Your archived posts. Only you can see this tab. */
 export function ArchiveTab({ currentUserId }: { currentUserId: string }) {

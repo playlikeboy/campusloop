@@ -3,8 +3,8 @@
 import { Database, RefreshCw, Search, Zap } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from "@/ui/badge";
+import { Button } from "@/ui/button";
 
 interface ServiceEnvInfo {
   name: string;

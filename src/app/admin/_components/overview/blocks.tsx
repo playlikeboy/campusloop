@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { formatPct, type FunnelStep } from "@/lib/admin/metrics";
 import { cn } from "@/lib/utils";
-import type { Attention, CronHealth, RetentionData } from "../../_lib/overview-queries";
+import type { Attention, CronHealth, RetentionData } from "@/app/admin/_lib/overview-queries";
 
 /* ───────────────────────── Card shell ───────────────────────── */
 

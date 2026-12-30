@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { searchUnsplashPhotos } from "@/lib/unsplash";
+import { searchUnsplashPhotos } from "@/server/platform/unsplash";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);

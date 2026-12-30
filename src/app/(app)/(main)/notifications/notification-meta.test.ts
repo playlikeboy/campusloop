@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { NotificationItem } from "@/hooks/use-notifications";
-import { buildPushPayload, buildUrl } from "@/lib/notification-copy";
+import type { NotificationItem } from "@/features/notifications/hooks/use-notifications";
+import { buildPushPayload, buildUrl } from "@/server/notifications/notification-copy";
 import { getNotificationMeta, groupByDay, shortTimeAgo } from "./notification-meta";
 
 const now = new Date(2026, 10, 19, 15, 0, 0);

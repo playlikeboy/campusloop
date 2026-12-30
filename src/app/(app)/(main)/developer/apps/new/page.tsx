@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { BoardPage } from "@/components/shells/board-page";
-import { AppForm } from "@/components/oauth/app-form";
+import { BoardPage } from "@/features/shell/components/board-page";
+import { AppForm } from "@/features/oauth/components/app-form";
 import { privateMetadata } from "@/lib/seo";
-import { getCachedAuthUser } from "@/lib/server-cache";
+import { getCachedAuthUser } from "@/server/platform/server-cache";
 
 export const dynamic = "force-dynamic";
 

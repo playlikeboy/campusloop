@@ -1,10 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { type MemberAccessSettings, normalizeMemberAccess } from "@/lib/trust";
-import { recordAdminAction } from "@/lib/admin/audit";
-import { getMemberAccess, saveMemberAccess } from "@/lib/trust-server";
-import { requireAdminProfile } from "../_lib/guard";
+import { type MemberAccessSettings, normalizeMemberAccess } from "@/lib/account/trust";
+import { recordAdminAction } from "@/server/admin/audit";
+import { getMemberAccess, saveMemberAccess } from "@/server/auth/trust-server";
+import { requireAdminProfile } from "@/app/admin/_lib/guard";
 
 /** Saves the member access settings. Other Worker isolates pick it up within 60s. */
 export async function updateMemberAccess(input: MemberAccessSettings): Promise<MemberAccessSettings> {

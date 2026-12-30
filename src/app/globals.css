@@ -1,8 +1,8 @@
 @import "tailwindcss";
 @source not "../../apps";
 @import "tw-animate-css";
-@import "../styles/tokens.css";
-@import "../styles/base.css" layer(base);
+@import "../ui/styles/tokens.css";
+@import "../ui/styles/base.css" layer(base);
 
 @custom-variant dark (&:is(.dark *));
 
@@ -166,7 +166,7 @@
 }
 
 /*
- * Motion tokens (durations live in src/styles/tokens.css: --dur-fast 120ms,
+ * Motion tokens (durations live in src/ui/styles/tokens.css: --dur-fast 120ms,
  * --dur-base 180ms, --dur-slow 320ms, --dur-pop, --dur-fill).
  * - Enter with --ease-out over --dur-enter; exit faster with --ease-in over
  *   --dur-exit, so dismissals never feel sluggish.
@@ -893,7 +893,7 @@
 
 /* ───────────────────────── Seasons (start) ─────────────────────────
    Everything seasonal lives in this one block. Season colours themselves are
-   generated from src/constants/seasons.ts by the root layout; this block only
+   generated from src/config/seasons.ts by the root layout; this block only
    holds the season-only tokens (their off-season defaults), their Tailwind
    names, and the decoration layer. */
 @theme inline {

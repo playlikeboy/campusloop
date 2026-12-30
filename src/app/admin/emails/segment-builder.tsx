@@ -2,10 +2,10 @@
 
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Chip } from "@/components/ui/chip";
-import { Input } from "@/components/ui/input";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Checkbox } from "@/ui/checkbox";
+import { Chip } from "@/ui/chip";
+import { Input } from "@/ui/input";
+import { SegmentedControl } from "@/ui/segmented-control";
 import type { SegmentSpec } from "@/lib/email-campaigns/segment-spec";
 
 /**

@@ -1,10 +1,10 @@
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { planPurchases } from "@/db/schema";
-import { verifyPaymentSignature } from "@/lib/payments/razorpay";
-import { grantPurchase } from "@/lib/plans/server";
-import { requireProfile } from "@/lib/require-profile";
+import { getDb } from "@/server/db";
+import { planPurchases } from "@/server/db/schema";
+import { verifyPaymentSignature } from "@/server/payments/razorpay";
+import { grantPurchase } from "@/server/plans/server";
+import { requireProfile } from "@/server/auth/require-profile";
 
 export const dynamic = "force-dynamic";
 

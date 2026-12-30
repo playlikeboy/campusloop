@@ -3,12 +3,12 @@ import { Award, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CertificateActions } from "@/components/courses/certificate-actions";
-import { LockedPerk } from "@/components/plans/locked-perk";
+import { CertificateActions } from "@/features/courses/components/certificate-actions";
+import { LockedPerk } from "@/features/plans/components/locked-perk";
 import { hasPerk } from "@/lib/plans/catalog";
-import { getCachedAuthUser, getCachedBareProfile } from "@/lib/server-cache";
-import { getDb } from "@/db";
-import { courseCertificates, courses } from "@/db/schema";
+import { getCachedAuthUser, getCachedBareProfile } from "@/server/platform/server-cache";
+import { getDb } from "@/server/db";
+import { courseCertificates, courses } from "@/server/db/schema";
 import { courseProvider, formatDuration } from "@/lib/courses/format";
 import { buildMetadata, SITE_URL } from "@/lib/seo";
 

@@ -3,10 +3,10 @@
 import { ArrowDown, ArrowRight, ArrowUp, CornerDownLeft, Search, UserRound, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { ADMIN_NAV_SECTIONS } from "@/constants/navigation";
+import { Button } from "@/ui/button";
+import { ADMIN_NAV_SECTIONS } from "@/config/navigation";
 import { cn } from "@/lib/utils";
-import { type PaletteMember, searchMembersForPalette } from "../_lib/palette-actions";
+import { type PaletteMember, searchMembersForPalette } from "@/app/admin/_lib/palette-actions";
 
 interface SearchItem {
   id: string;

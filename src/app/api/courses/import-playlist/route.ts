@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { importPlaylist } from "@/lib/courses/playlist-importer";
-import { requireProfile } from "@/lib/courses/server";
+import { importPlaylist } from "@/server/courses/playlist-importer";
+import { requireProfile } from "@/server/courses/server";
 
 export const dynamic = "force-dynamic";
 

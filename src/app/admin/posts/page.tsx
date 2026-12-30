@@ -1,11 +1,11 @@
 import { and, count, desc, eq, ilike, type SQL } from "drizzle-orm";
 import type { Metadata } from "next";
-import { Badge } from "@/components/ui/badge";
-import { posts } from "@/db/schema";
-import { getShowSeededPosts } from "@/lib/platform-config";
+import { Badge } from "@/ui/badge";
+import { posts } from "@/server/db/schema";
+import { getShowSeededPosts } from "@/server/platform/platform-config";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "../_components/admin-page-header";
-import { resolveAdminSession } from "../_lib/guard";
+import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
+import { resolveAdminSession } from "@/app/admin/_lib/guard";
 import { PostsTable } from "./posts-table";
 
 export const metadata: Metadata = privateMetadata("Posts");

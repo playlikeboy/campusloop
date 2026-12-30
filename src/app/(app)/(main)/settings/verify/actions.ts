@@ -2,10 +2,10 @@
 
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { getDb } from "@/db";
-import { institutions, userProfiles } from "@/db/schema";
-import { getCachedAuthUser, getCachedBareProfile, invalidateProfileCache } from "@/lib/server-cache";
-import { getViewerInstitutionId } from "@/lib/viewer";
+import { getDb } from "@/server/db";
+import { institutions, userProfiles } from "@/server/db/schema";
+import { getCachedAuthUser, getCachedBareProfile, invalidateProfileCache } from "@/server/platform/server-cache";
+import { getViewerInstitutionId } from "@/server/auth/viewer";
 
 export type PickCollegeResult = { ok: true; collegeName: string } | { ok: false; error: string };
 

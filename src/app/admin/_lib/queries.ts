@@ -12,7 +12,7 @@ import {
   reports,
   userProfiles,
   votes,
-} from "@/db/schema";
+} from "@/server/db/schema";
 import type { Db } from "./db-context";
 
 export type DashboardStats = {

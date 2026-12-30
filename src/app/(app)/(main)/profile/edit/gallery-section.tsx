@@ -1,8 +1,8 @@
 "use client";
 
 import { Plus, X } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Spinner } from "@/components/ui/spinner";
+import { Badge } from "@/ui/badge";
+import { Spinner } from "@/ui/spinner";
 
 export const MAX_GALLERY_PHOTOS = 6;
 

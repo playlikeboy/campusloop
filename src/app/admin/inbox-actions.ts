@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { institutionRequests } from "@/db/schema";
+import { institutionRequests } from "@/server/db/schema";
 import { requireAdminProfile } from "./_lib/guard";
 import { hubRequestWhere } from "./_lib/inbox";
 

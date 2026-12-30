@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { PageIntro } from "@/components/marketing/page-hero";
-import { MarketingShell } from "@/components/shells/marketing-shell";
+import { PageIntro } from "@/features/marketing/components/page-hero";
+import { MarketingShell } from "@/features/shell/components/marketing-shell";
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
 import { FAQS } from "./faqs";

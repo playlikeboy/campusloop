@@ -1,8 +1,8 @@
 import { and, desc, eq, isNotNull, or } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { institutions, posts, userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
+import { getDb } from "@/server/db";
+import { institutions, posts, userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
 
 export const dynamic = "force-dynamic";
 

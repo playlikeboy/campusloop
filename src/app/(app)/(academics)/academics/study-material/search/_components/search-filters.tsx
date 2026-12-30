@@ -1,10 +1,10 @@
 "use client";
 
 import { Building2, Globe, RotateCcw } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { fieldClassName } from "@/components/ui/input";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { Sheet, SheetBody, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Button } from "@/ui/button";
+import { fieldClassName } from "@/ui/input";
+import { SegmentedControl } from "@/ui/segmented-control";
+import { Sheet, SheetBody, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/ui/sheet";
 import { cn } from "@/lib/utils";
 import { BRANCHES, SEMESTERS, type SearchScope, type SearchSort, SORT_OPTIONS } from "./search-options";
 

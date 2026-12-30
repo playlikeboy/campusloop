@@ -1,15 +1,15 @@
 import { redirect } from "next/navigation";
-import { AgeGate } from "@/components/dating/age-gate";
-import { PresenceHeartbeat } from "@/components/pwa/presence-heartbeat";
-import { AppShell } from "@/components/shells/app-shell";
-import { BoardPage } from "@/components/shells/board-page";
-import { MatchSubHeader } from "@/components/shells/match-sub-header";
-import { AppPullToRefresh } from "@/components/ui/app-pull-to-refresh";
-import { currentAgeStatus } from "@/lib/dating-age";
+import { AgeGate } from "@/features/dating/components/age-gate";
+import { PresenceHeartbeat } from "@/features/pwa/components/presence-heartbeat";
+import { AppShell } from "@/features/shell/components/app-shell";
+import { BoardPage } from "@/features/shell/components/board-page";
+import { MatchSubHeader } from "@/features/shell/components/match-sub-header";
+import { AppPullToRefresh } from "@/ui/app-pull-to-refresh";
+import { currentAgeStatus } from "@/server/dating/dating-age";
 import { privateMetadata } from "@/lib/seo";
-import { getCachedAuthUser, getCachedUserProfile, loadShellProfile } from "@/lib/server-cache";
-import { getClientTrust } from "@/lib/trust-server";
-import { MotionProvider } from "@/components/ui/motion-provider";
+import { getCachedAuthUser, getCachedUserProfile, loadShellProfile } from "@/server/platform/server-cache";
+import { getClientTrust } from "@/server/auth/trust-server";
+import { MotionProvider } from "@/ui/motion-provider";
 
 export const metadata = privateMetadata("Campus Match");
 

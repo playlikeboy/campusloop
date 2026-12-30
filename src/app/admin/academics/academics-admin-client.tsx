@@ -3,13 +3,13 @@
 import { BookOpen, CheckCircle2, ExternalLink, FileText, Search, Trash2, XCircle } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { fieldClassName } from "@/components/ui/input";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
+import { Button } from "@/ui/button";
+import { Chip } from "@/ui/chip";
+import { fieldClassName } from "@/ui/input";
+import { haptics } from "@/lib/browser/haptics";
+import { sounds } from "@/lib/browser/sounds";
 import { cn } from "@/lib/utils";
-import { AdminStatStrip } from "../_components/admin-stat-strip";
+import { AdminStatStrip } from "@/app/admin/_components/admin-stat-strip";
 
 export interface AcademicResourceItem {
   id: string;

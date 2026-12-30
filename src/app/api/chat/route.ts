@@ -1,17 +1,17 @@
-import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
+import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
 import { and, desc, eq, gt, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { conversationParticipants, conversations, messages, userProfiles } from "@/db/schema";
-import { isBlockedEitherWay } from "@/lib/blocks";
-import { directKeyFor, groupCreateError, openingMessageError } from "@/lib/chat-rules";
-import { findOrCreateDirectConversation } from "@/lib/direct-conversation";
-import { minorContactRefusal } from "@/lib/minor-contact";
-import { requireProfile } from "@/lib/require-profile";
-import { runInBackground } from "@/lib/background";
-import { handleBuddyChatMessage } from "@/lib/ai-buddy/chat";
-import { notifyNewMessage } from "@/lib/chat-notifications";
-import { requireCapability } from "@/lib/trust-server";
+import { getDb } from "@/server/db";
+import { conversationParticipants, conversations, messages, userProfiles } from "@/server/db/schema";
+import { isBlockedEitherWay } from "@/server/social/blocks";
+import { directKeyFor, groupCreateError, openingMessageError } from "@/server/chat/chat-rules";
+import { findOrCreateDirectConversation } from "@/server/chat/direct-conversation";
+import { minorContactRefusal } from "@/server/chat/minor-contact";
+import { requireProfile } from "@/server/auth/require-profile";
+import { runInBackground } from "@/server/platform/background";
+import { handleBuddyChatMessage } from "@/server/ai-buddy/chat";
+import { notifyNewMessage } from "@/server/chat/chat-notifications";
+import { requireCapability } from "@/server/auth/trust-server";
 
 export const dynamic = "force-dynamic";
 

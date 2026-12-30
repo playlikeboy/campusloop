@@ -1,18 +1,18 @@
-import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
+import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
 import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { articles, articleVotes, savedArticles, userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { LP_ACTION_REWARDS } from "@/constants/gamification";
-import { awardPoints } from "@/lib/gamification-server";
-import { getViewerInstitutionId, VIEWER_INSTITUTION_SLUG } from "@/lib/viewer";
+import { getDb } from "@/server/db";
+import { articles, articleVotes, savedArticles, userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { LP_ACTION_REWARDS } from "@/config/gamification";
+import { awardPoints } from "@/server/social/gamification-server";
+import { getViewerInstitutionId, VIEWER_INSTITUTION_SLUG } from "@/server/auth/viewer";
 import { smartifyMarkdown } from "@/lib/articles/smart-blocks";
 import { calculateReadingTime, createExcerpt } from "@/lib/articles/text";
-import { refuseMemberLink } from "@/lib/moderation/member-spam";
-import { requireProfile } from "@/lib/require-profile";
-import { requireCapability } from "@/lib/trust-server";
-import { pingIndexNow } from "@/lib/seo/indexnow";
+import { refuseMemberLink } from "@/server/moderation/member-spam";
+import { requireProfile } from "@/server/auth/require-profile";
+import { requireCapability } from "@/server/auth/trust-server";
+import { pingIndexNow } from "@/server/seo/indexnow";
 
 export const dynamic = "force-dynamic";
 

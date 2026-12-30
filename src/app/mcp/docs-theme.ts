@@ -2,7 +2,7 @@
  * Shared <head> fragment for the standalone MCP documentation pages
  * (/mcp/events, /mcp/articles, /mcp/academics). These pages are served as raw
  * HTML outside the Next.js app, so they never load globals.css. The semantic
- * variables below mirror src/styles/tokens.css so the pages still follow the
+ * variables below mirror src/ui/styles/tokens.css so the pages still follow the
  * design system; Tailwind (CDN) maps the same utility names onto them.
  */
 

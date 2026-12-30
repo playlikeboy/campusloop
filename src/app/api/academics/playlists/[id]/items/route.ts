@@ -1,9 +1,9 @@
 import { and, eq, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { academicPlaylistItems, academicPlaylists } from "@/db/schema";
-import { requireProfile } from "@/lib/require-profile";
-import { requireCapability } from "@/lib/trust-server";
+import { getDb } from "@/server/db";
+import { academicPlaylistItems, academicPlaylists } from "@/server/db/schema";
+import { requireProfile } from "@/server/auth/require-profile";
+import { requireCapability } from "@/server/auth/trust-server";
 
 export const dynamic = "force-dynamic";
 

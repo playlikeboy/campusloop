@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { getCampusOpen } from "@/lib/campus-unlock-server";
+import { getCampusOpen } from "@/server/colleges/campus-unlock-server";
 import { privateMetadata } from "@/lib/seo";
-import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
+import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
 import { MoreClient } from "./more-client";
 
 // An in-app menu, not a page for search results. /ecosystem redirects here.

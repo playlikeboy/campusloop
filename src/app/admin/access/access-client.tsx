@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
+import { Button } from "@/ui/button";
+import { Input } from "@/ui/input";
+import { Switch } from "@/ui/switch";
 import {
   CAPABILITIES,
   CAPABILITY_INFO,
@@ -12,7 +12,7 @@ import {
   defaultMemberAccess,
   MAX_REVIEW_FIRST_POSTS,
   type MemberAccessSettings,
-} from "@/lib/trust";
+} from "@/lib/account/trust";
 import { cn } from "@/lib/utils";
 import { updateMemberAccess } from "./actions";
 
@@ -110,7 +110,7 @@ export function AccessClient({ initial }: { initial: MemberAccessSettings }) {
           <Row
             id="strict-limits"
             label="Stricter hourly limits"
-            description="Caps posts, comments, messages and votes per member per hour. Limits are in src/lib/rate-limits.ts."
+            description="Caps posts, comments, messages and votes per member per hour. Limits are in src/server/platform/rate-limits.ts."
             checked={settings.strictRateLimits}
             disabled={off}
             onChange={(v) => setSettings((s) => ({ ...s, strictRateLimits: v }))}

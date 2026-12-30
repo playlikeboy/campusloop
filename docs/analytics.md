@@ -9,8 +9,8 @@ CampusLoop measures two things in two places:
 
 | What | Where |
 | --- | --- |
-| gtag wrapper, user properties, event helpers | `src/lib/analytics/ga4.ts` |
-| Script tag, SPA page views, user properties, user_id, inferred sign_up/login | `src/components/analytics/google-analytics.tsx` |
+| gtag wrapper, user properties, event helpers | `src/lib/browser/ga4.ts` |
+| Script tag, SPA page views, user properties, user_id, inferred sign_up/login | `src/features/analytics/components/google-analytics.tsx` |
 | Admin page | `src/app/admin/analytics/` |
 | Product SQL (real users = `user_profiles.is_seeded = false`) | `src/app/admin/_lib/analytics-queries.ts` |
 | GA4 live fetch (Composio) and stored snapshot | `src/app/admin/_lib/ga4-report.ts` |

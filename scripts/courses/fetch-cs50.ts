@@ -1,5 +1,5 @@
 /**
- * Builds src/data/courses/cs50.json: every CS50 OpenCourseWare course with its
+ * Builds src/server/data/courses/cs50.json: every CS50 OpenCourseWare course with its
  * lecture videos, in order, with durations. Each video is verified through
  * YouTube oEmbed, and anything without a real duration (upcoming or live
  * streams) is dropped, so the seeded catalog has no broken lectures.
@@ -162,5 +162,5 @@ for (const c of COURSES) {
 }
 
 mkdirSync("src/data/courses", { recursive: true });
-writeFileSync("src/data/courses/cs50.json", `${JSON.stringify({ fetchedAt: new Date().toISOString(), license: "CC BY-NC-SA 4.0", courses: out }, null, 2)}\n`);
-console.log("wrote src/data/courses/cs50.json");
+writeFileSync("src/server/data/courses/cs50.json", `${JSON.stringify({ fetchedAt: new Date().toISOString(), license: "CC BY-NC-SA 4.0", courses: out }, null, 2)}\n`);
+console.log("wrote src/server/data/courses/cs50.json");

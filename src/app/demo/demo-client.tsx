@@ -3,8 +3,8 @@
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { DEMO_CREDENTIALS } from "@/lib/demo-credentials";
+import { Button } from "@/ui/button";
+import { DEMO_CREDENTIALS } from "@/lib/account/demo-credentials";
 
 export const DEMO_EMAIL = DEMO_CREDENTIALS.email;
 export const DEMO_PASSWORD = DEMO_CREDENTIALS.password;

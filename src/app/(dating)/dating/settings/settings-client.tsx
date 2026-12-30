@@ -5,14 +5,14 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
-import { BOARD_COLUMN } from "@/components/shells/board-page";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Switch } from "@/components/ui/switch";
-import { fetcher } from "@/lib/api";
-import { haptics } from "@/lib/haptics";
+import { BOARD_COLUMN } from "@/features/shell/components/board-page";
+import { Button } from "@/ui/button";
+import { EmptyState } from "@/ui/empty-state";
+import { SegmentedControl } from "@/ui/segmented-control";
+import { Skeleton } from "@/ui/skeleton";
+import { Switch } from "@/ui/switch";
+import { fetcher } from "@/lib/browser/api";
+import { haptics } from "@/lib/browser/haptics";
 import { cn } from "@/lib/utils";
 
 type Prefs = {

@@ -1,4 +1,4 @@
-import type { AcademicAttachment, AcademicModule } from "@/db/schema/academic-resources";
+import type { AcademicAttachment, AcademicModule } from "@/server/db/schema/academic-resources";
 
 /**
  * Resolve the module structure to render for a resource. Older resources (uploaded before

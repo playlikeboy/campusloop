@@ -3,7 +3,7 @@
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/ui/button";
 
 /** Copies the absolute link to the deck PDF. */
 export function CopyDeckLink({ path }: { path: string }) {

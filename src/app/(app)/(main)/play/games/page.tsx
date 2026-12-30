@@ -2,10 +2,10 @@ import { SearchX } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { GameBreadcrumb, GameCategoryChips, GameGrid, GamePagination, GameSearchForm, GameSourceNote } from "@/components/games/game-ui";
-import { buttonVariants } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { PLAY_ROUTES } from "@/constants/play";
+import { GameBreadcrumb, GameCategoryChips, GameGrid, GamePagination, GameSearchForm, GameSourceNote } from "@/features/games/components/game-ui";
+import { buttonVariants } from "@/ui/button";
+import { EmptyState } from "@/ui/empty-state";
+import { PLAY_ROUTES } from "@/config/play";
 import {
   allGames,
   gameCategories,
@@ -18,7 +18,7 @@ import {
   parsePage,
   roundedGameCount,
   searchGames,
-} from "@/lib/games/catalog";
+} from "@/server/games/catalog";
 import { breadcrumbJsonLd, buildMetadata, collectionPageJsonLd } from "@/lib/seo";
 import { fitDescription, fitTitle } from "@/lib/seo/describe";
 import { JsonLd } from "@/lib/seo/json-ld-script";

@@ -1,9 +1,9 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { stories } from "@/db/schema";
-import { canDeleteOwnContent } from "@/lib/post-rules";
-import { requireProfile } from "@/lib/require-profile";
+import { getDb } from "@/server/db";
+import { stories } from "@/server/db/schema";
+import { canDeleteOwnContent } from "@/server/posts/post-rules";
+import { requireProfile } from "@/server/auth/require-profile";
 
 export const dynamic = "force-dynamic";
 

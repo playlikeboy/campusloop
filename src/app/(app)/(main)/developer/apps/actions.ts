@@ -2,12 +2,12 @@
 
 import { and, count, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { getDb } from "@/db";
-import { oauthClients } from "@/db/schema";
-import { validateAppInput } from "@/lib/oauth/app-input";
+import { getDb } from "@/server/db";
+import { oauthClients } from "@/server/db/schema";
+import { validateAppInput } from "@/server/oauth/app-input";
 import { SUPPORTED_SCOPES } from "@/lib/oauth/config";
-import { newClientId, newClientSecret } from "@/lib/oauth/store";
-import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
+import { newClientId, newClientSecret } from "@/server/oauth/store";
+import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
 
 /** Developer portal actions for Login with CampusLoop apps. Owners only (admins manage apps in /admin/oauth-apps). */
 

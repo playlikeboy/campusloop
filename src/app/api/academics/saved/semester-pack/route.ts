@@ -1,11 +1,11 @@
 import { and, eq, or } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { academicResources, savedAcademicResources } from "@/db/schema";
-import { runInBackground } from "@/lib/background";
-import { getCachedAuthUser, getCachedUserProfile } from "@/lib/server-cache";
-import { recordStreakActivity } from "@/lib/streaks/streak-service";
-import { trackUserBehavior } from "@/lib/user-behavior";
+import { getDb } from "@/server/db";
+import { academicResources, savedAcademicResources } from "@/server/db/schema";
+import { runInBackground } from "@/server/platform/background";
+import { getCachedAuthUser, getCachedUserProfile } from "@/server/platform/server-cache";
+import { recordStreakActivity } from "@/server/streaks/streak-service";
+import { trackUserBehavior } from "@/server/platform/user-behavior";
 
 export const dynamic = "force-dynamic";
 

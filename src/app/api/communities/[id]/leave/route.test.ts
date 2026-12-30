@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { communities, communityMembers } from "@/db/schema";
+import { communities, communityMembers } from "@/server/db/schema";
 import { createFakeDb, type FakeDb } from "@/test/fake-db";
 
 let db: FakeDb;
 const adjustCommunityPoints = vi.fn(async () => {});
 
-vi.mock("@/db", () => ({ getDb: () => db }));
-vi.mock("@/lib/server-cache", () => ({ getCachedAuthUser: vi.fn(async () => ({ id: "user-me" })) }));
+vi.mock("@/server/db", () => ({ getDb: () => db }));
+vi.mock("@/server/platform/server-cache", () => ({ getCachedAuthUser: vi.fn(async () => ({ id: "user-me" })) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("@/lib/social-points", () => ({ adjustCommunityPoints, COMMUNITY_JOIN_POINTS: 15 }));
+vi.mock("@/server/social/social-points", () => ({ adjustCommunityPoints, COMMUNITY_JOIN_POINTS: 15 }));
 
 const { POST } = await import("./route");
 const leave = () => POST(new Request("http://x", { method: "POST" }), { params: Promise.resolve({ id: "c1" }) });

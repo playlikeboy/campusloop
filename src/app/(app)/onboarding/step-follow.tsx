@@ -2,9 +2,9 @@
 
 import { Check, Users } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
+import { Button } from "@/ui/button";
+import { Skeleton } from "@/ui/skeleton";
 import { cn, initialOf } from "@/lib/utils";
 import { type FollowSuggestions, getFollowSuggestions } from "./actions";
 

@@ -1,5 +1,5 @@
-import { CALL_RING_SECONDS } from "@/lib/calls/call-rules";
-import { getRedis } from "@/lib/redis";
+import { CALL_RING_SECONDS } from "@/features/calls/lib/call-rules";
+import { getRedis } from "@/server/platform/redis";
 
 /**
  * The call ringing for one person, kept in Redis so the poll in the chat section

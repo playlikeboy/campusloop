@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { findPublishedCourse, requireProfile } from "@/lib/courses/server";
-import { ensureStudyGroup } from "@/lib/courses/learn-social-server";
-import { requireCapability } from "@/lib/trust-server";
+import { findPublishedCourse, requireProfile } from "@/server/courses/server";
+import { ensureStudyGroup } from "@/server/courses/learn-social-server";
+import { requireCapability } from "@/server/auth/trust-server";
 
 export const dynamic = "force-dynamic";
 

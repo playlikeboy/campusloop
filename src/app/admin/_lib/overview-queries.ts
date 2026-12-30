@@ -6,8 +6,8 @@ import {
   type ActivationFunnel,
   activationFunnelSql,
   buildActivationFunnel,
-} from "@/lib/admin/activation";
-import { IsolateCache } from "@/lib/isolate-cache";
+} from "@/server/admin/activation";
+import { IsolateCache } from "@/server/platform/isolate-cache";
 import {
   averageRetention,
   bucketFor,
@@ -353,7 +353,7 @@ async function getFunnelData(db: Db, scope: OverviewScope): Promise<FunnelData> 
 
 /* ───────────────────────── New-member activation ───────────────────────── */
 
-/** Fixed 30-day cohort split by course arrival and placeholder college (see src/lib/admin/activation.ts). */
+/** Fixed 30-day cohort split by course arrival and placeholder college (see src/server/admin/activation.ts). */
 async function getActivation(db: Db, scope: OverviewScope): Promise<ActivationFunnel> {
   const rows = rowsOf(await db.execute(activationFunnelSql({ windowDays: ACTIVATION_WINDOW_DAYS, college: scope.college })));
   return buildActivationFunnel(rows, ACTIVATION_WINDOW_DAYS);

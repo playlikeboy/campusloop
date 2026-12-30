@@ -16,14 +16,14 @@ import {
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { AcademicPdfViewer } from "@/components/academics/academic-pdf-viewer";
-import { playlistCoverClass } from "@/components/academics/playlist-cover";
-import { BOARD_COLUMN } from "@/components/shells/board-page";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
+import { AcademicPdfViewer } from "@/features/academics/components/academic-pdf-viewer";
+import { playlistCoverClass } from "@/features/academics/lib/playlist-cover";
+import { BOARD_COLUMN } from "@/features/shell/components/board-page";
+import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
+import { Button } from "@/ui/button";
+import { EmptyState } from "@/ui/empty-state";
+import { haptics } from "@/lib/browser/haptics";
+import { sounds } from "@/lib/browser/sounds";
 import { cn, initialOf } from "@/lib/utils";
 import { stripEmptyParens } from "@/lib/academics/display";
 

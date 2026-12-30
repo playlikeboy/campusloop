@@ -76,7 +76,7 @@ type CatalogRow = {
 };
 
 const FEED = "https://rss.gamemonetize.com/rssfeed.php?format=json&category=All&company=All&amount=All";
-const OUT = join(process.cwd(), "src/data/games/catalog.json");
+const OUT = join(process.cwd(), "src/server/data/games/catalog.json");
 /** Hand-kept list of slugs to leave out, one per line. Lines starting with # are comments. */
 const BLOCKLIST = join(process.cwd(), "scripts/games/blocklist.txt");
 const DRY = process.argv.includes("--dry");

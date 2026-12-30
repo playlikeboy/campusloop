@@ -2,17 +2,17 @@
 
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { UnsplashImagePicker } from "@/components/common/unsplash-image-picker";
-import { AvatarPicker } from "@/components/profile/avatar-picker";
-import { SocialLinksEditor } from "@/components/profile/social-links-editor";
-import { BoardPage } from "@/components/shells/board-page";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ImageCropModal } from "@/components/ui/image-crop-modal";
-import { Skeleton } from "@/components/ui/skeleton";
-import { isUsernameBlocking } from "@/components/ui/username-status";
-import { useUsernameAvailability } from "@/hooks/use-username-availability";
-import { validateDisplayName, validateUsername } from "@/lib/validation";
+import { UnsplashImagePicker } from "@/features/media/components/unsplash-image-picker";
+import { AvatarPicker } from "@/features/profile/components/avatar-picker";
+import { SocialLinksEditor } from "@/features/profile/components/social-links-editor";
+import { BoardPage } from "@/features/shell/components/board-page";
+import { Button } from "@/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/ui/dialog";
+import { ImageCropModal } from "@/features/media/components/image-crop-modal";
+import { Skeleton } from "@/ui/skeleton";
+import { isUsernameBlocking } from "@/features/profile/components/username-status";
+import { useUsernameAvailability } from "@/features/profile/hooks/use-username-availability";
+import { validateDisplayName, validateUsername } from "@/lib/account/validation";
 import { AboutSection } from "./about-section";
 import { GallerySection } from "./gallery-section";
 import { PhotoSection } from "./photo-section";

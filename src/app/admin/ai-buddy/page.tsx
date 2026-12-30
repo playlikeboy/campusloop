@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AI_LIMITS } from "@/lib/ai-buddy/limiter";
-import { todaysSchedule } from "@/lib/ai-buddy/persona-posts";
-import { PERSONAS } from "@/lib/ai-buddy/personas";
-import { providerKey } from "@/lib/ai-buddy/providers";
-import { dailyBudgetUsd, istDayStart } from "@/lib/ai-buddy/settings";
+import { AI_LIMITS } from "@/server/ai-buddy/limiter";
+import { todaysSchedule } from "@/server/ai-buddy/persona-posts";
+import { PERSONAS } from "@/server/ai-buddy/personas";
+import { providerKey } from "@/server/ai-buddy/providers";
+import { dailyBudgetUsd, istDayStart } from "@/server/ai-buddy/settings";
 import {
   aiToAiChains,
   getAiProfiles,
@@ -14,11 +14,11 @@ import {
   personaCountsSince,
   recentActions,
   usageHistory,
-} from "@/lib/ai-buddy/store";
+} from "@/server/ai-buddy/store";
 import { privateMetadata } from "@/lib/seo";
-import { AdminPageHeader } from "../_components/admin-page-header";
-import { AdminStatStrip } from "../_components/admin-stat-strip";
-import { resolveAdminSession } from "../_lib/guard";
+import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
+import { AdminStatStrip } from "@/app/admin/_components/admin-stat-strip";
+import { resolveAdminSession } from "@/app/admin/_lib/guard";
 import { AiBuddyClient } from "./ai-buddy-client";
 
 export const metadata: Metadata = privateMetadata("AI personas");

@@ -1,5 +1,5 @@
-import type { CourseLecture } from "@/db/schema";
-import type { ViewerCourseState } from "./server";
+import type { CourseLecture } from "@/server/db/schema";
+import type { ViewerCourseState } from "@/server/courses/server";
 
 /**
  * The way into a course: where the buttons on the course page and in the

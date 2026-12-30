@@ -1,16 +1,16 @@
-import { timingSafeCompare } from "@/lib/security/timing";
-import { MCP_DOCS_STYLE } from "../docs-theme";
+import { timingSafeCompare } from "@/server/security/timing";
+import { MCP_DOCS_STYLE } from "@/app/mcp/docs-theme";
 import { randomUUID } from "node:crypto";
 import { and, desc, eq, ilike, isNull, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
+import { getDb } from "@/server/db";
 import {
   academicPlaylistItems,
   academicPlaylists,
   academicResources,
   institutions,
   userProfiles,
-} from "@/db/schema";
+} from "@/server/db/schema";
 
 export const dynamic = "force-dynamic";
 

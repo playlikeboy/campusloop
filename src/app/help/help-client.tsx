@@ -3,10 +3,10 @@
 import { ChevronDown, Search, SearchX, X } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Input } from "@/components/ui/input";
+import { Button, buttonVariants } from "@/ui/button";
+import { Chip } from "@/ui/chip";
+import { EmptyState } from "@/ui/empty-state";
+import { Input } from "@/ui/input";
 import { cn } from "@/lib/utils";
 import { ALL_CATEGORY, CATEGORIES, FAQS } from "./faqs";
 

@@ -1,13 +1,13 @@
 import { and, desc, eq, gt, inArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { callSessions, conversationParticipants } from "@/db/schema";
-import { isBlockedEitherWay } from "@/lib/blocks";
-import { ringCutoff } from "@/lib/calls/call-rules";
-import { minorContactRefusal } from "@/lib/minor-contact";
-import { requireProfile } from "@/lib/require-profile";
-import { requireCapability } from "@/lib/trust-server";
-import { trackUserBehavior } from "@/lib/user-behavior";
+import { getDb } from "@/server/db";
+import { callSessions, conversationParticipants } from "@/server/db/schema";
+import { isBlockedEitherWay } from "@/server/social/blocks";
+import { ringCutoff } from "@/features/calls/lib/call-rules";
+import { minorContactRefusal } from "@/server/chat/minor-contact";
+import { requireProfile } from "@/server/auth/require-profile";
+import { requireCapability } from "@/server/auth/trust-server";
+import { trackUserBehavior } from "@/server/platform/user-behavior";
 import { getIncomingCall, setIncomingCall } from "./_incoming";
 
 export const dynamic = "force-dynamic";

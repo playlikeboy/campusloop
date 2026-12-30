@@ -2,11 +2,11 @@
 
 import { FolderPlus } from "lucide-react";
 import Link from "next/link";
-import { AcademicPlaylistCard } from "@/components/academics/academic-playlist-card";
-import { AcademicCard } from "@/components/communities/academic-card";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Skeleton } from "@/components/ui/skeleton";
+import { AcademicPlaylistCard } from "@/features/academics/components/academic-playlist-card";
+import { AcademicCard } from "@/features/academics/components/academic-card";
+import { Button } from "@/ui/button";
+import { EmptyState } from "@/ui/empty-state";
+import { Skeleton } from "@/ui/skeleton";
 
 interface NotesTabProps {
   playlists: any[];

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArticleLinkList, PageLinks } from "@/components/articles/article-link-list";
-import { ARTICLE_CATEGORY_LIST, type ArticleCategoryMeta } from "@/constants/articles";
-import { CATEGORY_INTROS } from "@/lib/articles/category-intros";
-import { categoryArticlesWhere, categoryCounts, indexableArticleWhere, listArticles } from "@/lib/articles/hub-queries";
+import { ArticleLinkList, PageLinks } from "@/features/articles/components/article-link-list";
+import { ARTICLE_CATEGORY_LIST, type ArticleCategoryMeta } from "@/config/articles";
+import { CATEGORY_INTROS } from "@/server/articles/category-intros";
+import { categoryArticlesWhere, categoryCounts, indexableArticleWhere, listArticles } from "@/server/articles/hub-queries";
 import { ARTICLE_CATEGORY_PAGE_SIZE, categoryPagePath, clampDescription } from "@/lib/articles/seo";
 import { breadcrumbJsonLd, buildMetadata, collectionPageJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";

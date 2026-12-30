@@ -1,8 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { isVerifiedAdminUser } from "../admin/_lib/session";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { isVerifiedAdminUser } from "@/app/admin/_lib/session";
 
 /** Redirects when access is decided; returns an error message otherwise (thrown messages are hidden in production). */
 export async function checkAdminAccess(): Promise<{ error: string }> {

@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import useSWR from "swr";
-import { ManageHeader } from "@/components/events/manage-header";
-import { BOARD_COLUMN, BOARD_INSET } from "@/components/shells/board-page";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Skeleton } from "@/components/ui/skeleton";
-import { fetcher } from "@/lib/api";
+import { ManageHeader } from "@/features/events/components/manage-header";
+import { BOARD_COLUMN, BOARD_INSET } from "@/features/shell/components/board-page";
+import { Button } from "@/ui/button";
+import { EmptyState } from "@/ui/empty-state";
+import { Skeleton } from "@/ui/skeleton";
+import { fetcher } from "@/lib/browser/api";
 import { cn } from "@/lib/utils";
 
 interface RegistrationItem {

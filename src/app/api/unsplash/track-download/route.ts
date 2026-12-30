@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { trackUnsplashDownload } from "@/lib/unsplash";
+import { trackUnsplashDownload } from "@/server/platform/unsplash";
 
 export async function POST(request: NextRequest) {
   try {

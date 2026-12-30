@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { jwks } from "@/lib/oauth/keys";
+import { jwks } from "@/server/oauth/keys";
 
 /** Public keys for verifying CampusLoop id_tokens and access tokens. */
 export async function GET() {

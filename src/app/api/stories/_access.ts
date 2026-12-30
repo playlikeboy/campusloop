@@ -1,7 +1,7 @@
 import { inArray, sql } from "drizzle-orm";
-import { getDb } from "@/db";
-import { storyLikes } from "@/db/schema";
-import { isBlockedEitherWay } from "@/lib/blocks";
+import { getDb } from "@/server/db";
+import { storyLikes } from "@/server/db/schema";
+import { isBlockedEitherWay } from "@/server/social/blocks";
 
 /**
  * Whether a signed-in member may open this person's stories by id. The story

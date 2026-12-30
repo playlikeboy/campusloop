@@ -3,11 +3,11 @@
 import { randomUUID } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { getDb } from "@/db";
-import { userMcpKeys, userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { authenticateMcpKey } from "@/lib/mcp/auth";
-import { handleMcpJsonRpc } from "@/lib/mcp/server";
+import { getDb } from "@/server/db";
+import { userMcpKeys, userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { authenticateMcpKey } from "@/server/mcp/auth";
+import { handleMcpJsonRpc } from "@/server/mcp/server";
 
 export async function getUserMcpKeys() {
   const user = await hexclaveServerApp.getUser();

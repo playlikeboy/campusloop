@@ -1,9 +1,9 @@
-import { sanitizeAnonRow } from "@/lib/anonymity";
-import { communityPostVisibleSql } from "@/lib/post-visibility";
-import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
+import { sanitizeAnonRow } from "@/server/posts/anonymity";
+import { communityPostVisibleSql } from "@/server/posts/post-visibility";
+import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
 import { and, count, desc, eq, gte, ilike, isNotNull, lt, lte, or } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/db";
+import { getDb } from "@/server/db";
 import {
   academicResources,
   gamingLobbies,
@@ -12,9 +12,9 @@ import {
   marketplaceItems,
   posts,
   ridesharePools,
-} from "@/db/schema";
-import { requireProfile } from "@/lib/require-profile";
-import { getShowSeededPosts } from "@/lib/platform-config";
+} from "@/server/db/schema";
+import { requireProfile } from "@/server/auth/require-profile";
+import { getShowSeededPosts } from "@/server/platform/platform-config";
 
 export const dynamic = "force-dynamic";
 

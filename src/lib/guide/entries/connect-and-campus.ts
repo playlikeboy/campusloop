@@ -1,4 +1,4 @@
-import type { GuideEntry } from "../types";
+import type { GuideEntry } from "@/lib/guide/types";
 
 const U = "2026-10-16";
 

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { sql } from "drizzle-orm";
-import { IsolateCache } from "@/lib/isolate-cache";
+import { IsolateCache } from "@/server/platform/isolate-cache";
 import type { Db } from "./db-context";
 
 /**

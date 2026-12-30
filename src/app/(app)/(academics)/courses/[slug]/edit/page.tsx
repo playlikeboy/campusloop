@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
-import { CourseBuilder } from "@/components/courses/builder/course-builder";
-import type { CourseLecture } from "@/db/schema";
-import { canEditCourse, currentProfile, getCourseDetail } from "@/lib/courses/server";
+import { CourseBuilder } from "@/features/courses/components/builder/course-builder";
+import type { CourseLecture } from "@/server/db/schema";
+import { canEditCourse, currentProfile, getCourseDetail } from "@/server/courses/server";
 import type { CourseInput } from "@/lib/courses/validate";
 import { privateMetadata } from "@/lib/seo";
 

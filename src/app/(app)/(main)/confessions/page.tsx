@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { ConfessionsFeedSkeleton } from "@/components/ui/skeleton-card";
+import { ConfessionsFeedSkeleton } from "@/ui/skeleton-card";
 import { buildMetadata } from "@/lib/seo";
 import { ConfessionsFeed } from "./confessions-feed";
 

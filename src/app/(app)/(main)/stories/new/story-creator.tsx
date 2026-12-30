@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { mutate } from "swr";
-import { UnsplashImagePicker } from "@/components/common/unsplash-image-picker";
+import { UnsplashImagePicker } from "@/features/media/components/unsplash-image-picker";
 import {
   CountdownTray,
   MentionTray,
@@ -13,7 +13,7 @@ import {
   SongTray,
   type StoryTray,
   StyleTray,
-} from "@/components/stories/story-creator-trays";
+} from "@/features/stories/components/story-creator-trays";
 import {
   buildStoryClasses,
   EMPTY_STICKERS,
@@ -24,14 +24,14 @@ import {
   type StoryAlignment,
   type StoryStickers,
   splitStoryClasses,
-} from "@/components/stories/story-format";
-import { StoryStickerStack } from "@/components/stories/story-stickers";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { OverlayPortal } from "@/components/ui/overlay-portal";
-import { haptics } from "@/lib/haptics";
-import { localWords, wordLabel } from "@/lib/local-words";
-import { sounds } from "@/lib/sounds";
-import { uploadImageToImgBB } from "@/lib/upload";
+} from "@/features/stories/lib/story-format";
+import { StoryStickerStack } from "@/features/stories/components/story-stickers";
+import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
+import { OverlayPortal } from "@/ui/overlay-portal";
+import { haptics } from "@/lib/browser/haptics";
+import { localWords, wordLabel } from "@/lib/content/local-words";
+import { sounds } from "@/lib/browser/sounds";
+import { uploadImageToImgBB } from "@/features/media/lib/upload";
 import { cn, initialOf } from "@/lib/utils";
 
 interface StoryCreatorProps {

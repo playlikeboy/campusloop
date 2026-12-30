@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { PageSpinner } from "@/components/shells/page-loading";
+import { PageSpinner } from "@/features/shell/components/page-loading";
 import { privateMetadata } from "@/lib/seo";
 import { SavedMaterialsClient } from "./saved-materials-client";
 

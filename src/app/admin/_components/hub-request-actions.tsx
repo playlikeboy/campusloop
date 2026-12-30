@@ -3,8 +3,8 @@
 import { Check, X } from "lucide-react";
 import { useTransition } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { decideHubRequest } from "../inbox-actions";
+import { Button } from "@/ui/button";
+import { decideHubRequest } from "@/app/admin/inbox-actions";
 
 export function HubRequestActions({ id, name }: { id: string; name: string }) {
   const [pending, start] = useTransition();

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { GuideArticle } from "@/components/guide/guide-article";
-import { CTABand } from "@/components/marketing/system";
-import { MarketingShell } from "@/components/shells/marketing-shell";
+import { GuideArticle } from "@/features/guide/components/guide-article";
+import { CTABand } from "@/features/marketing/components/system";
+import { MarketingShell } from "@/features/shell/components/marketing-shell";
 import { GUIDES, getGuide, getGuideSlugs } from "@/lib/guide";
 import { breadcrumbJsonLd, buildMetadata, SITE_URL } from "@/lib/seo";
 import { fitDescription, fitTitle } from "@/lib/seo/describe";

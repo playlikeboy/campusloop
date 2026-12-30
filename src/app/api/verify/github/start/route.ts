@@ -7,9 +7,9 @@ import {
   GITHUB_VERIFY_TTL_SEC,
   getGithubVerifyConfig,
   pkceChallenge,
-} from "@/lib/github-verify";
-import { getCachedAuthUser, getCachedBareProfile } from "@/lib/server-cache";
-import { isVerifiedStudent } from "@/lib/trust";
+} from "@/server/auth/github-verify";
+import { getCachedAuthUser, getCachedBareProfile } from "@/server/platform/server-cache";
+import { isVerifiedStudent } from "@/lib/account/trust";
 
 export const dynamic = "force-dynamic";
 

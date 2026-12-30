@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { readReturnToCookie, RETURN_TO_COOKIE } from "@/lib/return-to";
+import { readReturnToCookie, RETURN_TO_COOKIE } from "@/lib/account/return-to";
 
 /**
  * Where the auth SDK lands someone after sign-in. If the sign-in page stored a

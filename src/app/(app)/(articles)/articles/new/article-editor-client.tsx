@@ -9,15 +9,15 @@ import {
   CoverPicker,
   type SaveStatus,
   SaveStatusLabel,
-} from "@/components/articles/editor/editor-parts";
-import { PublishDialog } from "@/components/articles/editor/publish-dialog";
-import { NovelMarkdownEditor } from "@/components/articles/novel-markdown-editor";
-import { BOARD_COLUMN } from "@/components/shells/board-page";
-import { Button } from "@/components/ui/button";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
-import { uploadImageToImgBB } from "@/lib/upload";
+} from "@/features/articles/components/editor/editor-parts";
+import { PublishDialog } from "@/features/articles/components/editor/publish-dialog";
+import { NovelMarkdownEditor } from "@/features/articles/components/editor/novel-markdown-editor";
+import { BOARD_COLUMN } from "@/features/shell/components/board-page";
+import { Button } from "@/ui/button";
+import { SegmentedControl } from "@/ui/segmented-control";
+import { haptics } from "@/lib/browser/haptics";
+import { sounds } from "@/lib/browser/sounds";
+import { uploadImageToImgBB } from "@/features/media/lib/upload";
 import { cn } from "@/lib/utils";
 
 const DRAFT_KEY = "campusloop_article_draft";

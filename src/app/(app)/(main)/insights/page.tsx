@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { LockedPerk } from "@/components/plans/locked-perk";
-import { BoardPage } from "@/components/shells/board-page";
+import { LockedPerk } from "@/features/plans/components/locked-perk";
+import { BoardPage } from "@/features/shell/components/board-page";
 import { hasPerk } from "@/lib/plans/catalog";
-import { getProfileInsights } from "@/lib/plans/insights";
-import type { DailyCount } from "@/lib/plans/insights-shape";
+import { getProfileInsights } from "@/server/plans/insights";
+import type { DailyCount } from "@/server/plans/insights-shape";
 import { privateMetadata } from "@/lib/seo";
-import { getCachedAuthUser, getCachedBareProfile } from "@/lib/server-cache";
+import { getCachedAuthUser, getCachedBareProfile } from "@/server/platform/server-cache";
 
 export const metadata = privateMetadata("Insights");
 export const dynamic = "force-dynamic";

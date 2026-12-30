@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { FeedPost } from "@/hooks/use-feed";
+import type { FeedPost } from "@/features/feed/hooks/use-feed";
 
 const PAGE_SIZE = 20;
 

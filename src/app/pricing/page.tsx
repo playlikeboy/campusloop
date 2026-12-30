@@ -1,11 +1,11 @@
 import { headers } from "next/headers";
-import { MarketingShell } from "@/components/shells/marketing-shell";
+import { MarketingShell } from "@/features/shell/components/marketing-shell";
 import { activePlan, decideCurrency, type PlanId } from "@/lib/plans/catalog";
-import { currencyForProfile } from "@/lib/plans/checkout-server";
-import { getPlanHolder } from "@/lib/plans/server";
+import { currencyForProfile } from "@/server/plans/checkout-server";
+import { getPlanHolder } from "@/server/plans/server";
 import { breadcrumbJsonLd, buildMetadata, SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
-import { getCachedAuthUser, getCachedBareProfile } from "@/lib/server-cache";
+import { getCachedAuthUser, getCachedBareProfile } from "@/server/platform/server-cache";
 import { PricingClient } from "./pricing-client";
 
 export const dynamic = "force-dynamic";

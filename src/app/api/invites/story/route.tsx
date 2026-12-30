@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { getInviteShareInfo } from "@/lib/invite-loop/share-server";
+import { getInviteShareInfo } from "@/server/invite-loop/share-server";
 import { firstName } from "@/lib/welcome-dms/messages";
 import { cleanInviteCode } from "@/lib/referrals/invite";
 import { SHARE_MIN_MEMBERS } from "@/lib/invite-loop/rules";
@@ -17,7 +17,7 @@ import { SHARE_MIN_MEMBERS } from "@/lib/invite-loop/rules";
 const WIDTH = 1080;
 const HEIGHT = 1920;
 
-// ds-allow: satori cannot read CSS variables; mirrors --b-500 in src/styles/tokens.css
+// ds-allow: satori cannot read CSS variables; mirrors --b-500 in src/ui/styles/tokens.css
 const VIOLET = "#6b3df5";
 // ds-allow: mirrors --n-900
 const INK = "#15131d";

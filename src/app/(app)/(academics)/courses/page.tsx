@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { permanentRedirect, redirect } from "next/navigation";
-import { CatalogBrowse } from "@/components/courses/catalog/catalog-browse";
-import { CatalogResults } from "@/components/courses/catalog/catalog-results";
-import { ItemListJsonLd } from "@/components/courses/catalog/item-list-json-ld";
+import { CatalogBrowse } from "@/features/courses/components/catalog/catalog-browse";
+import { CatalogResults } from "@/features/courses/components/catalog/catalog-results";
+import { ItemListJsonLd } from "@/features/courses/components/catalog/item-list-json-ld";
 import { catalogHref, isBrowseHome, parseCatalogParams } from "@/lib/courses/catalog-params";
-import { currentProfile, getBrowseRows, listCategoryCounts, listCourses } from "@/lib/courses/server";
-import { rememberSearch } from "@/lib/search-history";
+import { currentProfile, getBrowseRows, listCategoryCounts, listCourses } from "@/server/courses/server";
+import { rememberSearch } from "@/server/search/search-history";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -57,7 +57,7 @@ export default async function CoursesPage({ searchParams }: Props) {
     listCategoryCounts(),
     params.q ? currentProfile() : null,
   ]);
-  // Searches personalise the feed's course slot (src/lib/courses/recommend.ts).
+  // Searches personalise the feed's course slot (src/server/courses/recommend.ts).
   if (profile && params.q) await rememberSearch(profile.id, params.q);
   if (params.page > result.pages) redirect(catalogHref(params, { page: result.pages }));
   return (

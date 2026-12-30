@@ -1,13 +1,13 @@
 import { and, eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { anonIdentityVault, comments, commentVotes, posts, userProfiles } from "@/db/schema";
-import { requireProfile } from "@/lib/require-profile";
-import { openSealedIdentity } from "@/lib/anonymity";
-import { cleanNotificationSnippet, createNotification } from "@/lib/notifications";
-import { requireCapability } from "@/lib/trust-server";
-import { isBlockedEitherWay } from "@/lib/blocks";
-import { viewerCanReadPost } from "@/lib/post-visibility";
+import { getDb } from "@/server/db";
+import { anonIdentityVault, comments, commentVotes, posts, userProfiles } from "@/server/db/schema";
+import { requireProfile } from "@/server/auth/require-profile";
+import { openSealedIdentity } from "@/server/posts/anonymity";
+import { cleanNotificationSnippet, createNotification } from "@/server/notifications/notifications";
+import { requireCapability } from "@/server/auth/trust-server";
+import { isBlockedEitherWay } from "@/server/social/blocks";
+import { viewerCanReadPost } from "@/server/posts/post-visibility";
 
 interface RouteParams {
   params: Promise<{ id: string; commentId: string }>;

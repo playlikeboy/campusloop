@@ -2,16 +2,16 @@ import { ArrowLeft, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CommentPermalinkView } from "@/components/post/comment-permalink-view";
-import { ParentPostContextCard } from "@/components/post/parent-post-context-card";
-import { getDb } from "@/db";
-import { stripHiddenAuthor } from "@/lib/confession-privacy";
-import { viewerCanReadPost } from "@/lib/post-visibility";
+import { CommentPermalinkView } from "@/features/posts/components/comment-permalink-view";
+import { ParentPostContextCard } from "@/features/posts/components/parent-post-context-card";
+import { getDb } from "@/server/db";
+import { stripHiddenAuthor } from "@/lib/content/confession-privacy";
+import { viewerCanReadPost } from "@/server/posts/post-visibility";
 import { buildMetadata, serializeJsonLd } from "@/lib/seo";
 import { fitDescription, fitTitle } from "@/lib/seo/describe";
-import { richTextToPlain } from "@/lib/rich-text-blocks";
-import { isCommentIndexable } from "@/lib/seo/public-comments";
-import { getCachedAuthUser, getCachedCommentDetail, getCachedUserProfile } from "@/lib/server-cache";
+import { richTextToPlain } from "@/lib/content/rich-text-blocks";
+import { isCommentIndexable } from "@/server/seo/public-comments";
+import { getCachedAuthUser, getCachedCommentDetail, getCachedUserProfile } from "@/server/platform/server-cache";
 import { cleanSnippet } from "@/lib/utils";
 
 interface CommentPageProps {

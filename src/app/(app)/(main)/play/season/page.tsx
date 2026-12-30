@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { SeasonView } from "@/components/seasons/season-view";
-import { PLAY_ROUTES } from "@/constants/play";
-import { SEASON_ROUTE } from "@/constants/seasons";
+import { SeasonView } from "@/features/seasons/components/season-view";
+import { PLAY_ROUTES } from "@/config/play";
+import { SEASON_ROUTE } from "@/config/seasons";
 import { challengeProgress, getNextSeason, getSeasonById } from "@/lib/seasons";
-import { getSeasonCounts } from "@/lib/seasons/progress";
-import { getServerSeason } from "@/lib/seasons/server";
+import { getSeasonCounts } from "@/server/seasons/progress";
+import { getServerSeason } from "@/server/seasons/server";
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { fitDescription } from "@/lib/seo/describe";
 import { JsonLd } from "@/lib/seo/json-ld-script";
-import { getCachedAuthUser, getCachedBareProfile } from "@/lib/server-cache";
+import { getCachedAuthUser, getCachedBareProfile } from "@/server/platform/server-cache";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 

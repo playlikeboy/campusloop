@@ -1,10 +1,10 @@
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { reports } from "@/db/schema";
-import { requireProfile } from "@/lib/require-profile";
-import { findTargetProfile } from "../../_target";
-import { logAdminEvent } from "@/lib/telegram/admin-log";
+import { getDb } from "@/server/db";
+import { reports } from "@/server/db/schema";
+import { requireProfile } from "@/server/auth/require-profile";
+import { findTargetProfile } from "@/app/api/users/_target";
+import { logAdminEvent } from "@/server/telegram/admin-log";
 
 export const dynamic = "force-dynamic";
 

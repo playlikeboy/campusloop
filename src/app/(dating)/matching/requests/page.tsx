@@ -1,5 +1,5 @@
 import { privateMetadata } from "@/lib/seo";
-import { RequestsClient } from "../../dating/requests/requests-client";
+import { RequestsClient } from "@/app/(dating)/dating/requests/requests-client";
 
 export const metadata = privateMetadata("Secret Crush");
 

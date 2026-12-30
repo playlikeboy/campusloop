@@ -7,22 +7,22 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
-import { decodeStoryText, splitStoryClasses } from "@/components/stories/story-format";
-import { StoryHighlightDialog } from "@/components/stories/story-highlight-dialog";
-import { markStorySeen } from "@/components/stories/story-seen";
-import { StoryStickerStack } from "@/components/stories/story-stickers";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { StoryProgress } from "@/components/ui/stickers";
-import { trackChatSend, trackShare } from "@/lib/analytics/ga4";
-import { haptics } from "@/lib/haptics";
+import { decodeStoryText, splitStoryClasses } from "@/features/stories/lib/story-format";
+import { StoryHighlightDialog } from "@/features/stories/components/story-highlight-dialog";
+import { markStorySeen } from "@/features/stories/lib/story-seen";
+import { StoryStickerStack } from "@/features/stories/components/story-stickers";
+import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
+import { ConfirmDialog } from "@/ui/confirm-dialog";
+import { StoryProgress } from "@/ui/stickers";
+import { trackChatSend, trackShare } from "@/lib/browser/ga4";
+import { haptics } from "@/lib/browser/haptics";
 import { SITE_URL } from "@/lib/seo";
-import { sounds } from "@/lib/sounds";
+import { sounds } from "@/lib/browser/sounds";
 import { cn, initialOf } from "@/lib/utils";
 
 // Only the author opens it, so nobody else downloads it.
 const StoryLikersDialog = dynamic(
-  () => import("@/components/stories/story-likers-dialog").then((m) => m.StoryLikersDialog),
+  () => import("@/features/stories/components/story-likers-dialog").then((m) => m.StoryLikersDialog),
   { ssr: false }
 );
 

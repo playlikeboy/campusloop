@@ -4,15 +4,15 @@ import { ArrowLeft, Send } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import type { DedicatedHubType } from "@/components/communities/hub-types";
-import { BOARD_COLUMN } from "@/components/shells/board-page";
-import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { FormField } from "@/components/ui/form-field";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
+import type { DedicatedHubType } from "@/features/board/lib/hub-types";
+import { BOARD_COLUMN } from "@/features/shell/components/board-page";
+import { Button } from "@/ui/button";
+import { Chip } from "@/ui/chip";
+import { FormField } from "@/ui/form-field";
+import { Input } from "@/ui/input";
+import { Textarea } from "@/ui/textarea";
+import { haptics } from "@/lib/browser/haptics";
+import { sounds } from "@/lib/browser/sounds";
 import { cn } from "@/lib/utils";
 import {
   HUB_CATEGORIES,

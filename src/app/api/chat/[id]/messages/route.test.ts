@@ -1,16 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { conversationParticipants, messages } from "@/db/schema";
+import { conversationParticipants, messages } from "@/server/db/schema";
 import { createFakeDb, type FakeDb, fakeProfile } from "@/test/fake-db";
 
 let db: FakeDb;
 const profile = fakeProfile({ id: "me" });
 
-vi.mock("@/db", () => ({ getDb: () => db }));
-vi.mock("@/lib/require-profile", () => ({
+vi.mock("@/server/db", () => ({ getDb: () => db }));
+vi.mock("@/server/auth/require-profile", () => ({
   requireProfile: vi.fn(async () => ({ ok: true, user: { id: "user-me" }, profile })),
 }));
-vi.mock("@/lib/chat-auth", () => ({ requireConversationParticipant: vi.fn(async () => true) }));
-vi.mock("@/lib/presence-server", () => ({ recordHeartbeat: vi.fn(async () => {}) }));
+vi.mock("@/server/chat/chat-auth", () => ({ requireConversationParticipant: vi.fn(async () => true) }));
+vi.mock("@/server/social/presence-server", () => ({ recordHeartbeat: vi.fn(async () => {}) }));
 
 const { GET } = await import("./route");
 

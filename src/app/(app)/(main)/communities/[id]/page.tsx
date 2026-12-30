@@ -1,16 +1,16 @@
-import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
+import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
 import { and, desc, eq, ne, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { CommunityDetailClient } from "@/components/communities/community-detail-client";
-import { getDb } from "@/db";
-import { communities, communityMembers, posts } from "@/db/schema";
-import type { FeedPost } from "@/hooks/use-feed";
-import { sanitizeAnonRow } from "@/lib/anonymity";
+import { CommunityDetailClient } from "@/features/communities/components/community-detail-client";
+import { getDb } from "@/server/db";
+import { communities, communityMembers, posts } from "@/server/db/schema";
+import type { FeedPost } from "@/features/feed/hooks/use-feed";
+import { sanitizeAnonRow } from "@/server/posts/anonymity";
 import { absoluteUrl, breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { fitDescription, fitTitle } from "@/lib/seo/describe";
 import { JsonLd } from "@/lib/seo/json-ld-script";
-import { getCachedAuthUser, getCachedCommunity, getCachedUserProfile } from "@/lib/server-cache";
+import { getCachedAuthUser, getCachedCommunity, getCachedUserProfile } from "@/server/platform/server-cache";
 
 interface PageProps {
   params: Promise<{ id: string }>;

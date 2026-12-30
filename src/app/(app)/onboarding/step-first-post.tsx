@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { QuestionSticker } from "@/components/ui/stickers";
-import { trackFirstPost } from "@/lib/analytics/ga4";
-import { useLocalWords } from "@/lib/local-words-hook";
-import { markMeaningfulAction } from "@/lib/notification-prompt";
+import { Button } from "@/ui/button";
+import { Chip } from "@/ui/chip";
+import { QuestionSticker } from "@/ui/stickers";
+import { trackFirstPost } from "@/lib/browser/ga4";
+import { useLocalWords } from "@/features/posts/hooks/use-local-words";
+import { markMeaningfulAction } from "@/lib/browser/notification-prompt";
 
 const RATINGS = [1, 2, 3, 4, 5] as const;
 const MAX_CHARS = 140;

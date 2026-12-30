@@ -1,11 +1,11 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { userProfiles } from "@/db/schema";
-import { followUser, getFollowCounts, unfollowUser } from "@/lib/follows";
-import { isBlockedEitherWay } from "@/lib/blocks";
-import { createNotification } from "@/lib/notifications";
-import { getCachedAuthUser } from "@/lib/server-cache";
+import { getDb } from "@/server/db";
+import { userProfiles } from "@/server/db/schema";
+import { followUser, getFollowCounts, unfollowUser } from "@/server/social/follows";
+import { isBlockedEitherWay } from "@/server/social/blocks";
+import { createNotification } from "@/server/notifications/notifications";
+import { getCachedAuthUser } from "@/server/platform/server-cache";
 
 export const dynamic = "force-dynamic";
 

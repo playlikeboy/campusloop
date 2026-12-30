@@ -10,8 +10,8 @@
  */
 import { randomUUID } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
-import { PERSONAS } from "../../src/lib/ai-buddy/personas";
-import { loadLocalEnv } from "../../src/lib/load-env";
+import { PERSONAS } from "../../src/server/ai-buddy/personas";
+import { loadLocalEnv } from "../../src/server/platform/load-env";
 
 async function main() {
   const dryRun = process.argv.includes("--dry-run");

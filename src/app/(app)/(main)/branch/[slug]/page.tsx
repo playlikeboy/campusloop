@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { findBranchBySlug } from "@/constants";
+import { findBranchBySlug } from "@/config";
 import { buildMetadata } from "@/lib/seo";
 import { BranchDirectoryClient } from "./branch-client";
 

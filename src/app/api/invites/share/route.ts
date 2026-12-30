@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getInviteShareInfo } from "@/lib/invite-loop/share-server";
-import { requireProfile } from "@/lib/require-profile";
+import { getInviteShareInfo } from "@/server/invite-loop/share-server";
+import { requireProfile } from "@/server/auth/require-profile";
 
 export const dynamic = "force-dynamic";
 

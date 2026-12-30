@@ -4,20 +4,20 @@ import { AlertTriangle, Bell, Loader2, Mail, Play, Power, RotateCcw, Save, Send,
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { fieldClassName, Input } from "@/components/ui/input";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/ui/badge";
+import { Button } from "@/ui/button";
+import { Checkbox } from "@/ui/checkbox";
+import { ConfirmDialog } from "@/ui/confirm-dialog";
+import { fieldClassName, Input } from "@/ui/input";
+import { SegmentedControl } from "@/ui/segmented-control";
+import { Switch } from "@/ui/switch";
 import { renderCampaignEmail } from "@/lib/email-campaigns/render";
 import { DEFAULT_SEGMENT, type SegmentSpec } from "@/lib/email-campaigns/segment-spec";
-import type { LearnedSummary, VariantResult } from "@/lib/nudges/analytics";
+import type { LearnedSummary, VariantResult } from "@/server/nudges/analytics";
 import { type PausedTrigger, renderNudge } from "@/lib/nudges/engine";
 import { NUDGE_TEMPLATES, type NudgeTemplate, type NudgeTrigger, SAMPLE_VARS, TEMPLATE_BY_KEY } from "@/lib/nudges/templates";
 import { cn } from "@/lib/utils";
-import { SegmentBuilder } from "../emails/segment-builder";
+import { SegmentBuilder } from "@/app/admin/emails/segment-builder";
 import {
   countNudgeAudience,
   drainNudgesNow,

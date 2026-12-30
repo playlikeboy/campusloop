@@ -5,12 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { buttonVariants } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { buttonVariants } from "@/ui/button";
+import { Chip } from "@/ui/chip";
+import { ConfirmDialog } from "@/ui/confirm-dialog";
 import { cn } from "@/lib/utils";
-import type { PendingPost } from "../_lib/queries";
-import { approvePendingPost, deletePost, rejectPendingPost } from "../posts/actions";
+import type { PendingPost } from "@/app/admin/_lib/queries";
+import { approvePendingPost, deletePost, rejectPendingPost } from "@/app/admin/posts/actions";
 
 interface ReviewQueueClientProps {
   initialPosts: PendingPost[];

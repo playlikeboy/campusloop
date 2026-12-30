@@ -2,7 +2,7 @@
  * Pure season helpers. Client-safe: no DB, no clock of their own (callers pass `now`).
  * Dates are India dates, so a season starts and ends at midnight IST everywhere.
  */
-import { SEASONS, type SeasonDefinition } from "@/constants/seasons";
+import { SEASONS, type SeasonDefinition } from "@/config/seasons";
 
 const DAY_MS = 86_400_000;
 /** India is UTC+5:30 all year. */

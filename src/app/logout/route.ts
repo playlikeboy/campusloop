@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { type NextRequest, NextResponse } from "next/server";
-import { sanitizeReturnTo } from "@/lib/auth-redirect";
+import { sanitizeReturnTo } from "@/lib/account/auth-redirect";
 import { ATTRIBUTION_COOKIES } from "@/lib/referrals/invite";
 
 export const dynamic = "force-dynamic";

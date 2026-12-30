@@ -3,12 +3,12 @@
 import { Globe, Image as ImageIcon, Loader2, Save, School, Trophy, Upload, X, Zap } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { fieldClassName } from "@/components/ui/input";
-import { fetchCollegeWikipediaSummary } from "@/lib/college-enricher";
-import { uploadImageToImgBB } from "@/lib/upload";
+import { Button, buttonVariants } from "@/ui/button";
+import { fieldClassName } from "@/ui/input";
+import { fetchCollegeWikipediaSummary } from "@/lib/colleges/college-enricher";
+import { uploadImageToImgBB } from "@/features/media/lib/upload";
 import { cn } from "@/lib/utils";
-import { useEscapeKey } from "../_components/use-escape-key";
+import { useEscapeKey } from "@/app/admin/_components/use-escape-key";
 import { updateCollegeDetails } from "./actions";
 
 export interface CollegeEditData {

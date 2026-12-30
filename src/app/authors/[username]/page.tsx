@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AuthorHub, authorHubMetadata } from "../author-hub";
+import { AuthorHub, authorHubMetadata } from "@/app/authors/author-hub";
 
 type Props = { params: Promise<{ username: string }> };
 

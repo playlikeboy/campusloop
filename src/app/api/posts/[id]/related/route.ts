@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { getRelatedPosts } from "@/lib/recommendations/related-posts";
-import { getCachedAuthUser } from "@/lib/server-cache";
+import { getRelatedPosts } from "@/server/recommendations/related-posts";
+import { getCachedAuthUser } from "@/server/platform/server-cache";
 
 export const dynamic = "force-dynamic";
 

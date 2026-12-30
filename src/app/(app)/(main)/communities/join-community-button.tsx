@@ -3,11 +3,11 @@
 import { Check, Plus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { notifyAuthRequired } from "@/components/auth/auth-required-overlay";
-import { Button } from "@/components/ui/button";
-import { trackCommunityJoin } from "@/lib/analytics/ga4";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
+import { notifyAuthRequired } from "@/features/auth/components/auth-required-overlay";
+import { Button } from "@/ui/button";
+import { trackCommunityJoin } from "@/lib/browser/ga4";
+import { haptics } from "@/lib/browser/haptics";
+import { sounds } from "@/lib/browser/sounds";
 import { cn } from "@/lib/utils";
 import { joinCommunity } from "./actions";
 

@@ -4,14 +4,14 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
-import { LockedPerk } from "@/components/plans/locked-perk";
-import { BoardPage } from "@/components/shells/board-page";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { LockedPerk } from "@/features/plans/components/locked-perk";
+import { BoardPage } from "@/features/shell/components/board-page";
+import { Badge } from "@/ui/badge";
+import { Button } from "@/ui/button";
 import type { PlanId } from "@/lib/plans/catalog";
 import { PROFILE_THEMES, type ProfileThemeKey } from "@/lib/plans/themes";
 import { cn } from "@/lib/utils";
-import { SettingsSection } from "../settings-ui";
+import { SettingsSection } from "@/app/(app)/(main)/settings/settings-ui";
 
 export interface ReceiptRow {
   id: string;

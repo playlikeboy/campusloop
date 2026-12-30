@@ -4,14 +4,14 @@ import { Send } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
-import { ManageHeader } from "@/components/events/manage-header";
-import { BOARD_COLUMN, BOARD_INSET } from "@/components/shells/board-page";
-import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { FormField } from "@/components/ui/form-field";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { fetcher } from "@/lib/api";
+import { ManageHeader } from "@/features/events/components/manage-header";
+import { BOARD_COLUMN, BOARD_INSET } from "@/features/shell/components/board-page";
+import { Button } from "@/ui/button";
+import { Chip } from "@/ui/chip";
+import { FormField } from "@/ui/form-field";
+import { Input } from "@/ui/input";
+import { Textarea } from "@/ui/textarea";
+import { fetcher } from "@/lib/browser/api";
 import { cn } from "@/lib/utils";
 
 interface BroadcastClientProps {

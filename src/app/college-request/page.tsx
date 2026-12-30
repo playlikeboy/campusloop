@@ -1,5 +1,5 @@
-import { PageIntro } from "@/components/marketing/page-hero";
-import { MarketingShell } from "@/components/shells/marketing-shell";
+import { PageIntro } from "@/features/marketing/components/page-hero";
+import { MarketingShell } from "@/features/shell/components/marketing-shell";
 import { buildMetadata } from "@/lib/seo";
 import { CollegeRequestClient } from "./request-client";
 

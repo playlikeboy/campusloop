@@ -17,8 +17,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type * as React from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Button } from "@/ui/button";
+import { Input } from "@/ui/input";
 import { cn } from "@/lib/utils";
 import type { LinkDraft, UploadAttachmentItem, UploadModuleItem } from "./upload-types";
 

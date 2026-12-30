@@ -13,17 +13,17 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
-import { AcademicAiStudyBar } from "@/components/academics/academic-ai-study-bar";
-import { BoardPage } from "@/components/shells/board-page";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
-import { fetcher } from "@/lib/api";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
+import { AcademicAiStudyBar } from "@/features/academics/components/academic-ai-study-bar";
+import { BoardPage } from "@/features/shell/components/board-page";
+import { Badge } from "@/ui/badge";
+import { Button } from "@/ui/button";
+import { Chip } from "@/ui/chip";
+import { EmptyState } from "@/ui/empty-state";
+import { Input } from "@/ui/input";
+import { Skeleton } from "@/ui/skeleton";
+import { fetcher } from "@/lib/browser/api";
+import { haptics } from "@/lib/browser/haptics";
+import { sounds } from "@/lib/browser/sounds";
 
 interface AcademicResourceItem {
   id: string;

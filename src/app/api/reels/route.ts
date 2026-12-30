@@ -1,9 +1,9 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { reelBookmarks, reelLikes, userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { getRecommendedReels, type ReelFeedMode } from "@/lib/reels/recommendation";
+import { getDb } from "@/server/db";
+import { reelBookmarks, reelLikes, userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { getRecommendedReels, type ReelFeedMode } from "@/server/reels/recommendation";
 
 export const dynamic = "force-dynamic";
 

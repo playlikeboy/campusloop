@@ -1,16 +1,16 @@
 import { and, count, eq, gte } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { askBlocks, askMessages, askSettings, userProfiles } from "@/db/schema";
+import { getDb } from "@/server/db";
+import { askBlocks, askMessages, askSettings, userProfiles } from "@/server/db/schema";
 import { decideAskRateLimit, moderateAskMessage, validateAskBody } from "@/lib/ask/rules";
-import { askSenderHash, notifyAskMessage } from "@/lib/ask/server";
-import { runInBackground } from "@/lib/background";
-import { logAdminEvent } from "@/lib/telegram/admin-log";
-import { sendTelegramDmAlert } from "@/lib/telegram/dm-alerts";
-import { runSafetyCheck } from "@/lib/moderation/rules";
+import { askSenderHash, notifyAskMessage } from "@/server/ask/server";
+import { runInBackground } from "@/server/platform/background";
+import { logAdminEvent } from "@/server/telegram/admin-log";
+import { sendTelegramDmAlert } from "@/server/telegram/dm-alerts";
+import { runSafetyCheck } from "@/server/moderation/rules";
 import { cleanInviteCode } from "@/lib/referrals/invite";
-import { verifyHuman } from "@/lib/security/turnstile";
-import { getCachedAuthUser, getCachedBareProfile } from "@/lib/server-cache";
+import { verifyHuman } from "@/server/security/turnstile";
+import { getCachedAuthUser, getCachedBareProfile } from "@/server/platform/server-cache";
 
 export const dynamic = "force-dynamic";
 

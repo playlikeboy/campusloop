@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { institutionRequests } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { verifyHuman } from "@/lib/security/turnstile";
+import { getDb } from "@/server/db";
+import { institutionRequests } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { verifyHuman } from "@/server/security/turnstile";
 
 export const dynamic = "force-dynamic";
 

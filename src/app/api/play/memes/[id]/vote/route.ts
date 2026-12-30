@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { badRequest, getBlockedIds, requirePlayer, serverError } from "@/lib/play/server/context";
-import { toggleMemeVote } from "@/lib/play/server/memes";
+import { badRequest, getBlockedIds, requirePlayer, serverError } from "@/server/play/context";
+import { toggleMemeVote } from "@/server/play/memes";
 
 export const dynamic = "force-dynamic";
 

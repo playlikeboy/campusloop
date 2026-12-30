@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { GamePlayer } from "@/components/games/game-player";
-import { GameBackLink, GameBreadcrumb, GameGrid, GameSourceNote } from "@/components/games/game-ui";
-import { Badge } from "@/components/ui/badge";
-import { PLAY_ROUTES } from "@/constants/play";
+import { GamePlayer } from "@/features/games/components/game-player";
+import { GameBackLink, GameBreadcrumb, GameGrid, GameSourceNote } from "@/features/games/components/game-ui";
+import { Badge } from "@/ui/badge";
+import { PLAY_ROUTES } from "@/config/play";
 import {
   GAME_THUMB_HEIGHT,
   GAME_THUMB_WIDTH,
@@ -15,7 +15,7 @@ import {
   getGame,
   isIndexableGame,
   relatedGames,
-} from "@/lib/games/catalog";
+} from "@/server/games/catalog";
 import { absoluteUrl, breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { fitDescription, fitTitle } from "@/lib/seo/describe";
 import { JsonLd } from "@/lib/seo/json-ld-script";

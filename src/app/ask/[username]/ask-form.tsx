@@ -3,8 +3,8 @@
 import { CheckCircle2, Send } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { useHumanCheck } from "@/components/security/use-human-check";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { useHumanCheck } from "@/features/security/hooks/use-human-check";
+import { Button, buttonVariants } from "@/ui/button";
 import { ASK_BODY_MAX, askJoinUrl } from "@/lib/ask/rules";
 import { cn } from "@/lib/utils";
 

@@ -24,12 +24,12 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { CollegeCombobox } from "@/components/common/college-combobox";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { fieldClassName } from "@/components/ui/input";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
+import { CollegeCombobox } from "@/features/colleges/components/college-combobox";
+import { Button, buttonVariants } from "@/ui/button";
+import { Chip } from "@/ui/chip";
+import { fieldClassName } from "@/ui/input";
+import { haptics } from "@/lib/browser/haptics";
+import { sounds } from "@/lib/browser/sounds";
 import { cn } from "@/lib/utils";
 
 export interface BroadcastItem {

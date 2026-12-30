@@ -1,9 +1,9 @@
 import { and, eq, sql } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { reelLikes, reels } from "@/db/schema";
-import { requireProfile } from "@/lib/require-profile";
-import { requireCapability } from "@/lib/trust-server";
+import { getDb } from "@/server/db";
+import { reelLikes, reels } from "@/server/db/schema";
+import { requireProfile } from "@/server/auth/require-profile";
+import { requireCapability } from "@/server/auth/trust-server";
 
 export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
   try {

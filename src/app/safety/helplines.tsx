@@ -1,5 +1,5 @@
 import { Mail, Phone } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/ui/button";
 
 const HELPLINES = [
   {

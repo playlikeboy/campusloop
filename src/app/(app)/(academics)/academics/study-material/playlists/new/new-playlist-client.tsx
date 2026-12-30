@@ -9,15 +9,15 @@ import {
   PLAYLIST_COVER_THEMES,
   type PlaylistCoverTheme,
   playlistCoverClass,
-} from "@/components/academics/playlist-cover";
-import { BOARD_INSET, BoardPage } from "@/components/shells/board-page";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { type ComboboxOption, SearchableCombobox } from "@/components/ui/searchable-combobox";
-import { Textarea } from "@/components/ui/textarea";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
+} from "@/features/academics/lib/playlist-cover";
+import { BOARD_INSET, BoardPage } from "@/features/shell/components/board-page";
+import { Button } from "@/ui/button";
+import { Input } from "@/ui/input";
+import { Label } from "@/ui/label";
+import { type ComboboxOption, SearchableCombobox } from "@/ui/searchable-combobox";
+import { Textarea } from "@/ui/textarea";
+import { haptics } from "@/lib/browser/haptics";
+import { sounds } from "@/lib/browser/sounds";
 import { cn } from "@/lib/utils";
 
 const GRADIENTS = PLAYLIST_COVER_THEMES;

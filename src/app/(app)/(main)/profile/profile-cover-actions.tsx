@@ -5,16 +5,16 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Button, buttonVariants } from "@/ui/button";
+import { ConfirmDialog } from "@/ui/confirm-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { fetcher } from "@/lib/api";
+} from "@/ui/dropdown-menu";
+import { fetcher } from "@/lib/browser/api";
 import { cn } from "@/lib/utils";
 
 interface ProfileCoverActionsProps {

@@ -1,8 +1,8 @@
-import { campusOnlyVisibleSql, communityPostVisibleSql } from "@/lib/post-visibility";
-import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
+import { campusOnlyVisibleSql, communityPostVisibleSql } from "@/server/posts/post-visibility";
+import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
 import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
+import { getDb } from "@/server/db";
 import {
   academicPlaylists,
   academicResources,
@@ -13,14 +13,14 @@ import {
   posts,
   userProfiles,
   votes,
-} from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { sanitizeAnonRow } from "@/lib/anonymity";
-import { hidesAuthor, isConfession } from "@/lib/confession-privacy";
-import { collegeSearch } from "@/lib/colleges/search";
-import { formatApiFeedPosts } from "@/lib/feed";
-import { getShowSeededPosts } from "@/lib/platform-config";
-import { rememberSearch } from "@/lib/search-history";
+} from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { sanitizeAnonRow } from "@/server/posts/anonymity";
+import { hidesAuthor, isConfession } from "@/lib/content/confession-privacy";
+import { collegeSearch } from "@/server/colleges/search";
+import { formatApiFeedPosts } from "@/server/feed/feed";
+import { getShowSeededPosts } from "@/server/platform/platform-config";
+import { rememberSearch } from "@/server/search/search-history";
 import { detectSearchIntent } from "@/lib/search/intent";
 import type {
   SearchCategoryFilter,

@@ -115,7 +115,7 @@ Where:
 ### C. Semantic Vector Search & Dense Embeddings (Qdrant Cloud)
 
 In addition to relational gravity formulas, CampusLoop executes dense semantic vector similarity matching via **Qdrant Vector DB** (`src/lib/qdrant/`):
-- **Embedding Space**: 384-dimensional dense vectors generated via normalized sub-word and n-gram hash projection (`src/lib/qdrant/embeddings.ts`).
+- **Embedding Space**: 384-dimensional dense vectors generated via normalized sub-word and n-gram hash projection (`src/server/qdrant/embeddings.ts`).
 - **Cosine Similarity Threshold**: Top nearest neighbor candidates evaluated with score threshold $\ge 0.10$.
 - **Zero-Downtime Fallback Layer**: If vector cloud experiences latency exceeding 600ms or network failure, queries seamlessly revert 100% to PostgreSQL relational indices with zero downtime.
 
@@ -135,7 +135,7 @@ In addition to relational gravity formulas, CampusLoop executes dense semantic v
 
 ## 7. Personalisation Layer (Oct 2026)
 
-Shared primitives live in `src/lib/recommendations/scoring-primitives.ts`.
+Shared primitives live in `src/server/recommendations/scoring-primitives.ts`.
 
 | Surface | Algorithm | Source |
 | :--- | :--- | :--- |
@@ -156,8 +156,8 @@ Shared primitives live in `src/lib/recommendations/scoring-primitives.ts`.
 
 ### Impressions & experiment
 
-- `useFeedImpressions` (`src/hooks/use-feed-impressions.ts`) measures time each post is at least 50% on screen and batches it to `POST /api/feed/impressions`, stored as `POST_DWELL` rows in `user_behavior_events` (indexed by `drizzle/manual/0004_behavior_events_indexes.sql`). Anonymous post authors are never recorded.
-- Experiment `ranking-v2` (`src/lib/recommendations/experiments.ts`) splits students 50/50 by a hash of their profile id. Control ranks with the Phoenix baseline (blocks still apply); personalized adds learned post types, engaged/skipped authors, skip penalties and story closeness.
+- `useFeedImpressions` (`src/features/feed/hooks/use-feed-impressions.ts`) measures time each post is at least 50% on screen and batches it to `POST /api/feed/impressions`, stored as `POST_DWELL` rows in `user_behavior_events` (indexed by `drizzle/manual/0004_behavior_events_indexes.sql`). Anonymous post authors are never recorded.
+- Experiment `ranking-v2` (`src/server/recommendations/experiments.ts`) splits students 50/50 by a hash of their profile id. Control ranks with the Phoenix baseline (blocks still apply); personalized adds learned post types, engaged/skipped authors, skip penalties and story closeness.
 - Readout at `/admin/experiments`: skip rate, long-read rate, dwell, votes and comments per student per arm, with two-proportion z-scores.
 
 Viewer affinity is cached in Redis for 10 minutes (`feed:affinity:v2:<profileId>`) and falls back to an empty profile on any failure, so the feed stays on the plain Phoenix score.

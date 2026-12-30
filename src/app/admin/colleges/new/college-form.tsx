@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { buttonVariants } from "@/components/ui/button";
-import { createCollege } from "../actions";
+import { buttonVariants } from "@/ui/button";
+import { createCollege } from "@/app/admin/colleges/actions";
 
 export function CollegeForm() {
   const [error, setError] = useState<string | null>(null);

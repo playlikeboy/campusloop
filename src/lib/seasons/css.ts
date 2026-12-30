@@ -2,11 +2,11 @@
  * Builds the season theme CSS and the tiny boot script from the registry.
  * Both are rendered once by the root layout. Pure and client-safe.
  */
-import { SEASON_STORAGE, SEASON_TOKENS, SEASONS, type SeasonDefinition, type SeasonTheme } from "@/constants/seasons";
-import { type SeasonSetting, seasonWindow } from "./index";
+import { SEASON_STORAGE, SEASON_TOKENS, SEASONS, type SeasonDefinition, type SeasonTheme } from "@/config/seasons";
+import { type SeasonSetting, seasonWindow } from "@/lib/seasons";
 
 /**
- * The marker the app chrome renders (src/components/seasons/season-decoration.tsx).
+ * The marker the app chrome renders (src/features/seasons/components/season-decoration.tsx).
  * Season colours only apply on pages that have it, so marketing, sign-in and
  * admin pages keep the standard brand colours.
  */
@@ -27,7 +27,7 @@ function declarations(theme: SeasonTheme): string {
 
 /**
  * One light and one dark rule per season. The dark rule uses the same `.dark`
- * class on <html> that src/styles/tokens.css uses, with higher specificity
+ * class on <html> that src/ui/styles/tokens.css uses, with higher specificity
  * than both `:root` and `.dark`. The last rule covers a `.dark` block inside a
  * light page (a confession sheet, the story composer), which would otherwise
  * fall back to the standard brand colours.

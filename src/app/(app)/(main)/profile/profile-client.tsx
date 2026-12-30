@@ -7,17 +7,17 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
-import { SecretCrushButton } from "@/components/dating/secret-crush-button";
-import { FollowButton } from "@/components/profile/follow-button";
-import { ProfileHighlights } from "@/components/profile/profile-highlights";
-import { ProfileAvatar, ProfileIdentity } from "@/components/profile/profile-identity";
-import type { ProfileView } from "@/components/profile/profile-view-model";
-import { isOfficialProfile } from "@/components/profile/profile-view-model";
-import { StreakBadge } from "@/components/streaks/streak-badge";
-import { Button } from "@/components/ui/button";
-import { LoopPointsSticker } from "@/components/ui/stickers";
-import type { FeedPost } from "@/hooks/use-feed";
-import { fetcher } from "@/lib/api";
+import { SecretCrushButton } from "@/features/dating/components/secret-crush-button";
+import { FollowButton } from "@/features/profile/components/follow-button";
+import { ProfileHighlights } from "@/features/profile/components/profile-highlights";
+import { ProfileAvatar, ProfileIdentity } from "@/features/profile/components/profile-identity";
+import type { ProfileView } from "@/features/profile/lib/profile-view-model";
+import { isOfficialProfile } from "@/features/profile/lib/profile-view-model";
+import { StreakBadge } from "@/features/streaks/components/streak-badge";
+import { Button } from "@/ui/button";
+import { LoopPointsSticker } from "@/ui/stickers";
+import type { FeedPost } from "@/features/feed/hooks/use-feed";
+import { fetcher } from "@/lib/browser/api";
 import { ProfileCoverActions } from "./profile-cover-actions";
 import { YouLinks } from "./you-links";
 import { AvatarOptionsDialog, PhotoLightbox } from "./profile-dialogs";
@@ -32,21 +32,21 @@ import { useProfileMedia } from "./use-profile-media";
 import { useProfilePosts } from "./use-profile-posts";
 
 const BrandedQrModal = dynamic(
-  () => import("@/components/common/branded-qr-modal").then((m) => m.BrandedQrModal),
+  () => import("@/features/sharing/components/branded-qr-modal").then((m) => m.BrandedQrModal),
   {
     ssr: false,
   }
 );
 const ShareProfileModal = dynamic(
-  () => import("@/components/profile/share-profile-modal").then((m) => m.ShareProfileModal),
+  () => import("@/features/profile/components/share-profile-modal").then((m) => m.ShareProfileModal),
   { ssr: false }
 );
 const UnsplashImagePicker = dynamic(
-  () => import("@/components/common/unsplash-image-picker").then((m) => m.UnsplashImagePicker),
+  () => import("@/features/media/components/unsplash-image-picker").then((m) => m.UnsplashImagePicker),
   { ssr: false }
 );
 const ImageCropModal = dynamic(
-  () => import("@/components/ui/image-crop-modal").then((m) => m.ImageCropModal),
+  () => import("@/features/media/components/image-crop-modal").then((m) => m.ImageCropModal),
   {
     ssr: false,
   }

@@ -14,7 +14,7 @@ import { readFileSync } from "node:fs";
 
 import { neon } from "@neondatabase/serverless";
 
-import { loadLocalEnv } from "../../src/lib/load-env";
+import { loadLocalEnv } from "../../src/server/platform/load-env";
 
 /** Strip `--` line comments and split on `;` / `--> statement-breakpoint`. */
 function splitStatements(source: string): string[] {

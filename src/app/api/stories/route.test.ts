@@ -4,16 +4,16 @@ import { createFakeDb, type FakeDb, fakeProfile } from "@/test/fake-db";
 let db: FakeDb;
 let profile = fakeProfile();
 
-vi.mock("@/db", () => ({ getDb: () => db }));
-vi.mock("@/lib/require-profile", () => ({
+vi.mock("@/server/db", () => ({ getDb: () => db }));
+vi.mock("@/server/auth/require-profile", () => ({
   requireProfile: vi.fn(async () => ({ ok: true, user: { id: "user-me" }, profile })),
 }));
-vi.mock("@/lib/trust-server", () => ({ requireCapability: vi.fn(async () => null) }));
-vi.mock("@/lib/recommendations/viewer-affinity", () => ({ getViewerAffinity: vi.fn() }));
-vi.mock("@/lib/recommendations/experiments", () => ({ getRankingVariant: vi.fn() }));
+vi.mock("@/server/auth/trust-server", () => ({ requireCapability: vi.fn(async () => null) }));
+vi.mock("@/server/recommendations/viewer-affinity", () => ({ getViewerAffinity: vi.fn() }));
+vi.mock("@/server/recommendations/experiments", () => ({ getRankingVariant: vi.fn() }));
 const safety = { status: "PUBLISHED", blocked: false };
 const runSafetyCheck = vi.fn(() => ({ ...safety, riskScore: 0, messages: ["Remove contact details."] }));
-vi.mock("@/lib/moderation/rules", () => ({ runSafetyCheck }));
+vi.mock("@/server/moderation/rules", () => ({ runSafetyCheck }));
 
 const { POST } = await import("./route");
 const { DELETE } = await import("./[id]/route");

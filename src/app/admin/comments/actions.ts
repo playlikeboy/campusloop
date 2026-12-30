@@ -2,10 +2,10 @@
 
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { comments, moderationActions } from "@/db/schema";
+import { comments, moderationActions } from "@/server/db/schema";
 
-import type { Db } from "../_lib/db-context";
-import { getAdminDb, requireAdminProfile } from "../_lib/guard";
+import type { Db } from "@/app/admin/_lib/db-context";
+import { getAdminDb, requireAdminProfile } from "@/app/admin/_lib/guard";
 
 export async function deleteComment(commentId: string) {
   const db = await getAdminDb();

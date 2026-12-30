@@ -4,10 +4,10 @@ import { Loader2, Pin, Search, Trash2, TrendingUp, User, Zap } from "lucide-reac
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { fieldClassName } from "@/components/ui/input";
-import { fetcher } from "@/lib/api";
+import { Button, buttonVariants } from "@/ui/button";
+import { Chip } from "@/ui/chip";
+import { fieldClassName } from "@/ui/input";
+import { fetcher } from "@/lib/browser/api";
 import { cn } from "@/lib/utils";
 
 interface SearchResults {

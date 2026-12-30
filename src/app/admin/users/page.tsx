@@ -1,14 +1,14 @@
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Download } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
-import { activeFilterCount, filtersToSearch, parseUserFilters, type UserFilters, type UserSort } from "@/lib/admin/user-filters";
+import { Badge } from "@/ui/badge";
+import { activeFilterCount, filtersToSearch, parseUserFilters, type UserFilters, type UserSort } from "@/server/admin/user-filters";
 import { privateMetadata } from "@/lib/seo";
 import { cn, initialOf } from "@/lib/utils";
-import { AdminPageHeader } from "../_components/admin-page-header";
-import { resolveAdminSession } from "../_lib/guard";
+import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
+import { resolveAdminSession } from "@/app/admin/_lib/guard";
 import { countryFlag, countryName } from "@/lib/country";
-import { type CountryMembers, getCollegeOptions, getMembersByCountry } from "../_lib/overview-queries";
+import { type CountryMembers, getCollegeOptions, getMembersByCountry } from "@/app/admin/_lib/overview-queries";
 import { AutoSubmitForm } from "./auto-submit-form";
 import { type AdminUserRow, listUsers, userSummary } from "./query";
 

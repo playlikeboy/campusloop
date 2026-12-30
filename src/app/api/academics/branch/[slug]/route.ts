@@ -1,10 +1,10 @@
 import { and, desc, eq, ilike, or, type SQL, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { findBranchBySlug } from "@/constants";
-import { getDb } from "@/db";
-import { userProfiles } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { containsPattern } from "@/lib/academics/search-pattern";
+import { findBranchBySlug } from "@/config";
+import { getDb } from "@/server/db";
+import { userProfiles } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { containsPattern } from "@/server/academics/search-pattern";
 
 export const dynamic = "force-dynamic";
 

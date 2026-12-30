@@ -8,13 +8,13 @@
  * generates 384-dimensional vector embeddings, and indexes into Qdrant Cloud.
  */
 
-import { getDb } from "../src/db";
-import { academicResources } from "../src/db/schema";
+import { getDb } from "../src/server/db";
+import { academicResources } from "../src/server/db/schema";
 import { eq } from "drizzle-orm";
-import { generateEmbedding } from "../src/lib/qdrant/embeddings";
-import { qdrant } from "../src/lib/qdrant/client";
-import { COLLECTIONS } from "../src/lib/qdrant/collections";
-import type { AcademicResourceVectorPayload } from "../src/lib/qdrant/types";
+import { generateEmbedding } from "../src/server/qdrant/embeddings";
+import { qdrant } from "../src/server/qdrant/client";
+import { COLLECTIONS } from "../src/server/qdrant/collections";
+import type { AcademicResourceVectorPayload } from "../src/server/qdrant/types";
 
 const BIT_MESRA_INST_ID = "inst_35df75700bb23dd30311ef5f";
 const UPLOADER_ID = "e446595b-d8fe-4376-9a53-d80f863dc3df"; // @sh20raj

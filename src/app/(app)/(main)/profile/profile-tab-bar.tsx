@@ -1,6 +1,6 @@
 "use client";
 
-import { CaptionTabCount, CaptionTabMark, captionTabClass } from "@/components/ui/caption-tab";
+import { CaptionTabCount, CaptionTabMark, captionTabClass } from "@/ui/caption-tab";
 
 export type ProfileTab = "posts" | "photos" | "articles" | "academics" | "clout" | "archived";
 

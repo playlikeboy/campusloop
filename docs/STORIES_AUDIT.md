@@ -1,6 +1,6 @@
 # 📖 CampusLoop Ephemeral Stories System — Comprehensive Audit & Architecture Specification
 
-> **Status (2026-12-30).** The security and query findings in section 3 are fixed: stories and highlights check who may see them, expired stories do not open, and responses carry no private profile fields. Still open: the new tables of phase 2 (views, stickers, slides) need a database change, and phases 5 and 6 wait until stories are used. Stories show in the menus only at colleges with 10 active members in a week (`src/lib/campus-unlock.ts`).
+> **Status (2026-12-30).** The security and query findings in section 3 are fixed: stories and highlights check who may see them, expired stories do not open, and responses carry no private profile fields. Still open: the new tables of phase 2 (views, stickers, slides) need a database change, and phases 5 and 6 wait until stories are used. Stories show in the menus only at colleges with 10 active members in a week (`src/server/colleges/campus-unlock.ts`).
 
 
 **Status**: Phase 1 Audit Complete · Migration Plan Drafted  
@@ -25,8 +25,8 @@ While CampusLoop previously possessed a functional prototype for text/gradient a
 ## 2. Inventory of Existing Story Codebase
 
 ### Database & Models
-- `src/db/schema/stories.ts`: Defines `stories`, `storyLikes`, and `storyHighlights`.
-- `src/db/schema/relations.ts`: Defines Drizzle ORM relations for `stories`, `storyLikes`, and `storyHighlights`.
+- `src/server/db/schema/stories.ts`: Defines `stories`, `storyLikes`, and `storyHighlights`.
+- `src/server/db/schema/relations.ts`: Defines Drizzle ORM relations for `stories`, `storyLikes`, and `storyHighlights`.
 
 ### API Routes
 - `src/app/api/stories/route.ts`: `GET` (active stories for feed) and `POST` (create story).
@@ -37,14 +37,14 @@ While CampusLoop previously possessed a functional prototype for text/gradient a
 
 ### Client UI & Viewers
 - `src/app/(app)/(main)/feeds/feed-client.tsx`: Renders the stories rail (`StoryRing`) at the top of the feed timeline.
-- `src/components/ui/story-ring.tsx`: Horizontal tray rendering the current user's active story and peers' stories.
-- `src/components/stories/story-avatar-item.tsx`: Avatar bubble with unread status ring.
+- `src/features/stories/components/story-ring.tsx`: Horizontal tray rendering the current user's active story and peers' stories.
+- `src/features/stories/components/story-avatar-item.tsx`: Avatar bubble with unread status ring.
 - `src/app/(app)/(main)/story/[id]/page.tsx`: Full-page story viewer entry point.
 - `src/app/(app)/(main)/story/[id]/story-viewer-client.tsx`: Interactive viewer with progress bars, heart burst, and reply field.
 - `src/app/(app)/(main)/stories/new/page.tsx` & `story-creator.tsx`: Story creation studio with gradient presets, Unsplash picker, and ImgBB/R2 media upload.
-- `src/components/profile/profile-highlights.tsx` & `story-archive-modal.tsx`: Profile highlight bubbles and archive picker.
-- `src/hooks/use-stories.ts`: SWR hook fetching `/api/stories`.
-- `src/lib/stories-ranker.ts`: In-memory ranking and grouping utility.
+- `src/features/profile/components/profile-highlights.tsx` & `story-archive-modal.tsx`: Profile highlight bubbles and archive picker.
+- `src/features/stories/hooks/use-stories.ts`: SWR hook fetching `/api/stories`.
+- `src/server/stories/stories-ranker.ts`: In-memory ranking and grouping utility.
 
 ---
 
@@ -95,7 +95,7 @@ While CampusLoop previously possessed a functional prototype for text/gradient a
 ## 4. Phase 2–10 Architecture & Implementation Plan
 
 ### Phase 2: Relational Data Model Redesign
-Extend `src/db/schema/stories.ts` with:
+Extend `src/server/db/schema/stories.ts` with:
 - `stories`: `id`, `userId`, `institutionId`, `audience` (`PUBLIC` | `COLLEGE` | `FOLLOWERS` | `CLOSE_FRIENDS`), `isAnonymous`, `pseudonym`, `createdAt`, `expiresAt`, `archivedAt`, `deletedAt`.
 - `storySlides`: `id`, `storyId`, `position`, `mediaType` (`IMAGE` | `VIDEO` | `TEXT`), `mediaUrl`, `durationMs`, `backgroundColor`, `createdAt`.
 - `storyElements`: `id`, `slideId`, `type` (`TEXT` | `STICKER_POLL` | `STICKER_QUIZ` | `STICKER_QUESTION` | `STICKER_SLIDER` | `STICKER_COUNTDOWN` | `STICKER_MENTION` | `STICKER_LOCATION` | `STICKER_MUSIC`), `x`, `y`, `scale`, `rotation`, `zIndex`, `payload` (JSONB).

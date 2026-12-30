@@ -1,15 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, ilike, inArray, lte, or, type SQL, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { logAdminEvent } from "@/lib/telegram/admin-log";
+import { logAdminEvent } from "@/server/telegram/admin-log";
 
 const nanoid = (len = 12) => randomUUID().replace(/-/g, "").slice(0, len);
 
-import { getDb } from "@/db";
-import { eventRegistrations, events, userProfiles } from "@/db/schema";
-import { getCachedAuthUser } from "@/lib/server-cache";
-import { requireCapability } from "@/lib/trust-server";
-import { pingIndexNow } from "@/lib/seo/indexnow";
+import { getDb } from "@/server/db";
+import { eventRegistrations, events, userProfiles } from "@/server/db/schema";
+import { getCachedAuthUser } from "@/server/platform/server-cache";
+import { requireCapability } from "@/server/auth/trust-server";
+import { pingIndexNow } from "@/server/seo/indexnow";
 
 export const dynamic = "force-dynamic";
 

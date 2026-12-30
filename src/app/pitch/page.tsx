@@ -1,11 +1,11 @@
 import { ExternalLink, FileDown } from "lucide-react";
 import Link from "next/link";
-import { ExampleSticker } from "@/components/marketing/example-sticker";
-import { StoryHero } from "@/components/marketing/page-hero";
-import { CTABand, Section, SectionHeading } from "@/components/marketing/system";
-import { MarketingShell } from "@/components/shells/marketing-shell";
-import { buttonVariants } from "@/components/ui/button";
-import { getPublicStats } from "@/lib/public-stats";
+import { ExampleSticker } from "@/features/marketing/components/example-sticker";
+import { StoryHero } from "@/features/marketing/components/page-hero";
+import { CTABand, Section, SectionHeading } from "@/features/marketing/components/system";
+import { MarketingShell } from "@/features/shell/components/marketing-shell";
+import { buttonVariants } from "@/ui/button";
+import { getPublicStats } from "@/server/platform/public-stats";
 import { breadcrumbJsonLd, buildMetadata, SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
 import { CopyDeckLink } from "./pitch-client";

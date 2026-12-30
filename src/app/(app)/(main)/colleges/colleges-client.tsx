@@ -4,24 +4,24 @@ import { ChevronDown, Plus, Search, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { AddCollegeModal } from "@/components/colleges/add-college-modal";
+import { AddCollegeModal } from "@/features/colleges/components/add-college-modal";
 import {
   AllIndiaCollegePodium,
   type LeaderboardCollegeItem,
-} from "@/components/colleges/all-india-college-podium";
+} from "@/features/colleges/components/all-india-college-podium";
 import {
   CollegeDirectoryList,
   CollegeListSkeleton,
   CollegePager,
   CollegeStandingsList,
-} from "@/components/colleges/college-directory-list";
-import type { CollegeItem } from "@/components/colleges/college-hub-row";
-import { BOARD_INSET, BoardPage } from "@/components/shells/board-page";
-import { Button } from "@/components/ui/button";
-import { CaptionTabMark, captionTabClass } from "@/components/ui/caption-tab";
-import { Chip } from "@/components/ui/chip";
-import { fieldClassName, Input } from "@/components/ui/input";
-import { fetcher } from "@/lib/api";
+} from "@/features/colleges/components/college-directory-list";
+import type { CollegeItem } from "@/features/colleges/components/college-hub-row";
+import { BOARD_INSET, BoardPage } from "@/features/shell/components/board-page";
+import { Button } from "@/ui/button";
+import { CaptionTabMark, captionTabClass } from "@/ui/caption-tab";
+import { Chip } from "@/ui/chip";
+import { fieldClassName, Input } from "@/ui/input";
+import { fetcher } from "@/lib/browser/api";
 import { COLLEGE_DIRECTORY_STATES, COLLEGES_PAGE_SIZE, directoryPlace } from "@/lib/colleges/directory-shared";
 import { countryName, isForeignCountry, normalizeCountryCode } from "@/lib/country";
 import { cn } from "@/lib/utils";

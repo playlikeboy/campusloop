@@ -2,13 +2,13 @@
 
 import { and, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { getDb } from "@/db";
-import { askBlocks, askMessages, askSettings, posts, reports } from "@/db/schema";
+import { getDb } from "@/server/db";
+import { askBlocks, askMessages, askSettings, posts, reports } from "@/server/db/schema";
 import { ASK_ANSWER_MAX, isAskPromptId, validateAskBody } from "@/lib/ask/rules";
-import { ensureAskSettings } from "@/lib/ask/server";
-import { runSafetyCheck } from "@/lib/moderation/rules";
-import { getCachedAuthUser, getCachedBareProfile } from "@/lib/server-cache";
-import { checkProfileAccess } from "@/lib/user-sanctions";
+import { ensureAskSettings } from "@/server/ask/server";
+import { runSafetyCheck } from "@/server/moderation/rules";
+import { getCachedAuthUser, getCachedBareProfile } from "@/server/platform/server-cache";
+import { checkProfileAccess } from "@/server/auth/user-sanctions";
 
 type Result = { ok: true } | { ok: false; error: string };
 

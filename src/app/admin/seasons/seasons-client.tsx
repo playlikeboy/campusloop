@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { SEASON_ROUTE, SEASON_STORAGE } from "@/constants/seasons";
+import { Button } from "@/ui/button";
+import { SEASON_ROUTE, SEASON_STORAGE } from "@/config/seasons";
 import type { SeasonSetting, SeasonStatus } from "@/lib/seasons";
 import { cn } from "@/lib/utils";
 import { updateActiveSeason } from "./actions";

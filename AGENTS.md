@@ -42,8 +42,8 @@ CampusLoop is designed to empower college students with a safe, engaging, and fe
 - Do **NOT** inline API fetchers or re-implement standard hooks. Use centralized helpers in `@/lib/api.ts` and custom hooks in `@/hooks/`.
 
 ### 4. Database & Drizzle ORM Best Practices
-- Schema is centralized in [`src/db/schema.ts`](src/db/schema.ts).
-- Database connection uses Neon serverless Postgres driver via [`src/db/index.ts`](src/db/index.ts).
+- Schema is centralized in [`src/server/db/schema/index.ts`](src/server/db/schema/index.ts).
+- Database connection uses Neon serverless Postgres driver via [`src/server/db/index.ts`](src/server/db/index.ts).
 - When querying Drizzle Relational Query Builder (`db.query`), avoid deep self-referential nested relational queries (e.g., `with: { repostOf: { with: { ... } } }`) to prevent worker query cache errors. Batch-fetch relational references when needed.
 
 ### 5. Qdrant Cloud Vector Search & Zero-Downtime Fallback Rule
@@ -52,7 +52,7 @@ CampusLoop is designed to empower college students with a safe, engaging, and fe
 - If Qdrant is unavailable, times out, or encounters network errors, the application **MUST gracefully fallback 100% to PostgreSQL relational queries** with zero interruption to users.
 
 ### 6. Mobile Bottom Navigation Bar & Anonymity Mode Switcher
-- **Mobile Bottom Navigation**: The mobile bottom bar has 4 tabs: **Feed (`/feeds`)**, **Chat (`/chat`)**, **Courses (`/courses`)** and **Notes (`/academics`)**. CampusLoop is a social app first: keep the social tabs in front, and never lead public copy with courses. Guests do not see Chat. They come from `MOBILE_BOTTOM_ITEMS` in `src/constants/navigation.ts`, the single source for every nav surface.
+- **Mobile Bottom Navigation**: The mobile bottom bar has 4 tabs: **Feed (`/feeds`)**, **Chat (`/chat`)**, **Courses (`/courses`)** and **Notes (`/academics`)**. CampusLoop is a social app first: keep the social tabs in front, and never lead public copy with courses. Guests do not see Chat. They come from `MOBILE_BOTTOM_ITEMS` in `src/config/navigation.ts`, the single source for every nav surface.
 - **Anonymity Mode Switcher**: Desktop sidebar and mobile drawer feature a quick switcher between **All Posts & Anon 🎭** and **Public Only (No Anon) 🛡️**. Switching dispatches `campusloop_feed_visibility_change` on the window and saves to `localStorage` + `/api/profile/me` for instant zero-reload timeline filtering.
 
 ### 7. Dedicated Full-Page Routes (`page.tsx`) with Maximum SEO Over Popups for Creation & Editing
@@ -63,15 +63,15 @@ CampusLoop is designed to empower college students with a safe, engaging, and fe
 ### 8. PeerJS WebRTC Calling & Control vs. Media Plane Isolation
 - Control plane (authentication, authorization, session state, ringing timeouts, block verification) runs strictly through Cloudflare Workers and PostgreSQL (`call_sessions` table).
 - Media plane (PeerJS, getUserMedia, direct audio/video tracks) connects P2P directly between student browsers. **NEVER** route or relay raw WebRTC media streams through the worker.
-- Encapsulate all WebRTC and PeerJS event handling inside `src/lib/calls/call-engine.ts` instead of scattering across React components.
+- Encapsulate all WebRTC and PeerJS event handling inside `src/features/calls/lib/call-engine.ts` instead of scattering across React components.
 
 ### 9. Upstash Redis & User Behavior Personalization
-- Low-latency cache, signaling, and user behavior analytics ingestion are supported via Upstash Redis (`@upstash/redis` via `src/lib/redis.ts`).
+- Low-latency cache, signaling, and user behavior analytics ingestion are supported via Upstash Redis (`@upstash/redis` via `src/server/platform/redis.ts`).
 - High-frequency tracking (`trackUserBehavior`) updates real-time user affinity sets (`user:<id>:interests`) in Redis within 5ms, backed asynchronously by durable audit rows in `user_behavior_events`.
 - If Redis is unavailable or unconfigured, all endpoints must continue functioning seamlessly with zero disruption.
 
 ### 10. Official Social Media Channels Priority
-- The single source is `SOCIAL_LINKS` / `SOCIAL_SAME_AS` in `src/constants/social.ts`. Never hardcode a social URL in a component, footer, JSON-LD `sameAs` or email template; import the constant.
+- The single source is `SOCIAL_LINKS` / `SOCIAL_SAME_AS` in `src/config/social.ts`. Never hardcode a social URL in a component, footer, JSON-LD `sameAs` or email template; import the constant.
 - Priority order:
   1. **Instagram (Highlighted)**: `https://www.instagram.com/campusloop.space/` (`@campusloop.space`)
   2. **LinkedIn**: `https://www.linkedin.com/company/mycampusloop/` (`CampusLoop`)
@@ -91,7 +91,7 @@ CampusLoop is designed to empower college students with a safe, engaging, and fe
 
 ### 13. Borderless Clean Design & Admin Console Architecture
 - **Borderless Aesthetic**: High-density timelines and exploration hubs (`/birthdays`, `/explore`, feed cards) avoid harsh bounding borders. Use subtle tonal backgrounds (`bg-card/60`), soft ambient shadows (`shadow-2xs`), and borderless pill switchers.
-- **Admin Operations Hub**: The Admin Console (`/admin`) lists real tools only. Navigation lives in `ADMIN_NAV_SECTIONS` (`src/constants/navigation.ts`), which also feeds the mobile drawer and Cmd+K search:
+- **Admin Operations Hub**: The Admin Console (`/admin`) lists real tools only. Navigation lives in `ADMIN_NAV_SECTIONS` (`src/config/navigation.ts`), which also feeds the mobile drawer and Cmd+K search:
   - **Overview**: Overview (`/admin`), Inbox (`/admin/inbox`), Analytics, Experiments.
   - **Growth**: Colleges, Outreach, Short links, Feed boosts, Reddit import (`/admin/composio`).
   - **Users**: Members, Member access, Developer apps (`/admin/oauth-apps`).
@@ -100,8 +100,8 @@ CampusLoop is designed to empower college students with a safe, engaging, and fe
   - **AI**: AI personas (`/admin/ai-buddy`).
   - **Settings**: Platform settings, Seasons, System health and the audit log.
   - Never add placeholder pages or hardcoded "healthy/99.9%" stats; every number shown must come from the database.
-- **Rate limits**: all public endpoint limits live in `src/lib/rate-limits.ts` and are enforced by `src/middleware.ts`. Add a rule there instead of limiting inside a route.
-- **Member spam**: a new way to publish text calls `decidePostStatus` (posts), `refuseSpamComment` (comments) or `refuseMemberLink` (no review queue) after `requireProfile` and `requireCapability`. Rules and limits are in `src/lib/moderation/link-spam.ts`. Links written by members use `MEMBER_LINK_REL`.
+- **Rate limits**: all public endpoint limits live in `src/server/platform/rate-limits.ts` and are enforced by `src/middleware.ts`. Add a rule there instead of limiting inside a route.
+- **Member spam**: a new way to publish text calls `decidePostStatus` (posts), `refuseSpamComment` (comments) or `refuseMemberLink` (no review queue) after `requireProfile` and `requireCapability`. Rules and limits are in `src/server/moderation/link-spam.ts`. Links written by members use `MEMBER_LINK_REL`.
 - **Bot check**: a form that works without an account, or creates one, uses `useHumanCheck` in the browser and `verifyHuman` on the server with the same action name (`src/lib/security/`).
 
 ### 14. Impeccable Design Guidelines & Quality Floor (https://impeccable.style/#why)
@@ -121,7 +121,7 @@ CampusLoop is designed to empower college students with a safe, engaging, and fe
   - Changed behaviour, UI flow, ranking, privacy, pricing or routes → edit the affected entries' steps/FAQ/privacy and bump `updated`.
   - Removed feature → delete its entry and any `related` references.
   - Product-level changes (positioning, revenue, moats, stack) → update `PRODUCT_OVERVIEW` / `INVESTOR_POINTS` in `src/lib/guide/index.ts`.
-  - Engineering deep dives stay in `src/lib/docs-features.ts` (`/docs/[slug]`); link them via `essaySlug`.
+  - Engineering deep dives stay in `src/lib/guide/docs-features.ts` (`/docs/[slug]`); link them via `essaySlug`.
 - **Audiences**: write for students (how/why), investors (purpose/value), and AI models (literal, complete). Plain language, no raw emojis, no unverifiable claims.
 - **Guardrail**: `src/lib/guide/guide.test.ts` fails on missing sections, broken `related`/`essaySlug` links, or `routes` that don't exist under `src/app`. Run `bun run test src/lib/guide` before committing.
 - Public entry points: landing nav "Guide", landing footer "Learn", marketing footer "Resources", `/investors`, `/llms.txt`, `/llms-full.txt`.

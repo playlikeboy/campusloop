@@ -89,7 +89,7 @@ export function createMockDb(fixtures: MockDbFixtures = {}) {
 /** Module shape for `vi.mock("@/db", ...)`. */
 export async function mockDbModule(fixtures: MockDbFixtures = {}) {
   const db = createMockDb(fixtures);
-  const schema = await import("@/db/schema");
+  const schema = await import("@/server/db/schema");
   return {
     getDb: vi.fn(() => db),
     schema,

@@ -1,11 +1,11 @@
-import { PUBLIC_PROFILE_COLUMNS } from "@/lib/profile-columns";
+import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
 import { and, asc, desc, eq, isNull, ne, or, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { getDb } from "@/db";
-import { articleLinks, articles, articleVotes, courses, savedArticles, userProfiles } from "@/db/schema";
-import { getCategoryMeta } from "@/constants/articles";
-import { hexclaveServerApp } from "@/hexclave/server";
+import { getDb } from "@/server/db";
+import { articleLinks, articles, articleVotes, courses, savedArticles, userProfiles } from "@/server/db/schema";
+import { getCategoryMeta } from "@/config/articles";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { articleByline } from "@/lib/articles/byline";
 import {
   articleRedirectTarget,
@@ -14,10 +14,10 @@ import {
   categoryPagePath,
   clampDescription,
 } from "@/lib/articles/seo";
-import { getFollowState } from "@/lib/follows";
+import { getFollowState } from "@/server/social/follows";
 import { articleJsonLd, breadcrumbJsonLd, buildMetadata, ogImageUrl, privateMetadata } from "@/lib/seo";
 import { JsonLd } from "@/lib/seo/json-ld-script";
-import { getViewerInstitutionId, VIEWER_INSTITUTION_SLUG } from "@/lib/viewer";
+import { getViewerInstitutionId, VIEWER_INSTITUTION_SLUG } from "@/server/auth/viewer";
 import { ArticleReaderClient, type InBodyLink } from "./article-reader-client";
 
 interface ArticlePageProps {

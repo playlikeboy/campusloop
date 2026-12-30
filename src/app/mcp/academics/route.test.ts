@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 // Never touch a real database from unit tests.
-vi.mock("@/db", async () =>
+vi.mock("@/server/db", async () =>
   (await import("@/test/mock-db")).mockDbModule({
     tables: {
       academicResources: [

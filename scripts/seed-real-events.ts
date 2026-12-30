@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
-import { getDb } from "../src/db";
-import { events } from "../src/db/schema/events";
+import { getDb } from "../src/server/db";
+import { events } from "../src/server/db/schema/events";
 
 const ORGANIZER_ID = "e446595b-d8fe-4376-9a53-d80f863dc3df";
 

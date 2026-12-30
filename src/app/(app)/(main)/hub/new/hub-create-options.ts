@@ -1,6 +1,6 @@
 import { BookOpen, Car, Home, PackageSearch, ShoppingBag } from "lucide-react";
-import type { DedicatedHubType } from "@/components/communities/hub-types";
-import type { ComboboxOption } from "@/components/ui/searchable-combobox";
+import type { DedicatedHubType } from "@/features/board/lib/hub-types";
+import type { ComboboxOption } from "@/ui/searchable-combobox";
 
 export const HUB_CATEGORIES: Array<{
   id: DedicatedHubType;

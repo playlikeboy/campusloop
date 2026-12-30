@@ -1,5 +1,5 @@
-import { BoardPage } from "@/components/shells/board-page";
-import { CommunitySkeleton } from "@/components/ui/skeleton-card";
+import { BoardPage } from "@/features/shell/components/board-page";
+import { CommunitySkeleton } from "@/ui/skeleton-card";
 
 export default function CommunitiesLoading() {
   return (

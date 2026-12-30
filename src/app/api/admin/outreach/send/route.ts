@@ -1,10 +1,10 @@
 import { eq, inArray } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/app/admin/_lib/guard";
-import { getDb } from "@/db";
-import { outreachContacts, type OutreachContact } from "@/db/schema";
-import { runInBackground } from "@/lib/background";
-import { sendEmail } from "@/lib/email";
+import { getDb } from "@/server/db";
+import { outreachContacts, type OutreachContact } from "@/server/db/schema";
+import { runInBackground } from "@/server/platform/background";
+import { sendEmail } from "@/server/platform/email";
 
 export const dynamic = "force-dynamic";
 

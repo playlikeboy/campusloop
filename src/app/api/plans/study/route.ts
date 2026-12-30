@@ -1,11 +1,11 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { academicResources, courseLectures, courses } from "@/db/schema";
-import { askLoopy } from "@/lib/ai-buddy/ask";
-import { istDayKey } from "@/lib/plans/period";
-import { aiStudyDailyCap } from "@/lib/plans/perks";
-import { claimPerkUse, countPerkUses, releasePerkUse } from "@/lib/plans/server";
+import { getDb } from "@/server/db";
+import { academicResources, courseLectures, courses } from "@/server/db/schema";
+import { askLoopy } from "@/server/ai-buddy/ask";
+import { istDayKey } from "@/server/plans/period";
+import { aiStudyDailyCap } from "@/server/plans/perks";
+import { claimPerkUse, countPerkUses, releasePerkUse } from "@/server/plans/server";
 import {
   buildStudyText,
   isStudyKind,
@@ -15,7 +15,7 @@ import {
   type StudySource,
   studySystemPrompt,
 } from "@/lib/plans/study";
-import { requireProfile } from "@/lib/require-profile";
+import { requireProfile } from "@/server/auth/require-profile";
 
 export const dynamic = "force-dynamic";
 

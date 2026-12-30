@@ -3,11 +3,11 @@
 import { Camera, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
-import { haptics } from "@/lib/haptics";
-import { sounds } from "@/lib/sounds";
-import { uploadImageToImgBB } from "@/lib/upload";
+import { Button } from "@/ui/button";
+import { Spinner } from "@/ui/spinner";
+import { haptics } from "@/lib/browser/haptics";
+import { sounds } from "@/lib/browser/sounds";
+import { uploadImageToImgBB } from "@/features/media/lib/upload";
 
 interface HubPhotoFieldProps {
   imageUrl: string | null;

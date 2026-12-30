@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { authenticateMcpKey, extractMcpKeyFromRequest } from "@/lib/mcp/auth";
+import { authenticateMcpKey, extractMcpKeyFromRequest } from "@/server/mcp/auth";
 
 export const dynamic = "force-dynamic";
 

@@ -1,4 +1,4 @@
-import { Badge, type BadgeVariant } from "@/components/ui/badge";
+import { Badge, type BadgeVariant } from "@/ui/badge";
 
 const STATUS: Record<string, { label: string; variant: BadgeVariant }> = {
   QUEUED: { label: "Queued", variant: "neutral" },

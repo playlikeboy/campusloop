@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { FormField } from "@/components/ui/form-field";
-import { Textarea } from "@/components/ui/textarea";
-import { cleanRevealReason, REVEAL_REASON_MAX, REVEAL_REASON_MIN } from "../_lib/reveal-reason";
+import { ConfirmDialog } from "@/ui/confirm-dialog";
+import { FormField } from "@/ui/form-field";
+import { Textarea } from "@/ui/textarea";
+import { cleanRevealReason, REVEAL_REASON_MAX, REVEAL_REASON_MIN } from "@/app/admin/_lib/reveal-reason";
 
 interface RevealAuthorDialogProps {
   isOpen: boolean;

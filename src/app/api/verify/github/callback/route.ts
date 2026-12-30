@@ -1,7 +1,7 @@
 import { and, eq, ne } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/db";
-import { userProfiles } from "@/db/schema";
+import { getDb } from "@/server/db";
+import { userProfiles } from "@/server/db/schema";
 import {
   checkVerifyState,
   exchangeCodeForToken,
@@ -10,11 +10,11 @@ import {
   GITHUB_VERIFY_COOKIE,
   getGithubVerifyConfig,
   revokeGithubToken,
-} from "@/lib/github-verify";
-import { creditInviteSafely } from "@/lib/referrals/credit";
-import { getCachedAuthUser, getCachedBareProfile, invalidateProfileCache } from "@/lib/server-cache";
-import { isVerifiedStudent } from "@/lib/trust";
-import { logAdminEvent } from "@/lib/telegram/admin-log";
+} from "@/server/auth/github-verify";
+import { creditInviteSafely } from "@/server/referrals/credit";
+import { getCachedAuthUser, getCachedBareProfile, invalidateProfileCache } from "@/server/platform/server-cache";
+import { isVerifiedStudent } from "@/lib/account/trust";
+import { logAdminEvent } from "@/server/telegram/admin-log";
 
 export const dynamic = "force-dynamic";
 

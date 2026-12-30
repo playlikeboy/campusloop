@@ -10,16 +10,16 @@ mock.module("@/app/admin/_lib/guard", () => ({
   }),
 }));
 
-import * as mcpAuth from "@/lib/mcp/auth";
-import { extractMcpKeyFromRequest } from "@/lib/mcp/auth";
-import { handleMcpJsonRpc } from "@/lib/mcp/server";
+import * as mcpAuth from "@/server/mcp/auth";
+import { extractMcpKeyFromRequest } from "@/server/mcp/auth";
+import { handleMcpJsonRpc } from "@/server/mcp/server";
 import type { McpContext } from "@/lib/mcp/types";
 import { GET as getMcpInfo } from "@/app/api/mcp/route";
 import { GET as getSseStream } from "@/app/api/mcp/sse/route";
 import { GET as getFileRoute } from "@/app/api/files/r2/[...key]/route";
-import { putR2Object } from "@/lib/r2";
-import { validateEmailDomainForInstitution } from "@/lib/institutions";
-import { hexclaveServerApp } from "@/hexclave/server";
+import { putR2Object } from "@/server/platform/r2";
+import { validateEmailDomainForInstitution } from "@/server/colleges/institutions";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { NextRequest } from "next/server";
 
 // Silence audit DB insertion during tests

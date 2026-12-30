@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { badRequest, requirePlayer, serverError } from "@/lib/play/server/context";
-import { deleteMeme } from "@/lib/play/server/memes";
+import { badRequest, requirePlayer, serverError } from "@/server/play/context";
+import { deleteMeme } from "@/server/play/memes";
 
 export const dynamic = "force-dynamic";
 

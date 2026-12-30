@@ -3,11 +3,11 @@
 import { Check, CircleAlert, PartyPopper } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { ReadColumn } from "@/components/marketing/page-hero";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { SegmentedControl } from "@/components/ui/segmented-control";
-import { buyPass } from "@/lib/payments/razorpay-checkout";
+import { ReadColumn } from "@/features/marketing/components/page-hero";
+import { Badge } from "@/ui/badge";
+import { Button } from "@/ui/button";
+import { SegmentedControl } from "@/ui/segmented-control";
+import { buyPass } from "@/features/plans/lib/razorpay-checkout";
 import {
   type Currency,
   formatPrice,

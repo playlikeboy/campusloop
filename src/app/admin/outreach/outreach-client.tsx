@@ -21,9 +21,9 @@ import React, { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { AdminStatStrip } from "@/app/admin/_components/admin-stat-strip";
 import { useEscapeKey } from "@/app/admin/_components/use-escape-key";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { fieldClassName } from "@/components/ui/input";
+import { Button, buttonVariants } from "@/ui/button";
+import { Chip } from "@/ui/chip";
+import { fieldClassName } from "@/ui/input";
 import { cn } from "@/lib/utils";
 
 interface Contact {

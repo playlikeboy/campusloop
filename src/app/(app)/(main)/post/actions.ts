@@ -1,14 +1,14 @@
 "use server";
 
-import { deleteNotificationsForPost } from "@/lib/notifications";
+import { deleteNotificationsForPost } from "@/server/notifications/notifications";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { getDb } from "@/db";
-import { comments, pollOptions, pollVotes, posts, userProfiles, votes } from "@/db/schema";
-import { hexclaveServerApp } from "@/hexclave/server";
-import { ARCHIVE_REFUSED, toggledArchiveStatus } from "@/lib/post-rules";
-import { postPointsHolder, reversePostPoints } from "@/lib/social-points";
-import { assertNotSanctioned } from "@/lib/user-sanctions";
+import { getDb } from "@/server/db";
+import { comments, pollOptions, pollVotes, posts, userProfiles, votes } from "@/server/db/schema";
+import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { ARCHIVE_REFUSED, toggledArchiveStatus } from "@/server/posts/post-rules";
+import { postPointsHolder, reversePostPoints } from "@/server/social/social-points";
+import { assertNotSanctioned } from "@/server/auth/user-sanctions";
 
 export async function deletePost(postId: string) {
   const user = await hexclaveServerApp.getUser();

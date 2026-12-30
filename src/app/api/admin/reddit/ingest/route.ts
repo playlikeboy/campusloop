@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdminApi } from "@/app/admin/_lib/guard";
-import { getAllRedditSources, ingestRedditContent, redditClient } from "@/lib/reddit";
-import { isRedditIngestEnabled, REDDIT_INGEST_OFF } from "@/lib/reddit/enabled";
+import { getAllRedditSources, ingestRedditContent, redditClient } from "@/server/reddit";
+import { isRedditIngestEnabled, REDDIT_INGEST_OFF } from "@/server/reddit/enabled";
 
 export const dynamic = "force-dynamic";
 

@@ -1,10 +1,10 @@
 "use client";
 
-import { AiBadge } from "@/components/ui/ai-badge";
+import { AiBadge } from "@/features/ai-buddy/components/ai-badge";
 import Link from "next/link";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { LoopPointsSticker, MentionTag } from "@/components/ui/stickers";
-import type { NotificationItem } from "@/hooks/use-notifications";
+import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
+import { LoopPointsSticker, MentionTag } from "@/ui/stickers";
+import type { NotificationItem } from "@/features/notifications/hooks/use-notifications";
 import { cn, formatTimeAgo, getAvatarUrl, initialOf } from "@/lib/utils";
 import { getNotificationMeta, pointsFromNotification, SYSTEM_TYPES, shortTimeAgo } from "./notification-meta";
 
