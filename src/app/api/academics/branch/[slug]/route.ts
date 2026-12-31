@@ -5,6 +5,7 @@ import { getDb } from "@/server/db";
 import { userProfiles } from "@/server/db/schema";
 import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { containsPattern } from "@/server/academics/search-pattern";
+import { PUBLIC_PROFILE_COLUMNS } from "@/server/social/profile-columns";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
     if (user) {
       const viewer = await db.query.userProfiles.findFirst({
         where: eq(userProfiles.userId, user.id),
+        columns: { institutionId: true },
       });
       if (viewer) userInstitutionId = viewer.institutionId;
     }
@@ -66,6 +68,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
       where: and(...conditions),
       orderBy: orderByClause,
       limit: 60,
+      columns: PUBLIC_PROFILE_COLUMNS,
       with: {
         institution: true,
       },

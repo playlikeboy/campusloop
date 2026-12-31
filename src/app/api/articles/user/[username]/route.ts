@@ -3,6 +3,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { articles, userProfiles } from "@/server/db/schema";
+import { getCachedAuthUser } from "@/server/platform/server-cache";
 
 export const dynamic = "force-dynamic";
 
@@ -15,16 +16,21 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
     const { username: rawUsername } = await params;
     const cleanUsername = rawUsername.replace(/^@/, "").toLowerCase().trim();
     const { searchParams } = new URL(req.url);
-    const status = searchParams.get("status") || "PUBLISHED";
+    const askedStatus = searchParams.get("status") || "PUBLISHED";
 
     const db = getDb();
     const targetUser = await db.query.userProfiles.findFirst({
       where: eq(userProfiles.username, cleanUsername),
+      columns: { id: true, userId: true },
     });
 
     if (!targetUser) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
+
+    // Drafts and archived articles are for their author only.
+    const viewer = askedStatus === "PUBLISHED" ? null : await getCachedAuthUser();
+    const status = viewer?.id === targetUser.userId ? askedStatus : "PUBLISHED";
 
     // This powers a card list, which never renders the body — omitting `content`
     // keeps a prolific author's profile from shipping a megabyte of markdown.

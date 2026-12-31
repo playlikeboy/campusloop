@@ -8,20 +8,25 @@
  * - `anonymousUsername` is the pseudonym stamped on that student's anonymous
  *   posts and comments, so shipping it next to their name links them to every
  *   anonymous thing they wrote.
- * - `email`, `dob`, `gender`, `datingPreferences`, `targetInstitutionIds`
+ * - `email`, `dob`, `isDobPrivate`, `gender`, `datingPreferences`, `targetInstitutionIds`
  *   are personal data.
- * - `userId` (auth provider id), `referredById` and `githubUserId` are internal.
+ * - `officialName` is the part of the email address before the "@".
+ * - `userId` (auth provider id), `referredById`, `githubUserId` and `githubLogin` are internal.
  *
- * Usage: `with: { author: { columns: PUBLIC_PROFILE_COLUMNS } }`.
+ * Usage: `with: { author: { columns: PUBLIC_PROFILE_COLUMNS } }`. A query for somebody
+ * else's profile that has no `columns` sends the whole row, so it always needs this.
  */
 export const PUBLIC_PROFILE_COLUMNS = {
   userId: false,
   email: false,
+  officialName: false,
   gender: false,
   dob: false,
+  isDobPrivate: false,
   datingPreferences: false,
   targetInstitutionIds: false,
   anonymousUsername: false,
   referredById: false,
   githubUserId: false,
+  githubLogin: false,
 } as const;
