@@ -771,7 +771,7 @@ const MCP_ARTICLE_TOOLS = [
   },
   {
     name: "update_author_account",
-    description: "Update display name, headline, bio, role, points, status, or interests of an official author account.",
+    description: "Update display name, headline, bio, branch, pictures or interests of an official author account.",
     inputSchema: {
       type: "object",
       required: ["username"],
@@ -781,9 +781,6 @@ const MCP_ARTICLE_TOOLS = [
         headline: { type: "string" },
         bio: { type: "string" },
         branch: { type: "string" },
-        role: { type: "string", enum: ["STUDENT", "MODERATOR", "ADMIN"] },
-        points: { type: "integer" },
-        isSeeded: { type: "boolean" },
         avatarUrl: { type: "string" },
         bannerUrl: { type: "string" },
         interests: { type: "array", items: { type: "string" } },
@@ -1442,7 +1439,11 @@ async function handleJsonRpcRequest(req: Request, body: any, isAuth: boolean) {
         const target = String(args.idOrUsername || args.username || "").trim();
         const author = await db.query.userProfiles.findFirst({
           where: or(eq(userProfiles.id, target), eq(userProfiles.username, target)),
-          with: { institution: true, articles: { limit: 10, orderBy: [desc(articles.publishedAt)] } },
+          columns: PUBLIC_PROFILE_COLUMNS,
+          with: {
+            institution: true,
+            articles: { where: eq(articles.status, "PUBLISHED"), limit: 10, orderBy: [desc(articles.publishedAt)] },
+          },
         });
         if (!author) throw new Error(`Author not found: ${target}`);
 
@@ -1876,7 +1877,7 @@ async function handleJsonRpcRequest(req: Request, body: any, isAuth: boolean) {
 
       if (toolName === "update_demo_account" || toolName === "update_author_account") {
         const username = String(args.username || "").trim();
-        const existing = await db.query.userProfiles.findFirst({ where: eq(userProfiles.username, username) });
+        const existing = await db.query.userProfiles.findFirst({ where: eq(userProfiles.username, username), columns: { id: true } });
         if (!existing) throw new Error(`Author account not found: ${username}`);
 
         const updates: Record<string, any> = { updatedAt: new Date() };
@@ -1886,16 +1887,13 @@ async function handleJsonRpcRequest(req: Request, body: any, isAuth: boolean) {
         if (typeof args.branch === "string") updates.branch = args.branch.trim();
         if (typeof args.avatarUrl === "string") updates.avatarUrl = args.avatarUrl.trim();
         if (typeof args.bannerUrl === "string") updates.bannerUrl = args.bannerUrl.trim();
-        if (typeof args.role === "string") updates.role = args.role;
-        if (typeof args.points === "number") updates.points = args.points;
-        if (typeof args.isSeeded === "boolean") updates.isSeeded = args.isSeeded;
         if (Array.isArray(args.interests)) updates.interests = args.interests;
 
-        const [updated] = await db.update(userProfiles).set(updates).where(eq(userProfiles.id, existing.id)).returning();
+        await db.update(userProfiles).set(updates).where(eq(userProfiles.id, existing.id));
         return NextResponse.json({
           jsonrpc: "2.0",
           id,
-          result: { content: [{ type: "text", text: JSON.stringify({ success: true, profile: updated }) }] },
+          result: { content: [{ type: "text", text: JSON.stringify({ success: true, profile: { id: existing.id, username, ...updates } }) }] },
         }, { headers: CORS_HEADERS });
       }
 

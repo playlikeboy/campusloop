@@ -122,7 +122,6 @@ export async function GET(request: Request) {
               or(
                 ilike(userProfiles.username, searchPattern),
                 ilike(userProfiles.displayName, searchPattern),
-                ilike(userProfiles.officialName, searchPattern),
                 ilike(userProfiles.headline, searchPattern)
               )
             ),
