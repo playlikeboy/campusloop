@@ -125,7 +125,6 @@ export const CONNECT_AND_CAMPUS: GuideEntry[] = [
       "Swipe right (or tap heart) to like, left to pass. Undo the last swipe if you change your mind.",
       "A mutual like is a match. Chat opens automatically.",
       "Check Likes to see who already liked you.",
-      "Optionally turn on location to rank nearby students higher.",
       "Pause matching any time in settings.",
     ],
     useCases: [
@@ -135,7 +134,7 @@ export const CONNECT_AND_CAMPUS: GuideEntry[] = [
     tips: ["Two or more photos and a short bio make your profile rank better."],
     privacy: [
       "You are only shown to people whose own preferences include you.",
-      "Others see only a rough distance like 'Within 5 km', never your location.",
+      "Nobody sees where you are, not even roughly.",
       "Blocked users never appear in each other's decks.",
       "Your birth date is used only to check your age here. Other people do not see it.",
     ],
@@ -186,35 +185,34 @@ export const CONNECT_AND_CAMPUS: GuideEntry[] = [
   {
     slug: "nearby-location",
     title: "Nearby and location",
-    summary: "Optional location that ranks nearby students and campuses higher.",
+    summary: "Optional location that brings posts from campuses near you.",
     category: "Connect",
     audiences: ["Students", "Investors"],
     routes: [
       { path: "/feeds", label: "Feed (opt-in card)" },
-      { path: "/matching", label: "Campus Match" },
     ],
     purpose:
-      "Make discovery more relevant by favouring people and campuses close to you, without exposing where you are.",
-    whyUse: ["Matches and suggested people near you.", "Posts from nearby colleges in For You."],
+      "Make For You more relevant by favouring campuses close to you, without exposing where you are.",
+    whyUse: ["Posts from nearby colleges in For You."],
     howToUse: [
-      "Tap Use my location on the card in the feed or dating page, and allow it in your browser.",
+      "Tap Use my location on the card in the feed, and allow it in your browser.",
       "It refreshes quietly at most every 6 hours while allowed.",
       "To stop, revoke the permission in your browser. Your saved location can be deleted.",
     ],
     useCases: [
-      { who: "Student", scenario: "Sees students from the neighbouring college in their match deck." },
+      { who: "Student", scenario: "Sees what happens at the neighbouring college in For You." },
     ],
     privacy: [
       "Precise location is opt-in and rounded to about 1 km before it is stored.",
       "Without opt-in, only a city-level estimate from your network is used.",
-      "Other students only ever see a rough distance (for example 'Within 5 km'), never coordinates.",
+      "Other students never see your location, not even a rough distance.",
     ],
     investorAngle:
       "Location enables hyperlocal discovery and, later, local commerce and events, while privacy-first design keeps trust intact.",
     faq: [
       {
         q: "Can someone find my room?",
-        a: "No. Locations are rounded to about 1 km and never shown, only coarse distance labels.",
+        a: "No. Locations are rounded to about 1 km, and no one else sees them or a distance to you.",
       },
     ],
     related: ["campus-match", "personalized-ranking", "privacy-and-anonymity"],

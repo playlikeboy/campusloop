@@ -9,7 +9,6 @@ import { DatingMatchModal } from "./dating-match-modal";
 import { GenderGate } from "./gender-gate";
 import { candidatePhotos } from "./swipe-card";
 import { type Candidate, SwipeActions, SwipeDeck } from "./swipe-deck";
-import { LocationOptInCard } from "@/features/geo/components/location-opt-in-card";
 import { Button } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
 import { useProfile } from "@/features/session/hooks/use-profile";
@@ -179,11 +178,6 @@ export function DatingAppClient() {
   } else if (remaining.length > 0) {
     body = (
       <>
-        <LocationOptInCard
-          title="Find matches near you"
-          description="Nearby students show up first. Others only see a rough distance, like 'Within 5 km'."
-          className="mb-2"
-        />
         {/* 36dvh keeps the card plus the 56px actions above the bottom nav on a 360x640 phone. */}
         <div className="relative flex min-h-[min(36dvh,500px)] flex-1 flex-col py-1">
           <SwipeDeck candidates={remaining} onSwipe={handleSwipe} />

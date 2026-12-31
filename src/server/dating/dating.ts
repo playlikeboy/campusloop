@@ -1,4 +1,3 @@
-import { proximityMultiplier } from "@/server/geo/distance";
 import {
   activityRecencyMultiplier,
   bayesianRate,
@@ -93,7 +92,6 @@ export function computeReciprocalRank(
     likedMe: boolean;
     stats?: CandidateMarketStats;
     lastSeenAt?: Date | string | null;
-    distanceKm?: number | null;
     now?: number;
   }
 ): number {
@@ -105,8 +103,7 @@ export function computeReciprocalRank(
   return (
     reciprocalScore(pMine, pTheirs) *
     attentionFairnessMultiplier(opts.stats) *
-    activityRecencyMultiplier(opts.lastSeenAt, opts.now) *
-    proximityMultiplier(opts.distanceKm)
+    activityRecencyMultiplier(opts.lastSeenAt, opts.now)
   );
 }
 
@@ -210,7 +207,6 @@ export function rankDatingCandidates<T extends CompatibilityProfile>(
     likedMeIds: Set<string>;
     vectorScoreMap?: Map<string, number>;
     marketStats?: Map<string, CandidateMarketStats>;
-    distanceKmMap?: Map<string, number>;
     sessionSeed?: number;
     sort?: string;
     limit?: number;
@@ -233,7 +229,6 @@ export function rankDatingCandidates<T extends CompatibilityProfile>(
         likedMe: isLiked,
         stats: opts.marketStats?.get(cand.id),
         lastSeenAt: cand.lastSeenAt,
-        distanceKm: opts.distanceKmMap?.get(cand.id),
       }),
     };
   });

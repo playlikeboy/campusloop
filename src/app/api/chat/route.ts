@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { conversationParticipants, conversations, messages, userProfiles } from "@/server/db/schema";
 import { isBlockedEitherWay } from "@/server/social/blocks";
+import { clubLetsIn } from "@/server/chat/chat-auth";
 import { directKeyFor, groupCreateError, openingMessageError } from "@/server/chat/chat-rules";
 import { findOrCreateDirectConversation } from "@/server/chat/direct-conversation";
 import { minorContactRefusal } from "@/server/chat/minor-contact";
@@ -41,9 +42,8 @@ export async function GET() {
 
     const db = getDb();
 
-    // Find all conversation IDs where the current user is a participant
     const userParticipations = await db.query.conversationParticipants.findMany({
-      where: eq(conversationParticipants.userId, profile.id),
+      where: and(eq(conversationParticipants.userId, profile.id), clubLetsIn()),
     });
 
     const conversationIds = userParticipations.map((p) => p.conversationId);

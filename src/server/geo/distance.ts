@@ -35,25 +35,3 @@ export function isValidPoint(lat: unknown, lng: unknown): boolean {
     !(lat === 0 && lng === 0)
   );
 }
-
-/** Public-safe distance label. Never finer than the coordinate rounding. */
-export function distanceBucketLabel(km: number | null | undefined): string | null {
-  if (km === null || km === undefined || !Number.isFinite(km)) return null;
-  if (km < 2) return "Within 2 km";
-  if (km < 5) return "Within 5 km";
-  if (km < 10) return "Within 10 km";
-  if (km < 25) return "Within 25 km";
-  if (km < 50) return "Within 50 km";
-  if (km < 100) return "Within 100 km";
-  return null;
-}
-
-/** Ranking multiplier from distance; neutral when unknown. */
-export function proximityMultiplier(km: number | null | undefined): number {
-  if (km === null || km === undefined || !Number.isFinite(km)) return 1;
-  if (km < 5) return 1.15;
-  if (km < 25) return 1.08;
-  if (km < 100) return 1.03;
-  if (km > 800) return 0.92;
-  return 1;
-}

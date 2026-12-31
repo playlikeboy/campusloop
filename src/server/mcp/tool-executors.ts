@@ -29,6 +29,9 @@ import { publicAuthorFields, publicAuthorLabel, publicCommentAuthorLabel } from 
 import { runSafetyCheck } from "@/server/moderation/rules";
 import { campusOnlyVisibleSql, communityPostVisibleSql } from "@/server/posts/post-visibility";
 import { BANNED_FROM_COMMUNITY, endMembership, startMembership } from "@/server/communities/membership";
+import { clubLetsIn, requireConversationParticipant } from "@/server/chat/chat-auth";
+import { openingMessageError } from "@/server/chat/chat-rules";
+import { isDirectChatBlocked } from "@/server/social/blocks";
 import { eventAccess, listedEventsWhere } from "@/server/events/event-access";
 import { registerForEvent } from "@/server/events/event-registration";
 import { getUserStreakState, recordStreakActivity } from "@/server/streaks/streak-service";
@@ -606,7 +609,7 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
     const limit = Math.min(Math.max(Number(args.limit) || 15, 1), 30);
 
     const participations = await db.query.conversationParticipants.findMany({
-      where: eq(conversationParticipants.userId, context.userId),
+      where: and(eq(conversationParticipants.userId, context.userId), clubLetsIn()),
       limit,
       with: {
         conversation: {
@@ -672,12 +675,7 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
     if (!conversationId) throw new Error("conversationId is required");
     const limit = Math.min(Math.max(Number(args.limit) || 25, 1), 50);
 
-    const isMember = await db.query.conversationParticipants.findFirst({
-      where: and(
-        eq(conversationParticipants.conversationId, conversationId),
-        eq(conversationParticipants.userId, context.userId)
-      ),
-    });
+    const isMember = await requireConversationParticipant(conversationId, context.userId);
     if (!isMember) {
       throw new Error("Unauthorized to access this conversation");
     }
@@ -708,15 +706,15 @@ export const MCP_TOOL_EXECUTORS: Record<string, McpToolHandler> = {
       throw new Error("conversationId and content are required");
     }
 
-    const isMember = await db.query.conversationParticipants.findFirst({
-      where: and(
-        eq(conversationParticipants.conversationId, conversationId),
-        eq(conversationParticipants.userId, context.userId)
-      ),
-    });
+    const isMember = await requireConversationParticipant(conversationId, context.userId);
     if (!isMember) {
       throw new Error("Unauthorized to send into this conversation");
     }
+    if (await isDirectChatBlocked(conversationId, context.userId)) {
+      throw new Error("You can't message this person");
+    }
+    const tooLong = openingMessageError(content);
+    if (tooLong) throw new Error(tooLong);
 
     const [newMessage] = await db
       .insert(messages)

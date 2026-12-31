@@ -1,8 +1,9 @@
 import { and, eq } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/server/db";
-import { conversationParticipants, messages } from "@/server/db/schema";
+import { messages } from "@/server/db/schema";
 import { requireProfile } from "@/server/auth/require-profile";
+import { requireConversationParticipant } from "@/server/chat/chat-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -23,12 +24,7 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
     const db = getDb();
 
     // Verify user is a participant
-    const participation = await db.query.conversationParticipants.findFirst({
-      where: and(
-        eq(conversationParticipants.conversationId, conversationId),
-        eq(conversationParticipants.userId, profile.id)
-      ),
-    });
+    const participation = await requireConversationParticipant(conversationId, profile.id);
 
     if (!participation) {
       return NextResponse.json({ error: "Conversation not found" }, { status: 404 });

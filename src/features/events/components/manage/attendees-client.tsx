@@ -51,7 +51,6 @@ export function AttendeesClient({ eventId, initialSlug, eventTitle }: AttendeesC
     return [
       r.profile?.displayName,
       r.profile?.username,
-      r.profile?.email,
       r.teamName,
       r.profile?.institution?.name,
     ].some((v) => v?.toLowerCase().includes(q));
@@ -125,7 +124,7 @@ export function AttendeesClient({ eventId, initialSlug, eventTitle }: AttendeesC
           aria-label="Search attendees"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Name, @username, email, team or college"
+          placeholder="Name, @username, team or college"
           className="pl-10"
         />
       </div>
@@ -214,7 +213,6 @@ function AttendeeRow({
             <p className="truncate text-sm font-semibold text-fg">{name}</p>
             <p className="truncate">
               {reg.profile?.username ? `@${reg.profile.username}` : "No username"}
-              {reg.profile?.email && ` · ${reg.profile.email}`}
             </p>
             {reg.profile?.institution?.name && <p className="truncate">{reg.profile.institution.name}</p>}
             {study && <p className="truncate">{study}</p>}

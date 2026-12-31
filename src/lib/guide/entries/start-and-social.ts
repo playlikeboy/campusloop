@@ -468,7 +468,7 @@ export const START_AND_SOCIAL: GuideEntry[] = [
     howToUse: [
       "Open your profile from the menu. Tap Edit to change your photo, bio, interests and social links.",
       "Visit someone's profile and tap Follow.",
-      "See suggested people in the feed and Explore. Reasons like 'N Mutuals' or 'Within 5 km' explain why.",
+      "See suggested people in the feed and Explore. Reasons like 'N Mutuals' or 'Same Campus' explain why.",
     ],
     useCases: [
       {
@@ -482,7 +482,7 @@ export const START_AND_SOCIAL: GuideEntry[] = [
     faq: [
       {
         q: "How are people suggested?",
-        a: "Friends of friends, people you already engage with, shared interests, same campus or branch, and nearby students.",
+        a: "Friends of friends, people you already engage with, shared interests, and the same campus or branch.",
       },
     ],
     related: ["stories", "personalized-ranking", "settings"],

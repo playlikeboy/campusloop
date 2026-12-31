@@ -4,6 +4,7 @@ import { getDb } from "@/server/db";
 import { callSessions, conversationParticipants } from "@/server/db/schema";
 import { isBlockedEitherWay } from "@/server/social/blocks";
 import { ringCutoff } from "@/lib/calls/call-rules";
+import { clubLetsIn } from "@/server/chat/chat-auth";
 import { minorContactRefusal } from "@/server/chat/minor-contact";
 import { requireProfile } from "@/server/auth/require-profile";
 import { requireCapability } from "@/server/auth/trust-server";
@@ -61,7 +62,8 @@ export async function POST(req: Request) {
     const participants = await db.query.conversationParticipants.findMany({
       where: and(
         eq(conversationParticipants.conversationId, conversationId),
-        inArray(conversationParticipants.userId, [profile.id, receiverId])
+        inArray(conversationParticipants.userId, [profile.id, receiverId]),
+        clubLetsIn()
       ),
       columns: { userId: true },
     });

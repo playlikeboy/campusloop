@@ -3,6 +3,7 @@ import { getDb } from "@/server/db";
 import type { Institution, UserProfile } from "@/server/db/schema";
 import { institutionDomains, userProfiles } from "@/server/db/schema";
 import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { checkProfileAccess } from "@/server/auth/user-sanctions";
 import { getCandidateParentDomains } from "./institutions";
 
 /**
@@ -71,6 +72,10 @@ export async function checkCampusUpgradeEligibility(rawEmail: string): Promise<U
   if (!profile) {
     return { ok: false, status: 404, error: "Profile not found" };
   }
+
+  // A college address does not lift a ban or a suspension.
+  const access = await checkProfileAccess(profile);
+  if (!access.ok) return { ok: false, status: 403, error: access.message };
 
   // A domain is only proof of enrolment if we have explicitly whitelisted it.
   let domainMatch = await db.query.institutionDomains.findFirst({

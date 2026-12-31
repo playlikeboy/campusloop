@@ -118,6 +118,16 @@ describe("attendee details on an event", () => {
     const plain = (await (await open()).json()) as EventBody;
     expect(plain.event).not.toHaveProperty("registrations");
   });
+
+  it("never loads the email address of an attendee, not even for the organizer", async () => {
+    signInAs({ id: "organizer" });
+    await open("?manage=true");
+    const [[query]] = db.query.eventRegistrations.findMany.mock.calls as [
+      [{ with: { profile: { columns: Record<string, boolean> } } }],
+    ];
+    expect(query.with.profile.columns).toMatchObject({ username: true, displayName: true });
+    expect(query.with.profile.columns).not.toHaveProperty("email");
+  });
 });
 
 describe("who can open an event", () => {

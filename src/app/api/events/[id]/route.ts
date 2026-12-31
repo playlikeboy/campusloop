@@ -126,7 +126,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
               course: true,
               branch: true,
               year: true,
-              email: true,
             },
             with: {
               institution: {

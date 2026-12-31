@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, GraduationCap, Heart, MapPin, School, X } from "lucide-react";
+import { Camera, GraduationCap, Heart, School, X } from "lucide-react";
 import { motion, type PanInfo, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
@@ -25,8 +25,6 @@ export type Candidate = {
   compatibilityScore: number;
   sharedInterests: string[];
   likedYou?: boolean;
-  /** Coarse bucket ("Within 5 km") from the server; never coordinates. */
-  distanceLabel?: string | null;
   institution?: { name: string; slug?: string | null; state?: string | null } | null;
 };
 
@@ -194,12 +192,6 @@ export function TopCard({
             <span className={META_CHIP}>
               <School className="size-3.5 shrink-0" aria-hidden="true" />
               {candidate.institution.name.split(",")[0]}
-            </span>
-          )}
-          {candidate.distanceLabel && (
-            <span className={META_CHIP}>
-              <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
-              {candidate.distanceLabel}
             </span>
           )}
           {study && (

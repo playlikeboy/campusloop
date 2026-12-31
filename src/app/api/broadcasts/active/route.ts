@@ -1,8 +1,9 @@
-import { and, desc, eq, isNotNull, or } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, or } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { institutions, posts, userProfiles } from "@/server/db/schema";
 import { hexclaveServerApp } from "@/server/auth/hexclave";
+import { OFFICIAL_USERNAME } from "@/lib/invite-loop/rules";
 
 export const dynamic = "force-dynamic";
 
@@ -56,10 +57,15 @@ export async function GET(req: NextRequest) {
         institutionName: institutions.name,
       })
       .from(posts)
+      // Anyone can type "[URGENT NOTICE]" in a title. Only staff and CampusLoop's own account announce.
+      .innerJoin(userProfiles, eq(posts.authorId, userProfiles.id))
       .leftJoin(institutions, eq(posts.institutionId, institutions.id))
       .where(
         and(
           eq(posts.status, "PUBLISHED"),
+          eq(posts.isAnonymous, false),
+          isNull(posts.communityId),
+          or(eq(userProfiles.role, "ADMIN"), eq(userProfiles.username, OFFICIAL_USERNAME)),
           isNotNull(posts.title),
           or(...scopeConditions)
         )
@@ -141,8 +147,8 @@ export async function GET(req: NextRequest) {
         createdAt: topPost.createdAt ? new Date(topPost.createdAt).toISOString() : null,
       },
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("[Broadcasts Active GET Error]:", err);
-    return NextResponse.json({ error: err?.message || "Internal server error" }, { status: 500 });
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
