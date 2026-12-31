@@ -2,7 +2,7 @@ import { and, desc, eq, ilike, inArray, lt, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { follows, institutions, reelLikes, reels, userProfiles, votes } from "@/server/db/schema";
-import { getCachedAuthUser } from "@/server/platform/server-cache";
+import { canReadThread, getThreadViewer } from "@/server/posts/thread-access";
 
 export const dynamic = "force-dynamic";
 
@@ -20,18 +20,11 @@ export async function GET(req: Request, { params }: RouteParams) {
 
     const db = getDb();
 
-    // Authenticated viewer if present
-    let viewerProfileId: string | null = null;
-    try {
-      const user = await getCachedAuthUser();
-      if (user) {
-        const vp = await db.query.userProfiles.findFirst({
-          where: eq(userProfiles.userId, user.id),
-          columns: { id: true },
-        });
-        viewerProfileId = vp?.id || null;
-      }
-    } catch {}
+    const viewer = await getThreadViewer(db);
+    if (!(await canReadThread(db, id, viewer))) {
+      return NextResponse.json({ error: "Post not found" }, { status: 404 });
+    }
+    const viewerProfileId = viewer?.id ?? null;
 
     const conditions = [eq(votes.postId, id), eq(votes.value, 1)];
 

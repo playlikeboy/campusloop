@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { deriveAnonHandle, openSealedIdentity, sealIdentity } from "./anonymity";
+import { deriveAnonHandle, openSealedIdentity, publicComment, sealIdentity } from "./anonymity";
 
 beforeAll(() => {
   const env = process.env as Record<string, string | undefined>;
@@ -61,5 +61,26 @@ describe("sealIdentity / openSealedIdentity", () => {
     const sealed = sealIdentity("prof_secretswap");
     process.env.ANON_VAULT_SECRET = "another-vault-secret-9876543210fedcba";
     expect(() => openSealedIdentity(sealed)).toThrow();
+  });
+});
+
+describe("publicComment", () => {
+  const author = { id: "prof_1", username: "realname" };
+
+  it("takes the author and the author's id from an anonymous comment and keeps the handle", () => {
+    const comment = { id: "c1", isAnonymous: true, authorId: "prof_1", author, pseudonym: "anon_abc" };
+    expect(publicComment(comment)).toEqual({
+      id: "c1",
+      isAnonymous: true,
+      authorId: null,
+      author: null,
+      pseudonym: "anon_abc",
+    });
+    expect(comment.authorId).toBe("prof_1");
+  });
+
+  it("takes the handle from a named comment, so a name and a handle never stand together", () => {
+    const comment = { isAnonymous: false, authorId: "prof_1", author, pseudonym: "anon_abc" };
+    expect(publicComment(comment)).toEqual({ isAnonymous: false, authorId: "prof_1", author, pseudonym: null });
   });
 });

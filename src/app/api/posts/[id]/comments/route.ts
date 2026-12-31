@@ -12,21 +12,21 @@ import {
   userProfiles,
 } from "@/server/db/schema";
 import { requireProfile } from "@/server/auth/require-profile";
-import { deriveAnonHandle, openSealedIdentity, sealIdentity } from "@/server/posts/anonymity";
+import { deriveAnonHandle, openSealedIdentity, publicComment, sealIdentity } from "@/server/posts/anonymity";
 import { hidesAuthor, hidesCommentActor } from "@/lib/content/confession-privacy";
 import { runInBackground } from "@/server/platform/background";
 import { refuseMemberLink, refuseSpamComment } from "@/server/moderation/member-spam";
 import { runSafetyCheck } from "@/server/moderation/rules";
 import { cleanNotificationSnippet, createNotification, notifyMentions } from "@/server/notifications/notifications";
 import { recordStreakActivity } from "@/server/streaks/streak-service";
-import { getCachedAuthUser } from "@/server/platform/server-cache";
 import { bumpPostStat } from "@/server/recommendations/engagement-stats";
 import { MAX_COMMENT_CHARS } from "@/config/feed";
 import { rewardFirstNewcomerReply } from "@/server/newcomer-help/sweep";
 import { viewerCanReadPost } from "@/server/posts/post-visibility";
 import { requireCapability } from "@/server/auth/trust-server";
 import { isBlockedEitherWay } from "@/server/social/blocks";
-import { canSeePostThread, isAllowedUploadUrl, isStaffRole, replyToUserIdIsValid } from "@/server/posts/post-rules";
+import { isAllowedUploadUrl, replyToUserIdIsValid } from "@/server/posts/post-rules";
+import { canReadThread, getThreadViewer } from "@/server/posts/thread-access";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -45,39 +45,11 @@ export async function GET(req: Request, { params }: RouteParams) {
     const before = searchParams.get("before");
     const db = getDb();
 
-    // Optional user authentication for personalized like hydration
-    let currentProfileId: string | null = null;
-    let currentRole: string | null = null;
-    try {
-      const user = await getCachedAuthUser();
-      if (user) {
-        const profile = await db.query.userProfiles.findFirst({
-          where: eq(userProfiles.userId, user.id),
-          columns: { id: true, role: true },
-        });
-        currentProfileId = profile?.id ?? null;
-        currentRole = profile?.role ?? null;
-      }
-    } catch {
-      // Unauthenticated viewers are supported
+    const viewer = await getThreadViewer(db);
+    if (!(await canReadThread(db, id, viewer))) {
+      return NextResponse.json({ error: "Post not found" }, { status: 404 });
     }
-
-    // A deleted, hidden or held post has no public thread: only its author and
-    // staff see the comments. Comments of a private-community post are
-    // members-only, like the post itself.
-    const parentPost = await db.query.posts.findFirst({
-      where: eq(posts.id, id),
-      columns: { communityId: true, status: true, authorId: true },
-    });
-    if (parentPost) {
-      const viewer = currentProfileId ? { id: currentProfileId, role: currentRole } : null;
-      if (!canSeePostThread(parentPost, viewer)) {
-        return NextResponse.json({ error: "Post not found" }, { status: 404 });
-      }
-      if (!isStaffRole(currentRole) && !(await viewerCanReadPost(db, parentPost, currentProfileId))) {
-        return NextResponse.json({ error: "Post not found" }, { status: 404 });
-      }
-    }
+    const currentProfileId = viewer?.id ?? null;
 
     const commentConditions = [eq(comments.postId, id), eq(comments.status, "PUBLISHED")];
     if (before) {
@@ -188,18 +160,13 @@ export async function GET(req: Request, { params }: RouteParams) {
     // Strip author identity for anonymous comments before it leaves the server.
     const sanitized = postCommentsAscending.map((comment) => {
       const hasLiked = likedCommentIds.has(comment.id);
-      const enriched = {
-        ...comment,
+      return {
+        ...publicComment(comment),
         hasLiked,
         likesCount: comment.likesCount || 0,
         repliesCount: comment.repliesCount || 0,
         isPinned: Boolean(comment.isPinned),
       };
-
-      if (!enriched.isAnonymous) return enriched;
-      const rest = { ...enriched } as Partial<Record<"author", unknown>>;
-      delete rest.author;
-      return { ...rest, author: null };
     });
 
     return NextResponse.json(sanitized);

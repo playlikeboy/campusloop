@@ -6,6 +6,7 @@ import { CommentPermalinkView } from "@/features/posts/components/comment-permal
 import { ParentPostContextCard } from "@/features/posts/components/parent-post-context-card";
 import { getDb } from "@/server/db";
 import { stripHiddenAuthor } from "@/lib/content/confession-privacy";
+import { publicComment } from "@/server/posts/anonymity";
 import { viewerCanReadPost } from "@/server/posts/post-visibility";
 import { buildMetadata, serializeJsonLd } from "@/lib/seo";
 import { fitDescription, fitTitle } from "@/lib/seo/describe";
@@ -85,17 +86,10 @@ export default async function CommentPermalinkPage({ params }: CommentPageProps)
 
   const collegeName = post.institution?.name?.split(",")[0] || "Campus";
 
-  // Sanitize author details for anonymous parent comment
-  const sanitizedComment = {
-    ...rawComment,
-    author: rawComment.isAnonymous ? null : rawComment.author,
-  };
-
-  // Sanitize author details for anonymous replies
-  const sanitizedReplies = (rawComment.replies || []).map((reply) => ({
-    ...reply,
-    author: reply.isAnonymous ? null : reply.author,
-  }));
+  // The comment goes to the browser without the post and the replies that were loaded with it.
+  const { post: _post, replies, ...commentRow } = rawComment;
+  const sanitizedComment = publicComment(commentRow);
+  const sanitizedReplies = (replies || []).map(publicComment);
 
   // Only public comments on public posts get structured data
   const isIndexable = isCommentIndexable(rawComment, post);

@@ -166,7 +166,7 @@ export async function GET(req: Request, { params }: RouteParams) {
       body: c.body,
       createdAt: c.createdAt,
       isAnonymous: c.isAnonymous,
-      pseudonym: c.pseudonym,
+      pseudonym: c.isAnonymous ? c.pseudonym : null,
       likesCount: c.likesCount || 0,
       repliesCount: c.repliesCount || 0,
       parentId: c.parentId,

@@ -1,13 +1,16 @@
+import type { SQL } from "drizzle-orm";
+import { PgDialect } from "drizzle-orm/pg-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // formatApiFeedPosts is the last step before /api/feed sends JSON, so this is
 // what the Confessions page receives.
 const repostOriginals: unknown[] = [];
+const findOriginals = vi.fn(async (_query: { where: SQL }) => repostOriginals);
 vi.mock("@/server/db", () => ({
   getDb: () => ({
     query: {
       externalPosts: { findMany: vi.fn(async () => []) },
-      posts: { findMany: vi.fn(async () => repostOriginals) },
+      posts: { findMany: findOriginals },
     },
   }),
 }));
@@ -81,6 +84,18 @@ describe("formatApiFeedPosts on confessions", () => {
     const [out] = (await formatApiFeedPosts([row({ type: "NORMAL" })] as any, null)) as any[];
     expect(out.author.username).toBe("realname");
     expect(out.isAnonymous).toBe(false);
+  });
+});
+
+describe("the original inside a repost", () => {
+  it("is quoted only while it is published and its community is open to the reader", async () => {
+    // biome-ignore lint/suspicious/noExplicitAny: test fixture for a wide hydrated type
+    await formatApiFeedPosts([row({ type: "NORMAL", repostOfId: "orig" })] as any, "viewer_1");
+    const { sql, params } = new PgDialect().sqlToQuery(findOriginals.mock.lastCall![0].where);
+    expect(sql).toContain('"posts"."status" = ');
+    expect(params).toContain("PUBLISHED");
+    expect(sql).toContain("vis_c.privacy <> 'PRIVATE'");
+    expect(params).toContain("viewer_1");
   });
 });
 
