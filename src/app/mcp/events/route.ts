@@ -6,6 +6,7 @@ import { and, desc, eq, ilike, or } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { events, institutions, userProfiles } from "@/server/db/schema";
+import { escapeHtml, webAddress } from "@/lib/format/html";
 import { eventAccess, listedEventsWhere } from "@/server/events/event-access";
 
 export const dynamic = "force-dynamic";
@@ -1662,30 +1663,28 @@ function renderMcpEventsDocumentationHtml({
           <div class="bg-surface border border-border rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
               <div class="flex items-center gap-2 mb-1">
-                <span class="text-xs font-semibold px-2 py-0.5 rounded bg-surface-muted text-fg border border-border">
-                  ${ev.eventType}
-                </span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded bg-surface-muted text-fg border border-border">${escapeHtml(ev.eventType)}</span>
                 <span class="text-xs font-semibold px-2 py-0.5 rounded ${
                   ev.isRemote ? "bg-brand-subtle text-brand-text border border-brand-subtle-border" : "bg-surface-muted text-fg-muted"
                 }">
-                  ${ev.mode}
+                  ${escapeHtml(ev.mode)}
                 </span>
-                <span class="text-xs text-fg-muted font-medium">${ev.clubName}</span>
+                <span class="text-xs text-fg-muted font-medium">${escapeHtml(ev.clubName)}</span>
               </div>
-              <a href="${ev.publicUrl}" target="_blank" class="text-sm font-semibold text-fg hover:text-brand-text transition-colors">
-                ${ev.title}
+              <a href="${escapeHtml(ev.publicUrl)}" target="_blank" class="text-sm font-semibold text-fg hover:text-brand-text transition-colors">
+                ${escapeHtml(ev.title)}
               </a>
-              ${ev.tagline ? `<p class="text-xs text-fg-muted mt-0.5">${ev.tagline}</p>` : ""}
+              ${ev.tagline ? `<p class="text-xs text-fg-muted mt-0.5">${escapeHtml(ev.tagline)}</p>` : ""}
             </div>
             <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
               ${
-                ev.externalUrl
-                  ? `<a href="${ev.externalUrl}" target="_blank" class="px-2.5 py-1 text-xs rounded bg-surface-muted hover:bg-surface text-fg border border-border transition-colors">
+                webAddress(ev.externalUrl)
+                  ? `<a href="${escapeHtml(webAddress(ev.externalUrl))}" target="_blank" rel="noopener noreferrer nofollow" class="px-2.5 py-1 text-xs rounded bg-surface-muted hover:bg-surface text-fg border border-border transition-colors">
                       External Link ↗
                      </a>`
                   : ""
               }
-              <a href="${ev.publicUrl}" target="_blank" class="px-2.5 py-1 text-xs rounded bg-brand hover:bg-brand-hover text-brand-fg transition-colors">
+              <a href="${escapeHtml(ev.publicUrl)}" target="_blank" class="px-2.5 py-1 text-xs rounded bg-brand hover:bg-brand-hover text-brand-fg transition-colors">
                 View Event →
               </a>
             </div>

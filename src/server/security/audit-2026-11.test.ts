@@ -231,7 +231,7 @@ describe("source guards", () => {
 
   it("private uploads never take the public media branches", () => {
     const src = read("src/app/api/upload/route.ts");
-    expect(src).toContain('if ((isImage || category === "image") && !isPrivate)');
+    for (const kind of ["isImage", "isVideo", "isAudio"]) expect(src).toContain(`if (${kind} && !isPrivate)`);
   });
 });
 

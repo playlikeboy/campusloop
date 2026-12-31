@@ -3,6 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { putR2Object } from "@/server/platform/r2";
 import { getCachedAuthUser, getCachedBareProfile } from "@/server/platform/server-cache";
 import { requireCapability } from "@/server/auth/trust-server";
+import { storedType } from "@/lib/content/file-types";
 import { timingSafeCompare } from "@/server/security/timing";
 
 export const dynamic = "force-dynamic";
@@ -10,41 +11,6 @@ export const dynamic = "force-dynamic";
 const IMGBB_API_KEY = process.env.NEXT_PUBLIC_IMGBB_API_KEY || process.env.IMGBB_API_KEY || "";
 const UPLOAD_API_KEY = process.env.UPLOAD_API_KEY || process.env.ADMIN_PASSKEY || "";
 
-
-// Strict allowlist of permitted safe file extensions
-const ALLOWED_EXTENSIONS = new Set([
-  // Images
-  "jpg",
-  "jpeg",
-  "png",
-  "webp",
-  "gif",
-  "avif",
-  "heic",
-  // Videos
-  "mp4",
-  "webm",
-  "mov",
-  "m4v",
-  // Audio
-  "mp3",
-  "wav",
-  "ogg",
-  "m4a",
-  "aac",
-  // Documents & Academics
-  "pdf",
-  "docx",
-  "doc",
-  "pptx",
-  "ppt",
-  "xlsx",
-  "xls",
-  "txt",
-  "csv",
-  "zip",
-  "epub",
-]);
 
 function sanitizeFilename(rawName: string): string {
   const base = rawName.split(/[/\\]/).pop() || "upload";
@@ -125,7 +91,6 @@ export async function POST(req: NextRequest) {
 
     const rawName = file.name || "upload";
     const originalName = sanitizeFilename(rawName);
-    const mimeType = (file.type || "application/octet-stream").toLowerCase();
     const fileExt = originalName.includes(".")
       ? (originalName.split(".").pop() || "").toLowerCase().replace(/[^a-z0-9]/g, "")
       : "";
@@ -142,58 +107,35 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "HTML preview files are limited to 3MB." }, { status: 400 });
     }
 
-    // Reject dangerous executable scripts, SVGs, and active HTML content
-    const isDangerousMime =
-      mimeType.includes("image/svg+xml") ||
-      (mimeType.includes("text/html") && !isAcademicHtml) ||
-      mimeType.includes("application/xhtml+xml") ||
-      mimeType.includes("javascript") ||
-      mimeType.includes("application/x-msdownload") ||
-      mimeType.includes("x-sh") ||
-      mimeType.includes("x-php") ||
-      mimeType.includes("x-bat");
-
-    if (
-      !isAcademicHtml &&
-      (!fileExt || !ALLOWED_EXTENSIONS.has(fileExt) || isDangerousMime)
-    ) {
-      return NextResponse.json(
-        { error: "This file type cannot be uploaded for security reasons." },
-        { status: 400 }
-      );
-    }
-    if (isAcademicHtml && isDangerousMime) {
+    // The type comes from this list and not from the upload: a browser runs what is inside a
+    // file of the wrong type, in the name of whoever opens it.
+    const type = isAcademicHtml ? "text/html" : storedType(fileExt, file.type);
+    if (!type) {
       return NextResponse.json(
         { error: "This file type cannot be uploaded for security reasons." },
         { status: 400 }
       );
     }
 
-    // Detect media category
-    const isImage = mimeType.startsWith("image/");
-    const isVideo = mimeType.startsWith("video/");
-    const isAudio =
-      mimeType.startsWith("audio/") || originalName.endsWith(".m4a") || originalName.endsWith(".ogg");
+    const isImage = type.startsWith("image/");
+    const isVideo = type.startsWith("video/");
+    const isAudio = type.startsWith("audio/");
     const isDoc =
-      mimeType === "application/pdf" ||
-      mimeType.includes("word") ||
-      mimeType.includes("officedocument") ||
-      mimeType.includes("presentation") ||
-      mimeType.includes("powerpoint") ||
-      mimeType === "application/zip" ||
-      originalName.endsWith(".pdf") ||
-      originalName.endsWith(".docx") ||
-      originalName.endsWith(".pptx");
+      type === "application/pdf" ||
+      type === "application/zip" ||
+      type.includes("word") ||
+      type.includes("officedocument") ||
+      type.includes("powerpoint");
 
     const today = new Date().toISOString().slice(0, 10);
     const safeExt = fileExt ? `.${fileExt}` : "";
     const randomId = randomUUID();
-    const safeUserId = user.id.replace(/[^a-zA-Z0-9_-]/g, "");
 
+    // The address of a public file never says who uploaded it: it also stands in anonymous posts.
     // Private uploads (ID cards, verification) skip the public media branches below and always
     // land under private/ on R2, which the files route only serves to the owner and admins.
     // ─── 1. Image Upload ───
-    if ((isImage || category === "image") && !isPrivate) {
+    if (isImage && !isPrivate) {
       if (size > 15 * 1024 * 1024) {
         return NextResponse.json(
           { error: "Image exceeds 15MB limit. Please choose a smaller photo." },
@@ -235,8 +177,8 @@ export async function POST(req: NextRequest) {
       }
 
       // Resilient secure server storage
-      const key = `images/${safeUserId}/${today}/${randomId}${safeExt || ".jpg"}`;
-      const r2Result = await putR2Object(key, file.stream(), mimeType, {
+      const key = `images/${today}/${randomId}${safeExt}`;
+      const r2Result = await putR2Object(key, file.stream(), type, {
         uploadedBy: user.id,
         originalName: originalName.slice(0, 100),
       }, size);
@@ -253,7 +195,7 @@ export async function POST(req: NextRequest) {
     }
 
     // ─── 2. Video Upload ───
-    if ((isVideo || category === "video") && !isPrivate) {
+    if (isVideo && !isPrivate) {
       if (size > 75 * 1024 * 1024) {
         return NextResponse.json(
           { error: "Video exceeds 75MB limit. Please select a shorter video." },
@@ -261,8 +203,8 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      const key = `videos/${safeUserId}/${today}/${randomId}${safeExt || ".mp4"}`;
-      const r2Result = await putR2Object(key, file.stream(), mimeType || "video/mp4", {
+      const key = `videos/${today}/${randomId}${safeExt}`;
+      const r2Result = await putR2Object(key, file.stream(), type, {
         uploadedBy: user.id,
         originalName: originalName.slice(0, 100),
       }, size);
@@ -277,13 +219,13 @@ export async function POST(req: NextRequest) {
     }
 
     // ─── 3. Audio & Voice Notes ───
-    if ((isAudio || category === "audio") && !isPrivate) {
+    if (isAudio && !isPrivate) {
       if (size > 30 * 1024 * 1024) {
         return NextResponse.json({ error: "Audio exceeds 30MB limit." }, { status: 400 });
       }
 
-      const key = `audio/${safeUserId}/${today}/${randomId}${safeExt || ".webm"}`;
-      const r2Result = await putR2Object(key, file.stream(), mimeType || "audio/webm", {
+      const key = `audio/${today}/${randomId}${safeExt}`;
+      const r2Result = await putR2Object(key, file.stream(), type, {
         uploadedBy: user.id,
         originalName: originalName.slice(0, 100),
       }, size);
@@ -304,12 +246,12 @@ export async function POST(req: NextRequest) {
       }
 
       const cleanFilename = originalName;
-      const folderPrefix = isPrivate ? "private" : "documents";
-      const key = `${folderPrefix}/${safeUserId}/${today}/${randomId}_${cleanFilename}`;
+      const folder = isPrivate ? `private/${user.id.replace(/[^a-zA-Z0-9_-]/g, "")}` : "documents";
+      const key = `${folder}/${today}/${randomId}_${cleanFilename}`;
       const r2Result = await putR2Object(
         key,
         file.stream(),
-        mimeType || (originalName.endsWith(".pdf") ? "application/pdf" : "application/octet-stream"),
+        type,
         {
           uploadedBy: user.id,
           originalName: cleanFilename.slice(0, 100),
@@ -330,7 +272,7 @@ export async function POST(req: NextRequest) {
 
     // ─── 5. Academic Static HTML Preview (sandboxed, scripts disabled on serve) ───
     if (isAcademicHtml) {
-      const key = `academic-html/${safeUserId}/${today}/${randomId}${safeExt || ".html"}`;
+      const key = `academic-html/${today}/${randomId}${safeExt}`;
       const r2Result = await putR2Object(
         key,
         file.stream(),
@@ -357,8 +299,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "File exceeds 30MB limit." }, { status: 400 });
     }
 
-    const key = `files/${safeUserId}/${today}/${randomId}${safeExt}`;
-    const r2Result = await putR2Object(key, file.stream(), mimeType, {
+    const key = `files/${today}/${randomId}${safeExt}`;
+    const r2Result = await putR2Object(key, file.stream(), type, {
       uploadedBy: user.id,
       originalName: originalName.slice(0, 100),
     }, size);

@@ -52,6 +52,29 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
+describe("the page for people", () => {
+  it("shows what an organizer typed as text", async () => {
+    const script = `<img src=x onerror="alert(1)">`;
+    db.rows.events = [
+      event({
+        title: script,
+        tagline: script,
+        clubName: script,
+        eventType: script,
+        slug: `x"><script>alert(1)</script>`,
+        meetingUrl: "javascript:alert(1)",
+      }),
+    ];
+    const res = await GET(new Request("http://x/mcp/events", { headers: { accept: "text/html" } }));
+    const page = await res.text();
+    expect(res.headers.get("Content-Type")).toContain("text/html");
+    expect(page).toContain("&lt;img src=x onerror=&quot;alert(1)&quot;&gt;");
+    expect(page).not.toContain("<img src=x");
+    expect(page).not.toContain("<script>alert(1)");
+    expect(page).not.toContain("javascript:alert");
+  });
+});
+
 describe("opening one event without the API key", () => {
   it.each([
     ["a draft", { status: "DRAFT" }],

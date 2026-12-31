@@ -5,6 +5,7 @@ import { userProfiles } from "@/server/db/schema";
 import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { getR2Object } from "@/server/platform/r2";
 import { timingSafeCompare } from "@/server/security/timing";
+import { isShownInBrowser } from "@/lib/content/file-types";
 
 export const dynamic = "force-dynamic";
 interface RouteParams {
@@ -140,21 +141,15 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
       contentType.includes("html") &&
       (obj.customMetadata?.category === "academic_html" || keyParts[0] === "academic-html");
 
-    // Prevent Stored XSS: If the object is HTML, SVG, or scriptable, sandboxed CSP and attachment disposition are enforced
-    if (
-      contentType.includes("html") ||
-      contentType.includes("svg") ||
-      contentType.includes("javascript") ||
-      contentType.includes("xml")
-    ) {
-      if (isAcademicHtmlPreview) {
-        headers.set("Content-Security-Policy", "default-src 'none'; sandbox; frame-ancestors 'self'");
-        headers.set("Content-Disposition", "inline");
-      } else {
-        headers.set("Content-Security-Policy", "default-src 'none'; sandbox");
-        headers.set("Content-Disposition", "attachment");
-        headers.set("X-Frame-Options", "DENY");
-      }
+    // A file runs nothing in the name of the site: only pictures, films, sound and PDFs open in
+    // the browser. Files from before the upload checked types come through here too.
+    if (isAcademicHtmlPreview) {
+      headers.set("Content-Security-Policy", "default-src 'none'; sandbox; frame-ancestors 'self'");
+      headers.set("Content-Disposition", "inline");
+    } else if (!isShownInBrowser(contentType)) {
+      headers.set("Content-Security-Policy", "default-src 'none'; sandbox");
+      headers.set("Content-Disposition", "attachment");
+      headers.set("X-Frame-Options", "DENY");
     }
 
     // Check if Range was requested and fulfilled
