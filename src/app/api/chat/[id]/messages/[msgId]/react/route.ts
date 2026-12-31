@@ -1,8 +1,9 @@
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
-import { conversationParticipants, messages } from "@/server/db/schema";
+import { messages } from "@/server/db/schema";
 import { requireProfile } from "@/server/auth/require-profile";
+import { requireConversationParticipant } from "@/server/chat/chat-auth";
 import { requireCapability } from "@/server/auth/trust-server";
 
 export const dynamic = "force-dynamic";
@@ -20,12 +21,7 @@ export async function POST(req: Request, { params }: RouteParams) {
     const { id: conversationId, msgId } = await params;
     const db = getDb();
 
-    const participation = await db.query.conversationParticipants.findFirst({
-      where: and(
-        eq(conversationParticipants.conversationId, conversationId),
-        eq(conversationParticipants.userId, profile.id)
-      ),
-    });
+    const participation = await requireConversationParticipant(conversationId, profile.id);
     if (!participation) {
       return NextResponse.json({ error: "Conversation not found" }, { status: 404 });
     }

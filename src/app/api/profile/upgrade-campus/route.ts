@@ -73,7 +73,7 @@ export async function POST(req: Request) {
   } catch (error) {
     console.error("POST /api/profile/upgrade-campus error:", error);
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Failed to start campus verification" },
+      { error: "We could not start the check of your college email. Try again." },
       { status: 500 }
     );
   }

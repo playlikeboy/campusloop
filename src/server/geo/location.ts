@@ -1,5 +1,5 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { and, between, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
+import { and, between, eq, ne, sql } from "drizzle-orm";
 import { getDb } from "@/server/db";
 import { userLocations, userProfiles } from "@/server/db/schema";
 import { type GeoPoint, haversineKm, isValidPoint, roundCoord } from "./distance";
@@ -11,7 +11,8 @@ export * from "./distance";
  *
  * Privacy rules enforced here:
  * - GPS is opt-in and rounded to 2 decimals (~1.1 km) before it is stored.
- * - Other students only ever get a distance bucket ("Within 5 km"), never coordinates.
+ * - No member ever gets another member's position or a distance to them, not even a rough
+ *   one: with a few made-up positions of their own, anyone could work out where the other is.
  * - A recent GPS fix (< 7 days) is never overwritten by coarser IP geo.
  */
 
@@ -129,24 +130,6 @@ export async function getLocation(profileId?: string | null) {
   } catch {
     return null;
   }
-}
-
-/** Coordinates for a batch of profiles, for server-side distance ranking only. */
-export async function getPointsFor(profileIds: string[]): Promise<Map<string, GeoPoint>> {
-  const out = new Map<string, GeoPoint>();
-  if (profileIds.length === 0) return out;
-  try {
-    const rows = await getDb()
-      .select({ id: userLocations.profileId, lat: userLocations.latitude, lng: userLocations.longitude })
-      .from(userLocations)
-      .where(and(inArray(userLocations.profileId, profileIds), isNotNull(userLocations.latitude)));
-    for (const r of rows) {
-      if (isValidPoint(r.lat, r.lng)) out.set(r.id, { latitude: r.lat as number, longitude: r.lng as number });
-    }
-  } catch {
-    // Location is an enhancement; ranking proceeds without it.
-  }
-  return out;
 }
 
 /**

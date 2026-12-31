@@ -1,3 +1,4 @@
+import { OFFICIAL_USERNAME } from "@/lib/invite-loop/rules";
 import { hasAttachedVideoContent } from "./embeds";
 import { cleanPostHtml, removeDuplicateTitleFromBody } from "./html-sanitize";
 
@@ -12,6 +13,8 @@ export interface DisplayPost {
   title?: string | null;
   body?: string | null;
   externalPost?: ExternalPostLike | null;
+  /** True when the card shows the post as an official notice, with its link as a button. */
+  isNotice?: boolean;
 }
 
 /** Bot accounts post under a pseudonym that starts with a robot or says "bot". */
@@ -37,6 +40,8 @@ export interface PostCta {
   url: string;
 }
 
+type NoticeAuthor = { role?: string | null; username?: string | null } | null | undefined;
+
 const BROADCAST_MARKERS: [marker: string, priority: BroadcastPriority][] = [
   ["[URGENT", "URGENT"],
   ["[CAMPUS ALERT]", "WARNING"],
@@ -49,9 +54,13 @@ const BROADCAST_MARKERS: [marker: string, priority: BroadcastPriority][] = [
 const BROADCAST_PREFIX =
   /^\[(OFFICIAL ANNOUNCEMENT|URGENT NOTICE|CAMPUS ALERT|GENERAL INFO|WARNING|INFO)\]\s*/i;
 
-/** Official notices are normal posts with a marker in the title. Null for everything else. */
-export function getBroadcast(title?: string | null): BroadcastInfo | null {
-  if (!title) return null;
+/**
+ * Official notices are normal posts with a marker in the title. Null for everything else, also
+ * for a post by a member: anyone can type the marker.
+ */
+export function getBroadcast(title: string | null | undefined, author: NoticeAuthor): BroadcastInfo | null {
+  if (!title || !author) return null;
+  if (author.role !== "ADMIN" && author.username !== OFFICIAL_USERNAME) return null;
   const match = BROADCAST_MARKERS.find(([marker]) => title.includes(marker));
   if (!match) return null;
   return { priority: match[1], title: title.replace(BROADCAST_PREFIX, "").trim() };
@@ -113,7 +122,7 @@ export function getDisplayContent(post: DisplayPost): string {
 
   text = text.replace(/(?:\n|\s)+(#[\w-]+(?:\s+#[\w-]+)*)\s*$/g, "").trim();
 
-  if (getBroadcast(post.title)) {
+  if (post.isNotice) {
     text = text.replace(/👉\s*\[(.*?)\]\((?:https?:\/\/[^\s)]+|\/[^\s)]+)\)/gi, "").trim();
   }
   return text.trim();

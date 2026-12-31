@@ -119,19 +119,19 @@ export function FeedCard({ post, currentUserId, disableNavigation, confession = 
       : post.pseudonym || "anonymous"
     : post.author?.username || "student";
 
-  const { title, body, externalPost } = post;
+  const { title, body, externalPost, author } = post;
   const display = useMemo(() => {
-    const source = { title, body, externalPost };
+    const notice = getBroadcast(title, hideAuthor ? null : author);
+    const source = { title, body, externalPost, isNotice: notice !== null };
     const content = getDisplayContent(source);
     return {
       content,
       scale: getPostScale(content, title),
-      hashtags: getHashtags(body),
-      broadcast: getBroadcast(title),
+      hashtags: getHashtags(body), broadcast: notice,
       cta: getPostCta(body),
       hasVideo: hasPostVideo(source),
     };
-  }, [title, body, externalPost]);
+  }, [title, body, externalPost, author, hideAuthor]);
   const { content: displayContent, hashtags, broadcast, cta } = display;
 
   async function handleVote() {

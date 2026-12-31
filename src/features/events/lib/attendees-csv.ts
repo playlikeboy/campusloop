@@ -9,7 +9,6 @@ export interface AttendeeRegistration {
     displayName: string;
     username: string;
     avatarUrl: string | null;
-    email: string | null;
     course: string | null;
     branch: string | null;
     year: number | null;
@@ -21,7 +20,6 @@ const HEADERS = [
   "Registration ID",
   "Name",
   "Username",
-  "Email",
   "Phone",
   "College",
   "Course and branch",
@@ -32,7 +30,16 @@ const HEADERS = [
   "Signed up at",
 ];
 
-const cell = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+/** A spreadsheet runs a cell that starts with one of these. */
+const FORMULA = /^[=+\-@\t\r]/;
+const NUMBER = /^[+-]?[\d\s().-]+$/;
+
+/** One cell. Names and teams are typed by attendees, so no text may arrive as a formula. */
+export function csvCell(value: unknown): string {
+  const text = String(value ?? "");
+  const safe = FORMULA.test(text) && !NUMBER.test(text) ? `'${text}` : text;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
 
 /** Builds the attendee CSV and starts a download. */
 export function downloadAttendeesCsv(registrations: AttendeeRegistration[], eventTitle: string) {
@@ -41,7 +48,6 @@ export function downloadAttendeesCsv(registrations: AttendeeRegistration[], even
       r.id,
       r.profile?.displayName,
       r.profile?.username,
-      r.profile?.email,
       r.contactPhone,
       r.profile?.institution?.name,
       `${r.profile?.course || ""} ${r.profile?.branch || ""}`.trim(),
@@ -51,7 +57,7 @@ export function downloadAttendeesCsv(registrations: AttendeeRegistration[], even
       r.status,
       new Date(r.createdAt).toISOString(),
     ]
-      .map(cell)
+      .map(csvCell)
       .join(",")
   );
   const blob = new Blob([[HEADERS.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8" });

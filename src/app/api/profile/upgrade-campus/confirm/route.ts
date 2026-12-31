@@ -74,12 +74,7 @@ export async function POST(req: Request) {
     await collegeChannel.update({ isPrimary: true, usedForAuth: true });
 
     const db = getDb();
-    const profileFields = {
-      institutionId: institution.id,
-      role: "STUDENT" as const,
-      email,
-      status: "ACTIVE" as const,
-    };
+    const profileFields = { institutionId: institution.id, email };
     // Flip the verified flag with a guarded UPDATE ... RETURNING. Only the
     // request that actually changes it from false to true runs the one-time
     // side effects below, so two confirms racing each other credit once.
@@ -150,7 +145,7 @@ export async function POST(req: Request) {
   } catch (error) {
     console.error("POST /api/profile/upgrade-campus/confirm error:", error);
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "We could not verify your college email. Try again." },
+      { error: "We could not verify your college email. Try again." },
       { status: 500 }
     );
   }

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 /**
  * Opt-in precise location. Never prompts on its own: `enable()` must come from a
  * user tap. Once permission is granted, refreshes silently at most every 6 hours.
- * The server rounds coordinates to ~1 km; others only ever see distance buckets.
+ * The server rounds coordinates to ~1 km; nobody else sees them or anything made from them.
  */
 
 const LAST_SYNC_KEY = "campusloop_geo_last_sync";

@@ -25,16 +25,24 @@ describe("bot pseudonyms", () => {
 });
 
 describe("getBroadcast", () => {
+  const staff = { role: "ADMIN", username: "someone" };
+
   it("returns null for a normal post", () => {
-    expect(getBroadcast("Need a flatmate")).toBeNull();
-    expect(getBroadcast(null)).toBeNull();
+    expect(getBroadcast("Need a flatmate", staff)).toBeNull();
+    expect(getBroadcast(null, staff)).toBeNull();
+  });
+
+  it("does not believe a member who types the marker", () => {
+    expect(getBroadcast("[URGENT NOTICE] Pay here", { role: "STUDENT", username: "someone" })).toBeNull();
+    expect(getBroadcast("[URGENT NOTICE] Pay here", null)).toBeNull();
+    expect(getBroadcast("[INFO] Hello", { role: "STUDENT", username: "campusloop" })).not.toBeNull();
   });
 
   it("reads the priority from the marker and strips it from the title", () => {
-    expect(getBroadcast("[URGENT NOTICE] Gate 2 is shut")).toEqual({ priority: "URGENT", title: "Gate 2 is shut" });
-    expect(getBroadcast("[CAMPUS ALERT] Water cut")).toEqual({ priority: "WARNING", title: "Water cut" });
-    expect(getBroadcast("[INFO] Library hours")).toEqual({ priority: "INFO", title: "Library hours" });
-    expect(getBroadcast("[OFFICIAL ANNOUNCEMENT] Fest dates")).toEqual({
+    expect(getBroadcast("[URGENT NOTICE] Gate 2 is shut", staff)).toEqual({ priority: "URGENT", title: "Gate 2 is shut" });
+    expect(getBroadcast("[CAMPUS ALERT] Water cut", staff)).toEqual({ priority: "WARNING", title: "Water cut" });
+    expect(getBroadcast("[INFO] Library hours", staff)).toEqual({ priority: "INFO", title: "Library hours" });
+    expect(getBroadcast("[OFFICIAL ANNOUNCEMENT] Fest dates", staff)).toEqual({
       priority: "ANNOUNCEMENT",
       title: "Fest dates",
     });
@@ -83,8 +91,8 @@ describe("getDisplayContent", () => {
 
   it("removes the action link only from official notices", () => {
     const body = "Fill it in\n👉 [Form](https://example.com/f)";
-    expect(getDisplayContent({ title: "[INFO] Form", body })).toBe("Fill it in");
-    expect(getDisplayContent({ title: "Form", body })).toContain("[Form]");
+    expect(getDisplayContent({ title: "[INFO] Form", body, isNotice: true })).toBe("Fill it in");
+    expect(getDisplayContent({ title: "[INFO] Form", body })).toContain("[Form]");
   });
 
   it("handles an empty body", () => {

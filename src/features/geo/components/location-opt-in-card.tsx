@@ -11,8 +11,8 @@ import { cn } from "@/lib/utils";
  */
 export function LocationOptInCard({
   enabled = true,
-  title = "See people and colleges near you",
-  description = "Others only see a rough distance, never where you are.",
+  title = "See posts from colleges near you",
+  description = "Nobody else sees where you are.",
   className,
 }: {
   enabled?: boolean;

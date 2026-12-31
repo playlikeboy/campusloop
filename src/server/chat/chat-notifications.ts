@@ -1,6 +1,7 @@
 import { and, eq, inArray, ne } from "drizzle-orm";
 import { getDb } from "@/server/db";
 import { conversationParticipants, notifications } from "@/server/db/schema";
+import { clubLetsIn } from "@/server/chat/chat-auth";
 import { cleanNotificationSnippet, createNotificationsForMany } from "@/server/notifications/notifications";
 
 /**
@@ -31,7 +32,7 @@ export async function notifyNewMessage({
   try {
     const db = getDb();
 
-    // Participants who have not silenced this specific thread.
+    // Participants who may still open this thread and have not silenced it.
     const recipients = await db
       .select({ userId: conversationParticipants.userId })
       .from(conversationParticipants)
@@ -39,7 +40,8 @@ export async function notifyNewMessage({
         and(
           eq(conversationParticipants.conversationId, conversationId),
           ne(conversationParticipants.userId, senderId),
-          eq(conversationParticipants.isMuted, false)
+          eq(conversationParticipants.isMuted, false),
+          clubLetsIn()
         )
       );
 

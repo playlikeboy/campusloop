@@ -2,6 +2,7 @@ import { and, eq, ne } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { conversationParticipants, conversations, messages } from "@/server/db/schema";
+import { requireConversationParticipant } from "@/server/chat/chat-auth";
 import { CHAT_USER_COLUMNS } from "@/server/chat/chat-columns";
 import { requireProfile } from "@/server/auth/require-profile";
 
@@ -23,12 +24,7 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
     const db = getDb();
 
     // Verify participation
-    const participation = await db.query.conversationParticipants.findFirst({
-      where: and(
-        eq(conversationParticipants.conversationId, conversationId),
-        eq(conversationParticipants.userId, profile.id)
-      ),
-    });
+    const participation = await requireConversationParticipant(conversationId, profile.id);
 
     if (!participation) {
       return NextResponse.json({ error: "Conversation not found" }, { status: 404 });
@@ -115,12 +111,7 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
     const body = (await req.json()) as { action?: string };
     const action = body.action;
 
-    const participation = await db.query.conversationParticipants.findFirst({
-      where: and(
-        eq(conversationParticipants.conversationId, conversationId),
-        eq(conversationParticipants.userId, profile.id)
-      ),
-    });
+    const participation = await requireConversationParticipant(conversationId, profile.id);
 
     if (!participation) {
       return NextResponse.json({ error: "Conversation not found" }, { status: 404 });
