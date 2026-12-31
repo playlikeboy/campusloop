@@ -114,6 +114,33 @@ describe("private student documents", () => {
   });
 });
 
+describe("what a file may do in the browser", () => {
+  const stored = async (key: string, type: string) => {
+    await putR2Object(key, PDF, type, { uploadedBy: "student_1" });
+    return open(key);
+  };
+
+  it.each(["text/xsl", "text/xml", "image/svg+xml", "multipart/x-mixed-replace; boundary=x", "text/html"])(
+    "a file that was stored as %s only downloads, and could run nothing",
+    async (type) => {
+      const res = await stored("files/old.txt", type);
+      expect(res.status).toBe(200);
+      expect(res.headers.get("Content-Disposition")).toBe("attachment");
+      expect(res.headers.get("Content-Security-Policy")).toBe("default-src 'none'; sandbox");
+      expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    }
+  );
+
+  it.each(["image/png", "video/mp4", "audio/webm;codecs=opus", "application/pdf"])(
+    "a file of type %s opens in the page",
+    async (type) => {
+      const res = await stored("images/new.png", type);
+      expect(res.headers.get("Content-Disposition")).toBeNull();
+      expect(res.headers.get("Content-Security-Policy")).toBeNull();
+    }
+  );
+});
+
 // `..` as a whole path part is covered in src/server/platform/r2-pipeline.test.ts.
 describe("path traversal", () => {
   it.each([

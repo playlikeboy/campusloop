@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { POST as uploadRoute } from "@/app/api/upload/route";
 import { NextRequest } from "next/server";
+import { getR2Object } from "./r2";
 
 // Mock hexclave authentication
 vi.mock("@/server/auth/hexclave", () => ({
@@ -81,9 +82,31 @@ describe("Upload Route API Security & Handling", () => {
     expect(res.status).toBe(200);
     const json = await res.json();
 
-    expect(json.url).toContain("/api/files/r2/documents/user_test_456/");
+    expect(json.url).toContain("/api/files/r2/documents/");
+    // The address also stands in anonymous posts, so it must not name the uploader.
+    expect(json.url).not.toContain("user_test_456");
     expect(json.type).toBe("document");
     expect(json.provider).toBe("r2");
     expect(json.size).toBe(4);
+  });
+
+  it.each([
+    ["notes.txt", "text/xsl", "text/plain"],
+    ["clip.mp4", "text/html", "video/mp4"],
+    ["paper.pdf", "multipart/x-mixed-replace", "application/pdf"],
+    ["memo.webm", "audio/webm;codecs=opus", "audio/webm"],
+  ])("stores %s by its name and not by the claimed type %s", async (name, claimed, type) => {
+    (hexclaveServerApp.getUser as any).mockResolvedValue({ id: "user_test_456" });
+    const formData = new FormData();
+    formData.append("file", new File(["<script>1</script>"], name, { type: claimed }));
+
+    const res = await uploadRoute(
+      new NextRequest("https://campusloop.space/api/upload", { method: "POST", body: formData })
+    );
+
+    expect(res.status).toBe(200);
+    const { url } = (await res.json()) as { url: string };
+    const stored = await getR2Object(url.split("/api/files/r2/")[1]);
+    expect(stored?.contentType).toBe(type);
   });
 });
