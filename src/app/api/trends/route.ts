@@ -8,6 +8,7 @@ import { posts, userProfiles } from "@/server/db/schema";
 import { hexclaveServerApp } from "@/server/auth/hexclave";
 import { getShowSeededPosts } from "@/server/platform/platform-config";
 import { cleanSnippet, formatTimeAgo } from "@/lib/utils";
+import { hidesAuthor } from "@/lib/content/confession-privacy";
 
 export const dynamic = "force-dynamic";
 
@@ -178,8 +179,8 @@ export async function GET(req: Request) {
           category: `Campus Buzz · ${inst}`,
           timeAgo: formatTimeAgo(p.createdAt),
           postCount: `${postTotal} interactions`,
-          authorName: p.isAnonymous ? "Anonymous Student" : p.author?.displayName || "Student",
-          authorAvatar: p.isAnonymous ? null : p.author?.avatarUrl || null,
+          authorName: hidesAuthor(p) ? "Anonymous Student" : p.author?.displayName || "Student",
+          authorAvatar: hidesAuthor(p) ? null : p.author?.avatarUrl || null,
           href: `/post/${p.id}`,
         };
       });

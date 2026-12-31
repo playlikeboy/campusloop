@@ -78,6 +78,18 @@ describe("GET /api/posts/[id]/comments", () => {
     const res = await GET(new Request("http://x/api/posts/p1/comments"), params);
     expect(res.status).toBe(200);
   });
+
+  it("does not tell who wrote an anonymous comment, also when the row still holds the writer's id", async () => {
+    db.rows.posts = [post()];
+    const writer = { id: "prof_1", username: "realname", displayName: "Real Name", avatarUrl: "a.png" };
+    db.rows.comments = [
+      { id: "c1", isAnonymous: true, pseudonym: "anon_abc", authorId: "prof_1", author: writer, createdAt: new Date() },
+    ];
+    const res = await GET(new Request("http://x/api/posts/p1/comments"), params);
+    const body = await res.text();
+    expect(body).toContain("anon_abc");
+    for (const leak of ["prof_1", "realname", "Real Name", "a.png"]) expect(body).not.toContain(leak);
+  });
 });
 
 describe("POST /api/posts/[id]/comments", () => {

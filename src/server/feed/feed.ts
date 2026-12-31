@@ -22,6 +22,7 @@ import {
   paidBoostPostIds,
 } from "./feed-boosts";
 import { loadFollowedPostActivity } from "./feed-social-context";
+import { communityPostVisibleSql } from "@/server/posts/post-visibility";
 import { applyAuthorDiversityReranking } from "@/server/recommendations/diversity-reranker";
 import { isEngagementStatsUnavailable, noteStatsError } from "@/server/recommendations/engagement-stats";
 import { getPhoenixValueScoreSql } from "@/server/recommendations/phoenix-ranker";
@@ -705,10 +706,8 @@ function stripAuthorForAnonymity<
   if (hidesAuthor(post)) {
     // Confessions are anonymous whatever their flag says: a repost of a
     // confession is stored with the reposter's name, and older rows can be named.
-    const rest = stripHiddenAuthor(post) as Partial<Record<"author", unknown>> & { authorId?: unknown };
+    const rest = stripHiddenAuthor(post) as Partial<Record<"author", unknown>>;
     delete rest.author;
-    // Older rows (and pre-fix MCP writes) can still hold the real author id; never ship it.
-    if ("authorId" in rest) rest.authorId = null;
     return rest as Omit<T, "author">;
   }
   return post;
@@ -789,7 +788,8 @@ export async function formatApiFeedPosts(rawFeed: HydratedFeedPost[], viewerProf
     repostOfIds.length > 0
       ? db.query.posts
           .findMany({
-            where: inArray(posts.id, repostOfIds),
+            // A post that was taken down, or whose club went private, is not quoted any more.
+            where: and(inArray(posts.id, repostOfIds), eq(posts.status, "PUBLISHED"), communityPostVisibleSql(viewerProfileId, "direct")),
             with: {
               author: {
                 columns: {

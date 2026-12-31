@@ -83,6 +83,16 @@ function stripAnonAuthor<T extends AuthorCarrier>(row: T): T {
 }
 
 /**
+ * One comment as it may leave the server: it carries a name or a handle, never both.
+ * An anonymous comment loses its author and the author's id, which older rows still
+ * hold. A named comment loses the handle.
+ */
+export function publicComment<T extends AuthorCarrier>(comment: T): T {
+  const safe = stripAnonAuthor(comment);
+  return safe.isAnonymous || !("pseudonym" in safe) ? safe : { ...safe, pseudonym: null };
+}
+
+/**
  * Removes author identity from anonymous posts/comments before rows cross
  * into client components or JSON responses. Non-anonymous rows pass through.
  * Both `author` and `authorId` are cleared: older rows and pre-fix MCP writes
@@ -93,7 +103,7 @@ export function sanitizeAnonRow<T extends AuthorCarrier & Partial<CommentCarrier
 
   if (Array.isArray(safe.comments)) {
     safe.comments = safe.comments.map((comment) =>
-      comment && typeof comment === "object" ? stripAnonAuthor(comment) : comment
+      comment && typeof comment === "object" ? publicComment(comment) : comment
     );
   }
 

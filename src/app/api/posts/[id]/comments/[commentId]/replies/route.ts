@@ -1,8 +1,9 @@
 import { and, asc, eq, gt, inArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
-import { comments, commentVotes, userProfiles } from "@/server/db/schema";
-import { getCachedAuthUser } from "@/server/platform/server-cache";
+import { comments, commentVotes } from "@/server/db/schema";
+import { publicComment } from "@/server/posts/anonymity";
+import { canReadThread, getThreadViewer } from "@/server/posts/thread-access";
 
 interface RouteParams {
   params: Promise<{ id: string; commentId: string }>;
@@ -17,20 +18,11 @@ export async function GET(req: Request, { params }: RouteParams) {
 
     const db = getDb();
 
-    // Optional user authentication for personalized like hydration
-    let currentProfileId: string | null = null;
-    try {
-      const user = await getCachedAuthUser();
-      if (user) {
-        const profile = await db.query.userProfiles.findFirst({
-          where: eq(userProfiles.userId, user.id),
-          columns: { id: true },
-        });
-        currentProfileId = profile?.id ?? null;
-      }
-    } catch {
-      // Unauthenticated viewers are supported
+    const viewer = await getThreadViewer(db);
+    if (!(await canReadThread(db, postId, viewer))) {
+      return NextResponse.json({ error: "Post not found" }, { status: 404 });
     }
+    const currentProfileId = viewer?.id ?? null;
 
     const whereConditions = [
       eq(comments.postId, postId),
@@ -91,24 +83,12 @@ export async function GET(req: Request, { params }: RouteParams) {
       }
     }
 
-    const sanitizedReplies = items.map((comment) => {
-      const hasLiked = likedCommentIds.has(comment.id);
-      if (!comment.isAnonymous) {
-        return {
-          ...comment,
-          hasLiked,
-          likesCount: comment.likesCount || 0,
-          repliesCount: comment.repliesCount || 0,
-        };
-      }
-      return {
-        ...comment,
-        author: null,
-        hasLiked,
-        likesCount: comment.likesCount || 0,
-        repliesCount: comment.repliesCount || 0,
-      };
-    });
+    const sanitizedReplies = items.map((comment) => ({
+      ...publicComment(comment),
+      hasLiked: likedCommentIds.has(comment.id),
+      likesCount: comment.likesCount || 0,
+      repliesCount: comment.repliesCount || 0,
+    }));
 
     return NextResponse.json({
       replies: sanitizedReplies,
