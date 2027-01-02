@@ -96,7 +96,9 @@ export default async function VanityProfilePage({ params, searchParams }: Vanity
     user && !isViewerMode
       ? await db.query.userProfiles.findFirst({ where: eq(userProfiles.userId, user.id) })
       : null;
-  if (user && !isViewerMode && !viewer) redirect("/onboarding");
+  if (user && !isViewerMode && !viewer) {
+    redirect(`/onboarding?returnTo=${encodeURIComponent(`/@${row.username}`)}`);
+  }
   // The owner always lands on the editable /profile page.
   if (viewer && viewer.id === row.id) redirect("/profile");
 

@@ -109,7 +109,7 @@ export function CatalogBrowse({ params, rows, categories, all }: Props) {
           href="https://dsaloop.campusloop.space"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-0.5 font-semibold text-brand-text underline-offset-2 hover:underline"
+          className="inline-flex min-h-11 items-center gap-0.5 font-semibold text-brand-text underline-offset-2 hover:underline"
         >
           Try DSALoop <ArrowUpRight className="size-3.5" aria-hidden />
         </a>

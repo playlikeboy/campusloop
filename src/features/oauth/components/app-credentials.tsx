@@ -8,6 +8,8 @@ import { deleteOauthApp, rotateOauthSecret } from "@/server/oauth/app-actions";
 import { AgentPromptButtons } from "./agent-prompt-buttons";
 import { CopyField } from "./copy-field";
 
+const OFFLINE = { ok: false as const, error: "That didn't work. Check your connection and try again." };
+
 /** Client ID, secret rotation (shown once) and delete for an app the developer owns. */
 export function AppCredentials({
   id,
@@ -31,7 +33,7 @@ export function AppCredentials({
   async function rotate() {
     if (!window.confirm("Create a new secret? The current one stops working immediately.")) return;
     setBusy("rotate");
-    const r = await rotateOauthSecret(id);
+    const r = await rotateOauthSecret(id).catch(() => OFFLINE);
     setBusy(null);
     if (!r.ok) return void toast.error(r.error);
     setSecret(r.secret);
@@ -45,7 +47,7 @@ export function AppCredentials({
     )
       return;
     setBusy("delete");
-    const r = await deleteOauthApp(id);
+    const r = await deleteOauthApp(id).catch(() => OFFLINE);
     if (!r.ok) {
       setBusy(null);
       return void toast.error(r.error);

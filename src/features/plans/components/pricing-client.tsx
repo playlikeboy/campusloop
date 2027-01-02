@@ -67,7 +67,10 @@ export function PricingClient({
 
   async function buy(plan: PaidPlanId, test = false) {
     setState({ kind: "loading", plan, test });
-    const result = await buyPass({ plan, period, test });
+    const result = await buyPass({ plan, period, test }).catch(() => ({
+      status: "failed" as const,
+      message: "Couldn't open checkout. Check your connection and try again.",
+    }));
     if (result.status === "paid") setState({ kind: "paid", plan: result.plan, expiresAt: result.expiresAt });
     else if (result.status === "dismissed") setState({ kind: "idle" });
     else setState({ kind: "failed", message: result.message, plan, test });

@@ -161,9 +161,7 @@ export function PlaylistDetailClient({ slugOrId }: { slugOrId: string }) {
     );
 
     try {
-      const res = await fetch(`/api/academics/playlists/${playlist.id}/star`, {
-        method: "POST",
-      });
+      const res = await fetch(`/api/academics/playlists/${playlist.id}/star`, { method: "POST" });
       if (!res.ok) {
         if (res.status === 401) {
           toast.error("Sign in to save playlists.");
@@ -181,6 +179,7 @@ export function PlaylistDetailClient({ slugOrId }: { slugOrId: string }) {
         toast.success("Playlist saved");
       }
     } catch {
+      toast.error("Couldn't save this playlist. Try again.");
       setPlaylist((p) => (p ? { ...p, isStarred: prevStarred, starsCount: prevCount } : null));
     } finally {
       setIsStarring(false);

@@ -80,7 +80,7 @@ export function ChatPeopleResults({
     );
   }
   return (
-    <ul className="space-y-0.5 p-2">
+    <ul className="space-y-0.5 p-2 pb-[calc(var(--nav-mobile-h)+env(safe-area-inset-bottom)+5.5rem)] lg:pb-24">
       {results.map((user) => (
         <li key={user.id}>
           <ChatPersonRow

@@ -2,7 +2,7 @@
 
 import { MessageSquare, School, Search, Users, X } from "lucide-react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useState } from "react";
 import useSWR from "swr";
 import { CollegeScopeControl } from "@/features/colleges/components/college-scope-control";
@@ -33,7 +33,6 @@ type Sort = "CLOUT" | "RECENT";
 
 export function BranchDirectoryClient() {
   const params = useParams();
-  const router = useRouter();
   const rawSlug = typeof params.slug === "string" ? params.slug : "";
   const slug = decodeURIComponent(rawSlug);
 
@@ -42,7 +41,7 @@ export function BranchDirectoryClient() {
   const [searchQuery, setSearchQuery] = useState("");
 
   const url = `/api/academics/branch/${encodeURIComponent(slug)}?scope=${scope}&sort=${sort}&q=${encodeURIComponent(searchQuery)}`;
-  const { data, isLoading, error } = useSWR<BranchApiResponse>(url, fetcher);
+  const { data, isLoading, error, mutate } = useSWR<BranchApiResponse>(url, fetcher, { keepPreviousData: true });
 
   const branchTitle = data?.branch || slug.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
 
@@ -50,7 +49,7 @@ export function BranchDirectoryClient() {
     <BoardPage
       loose
       title={branchTitle}
-      description={data ? `${data.totalCount.toLocaleString("en-IN")} students` : "Students in this branch"}
+      description={data ? `${data.totalCount.toLocaleString("en-IN")} ${data.totalCount === 1 ? "student" : "students"}` : "Students in this branch"}
       back={{ href: "/explore", label: "Back to Explore" }}
       className="min-h-dvh space-y-4"
     >
@@ -101,7 +100,7 @@ export function BranchDirectoryClient() {
         />
       </div>
 
-      {isLoading ? (
+      {isLoading && !data ? (
         <div className="divide-y divide-border overflow-hidden board-sheet">
           {[1, 2, 3, 4, 5].map((i) => (
             <div key={i} className="flex items-center gap-3 p-4">
@@ -120,7 +119,7 @@ export function BranchDirectoryClient() {
           title="Couldn't load students"
           description="Check your connection and try again."
           action={
-            <Button variant="outline" onClick={() => router.refresh()}>
+            <Button variant="outline" onClick={() => void mutate()}>
               Try again
             </Button>
           }
@@ -172,11 +171,21 @@ export function BranchDirectoryClient() {
           icon={Users}
           bordered
           title={searchQuery ? `No one matches "${searchQuery}"` : `No ${branchTitle} students yet`}
-          description="Add your branch to your profile so classmates can find you."
+          description={
+            searchQuery
+              ? "Check the spelling or search all colleges."
+              : "Add your branch to your profile so classmates can find you."
+          }
           action={
-            <Button asChild>
-              <Link href="/profile/edit">Edit profile</Link>
-            </Button>
+            searchQuery ? (
+              <Button variant="outline" onClick={() => setSearchQuery("")}>
+                Clear search
+              </Button>
+            ) : (
+              <Button asChild>
+                <Link href="/profile/edit">Edit profile</Link>
+              </Button>
+            )
           }
         />
       )}

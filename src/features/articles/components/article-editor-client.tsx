@@ -2,16 +2,17 @@
 
 import { ArrowLeft, Eye, PenLine, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   ArticlePreview,
   CoverPicker,
-  type SaveStatus,
   SaveStatusLabel,
 } from "@/features/articles/components/editor/editor-parts";
 import { PublishDialog } from "@/features/articles/components/editor/publish-dialog";
 import { NovelMarkdownEditor } from "@/features/articles/components/editor/novel-markdown-editor";
+import { useArticleAutosave } from "@/features/articles/hooks/use-article-autosave";
+import { type ArticleDraft, isOutdated, readLocalDraft } from "@/features/articles/lib/article-draft";
 import { BOARD_COLUMN } from "@/features/shell/components/board-page";
 import { Button } from "@/ui/button";
 import { SegmentedControl } from "@/ui/segmented-control";
@@ -19,26 +20,6 @@ import { haptics } from "@/lib/browser/haptics";
 import { sounds } from "@/lib/browser/sounds";
 import { uploadImageToImgBB } from "@/features/media/lib/upload";
 import { cn } from "@/lib/utils";
-
-const DRAFT_KEY = "campusloop_article_draft";
-
-function readLocalDraft() {
-  try {
-    const raw = localStorage.getItem(DRAFT_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
-function writeLocalDraft(value: unknown) {
-  try {
-    if (value === null) localStorage.removeItem(DRAFT_KEY);
-    else localStorage.setItem(DRAFT_KEY, JSON.stringify(value));
-  } catch {
-    // Private mode or storage full: the server draft still exists.
-  }
-}
 
 interface ArticleEditorClientProps {
   initialArticle?: {
@@ -51,6 +32,7 @@ interface ArticleEditorClientProps {
     category?: string | null;
     tags?: string[] | null;
     status?: string | null;
+    updatedAt?: string | null;
   };
   currentProfile?: any | null;
   isEditing?: boolean;
@@ -64,8 +46,6 @@ export function ArticleEditorClient({
   const router = useRouter();
 
   // Core article fields
-  const [articleId, setArticleId] = useState<string | null>(initialArticle?.id || null);
-  const [slug, setSlug] = useState<string | null>(initialArticle?.slug || null);
   const [title, setTitle] = useState(initialArticle?.title || "");
   const [subtitle, setSubtitle] = useState(initialArticle?.subtitle || "");
   const [content, setContent] = useState(initialArticle?.content || "");
@@ -78,127 +58,93 @@ export function ArticleEditorClient({
   const [showPublishModal, setShowPublishModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Autosave status state
-  const [saveStatus, setSaveStatus] = useState<SaveStatus>("saved");
-  const isDirtyRef = useRef(false);
+  const editingId = initialArticle?.id ?? null;
+  const draft = useMemo(
+    () => ({ title, subtitle, content, coverImageUrl, category, tags }),
+    [title, subtitle, content, coverImageUrl, category, tags]
+  );
+  const { saveStatus, setSaveStatus, markDirty, pause, resume, finish, adopt } = useArticleAutosave({
+    draft,
+    editingId,
+    initialSlug: initialArticle?.slug ?? null,
+    status: initialArticle?.status,
+    updatedAt: initialArticle?.updatedAt,
+  });
+  // The editor reads its content once, so a restored draft needs a fresh one.
+  const [editorKey, setEditorKey] = useState(0);
 
   // Cover image uploading
   const coverImageInputRef = useRef<HTMLInputElement | null>(null);
   const [isUploadingCover, setIsUploadingCover] = useState(false);
 
-  // Load draft from localStorage if creating brand new article and no initial article
+  // Bring back a copy this browser kept: an unfinished new article, or edits the server never got.
   useEffect(() => {
-    if (!isEditing && !initialArticle) {
-      const parsed = readLocalDraft();
-      if (parsed) {
-        if (parsed.title) setTitle(parsed.title);
-        if (parsed.subtitle) setSubtitle(parsed.subtitle);
-        if (parsed.content) setContent(parsed.content);
-        if (parsed.coverImageUrl) setCoverImageUrl(parsed.coverImageUrl);
-        if (parsed.category) setCategory(parsed.category);
-        if (parsed.tags) setTags(parsed.tags);
-        if (parsed.slug) setSlug(parsed.slug);
-        if (parsed.articleId) setArticleId(parsed.articleId);
-      }
+    const saved = readLocalDraft(editingId);
+    if (!saved) return;
+    const fill = (values: Partial<ArticleDraft>) => {
+      setTitle(values.title || "");
+      setSubtitle(values.subtitle || "");
+      setContent(values.content || "");
+      setCoverImageUrl(values.coverImageUrl || "");
+      setCategory(values.category || "GENERAL");
+      setTags(values.tags || []);
+      setEditorKey((key) => key + 1);
+    };
+    if (!editingId) {
+      fill(saved);
+      adopt(saved.articleId ?? null, saved.slug ?? null);
+      return;
     }
-  }, [isEditing, initialArticle]);
+    if (isOutdated(saved, initialArticle?.updatedAt)) {
+      toast.info("This article was saved somewhere else since your last edits here.", {
+        duration: Number.POSITIVE_INFINITY,
+        action: {
+          label: "Use my edits",
+          onClick: () => {
+            fill(saved);
+            markDirty();
+          },
+        },
+      });
+      return;
+    }
+    fill(saved);
+    setSaveStatus("error");
+    toast.info("Brought back the changes you hadn't published.", {
+      duration: Number.POSITIVE_INFINITY,
+      action: {
+        label: "Discard",
+        onClick: () => {
+          finish();
+          fill({
+            title: initialArticle?.title,
+            subtitle: initialArticle?.subtitle ?? "",
+            content: initialArticle?.content,
+            coverImageUrl: initialArticle?.coverImageUrl ?? "",
+            category: initialArticle?.category ?? "GENERAL",
+            tags: initialArticle?.tags ?? [],
+          });
+        },
+      },
+    });
+    // Once, when the editor opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  // Mark dirty whenever user edits
   function handleTitleChange(val: string) {
     setTitle(val);
-    isDirtyRef.current = true;
-    setSaveStatus("unsaved");
+    markDirty();
   }
 
   function handleSubtitleChange(val: string) {
     setSubtitle(val);
-    isDirtyRef.current = true;
-    setSaveStatus("unsaved");
+    markDirty();
   }
 
   function handleContentChange(val: string) {
     setContent(val);
-    isDirtyRef.current = true;
-    setSaveStatus("unsaved");
+    markDirty();
   }
-
-  // Server-side debounced autosave (every 2.5s)
-  const saveDraftToServer = useCallback(async () => {
-    if (!title.trim() && !content.trim()) return;
-    if (!isDirtyRef.current) return;
-
-    setSaveStatus("saving");
-
-    try {
-      // If we already have a slug/articleId, update existing draft; else create new draft
-      const isExisting = Boolean(slug);
-      const endpoint = isExisting ? `/api/articles/${slug}` : "/api/articles";
-      const method = isExisting ? "PATCH" : "POST";
-
-      const res = await fetch(endpoint, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: title.trim() || "Untitled draft",
-          subtitle: subtitle.trim() || null,
-          content: content.trim() || "...",
-          coverImageUrl: coverImageUrl || null,
-          category,
-          tags,
-          status: "DRAFT",
-        }),
-      });
-
-      if (!res.ok) throw new Error();
-      const data = (await res.json()) as { article?: { id: string; slug: string } };
-
-      if (data.article) {
-        if (!slug && data.article.slug) setSlug(data.article.slug);
-        if (!articleId && data.article.id) setArticleId(data.article.id);
-      }
-
-      // Also persist to localStorage
-      writeLocalDraft({
-        articleId: data.article?.id || articleId,
-        slug: data.article?.slug || slug,
-        title,
-        subtitle,
-        content,
-        coverImageUrl,
-        category,
-        tags,
-      });
-
-      isDirtyRef.current = false;
-      setSaveStatus("saved");
-    } catch (err) {
-      console.warn("Autosave error:", err);
-      setSaveStatus("error");
-    }
-  }, [title, subtitle, content, coverImageUrl, category, tags, slug, articleId]);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (isDirtyRef.current && (title.trim() || content.trim())) {
-        void saveDraftToServer();
-      }
-    }, 2500);
-
-    return () => clearTimeout(timer);
-  }, [title, subtitle, content, coverImageUrl, category, tags, saveDraftToServer]);
-
-  // Unsaved changes browser prompt
-  useEffect(() => {
-    function handleBeforeUnload(e: BeforeUnloadEvent) {
-      if (isDirtyRef.current) {
-        e.preventDefault();
-        e.returnValue = "";
-      }
-    }
-
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, []);
 
   const wordCount = content.trim().split(/\s+/).filter(Boolean).length;
   const readingTime = Math.max(1, Math.ceil(wordCount / 200));
@@ -211,8 +157,7 @@ export function ArticleEditorClient({
     try {
       const { displayUrl } = await uploadImageToImgBB(file);
       setCoverImageUrl(displayUrl);
-      isDirtyRef.current = true;
-      setSaveStatus("unsaved");
+      markDirty();
       toast.success("Cover added", { id: toastId });
     } catch (err) {
       toast.error(
@@ -234,13 +179,7 @@ export function ArticleEditorClient({
     const bg = colors[Math.floor(Math.random() * colors.length)];
     const url = `https://api.dicebear.com/7.x/${selectedStyle}/svg?seed=${seed}&backgroundColor=${bg}`;
     setCoverImageUrl(url);
-    isDirtyRef.current = true;
-    setSaveStatus("unsaved");
-  }
-
-  function markDirty() {
-    isDirtyRef.current = true;
-    setSaveStatus("unsaved");
+    markDirty();
   }
 
   async function handleFinalPublish() {
@@ -257,6 +196,7 @@ export function ArticleEditorClient({
     haptics.medium();
 
     try {
+      const slug = await pause();
       const endpoint = slug ? `/api/articles/${slug}` : "/api/articles";
       const method = slug ? "PATCH" : "POST";
 
@@ -282,8 +222,7 @@ export function ArticleEditorClient({
         throw new Error(data.error || "Couldn't publish. Your draft is saved, so try again.");
       }
 
-      writeLocalDraft(null);
-      isDirtyRef.current = false;
+      finish();
 
       sounds.pop();
       toast.success(isEditing ? "Changes published" : "Published. You earned 15 Loop Points.");
@@ -296,7 +235,7 @@ export function ArticleEditorClient({
       toast.error(
         err instanceof Error ? err.message : "Couldn't publish. Your draft is saved, so try again."
       );
-    } finally {
+      resume();
       setIsSubmitting(false);
     }
   }
@@ -382,6 +321,7 @@ export function ArticleEditorClient({
           />
           <div className="pt-2">
             <NovelMarkdownEditor
+              key={editorKey}
               initialContent={content}
               onChange={handleContentChange}
               placeholder="Start writing. Type / for headings, lists, code and more."

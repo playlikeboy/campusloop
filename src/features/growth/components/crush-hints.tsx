@@ -49,6 +49,8 @@ export function CrushHints() {
       }
       trackGrowthUnlock("crush_hints", "points");
       await mutate(body, { revalidate: false });
+    } catch {
+      toast.error("Couldn't unlock hints. Check your connection and try again.");
     } finally {
       setBuying(false);
     }

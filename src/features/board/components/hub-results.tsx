@@ -75,13 +75,21 @@ export function HubResults({
 
   if (count === 0) {
     return (
-      <EmptyState
-        bordered
-        icon={empty.icon}
-        title={empty.title}
-        description={empty.description}
-        action={empty.action}
-      />
+      <div className="space-y-6">
+        <EmptyState
+          bordered
+          icon={empty.icon}
+          title={empty.title}
+          description={empty.description}
+          action={empty.action}
+        />
+        {/* A filter can empty this page while later pages still have matches. */}
+        {totalPages > 1 && (
+          <div className="flex justify-center">
+            <Pagination page={page} totalPages={totalPages} />
+          </div>
+        )}
+      </div>
     );
   }
 

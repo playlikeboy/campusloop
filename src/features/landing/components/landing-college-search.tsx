@@ -50,7 +50,7 @@ function CollegeResults({ query, onField }: { query: string; onField: boolean })
   return (
     <>
       <p className="sr-only" role="status">
-        {colleges.length} colleges found
+        {colleges.length} {colleges.length === 1 ? "college" : "colleges"} found
       </p>
       <ul className="mt-3 divide-y divide-border overflow-hidden rounded-lg bg-sticker text-sticker-fg shadow-sticker">
         {colleges.map((college) => (
@@ -149,7 +149,7 @@ export function LandingCollegeSearch({ label, hint, tone = "default" }: LandingC
               type="button"
               onClick={() => setValue("")}
               aria-label="Clear search"
-              className="absolute top-1/2 right-1 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-fg-muted transition-ui outline-none hover:bg-surface-muted hover:text-fg focus-visible:ring-2 focus-visible:ring-ring"
+              className="absolute top-1/2 right-0.5 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-fg-muted transition-ui outline-none hover:bg-surface-muted hover:text-fg focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="size-4" aria-hidden="true" />
             </button>

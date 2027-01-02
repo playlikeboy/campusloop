@@ -50,7 +50,7 @@ export function BroadcastClient({ eventId, initialSlug, eventTitle }: BroadcastC
   const [sent, setSent] = useState<SentMessage[]>([]);
 
   const { data } = useSWR<{ event: { slug: string; registrations: Array<{ id: string; status: string }> } }>(
-    `/api/events/${eventId}`,
+    `/api/events/${eventId}?manage=true`,
     fetcher
   );
   const slug = data?.event?.slug || initialSlug;

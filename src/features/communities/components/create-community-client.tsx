@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { actionErrorText } from "@/features/communities/lib/action-error";
 import { createCommunity } from "@/server/communities/actions";
 import {
   type CommunityRule,
@@ -45,10 +46,13 @@ function slugify(text: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-export function CreateCommunityClient() {
+const NAME_MAX = 40;
+
+/** `initialName` is what the person searched for before choosing to start a community. */
+export function CreateCommunityClient({ initialName = "" }: { initialName?: string }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const [name, setName] = useState("");
+  const [name, setName] = useState(initialName.trim().slice(0, NAME_MAX));
   const [customSlug, setCustomSlug] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("General");
@@ -100,7 +104,7 @@ export function CreateCommunityClient() {
       toast.success(`c/${newComm.name} is live`);
       router.push(`/communities/${newComm.slug || newComm.id}`);
     } catch (err: unknown) {
-      toast.error((err as Error)?.message || "Couldn't create the community. Try again.");
+      toast.error(actionErrorText(err, "Couldn't create the community. Try again."));
       setLoading(false);
     }
   }
@@ -122,7 +126,7 @@ export function CreateCommunityClient() {
               <FormField label="Name" hint="Short and easy to remember." required>
                 <Input
                   required
-                  maxLength={40}
+                  maxLength={NAME_MAX}
                   placeholder="film-club"
                   value={name}
                   onChange={(e) => setName(e.target.value)}

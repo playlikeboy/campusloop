@@ -18,13 +18,16 @@ const MAX_CHARS = 140;
  */
 export function StepFirstPost({
   collegeName,
+  canPostAnonymously,
   onDone,
 }: {
   collegeName: string | null;
+  /** Unverified members can only post with their name; the server refuses an anonymous post from them. */
+  canPostAnonymously: boolean;
   onDone: (posted: boolean) => void;
 }) {
   const [text, setText] = useState("");
-  const [anonymous, setAnonymous] = useState(true);
+  const [anonymous, setAnonymous] = useState(canPostAnonymously);
   const [posting, setPosting] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const words = useLocalWords();
@@ -94,9 +97,13 @@ export function StepFirstPost({
         disabled={Boolean(posting)}
       />
 
-      <Chip selected={anonymous} onSelectedChange={setAnonymous} size="sm">
-        {anonymous ? "Posting anonymously" : "Posting with my name"}
-      </Chip>
+      {canPostAnonymously ? (
+        <Chip selected={anonymous} onSelectedChange={setAnonymous} size="sm">
+          {anonymous ? "Posting anonymously" : "Posting with my name"}
+        </Chip>
+      ) : (
+        <p className="text-sm text-fg-muted">This posts with your name. Verify later to post anonymously.</p>
+      )}
 
       {error && (
         <p role="alert" className="rounded-md bg-danger-subtle p-3 text-sm font-medium text-danger">

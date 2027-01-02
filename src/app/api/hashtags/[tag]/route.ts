@@ -50,13 +50,11 @@ export async function GET(req: Request, { params }: RouteParams) {
     const topCollegesRes = await db.execute<{
       id: string;
       name: string;
-      short_name: string | null;
       count: number;
     }>(sql`
       SELECT 
         i.id,
         i.name,
-        i.short_name,
         COUNT(p.id)::int AS count
       FROM posts p
       JOIN institutions i ON p.institution_id = i.id
@@ -64,14 +62,13 @@ export async function GET(req: Request, { params }: RouteParams) {
         AND p.is_seeded = FALSE
         AND (p.scope <> 'CAMPUS' OR p.community_id IS NOT NULL)
         AND p.body ILIKE ${likePattern}
-      GROUP BY i.id, i.name, i.short_name
+      GROUP BY i.id, i.name
       ORDER BY count DESC
       LIMIT 4;
     `);
     const topCollegesRows = getRows<{
       id: string;
       name: string;
-      short_name: string | null;
       count: number;
     }>(topCollegesRes);
 

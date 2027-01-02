@@ -7,6 +7,7 @@ import { ConfirmDialog } from "@/ui/confirm-dialog";
 import { Switch } from "@/ui/switch";
 import type { BannerTone, MaintenanceBanner } from "@/server/platform/platform-flags";
 import { cn } from "@/lib/utils";
+import { settled } from "@/features/admin/lib/settled";
 import { type SettingResult, saveMaintenanceBanner, setSeededPostsVisible, setSignupsOpen } from "@/server/admin/actions/settings";
 
 export function SettingsControls({
@@ -25,7 +26,7 @@ export function SettingsControls({
 
   const exec = (fn: () => Promise<SettingResult>) =>
     start(async () => {
-      const r = await fn();
+      const r = await settled(fn());
       if (r.ok) {
         toast.success(r.message);
         setConfirm(null);

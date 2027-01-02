@@ -53,10 +53,15 @@ interface EventCardProps {
   variant?: "row" | "grid";
 }
 
-export function isEventClosed(event: EventItem, nowMs = Date.now()) {
-  if (event.status === "COMPLETED" || event.status === "CLOSED" || event.status === "CANCELLED") return true;
+/** Finished or called off. Sign-ups can be closed long before this. */
+function isEventOver(event: EventItem, nowMs = Date.now()) {
+  if (event.status === "COMPLETED" || event.status === "CANCELLED") return true;
   const endMs = new Date(event.endDate).getTime();
-  if (Number.isFinite(endMs) && nowMs > endMs) return true;
+  return Number.isFinite(endMs) && nowMs > endMs;
+}
+
+export function isEventClosed(event: EventItem, nowMs = Date.now()) {
+  if (event.status === "CLOSED" || isEventOver(event, nowMs)) return true;
   if (event.registrationDeadline) {
     const deadlineMs = new Date(event.registrationDeadline).getTime();
     if (Number.isFinite(deadlineMs) && nowMs > deadlineMs) return true;
@@ -119,8 +124,11 @@ function Poster({ event, className }: { event: EventItem; className?: string }) 
 }
 
 function useQuickRegister(event: EventItem, closed: boolean) {
-  const [isRegistered, setIsRegistered] = useState(Boolean(event.isRegistered));
-  const [attendeeCount, setAttendeeCount] = useState(event.attendeeCount || 0);
+  // Only until the refetched event says so itself, so a later cancel elsewhere shows here too.
+  const [justRegistered, setJustRegistered] = useState(false);
+  if (justRegistered && event.isRegistered) setJustRegistered(false);
+  const isRegistered = Boolean(event.isRegistered) || justRegistered;
+  const attendeeCount = (event.attendeeCount || 0) + (justRegistered && !event.isRegistered ? 1 : 0);
   const [isMutating, setIsMutating] = useState(false);
 
   async function register() {
@@ -132,12 +140,13 @@ function useQuickRegister(event: EventItem, closed: boolean) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({}),
       });
+      // Signed out: the sign-in prompt is already open.
+      if (response.status === 401) return;
       const data = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok)
         throw new Error(data.error || "Couldn't register you. Check your connection and try again.");
-      setIsRegistered(true);
+      setJustRegistered(true);
       trackEventRegister(event.id);
-      setAttendeeCount((count) => count + 1);
       toast.success("You're in. Find your pass in My tickets.");
       void mutate((key) => typeof key === "string" && key.startsWith("/api/events"));
     } catch (error) {
@@ -236,13 +245,16 @@ export function EventCard({ event, variant = "row" }: EventCardProps) {
   const hasPoster = Boolean(safePosterUrl(event.bannerUrl));
   const prize = event.prizesDescription?.trim();
 
-  const action = closed ? (
-    <Badge variant="neutral">Closed</Badge>
-  ) : isRegistered ? (
+  // The server takes no sign-ups once an event has started.
+  const started = nowMs !== null && nowMs >= new Date(event.startDate).getTime();
+
+  const action = isRegistered && !isEventOver(event) ? (
     <Badge variant="verified" className="h-8">
       <Check aria-hidden /> You're going
     </Badge>
-  ) : event.participationType === "TEAM" ? (
+  ) : closed ? (
+    <Badge variant="neutral">Closed</Badge>
+  ) : event.participationType === "TEAM" || started ? (
     <Button asChild variant="outline">
       <Link href={href}>See details</Link>
     </Button>

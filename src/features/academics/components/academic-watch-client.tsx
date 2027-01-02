@@ -50,7 +50,7 @@ export function AcademicWatchClient({
     (requestedId && flat.find((f) => f.attachment.id === requestedId)) || firstVideo || flat[0] || null;
 
   const [activeId, setActiveId] = useState<string | null>(initial?.attachment.id || null);
-  const [watched, setWatched] = useState<Set<string>>(() => readWatched(resourceId));
+  const [watched, setWatched] = useState<Set<string>>(() => new Set());
 
   const active = flat.find((f) => f.attachment.id === activeId) || null;
   const fallbackVideo = !active && fallbackUrl && isYoutubeUrl(fallbackUrl) ? fallbackUrl : null;
@@ -64,7 +64,8 @@ export function AcademicWatchClient({
     if (!activeId) return;
     setWatched((prev) => {
       if (prev.has(activeId)) return prev;
-      const next = new Set(prev);
+      // Read here, not in the first render: the server has no history and the two would not match.
+      const next = new Set([...readWatched(resourceId), ...prev]);
       next.add(activeId);
       try {
         window.localStorage.setItem(getWatchedStorageKey(resourceId), JSON.stringify(Array.from(next)));
@@ -152,7 +153,8 @@ export function AcademicWatchClient({
           <div className="border-b border-border px-4 py-3">
             <h2 className="text-lg text-fg">In this pack</h2>
             <p className="text-sm text-fg-muted">
-              {modules.length} {modules.length === 1 ? "module" : "modules"} · {flat.length} items
+              {modules.length} {modules.length === 1 ? "module" : "modules"} · {flat.length}{" "}
+              {flat.length === 1 ? "item" : "items"}
             </p>
           </div>
           <div className="lg:max-h-[70vh] lg:overflow-y-auto">

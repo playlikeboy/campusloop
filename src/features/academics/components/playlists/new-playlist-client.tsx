@@ -3,7 +3,7 @@
 import { Check, Loader2, Plus, Search, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   PLAYLIST_COVER_THEMES,
@@ -88,11 +88,16 @@ export function NewPlaylistClient() {
   const [searchResults, setSearchResults] = useState<ResourceSearchResult[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Search resources as query changes
+  // Answers can arrive out of order; only the latest query may fill the list.
+  const searchId = useRef(0);
+
   async function handleSearch(query: string) {
     setSearchQuery(query);
+    searchId.current += 1;
+    const id = searchId.current;
     if (!query.trim()) {
       setSearchResults([]);
+      setIsSearching(false);
       return;
     }
 
@@ -103,12 +108,12 @@ export function NewPlaylistClient() {
       );
       if (res.ok) {
         const data = (await res.json()) as any;
-        setSearchResults(data.items || []);
+        if (id === searchId.current) setSearchResults(data.items || []);
       }
     } catch (err) {
       console.error("Failed to search resources:", err);
     } finally {
-      setIsSearching(false);
+      if (id === searchId.current) setIsSearching(false);
     }
   }
 

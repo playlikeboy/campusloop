@@ -1,8 +1,10 @@
 "use client";
 
 import { Check, Eye, Home, MapPin, MessageCircle, Share2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { sharedContact } from "@/features/board/lib/contact";
 import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
 import { Button } from "@/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/ui/dialog";
@@ -26,6 +28,8 @@ interface HousingCardProps {
 }
 
 export function HousingCard({ item, currentUserId, variant = "card" }: HousingCardProps) {
+  const router = useRouter();
+  const isOwner = Boolean(currentUserId) && currentUserId === item.author.id;
   const money = useMoney();
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const avatar = getAvatarUrl(item.author.avatarUrl, item.author.username);
@@ -52,12 +56,15 @@ export function HousingCard({ item, currentUserId, variant = "card" }: HousingCa
 
   function handleContact(e?: React.MouseEvent) {
     if (e) e.stopPropagation();
-    if (item.contactInfo) {
-      navigator.clipboard.writeText(item.contactInfo);
-      toast.success(`Owner contact copied: ${item.contactInfo}`);
-    } else {
-      toast.info(`Message @${item.author.username} directly on CampusLoop`);
+    const contact = sharedContact(item.contactInfo, item.author.username);
+    if (!contact) {
+      router.push(`/chat?userId=${encodeURIComponent(item.author.id)}`);
+      return;
     }
+    navigator.clipboard.writeText(contact).then(
+      () => toast.success(`Owner contact copied: ${contact}`),
+      () => toast.info(`Owner contact: ${contact}`)
+    );
   }
 
   function handleShare(e?: React.MouseEvent) {
@@ -225,10 +232,12 @@ export function HousingCard({ item, currentUserId, variant = "card" }: HousingCa
                 Details
               </Button>
 
-              <Button type="button" onClick={handleContact} className="flex-1">
-                <MessageCircle />
-                Contact owner
-              </Button>
+              {!isOwner && (
+                <Button type="button" onClick={handleContact} className="flex-1">
+                  <MessageCircle />
+                  Contact owner
+                </Button>
+              )}
             </div>
           </div>
         </div>
@@ -315,10 +324,12 @@ export function HousingCard({ item, currentUserId, variant = "card" }: HousingCa
             </div>
 
             <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
-              <Button type="button" onClick={handleContact} className="flex-1 sm:flex-initial">
-                <MessageCircle />
-                Contact owner
-              </Button>
+              {!isOwner && (
+                <Button type="button" onClick={handleContact} className="flex-1 sm:flex-initial">
+                  <MessageCircle />
+                  Contact owner
+                </Button>
+              )}
               <Button
                 type="button"
                 variant="outline"

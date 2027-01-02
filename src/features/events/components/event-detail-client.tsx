@@ -27,12 +27,12 @@ import {
   EventHost,
   EventPrizes,
   EventRelated,
+  EventUnavailable,
 } from "./event-detail-sections";
 import { EventRegisterDialog } from "./event-register-dialog";
 import { BOARD_COLUMN, BOARD_INSET } from "@/features/shell/components/board-page";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
-import { EmptyState } from "@/ui/empty-state";
 import { Skeleton } from "@/ui/skeleton";
 import { CountdownSticker, LoopPointsSticker } from "@/ui/stickers";
 import { useProfile } from "@/features/session/hooks/use-profile";
@@ -99,18 +99,7 @@ export function EventDetailClient({ eventId, initialEvent, initialRelated }: Eve
   if (!event) {
     return (
       <div className="mx-auto w-full max-w-3xl pt-10">
-        <EmptyState
-          icon={CalendarDays}
-          title={error ? "This event didn't load" : "We couldn't find this event"}
-          description={
-            error ? "Check your connection and try again." : "It may have been removed or the link is wrong."
-          }
-          action={
-            <Button asChild>
-              <Link href="/events">See all events</Link>
-            </Button>
-          }
-        />
+        <EventUnavailable status={error ? (error.status ?? 0) : 404} onRetry={() => void mutate(swrKey)} />
       </div>
     );
   }
@@ -154,7 +143,8 @@ export function EventDetailClient({ eventId, initialEvent, initialRelated }: Eve
     try {
       const res = await fetch(`/api/events/${event.id}/reminder`, { method: "POST" });
       const resData = (await res.json().catch(() => ({}))) as { error?: string; reminderSet?: boolean };
-      if (!res.ok) throw new Error(resData.error);
+      if (res.status === 401) return;
+      if (!res.ok) return void toast.error(resData.error || "Couldn't change the reminder. Try again.");
       toast.success(resData.reminderSet ? "We'll remind you before it starts." : "Reminder turned off.");
       void mutate(swrKey);
     } catch {
@@ -172,7 +162,14 @@ export function EventDetailClient({ eventId, initialEvent, initialRelated }: Eve
     ? (formatDate(startMs, { weekday: "short" }, eventLocale(startMs, viewer)) ?? "Date to be announced")
     : "Date to be announced";
   const closesLabel = (ms: number) => formatDate(ms, {}, viewer) ?? "";
-  const regClosed = regClosesMs !== null && now !== null && now > regClosesMs;
+  const isCancelled = event.status === "CANCELLED";
+  // CampusLoop takes no sign-ups after the start; another site may until its own deadline.
+  const hasStarted = now !== null && now >= startMs;
+  const regClosed =
+    isCancelled ||
+    event.status === "COMPLETED" ||
+    (regClosesMs !== null && now !== null && now > regClosesMs) ||
+    (hasStarted && !externalUrl);
   const openUntilMs = regClosesMs !== null && regClosesMs < endMs ? regClosesMs : endMs;
 
   return (
@@ -260,7 +257,7 @@ export function EventDetailClient({ eventId, initialEvent, initialRelated }: Eve
             </>
           )}
         </p>
-        {points > 0 && !hasEnded && (
+        {points > 0 && !hasEnded && (event.isRegistered || (!regClosed && !hasStarted)) && (
           <div className="flex flex-wrap items-center gap-2 text-sm text-fg-muted">
             {event.isRegistered ? "You earn" : "Register to earn"}{" "}
             <LoopPointsSticker points={points} size="sm" />
@@ -276,7 +273,7 @@ export function EventDetailClient({ eventId, initialEvent, initialRelated }: Eve
           }
         >
           <div className="mx-auto flex max-w-3xl items-center gap-2">
-            {event.isRegistered ? (
+            {event.isRegistered && !isCancelled ? (
               <>
                 <p className="min-w-0 flex-1 truncate font-semibold text-verified-text">You're going</p>
                 <Button asChild variant="outline">
@@ -287,7 +284,7 @@ export function EventDetailClient({ eventId, initialEvent, initialRelated }: Eve
               </>
             ) : regClosed ? (
               <Button disabled variant="secondary" className="min-w-0 flex-1 lg:flex-none">
-                Registration closed
+                {isCancelled ? "Event cancelled" : "Registration closed"}
               </Button>
             ) : externalUrl ? (
               <Button asChild className="min-w-0 flex-1 lg:flex-none">
@@ -320,7 +317,7 @@ export function EventDetailClient({ eventId, initialEvent, initialRelated }: Eve
             </Button>
           </div>
           {/* Secondary action sits under the primary one, inside the same bar. */}
-          {externalUrl && !event.isRegistered && !regClosed && (
+          {externalUrl && !event.isRegistered && !regClosed && !hasStarted && (
             <div className="mx-auto flex max-w-3xl justify-center lg:justify-start">
               <Button
                 variant="link"
@@ -368,7 +365,7 @@ export function EventDetailClient({ eventId, initialEvent, initialRelated }: Eve
           {!isLive && <CountdownSticker title="Starts in" target={event.startDate} />}
           {regClosesMs !== null &&
             regClosesMs > now &&
-            (isLive || regClosesMs < startMs) &&
+            (isLive ? externalUrl : regClosesMs < startMs) &&
             !event.isRegistered && (
               <CountdownSticker
                 title="Registration closes in"

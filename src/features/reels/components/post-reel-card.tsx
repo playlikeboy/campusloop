@@ -330,12 +330,15 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
     } catch {
       setUserVote(previousVote);
       setVotesCount((count) => count - delta);
+      toast.error("Your vote didn't go through. Try again.");
     }
   }
 
   // Double-tap heart (Instagram Reels style)
   function handleDoubleTap(e: React.MouseEvent) {
     e.stopPropagation();
+    // Two quick taps on a button, a link or an open dialog are not a like.
+    if ((e.target as Element).closest("button, a, input, textarea, [role=dialog]")) return;
     if (!currentUserId) {
       setLockedCapability("LIKE_POST");
       setShowLockedModal(true);
@@ -448,16 +451,12 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
     setIsFollowingAuthor(nextFollow);
     sounds.tap();
     try {
-      const endpoint = `/api/profile/${encodeURIComponent(authorHandle)}/follow`;
-      const res = await fetch(endpoint, {
-        method: nextFollow ? "POST" : "DELETE",
-      });
+      const res = await fetch(`/api/profile/${encodeURIComponent(authorHandle)}/follow`, { method: nextFollow ? "POST" : "DELETE" });
       if (!res.ok) throw new Error("Failed to follow");
-      if (nextFollow) {
-        toast.success(`Following @${authorHandle}`);
-      }
+      if (nextFollow) toast.success(`Following @${authorHandle}`);
     } catch {
       setIsFollowingAuthor(!nextFollow);
+      toast.error(nextFollow ? "Couldn't follow. Try again." : "Couldn't unfollow. Try again.");
     }
   }
 
@@ -473,7 +472,7 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
           aria-label={userVote === 1 ? "Unlike video" : "Like video"}
           whileTap={{ scale: 0.85 }}
           className={cn(
-            "size-10 sm:size-11 rounded-full border flex items-center justify-center transition-colors cursor-pointer shadow-lg",
+            "size-11 rounded-full border flex items-center justify-center transition-colors cursor-pointer shadow-lg",
             userVote === 1
               ? "border-brand text-brand-text bg-brand-subtle"
               : "border-white/20 bg-black/45 text-white/90 hover:text-brand-text hover:border-brand-subtle-border"
@@ -502,7 +501,7 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
           type="button"
           onClick={() => onOpenComments(post)}
           aria-label="Comment on video"
-          className="size-10 sm:size-11 rounded-full border border-white/20 bg-black/45 flex items-center justify-center text-white/90 hover:text-white shadow-lg transition-transform active:scale-95 cursor-pointer"
+          className="size-11 rounded-full border border-white/20 bg-black/45 flex items-center justify-center text-white/90 hover:text-white shadow-lg transition-transform active:scale-95 cursor-pointer"
         >
           <AnimatedIcon icon={MessageCircle} animation="pop" size={19} />
         </button>
@@ -518,7 +517,7 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
         aria-pressed={isReposted}
         aria-label={isReposted ? "Reposted" : "Repost video"}
         className={cn(
-          "size-10 sm:size-11 rounded-full border flex items-center justify-center transition-transform cursor-pointer shadow-lg active:scale-95",
+          "size-11 rounded-full border flex items-center justify-center transition-transform cursor-pointer shadow-lg active:scale-95",
           isReposted
             ? "border-brand text-brand-text bg-brand-subtle"
             : "border-white/20 bg-black/45 text-white/90 hover:text-white"
@@ -542,7 +541,7 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
         onClick={handleToggleSave}
         aria-label="Save video"
         className={cn(
-          "size-10 sm:size-11 rounded-full border flex items-center justify-center transition-transform cursor-pointer shadow-lg active:scale-95",
+          "size-11 rounded-full border flex items-center justify-center transition-transform cursor-pointer shadow-lg active:scale-95",
           isSaved
             ? "border-brand-subtle-border text-brand-text bg-brand-subtle"
             : "border-white/20 bg-black/45 text-white/90 hover:text-white"
@@ -561,7 +560,7 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
         type="button"
         onClick={handleShare}
         aria-label="Share video"
-        className="size-10 sm:size-11 rounded-full border border-white/20 bg-black/45 flex items-center justify-center text-white/90 hover:text-white shadow-lg transition-transform active:scale-95 cursor-pointer"
+        className="size-11 rounded-full border border-white/20 bg-black/45 flex items-center justify-center text-white/90 hover:text-white shadow-lg transition-transform active:scale-95 cursor-pointer"
       >
         <AnimatedIcon icon={Share2} animation="pop" size={18} />
       </button>
@@ -570,7 +569,7 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
       <DropdownMenu open={showMoreMenu} onOpenChange={setShowMoreMenu}>
         <DropdownMenuTrigger
           aria-label="More options"
-          className="size-10 sm:size-11 rounded-full border border-white/20 bg-black/45 flex items-center justify-center text-white/90 hover:text-white shadow-lg transition-transform active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="size-11 rounded-full border border-white/20 bg-black/45 flex items-center justify-center text-white/90 hover:text-white shadow-lg transition-transform active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <MoreHorizontal className="size-4.5" aria-hidden />
         </DropdownMenuTrigger>
@@ -591,7 +590,7 @@ export function PostReelCard({ post, currentUserId, onOpenComments, isActive = f
       </DropdownMenuItem>
       <DropdownMenuItem onClick={handleShare}>
         <Share2 aria-hidden />
-        Copy link
+        Share
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       {isOwnPost ? (

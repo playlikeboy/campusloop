@@ -17,6 +17,7 @@ import {
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { useSWRConfig } from "swr";
 import { Button } from "@/ui/button";
 import {
   Sheet,
@@ -70,6 +71,7 @@ export function ChatUserInfoDrawer({
 }: ChatUserInfoDrawerProps) {
   const [isMuted, setIsMuted] = useState(mutedProp);
   const [busy, setBusy] = useState(false);
+  const { mutate } = useSWRConfig();
   const [confirm, setConfirm] = useState<"clear" | "delete" | null>(null);
 
   // Re-read the real mute state each time the panel opens.
@@ -94,13 +96,18 @@ export function ChatUserInfoDrawer({
   }
 
   async function toggleMute() {
-    if (!conversationId) return;
+    if (!conversationId || busy) return;
+    setBusy(true);
     try {
       await patch(isMuted ? "unmute" : "mute");
       setIsMuted(!isMuted);
       toast.success(isMuted ? "Notifications on" : "Muted");
+      // The inbox row holds the saved state this panel opens with.
+      void mutate("/api/chat");
     } catch {
       toast.error("Couldn't change notifications. Try again.");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -269,7 +276,7 @@ export function ChatUserInfoDrawer({
               </div>
             ) : (
               <>
-                <button type="button" className={ROW} onClick={() => void toggleMute()}>
+                <button type="button" className={ROW} disabled={busy} onClick={() => void toggleMute()}>
                   {isMuted ? (
                     <Bell className="size-5 text-fg-muted" />
                   ) : (

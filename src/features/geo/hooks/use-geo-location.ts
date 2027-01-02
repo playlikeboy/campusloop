@@ -98,7 +98,8 @@ export function useGeoLocation(enabled = true) {
     try {
       const pos = await getPosition();
       const ok = await sendPosition(pos);
-      setPermission("granted");
+      // Stay on the card when the save failed: it is where the error and the retry are.
+      setPermission(ok ? "granted" : "prompt");
       if (!ok) setError("Could not save your location. Try again.");
       return ok;
     } catch (err) {

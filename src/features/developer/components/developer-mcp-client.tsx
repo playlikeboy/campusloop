@@ -20,6 +20,9 @@ import { McpKeyList } from "./mcp/key-list";
 import { buildIdeSnippets, type IdeId } from "@/features/developer/lib/mcp/snippets";
 import { type McpTool, McpToolDirectory } from "./mcp/tool-directory";
 
+/** Same limit as the server. Production hides its error text, so the reason is given here. */
+const MAX_KEYS = 5;
+
 interface DeveloperMcpClientProps {
   initialKeys: UserMcpKey[];
   studentUsername: string;
@@ -58,8 +61,12 @@ export function DeveloperMcpClient({ initialKeys, studentUsername, collegeName }
       toast.success("Key made");
       sounds.pop();
       haptics.medium();
-    } catch (err: any) {
-      toast.error(err?.message || "Couldn't make the key. Try again.");
+    } catch {
+      toast.error(
+        keys.length >= MAX_KEYS
+          ? `You already have ${MAX_KEYS} keys. Delete one to make another.`
+          : "Couldn't make the key. Try again."
+      );
     } finally {
       setCreating(false);
     }
@@ -70,8 +77,8 @@ export function DeveloperMcpClient({ initialKeys, studentUsername, collegeName }
       const updated = await toggleMcpKey(keyRecord.id, !keyRecord.isActive);
       setKeys(keys.map((k) => (k.id === keyRecord.id ? updated : k)));
       toast.success(updated.isActive ? "Key turned on" : "Key paused");
-    } catch (err: any) {
-      toast.error(err?.message || "Couldn't change the key. Try again.");
+    } catch {
+      toast.error("Couldn't change the key. Try again.");
     }
   }
 
@@ -86,8 +93,8 @@ export function DeveloperMcpClient({ initialKeys, studentUsername, collegeName }
       const updated = await regenerateMcpKey(keyRecord.id);
       setKeys(keys.map((k) => (k.id === keyRecord.id ? updated : k)));
       toast.success("New token made");
-    } catch (err: any) {
-      toast.error(err?.message || "Couldn't make a new token. Try again.");
+    } catch {
+      toast.error("Couldn't make a new token. Try again.");
     }
   }
 
@@ -104,19 +111,19 @@ export function DeveloperMcpClient({ initialKeys, studentUsername, collegeName }
         setSelectedKeyId(remaining[0]?.id || "");
       }
       toast.success("Key deleted");
-    } catch (err: any) {
-      toast.error(err?.message || "Couldn't delete the key. Try again.");
+    } catch {
+      toast.error("Couldn't delete the key. Try again.");
     }
   }
 
   async function handleCopyKeyString(secret: string) {
-    if (navigator.clipboard) {
-      await navigator.clipboard
-        .writeText(secret)
-        .catch(() => toast.error("Couldn't copy. Show the key and copy it yourself."));
+    try {
+      await navigator.clipboard.writeText(secret);
       setCopiedKey(secret);
       toast.success("Key copied");
       setTimeout(() => setCopiedKey(null), 2500);
+    } catch {
+      toast.error("Couldn't copy. Show the key and copy it yourself.");
     }
   }
 
@@ -188,10 +195,10 @@ export function DeveloperMcpClient({ initialKeys, studentUsername, collegeName }
       } else {
         toast.error("The tool returned an error. See the result below.");
       }
-    } catch (err: any) {
+    } catch {
       setToolExecutionResult({
         success: false,
-        data: { error: err?.message || "Execution failed" },
+        data: { error: "The tool didn't run. Try again." },
       });
       toast.error("Couldn't run the tool. Check your connection.");
     } finally {

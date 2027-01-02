@@ -22,21 +22,24 @@ import {
   updateCachedConversationLastMessage,
 } from "@/features/chat/lib/chat-cache";
 import { confirmSent, mergeServerPage, prependOlder } from "@/features/chat/lib/chat-merge";
+import { withDeleted, withReaction } from "@/features/chat/lib/chat-merge";
+import { postMessage } from "@/features/chat/lib/chat-send";
+import { fetcher } from "@/lib/browser/api";
 import { haptics } from "@/lib/browser/haptics";
 import { sounds } from "@/lib/browser/sounds";
+import { restoreDraft } from "@/features/chat/lib/chat-drafts";
 import { ChatComposer } from "./chat-composer";
 import {
   buildReplyBody,
   type ChatParticipant,
-  DELETED_FOR_EVERYONE_BODY,
-  DELETED_FOR_ME_BODY,
+  messageKind,
   previewText,
   splitQuote,
 } from "@/features/chat/lib/chat-format";
 import { ChatDeleteMessageDialog, ChatMessageOptionsDialog } from "./chat-message-dialogs";
 import { AiTypingIndicator, useAiTyping } from "./ai-typing-indicator";
 import { ChatMessageList, ChatThreadEmpty } from "./chat-message-list";
-import { ThreadBubblesSkeleton, ThreadSkeleton } from "./chat-skeletons";
+import { ThreadBubblesSkeleton, ThreadSkeleton, ThreadUnavailable } from "./chat-skeletons";
 import { ChatThreadHeader } from "./chat-thread-header";
 import { ChatUserInfoDrawer } from "./chat-user-info-drawer";
 import { useChatCalls } from "@/features/chat/hooks/use-chat-calls";
@@ -51,12 +54,6 @@ const messagesUrl = (conversationId: string) => `/api/chat/${conversationId}/mes
 
 let tempCounter = 0;
 
-const fetcher = async <T,>(url: string): Promise<T> => {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error("Failed to fetch");
-  return res.json() as Promise<T>;
-};
-
 interface MessengerPaneProps {
   conversationId: string | null;
   otherParticipant: ChatParticipant | null;
@@ -64,6 +61,8 @@ interface MessengerPaneProps {
   /** Whether this chat is muted, from the inbox row. */
   isMuted?: boolean;
   onBack?: () => void;
+  /** The open chat was deleted or left. */
+  onDeleted?: () => void;
 }
 
 /** The open conversation: header, messages, composer, plus calls and message dialogs. */
@@ -73,8 +72,10 @@ export function MessengerPane({
   currentUserId,
   isMuted = false,
   onBack,
+  onDeleted = onBack,
 }: MessengerPaneProps) {
   const [replyingTo, setReplyingTo] = useState<CachedMessage | null>(null);
+  const failedReplies = useRef(new Map<string, CachedMessage>());
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [optionsMsg, setOptionsMsg] = useState<CachedMessage | null>(null);
@@ -99,12 +100,15 @@ export function MessengerPane({
   // Sends go out one at a time so messages are saved in the order they were typed.
   const sendQueue = useRef<Promise<void>>(Promise.resolve());
   const lastSeenMsgId = useRef<string | null>(null);
+  // The chat on screen now, for work that finishes after the reader switched chats.
+  const openIdRef = useRef(conversationId);
 
   // Fetch the conversation header when the inbox didn't pass the participant (deep link).
-  const { data: convData } = useSWR<{ otherParticipant: ChatParticipant }>(
+  const { data: convData, error: convError } = useSWR<{ otherParticipant: ChatParticipant }>(
     conversationId && !otherParticipant ? `/api/chat/${conversationId}` : null,
     fetcher,
-    { dedupingInterval: 8000 }
+    // Off here and below: the app-wide default would show the last chat's person and messages.
+    { dedupingInterval: 8000, keepPreviousData: false }
   );
   const participant = otherParticipant || convData?.otherParticipant || null;
   const isGroupChat = Boolean(participant?.isGroup || participant?.isCommunity);
@@ -125,6 +129,7 @@ export function MessengerPane({
       return mergeServerPage(cache.get(url)?.data as CachedMessage[] | undefined, page, PAGE);
     },
     {
+      keepPreviousData: false,
       fallbackData: (conversationId && getCachedMessages(conversationId)) || undefined,
       // The poll below already refetches the moment the tab is visible again.
       revalidateOnFocus: false,
@@ -140,11 +145,9 @@ export function MessengerPane({
   // quiet, paused on hidden tabs. Sending a message resets it to 3s.
   const { reset: resetMessagePoll } = useSmartInterval(
     async () => {
-      const before = messages;
       const fresh = await mutate();
-      if (!fresh) return false;
       // The merge returns the same array when nothing changed.
-      return fresh !== before;
+      return Boolean(fresh) && fresh !== messages;
     },
     { baseMs: 3000, maxMs: 15000, enabled: Boolean(conversationId) }
   );
@@ -162,19 +165,23 @@ export function MessengerPane({
   useLayoutEffect(() => {
     pinnedRef.current = true;
     prependAnchor.current = null;
+    openIdRef.current = conversationId;
+    lastSeenMsgId.current = null;
   }, [conversationId]);
 
   useEffect(() => {
     setHasOlder(true);
     setLoadingOlder(false);
     setShowJump(false);
-    setReplyingTo(null);
+    // A reply that failed while another chat was open gets its quote back, like its text.
+    setReplyingTo((conversationId && failedReplies.current.get(conversationId)) || null);
+    if (conversationId) failedReplies.current.delete(conversationId);
     setSearchOpen(false);
     setSearchQuery("");
   }, [conversationId]);
 
   const sendMessage = useCallback(
-    async (text: string) => {
+    async function send(text: string): Promise<void> {
       if (!text.trim() || !conversationId) return;
       // Keyed to this chat, so a reply that lands after the reader switched chats still updates the right one.
       const key = messagesUrl(conversationId);
@@ -215,13 +222,7 @@ export function MessengerPane({
 
       const post = async () => {
         try {
-          const res = await fetch(`/api/chat/${conversationId}/messages`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ body }),
-          });
-          if (!res.ok) throw new Error("send failed");
-          const saved = (await res.json()) as CachedMessage;
+          const saved = await postMessage(conversationId, body);
           // Swap the optimistic copy for the saved one in place: same row, no flicker.
           await mutateKey<CachedMessage[]>(
             key,
@@ -233,11 +234,20 @@ export function MessengerPane({
             { revalidate: false }
           );
           trackChatSend({ scope: isGroupChat ? "group" : "dm" });
-        } catch {
-          toast.error("Message didn't send. Check your connection and try again.");
-          await mutateKey<CachedMessage[]>(key, (prev) => prev?.filter((m) => m.id !== tempId), {
-            revalidate: false,
-          });
+          // The inbox row shows this message now, not at its next poll.
+          void mutateKey("/api/chat");
+        } catch (err) {
+          const reason = (err as Error).message;
+          if (messageKind(text) === "text") {
+            // Nothing typed is lost: it goes back in this chat's message box.
+            restoreDraft(`${currentUserId}:${conversationId}`, text);
+            if (replyingTo && openIdRef.current === conversationId) setReplyingTo(replyingTo);
+            else if (replyingTo) failedReplies.current.set(conversationId, replyingTo);
+            toast.error(reason);
+          } else {
+            toast.error(reason, { action: { label: "Try again", onClick: () => void send(text) } });
+          }
+          await mutateKey<CachedMessage[]>(key, (prev) => prev?.filter((m) => m.id !== tempId), false);
         }
       };
       const queued = sendQueue.current.then(post);
@@ -261,19 +271,24 @@ export function MessengerPane({
       );
       if (!res.ok) return;
       const older = (await res.json()) as CachedMessage[];
+      if (openIdRef.current !== conversationId) return;
       if (older.length < PAGE) setHasOlder(false);
       if (older.length === 0) return;
-      // Remember where the reader is; the layout effect below restores it once the page is in.
+      // The layout effect below puts the reader back here once the page is in.
       const container = scrollRef.current;
       prependAnchor.current = container ? { height: container.scrollHeight, top: container.scrollTop } : null;
       // Add to the live list, not the one captured before the request, so nothing that arrived meanwhile is lost.
-      void mutate((prev) => prependOlder(prev ?? messages, older), false);
+      void mutateKey<CachedMessage[]>(
+        messagesUrl(conversationId),
+        (prev) => prependOlder(prev ?? messages, older),
+        false
+      );
     } catch {
       // Scrolling up again retries.
     } finally {
-      setLoadingOlder(false);
+      if (openIdRef.current === conversationId) setLoadingOlder(false);
     }
-  }, [conversationId, loadingOlder, hasOlder, messages, mutate]);
+  }, [conversationId, loadingOlder, hasOlder, messages, mutateKey]);
 
   // Scrolls the thread itself (never the page, which would shift the whole screen on phones).
   const scrollToBottom = useCallback((behavior: ScrollBehavior = "smooth") => {
@@ -344,19 +359,8 @@ export function MessengerPane({
       if (!conversationId) return;
       sounds.pop();
       haptics.medium();
-      mutate(
-        (prev) =>
-          prev?.map((m) => {
-            if (m.id !== msgId) return m;
-            const current = m.reactions || [];
-            const exists = current.some((r) => r.userId === currentUserId && r.emoji === emoji);
-            const reactions = exists
-              ? current.filter((r) => !(r.userId === currentUserId && r.emoji === emoji))
-              : [...current.filter((r) => r.userId !== currentUserId), { emoji, userId: currentUserId }];
-            return { ...m, reactions };
-          }),
-        false
-      );
+      const key = messagesUrl(conversationId);
+      void mutateKey<CachedMessage[]>(key, (prev) => withReaction(prev, msgId, emoji, currentUserId), false);
       try {
         const res = await fetch(`/api/chat/${conversationId}/messages/${msgId}/react`, {
           method: "POST",
@@ -367,44 +371,33 @@ export function MessengerPane({
       } catch {
         toast.error("Reaction didn't save. Try again.");
       } finally {
-        mutate();
+        void mutateKey(key);
       }
     },
-    [conversationId, currentUserId, mutate]
+    [conversationId, currentUserId, mutateKey]
   );
 
   const deleteMessage = useCallback(
-    async (msgId: string, scope: "everyone" | "me") => {
+    async (msgId: string) => {
       if (!conversationId) return;
       sounds.pop();
       haptics.heavy();
       setDeleteMsg(null);
-      mutate(
-        (prev) =>
-          prev?.map((m) =>
-            m.id === msgId
-              ? {
-                  ...m,
-                  body: scope === "everyone" ? DELETED_FOR_EVERYONE_BODY : DELETED_FOR_ME_BODY,
-                  reactions: [],
-                }
-              : m
-          ),
-        false
-      );
+      const key = messagesUrl(conversationId);
+      void mutateKey<CachedMessage[]>(key, (prev) => withDeleted(prev, msgId), false);
       try {
-        const res = await fetch(`/api/chat/${conversationId}/messages/${msgId}?deleteFor=${scope}`, {
+        const res = await fetch(`/api/chat/${conversationId}/messages/${msgId}?deleteFor=everyone`, {
           method: "DELETE",
         });
         if (!res.ok) throw new Error("delete failed");
-        toast.success(scope === "everyone" ? "Deleted for everyone" : "Deleted for you");
+        toast.success("Deleted for everyone");
       } catch {
         toast.error("Couldn't delete that message. Try again.");
       } finally {
-        mutate();
+        void mutateKey(key);
       }
     },
-    [conversationId, mutate]
+    [conversationId, mutateKey]
   );
 
   const copyMessage = useCallback((msg: CachedMessage) => {
@@ -465,7 +458,15 @@ export function MessengerPane({
   if (!participant) {
     return (
       <>
-        <ThreadSkeleton />
+        {convError ? (
+          <ThreadUnavailable
+            missing={convError.status === 404}
+            onBack={onBack}
+            onRetry={() => void mutateKey(`/api/chat/${conversationId}`)}
+          />
+        ) : (
+          <ThreadSkeleton />
+        )}
         {callUi}
       </>
     );
@@ -564,6 +565,7 @@ export function MessengerPane({
 
       <ChatComposer
         key={conversationId}
+        draftKey={`${currentUserId}:${conversationId}`}
         textareaRef={textareaRef}
         onSend={(t) => void sendMessage(t)}
         onPaste={media.handlePaste}
@@ -576,13 +578,12 @@ export function MessengerPane({
         onDocument={(f) => void media.sendDocument(f)}
         onGif={() => setShowGif(true)}
         onSticker={() => setShowStickers(true)}
-        onVoice={() => {
-          setShowVoice(true);
-        }}
+        onVoice={() => setShowVoice(true)}
       />
 
       <ChatMessageOptionsDialog
         msg={optionsMsg}
+        currentUserId={currentUserId}
         onClose={() => setOptionsMsg(null)}
         onReact={toggleReaction}
         onReply={startReply}
@@ -594,9 +595,8 @@ export function MessengerPane({
       />
       <ChatDeleteMessageDialog
         msg={deleteMsg}
-        currentUserId={currentUserId}
         onClose={() => setDeleteMsg(null)}
-        onConfirm={(id, scope) => void deleteMessage(id, scope)}
+        onConfirm={(id) => void deleteMessage(id)}
       />
 
       <GifPickerModal
@@ -625,7 +625,7 @@ export function MessengerPane({
         isMuted={isMuted}
         onSearchClick={() => setSearchOpen(true)}
         onClearChat={() => mutate(undefined, true)}
-        onDeleteChat={onBack}
+        onDeleteChat={onDeleted}
         onStartCall={startCall}
       />
 

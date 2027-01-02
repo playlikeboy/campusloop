@@ -69,9 +69,12 @@ function BreakdownList({ title, rows, total }: { title: string; rows: Row[]; tot
 export function AnalyticsClient({ eventId, initialSlug, eventTitle }: AnalyticsClientProps) {
   const { data, error, isLoading, mutate } = useSWR<{
     event: { slug: string; maxParticipants: number | null; registrations: RegistrationItem[] };
-  }>(`/api/events/${eventId}`, fetcher);
+  }>(`/api/events/${eventId}?manage=true`, fetcher);
 
-  const registrations = useMemo(() => data?.event?.registrations ?? [], [data]);
+  const registrations = useMemo(
+    () => (data?.event?.registrations ?? []).filter((r) => r.status !== "CANCELLED"),
+    [data]
+  );
   const slug = data?.event?.slug || initialSlug;
   const max = data?.event?.maxParticipants;
   const total = registrations.length;

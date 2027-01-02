@@ -130,7 +130,7 @@ export function TriviaQuestion({
                   : "Not this time."}
           </p>
           {reveal.explanation && <p className="text-sm text-fg">{reveal.explanation}</p>}
-          <Button size="lg" className="w-full" onClick={onNext}>
+          <Button size="lg" className="w-full" loading={submitting} onClick={onNext}>
             {reveal.done ? "See your score" : "Next question"}
           </Button>
         </div>

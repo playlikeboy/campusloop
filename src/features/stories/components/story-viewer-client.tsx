@@ -13,6 +13,7 @@ import { markStorySeen } from "@/features/stories/lib/story-seen";
 import { StoryStickerStack } from "./story-stickers";
 import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
 import { ConfirmDialog } from "@/ui/confirm-dialog";
+import { lockBodyScroll } from "@/ui/hooks/use-modal-layer";
 import { StoryProgress } from "@/ui/stickers";
 import { trackChatSend, trackShare } from "@/lib/browser/ga4";
 import { haptics } from "@/lib/browser/haptics";
@@ -140,12 +141,11 @@ export function StoryViewerClient({
 
   // The page behind the viewer must not scroll while it is open.
   useEffect(() => {
-    const { overflow } = document.body.style;
+    const unlock = lockBodyScroll();
     const htmlOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = overflow;
+      unlock();
       document.documentElement.style.overflow = htmlOverflow;
     };
   }, []);

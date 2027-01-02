@@ -7,6 +7,7 @@ import { useProfile } from "@/features/session/hooks/use-profile";
 import type { SocialLinks } from "@/lib/account/social-links";
 import { uploadImageToImgBB } from "@/features/media/lib/upload";
 import { validateDisplayName, validateUsername } from "@/lib/account/validation";
+import { socialLinksProblem } from "@/features/profile/lib/social-links-problem";
 import { MAX_GALLERY_PHOTOS } from "@/features/profile/components/edit/gallery-section";
 
 export type Gender = "MALE" | "FEMALE" | "OTHER";
@@ -21,7 +22,8 @@ export interface EditProfileValues {
   isDobPrivate: boolean;
   course: string;
   branch: string;
-  year: number;
+  /** null until the student picks one; never guessed. */
+  year: number | null;
   bio: string;
   avatarUrl: string;
   bannerUrl: string;
@@ -40,7 +42,7 @@ const EMPTY: EditProfileValues = {
   isDobPrivate: true,
   course: "",
   branch: "",
-  year: 1,
+  year: null,
   bio: "",
   avatarUrl: "",
   bannerUrl: "",
@@ -53,15 +55,17 @@ const EMPTY: EditProfileValues = {
 /** State, uploads and save for the edit profile form. */
 export function useEditProfileForm() {
   const router = useRouter();
-  const { profile, isLoading, mutate } = useProfile();
+  const { profile, isLoading, error: loadError, mutate } = useProfile();
   const [values, setValues] = useState<EditProfileValues>(EMPTY);
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const galleryInputRef = useRef<HTMLInputElement | null>(null);
+  // The profile refetches whenever the tab regains focus (a file picker is enough); that must not undo typing.
+  const isDirty = useRef(false);
 
   useEffect(() => {
-    if (!profile) return;
+    if (!profile || isDirty.current) return;
     const stored = profile.socialLinks;
     setValues({
       displayName: profile.displayName || "",
@@ -73,7 +77,7 @@ export function useEditProfileForm() {
       isDobPrivate: profile.dob ? Boolean(profile.isDobPrivate) : true,
       course: profile.course || "",
       branch: profile.branch || "",
-      year: profile.year || 1,
+      year: profile.year || null,
       bio: profile.bio || "",
       avatarUrl: profile.avatarUrl || "",
       bannerUrl: profile.bannerUrl || "",
@@ -85,6 +89,7 @@ export function useEditProfileForm() {
   }, [profile]);
 
   function set<K extends keyof EditProfileValues>(key: K, value: EditProfileValues[K]) {
+    isDirty.current = true;
     setValues((prev) => ({ ...prev, [key]: value }));
   }
 
@@ -96,6 +101,7 @@ export function useEditProfileForm() {
       toast.error(`You can add up to ${MAX_GALLERY_PHOTOS} photos. Remove one first.`);
       return;
     }
+    isDirty.current = true;
     const localUrl = URL.createObjectURL(file);
     setValues((prev) => ({ ...prev, photos: [...prev.photos, localUrl] }));
     setIsUploadingPhoto(true);
@@ -118,6 +124,8 @@ export function useEditProfileForm() {
     if (!nameCheck.isValid) return setError(nameCheck.error || "Add your name.");
     const userCheck = validateUsername(values.username, profile?.username);
     if (!userCheck.isValid) return setError(userCheck.error || "Pick a valid username.");
+    const linkProblem = socialLinksProblem(values.socialLinks);
+    if (linkProblem) return setError(linkProblem);
 
     setIsSaving(true);
     try {
@@ -134,7 +142,7 @@ export function useEditProfileForm() {
           isDobPrivate: v.isDobPrivate,
           course: v.course.trim(),
           branch: v.branch.trim(),
-          year: v.year,
+          ...(v.year ? { year: v.year } : {}),
           bio: v.bio.trim(),
           avatarUrl: v.avatarUrl,
           bannerUrl: v.bannerUrl,
@@ -144,9 +152,10 @@ export function useEditProfileForm() {
           anonymousUsername: v.anonUsername ? v.anonUsername.trim().toLowerCase().replace(/^@/, "") : null,
         }),
       });
-      const data = (await res.json()) as { error?: string };
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) throw new Error(data.error || "Couldn't save your profile. Try again.");
       toast.success("Profile saved");
+      isDirty.current = false;
       await mutate();
       router.push("/profile");
     } catch (err) {
@@ -161,13 +170,17 @@ export function useEditProfileForm() {
     set,
     savedUsername: profile?.username ?? null,
     isLoading,
+    loadFailed: Boolean(loadError) && !profile,
+    reload: () => void mutate().catch(() => undefined),
     isSaving,
     isUploadingPhoto,
     error,
     galleryInputRef,
     addGalleryPhoto,
-    removeGalleryPhoto: (i: number) =>
-      setValues((prev) => ({ ...prev, photos: prev.photos.filter((_, j) => j !== i) })),
+    removeGalleryPhoto: (i: number) => {
+      isDirty.current = true;
+      setValues((prev) => ({ ...prev, photos: prev.photos.filter((_, j) => j !== i) }));
+    },
     save,
   };
 }

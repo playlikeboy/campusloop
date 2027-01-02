@@ -196,8 +196,9 @@ export default async function CommunitiesPage({
     if (p.communityId) postCountsMap[p.communityId] = Number(p.count || 0);
   }
 
-  const categoryCounts: Record<string, number> = { All: totalCommunities };
+  const categoryCounts: Record<string, number> = { All: 0 };
   for (const c of categoryCountsRaw) {
+    categoryCounts.All += Number(c.count || 0);
     if (c.category) {
       const key = currentCommunityCategory(c.category);
       categoryCounts[key] = (categoryCounts[key] || 0) + Number(c.count || 0);

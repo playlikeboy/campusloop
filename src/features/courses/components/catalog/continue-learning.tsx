@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMyLearning } from "@/features/courses/hooks/use-courses";
 import { useProfile } from "@/features/session/hooks/use-profile";
 import { CourseCard } from "@/features/courses/components/course-card";
+import { progressPercent } from "@/features/courses/lib/progress-percent";
 
 /** "Continue" row for signed-in learners with unfinished courses. */
 export function ContinueLearning() {
@@ -26,9 +27,7 @@ export function ContinueLearning() {
       </div>
       <ul className="no-scrollbar -mx-[var(--gutter)] flex snap-x snap-mandatory scroll-px-[var(--gutter)] gap-3 overflow-x-auto px-[var(--gutter)] pb-2 [--sheet-inline:0px] [--sheet-radius:var(--radius-lg)] sm:mx-0 sm:scroll-px-0 sm:px-0">
         {items.map((l) => {
-          const pct = l.course.lecturesCount
-            ? Math.round((l.completedLectures / l.course.lecturesCount) * 100)
-            : 0;
+          const pct = progressPercent(l.completedLectures, l.course.lecturesCount);
           return (
             <li key={l.course.id} className="w-[64%] max-w-64 shrink-0 snap-start sm:w-60">
               <CourseCard

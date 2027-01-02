@@ -1,10 +1,10 @@
 /**
- * Feed Mutations & Optimistic Update Helpers
- * Provides atomic optimistic post prepending, server confirmation, and cache synchronization
- * across all active SWR feed queries.
+ * Optimistic changes to the feed: a new post shows at once, a deleted one goes at once.
+ *
+ * SWR's filtered `mutate` skips infinite queries, so a mounted feed cannot be patched
+ * from outside. Changes are kept here instead, and useFeed re-reads them when notified.
  */
 
-import { mutate } from "swr";
 import type { FeedPost } from "@/lib/feed/feed-post";
 
 // In-memory feed cache shared across mounts
@@ -13,15 +13,35 @@ export const feedSizeCache = new Map<string, number>();
 
 /**
  * Posts published in this session that may not be visible to the feed API yet.
- *
- * optimisticAddPost can only patch feed caches that already exist, so a post
- * created from a cold start (opening the composer directly, then landing on
- * /app) would fetch a fresh first page that races the insert and lose the new
- * post. useFeed merges this buffer into page 0 so a just-published post is
- * always on top, whichever route the author came from.
+ * useFeed merges them into the top of the list, so a just-published post is
+ * always on top, whichever route the author came from. An open feed asks only for
+ * posts older than its own start, so a short limit would make the post vanish again.
  */
-const PENDING_TTL_MS = 90_000;
+const PENDING_TTL_MS = 10 * 60_000;
 const pendingPosts = new Map<string, { post: FeedPost; addedAt: number }>();
+
+/** Posts deleted or hidden in this session. Loaded pages can still hold them. */
+const removedPostIds = new Set<string>();
+
+const listeners = new Set<() => void>();
+let version = 0;
+
+function notifyFeeds() {
+  version += 1;
+  for (const listener of listeners) listener();
+}
+
+/** For useSyncExternalStore: mounted feeds render again after every change below. */
+export function subscribeToFeedChanges(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function getFeedChangeVersion() {
+  return version;
+}
 
 function prunePending() {
   const now = Date.now();
@@ -38,93 +58,62 @@ export function getPendingFeedPosts(): FeedPost[] {
     .map((entry) => entry.post);
 }
 
-export function clearPendingFeedPost(id: string) {
-  pendingPosts.delete(id);
+export interface FeedFilter {
+  type?: string;
+  sort?: string;
+  visibility?: string;
+  hashtag?: string;
 }
 
-/**
- * Optimistically prepends a new post to the top of all active /api/feed SWR caches
- */
+/** True when a just-published post belongs in a feed with these filters. */
+export function matchesFeed(post: FeedPost, { type, sort, visibility, hashtag }: FeedFilter): boolean {
+  const wantedType = sort === "memes" ? "MEME" : type;
+  if (wantedType && wantedType !== "ALL" && post.type !== wantedType) return false;
+
+  const unnamed = post.isAnonymous || post.type === "CONFESSION";
+  if (visibility === "anonymous" && !unnamed) return false;
+  if ((visibility === "public" || visibility === "verified") && unnamed) return false;
+
+  const tag = hashtag?.replace(/^#/, "").toLowerCase();
+  if (!tag) return true;
+  const postTags: string[] = post.body.toLowerCase().match(/#[\p{L}\p{N}\p{M}_-]+/gu) ?? [];
+  return postTags.includes(`#${tag}`);
+}
+
+/** Shows a new post on top of every feed it belongs to, before the server answers. */
 export function optimisticAddPost(newPost: FeedPost) {
-  // 0. Remember it independently of any cache key, so a feed mounting fresh
-  //    right after publishing still shows it on top.
   prunePending();
   pendingPosts.set(newPost.id, { post: newPost, addedAt: Date.now() });
-
-  // 1. Update in-memory caches
-  for (const [key, pages] of feedPagesCache.entries()) {
-    if (pages && pages.length > 0) {
-      const [firstPage, ...restPages] = pages;
-      feedPagesCache.set(key, [[newPost, ...firstPage.filter((p) => p.id !== newPost.id)], ...restPages]);
-    } else {
-      feedPagesCache.set(key, [[newPost]]);
-    }
-  }
-
-  // 2. Mutate active SWR cache keys matching /api/feed
-  mutate(
-    (key) => typeof key === "string" && key.includes("/api/feed"),
-    (currentPages: FeedPost[][] | undefined) => {
-      if (!currentPages || currentPages.length === 0) {
-        return [[newPost]];
-      }
-      const [firstPage, ...restPages] = currentPages;
-      return [[newPost, ...firstPage.filter((p) => p.id !== newPost.id)], ...restPages];
-    },
-    false // don't revalidate immediately to keep optimistic UI intact
-  );
+  notifyFeeds();
 }
 
-/**
- * Replaces a temporary optimistic post with the confirmed server post
- */
+/** Replaces a temporary optimistic post with the confirmed server post. */
 export function confirmOptimisticPost(tempId: string, realPost: FeedPost) {
-  // Swap the temp entry for the server-backed one, keeping it pending so it
-  // survives the next feed fetch while replication catches up.
+  // Stays pending so it survives the next feed fetch while replication catches up.
   const existing = pendingPosts.get(tempId);
   pendingPosts.delete(tempId);
   pendingPosts.set(realPost.id, { post: realPost, addedAt: existing?.addedAt ?? Date.now() });
-
-  for (const [key, pages] of feedPagesCache.entries()) {
-    if (pages) {
-      feedPagesCache.set(
-        key,
-        pages.map((page) => page.map((p) => (p.id === tempId ? realPost : p)))
-      );
-    }
-  }
-
-  mutate(
-    (key) => typeof key === "string" && key.includes("/api/feed"),
-    (currentPages: FeedPost[][] | undefined) => {
-      if (!currentPages) return currentPages;
-      return currentPages.map((page) => page.map((p) => (p.id === tempId ? realPost : p)));
-    },
-    false
-  );
+  notifyFeeds();
 }
 
-/**
- * Reverts a temporary optimistic post if the network request fails
- */
+/** Takes a temporary optimistic post back out when the request fails. */
 export function revertOptimisticPost(tempId: string) {
   pendingPosts.delete(tempId);
+  notifyFeeds();
+}
 
-  for (const [key, pages] of feedPagesCache.entries()) {
-    if (pages) {
-      feedPagesCache.set(
-        key,
-        pages.map((page) => page.filter((p) => p.id !== tempId))
-      );
-    }
-  }
+/** Takes a deleted or hidden post out of every feed that has already loaded it. */
+export function removePostFromFeeds(postId: string) {
+  pendingPosts.delete(postId);
+  removedPostIds.add(postId);
+  notifyFeeds();
+}
 
-  mutate(
-    (key) => typeof key === "string" && key.includes("/api/feed"),
-    (currentPages: FeedPost[][] | undefined) => {
-      if (!currentPages) return currentPages;
-      return currentPages.map((page) => page.filter((p) => p.id !== tempId));
-    },
-    false
-  );
+/** Lets a post show again, e.g. after "Show on feed again". */
+export function restorePostToFeeds(postId: string) {
+  if (removedPostIds.delete(postId)) notifyFeeds();
+}
+
+export function isRemovedFromFeeds(postId: string) {
+  return removedPostIds.has(postId);
 }

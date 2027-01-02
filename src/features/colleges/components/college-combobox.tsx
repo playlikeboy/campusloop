@@ -1,7 +1,7 @@
 "use client";
 
 import { Building2, School } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { type ComboboxOption, SearchableCombobox } from "@/ui/searchable-combobox";
 import { collegePlace, countryFlag, countryName, isForeignCountry } from "@/lib/country";
 
@@ -47,6 +47,9 @@ export function CollegeCombobox({
     }
     return list;
   });
+
+  // Names of every college found by search, so picking one reports its name too.
+  const foundNames = useRef(new Map<string, string>());
 
   // If initialInstitutions or initialInstitutionName change, sync cachedOptions
   useEffect(() => {
@@ -98,6 +101,7 @@ export function CollegeCombobox({
       };
 
       const colleges = data.colleges || [];
+      for (const c of colleges) foundNames.current.set(c.id, c.name);
       return colleges.map((c) => ({
         value: c.id,
         label: c.name,
@@ -121,7 +125,7 @@ export function CollegeCombobox({
       value={value}
       onChange={(id) => {
         const selected = cachedOptions.find((o) => o.value === id);
-        onChange(id, selected?.label);
+        onChange(id, selected?.label ?? foundNames.current.get(id));
       }}
       onSearchAsync={handleSearchAsync}
       placeholder={placeholder}

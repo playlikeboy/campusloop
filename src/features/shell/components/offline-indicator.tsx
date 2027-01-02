@@ -17,8 +17,8 @@ export function OfflineIndicator() {
     const handleOnline = () => {
       setIsOnline(true);
       setShowReconnected(true);
-      // Revalidate all active SWR keys across the app
-      mutate(() => true, undefined, { revalidate: true });
+      // Refetch everything on screen. Passing data here, even undefined, would empty it first.
+      void mutate(() => true);
 
       const timer = setTimeout(() => {
         setShowReconnected(false);
@@ -42,13 +42,13 @@ export function OfflineIndicator() {
   }, [mutate]);
 
   const handleManualSync = () => {
-    mutate(() => true, undefined, { revalidate: true });
+    void mutate(() => true);
   };
 
   return (
     <>
       {!isOnline && (
-        <div className="cl-drop-in fixed top-3 inset-x-0 z-(--z-toast) flex justify-center px-4 pointer-events-none">
+        <div className="cl-drop-in fixed top-[calc(env(safe-area-inset-top)+0.75rem)] inset-x-0 z-(--z-toast) flex justify-center px-4 pointer-events-none">
           <div className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-surface-raised text-fg shadow-lg pointer-events-auto text-xs font-bold">
             <span className="flex size-2 rounded-full bg-warning animate-pulse" />
             <WifiOff className="size-3.5 text-warning" />
@@ -56,8 +56,9 @@ export function OfflineIndicator() {
             <button
               type="button"
               onClick={handleManualSync}
-              className="ml-1 p-1 rounded-full hover:opacity-80 transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-              title="Try Reconnecting"
+              aria-label="Try again"
+              className="relative ml-1 p-1 rounded-full after:absolute after:-inset-3 hover:opacity-80 transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+              title="Try again"
             >
               <RefreshCw className="size-3" />
             </button>
@@ -66,7 +67,7 @@ export function OfflineIndicator() {
       )}
 
       {showReconnected && (
-        <div className="cl-drop-in fixed top-3 inset-x-0 z-(--z-toast) flex justify-center px-4 pointer-events-none">
+        <div className="cl-drop-in fixed top-[calc(env(safe-area-inset-top)+0.75rem)] inset-x-0 z-(--z-toast) flex justify-center px-4 pointer-events-none">
           <div className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-success-subtle text-success shadow-lg pointer-events-auto text-xs font-bold">
             <Wifi className="size-3.5 text-success" />
             <span>Back online · Campus feed synced</span>

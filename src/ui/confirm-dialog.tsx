@@ -1,10 +1,12 @@
 "use client";
 
 import { AlertTriangle, CheckCircle2, Info, Loader2, Trash2, X } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
+import { useModalLayer } from "./hooks/use-modal-layer";
 import { usePresence } from "./hooks/use-mount-presence";
+import { ModalPanel } from "./modal-panel";
 
 interface ConfirmDialogProps {
   isOpen: boolean;
@@ -32,6 +34,11 @@ export function ConfirmDialog({
   children,
 }: ConfirmDialogProps) {
   const { mounted, state } = usePresence(isOpen);
+  const titleId = useId();
+  // Escape does nothing while the action runs, the same as the buttons and the backdrop.
+  useModalLayer(isOpen, () => {
+    if (!isLoading) onClose();
+  });
   if (!mounted) return null;
 
   const icons = {
@@ -65,9 +72,13 @@ export function ConfirmDialog({
         if (!isLoading) onClose();
       }}
     >
-      <div
+      <ModalPanel
+        open={isOpen}
+        role="alertdialog"
+        aria-labelledby={titleId}
+        aria-describedby={description ? `${titleId}-text` : undefined}
         data-state={state}
-        className="cl-panel w-full max-w-md rounded-xl bg-surface-raised p-5 sm:p-6 shadow-lg space-y-4"
+        className="cl-panel outline-none w-full max-w-md rounded-xl bg-surface-raised p-5 sm:p-6 shadow-lg space-y-4"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -81,9 +92,9 @@ export function ConfirmDialog({
               {icons[variant]}
             </div>
             <div>
-              <h3 className="font-display text-lg font-bold text-fg">{title}</h3>
+              <h3 id={titleId} className="font-display text-lg font-bold text-fg">{title}</h3>
               {description && (
-                <p className="mt-0.5 text-sm text-fg-muted">{description}</p>
+                <p id={`${titleId}-text`} className="mt-0.5 text-sm text-fg-muted">{description}</p>
               )}
             </div>
           </div>
@@ -93,7 +104,7 @@ export function ConfirmDialog({
             disabled={isLoading}
             onClick={onClose}
             aria-label="Close dialog"
-            className="size-9 rounded-full bg-surface-muted text-fg-muted hover:text-fg flex items-center justify-center cursor-pointer disabled:opacity-50 transition-colors outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg shrink-0"
+            className="relative size-9 rounded-full after:absolute after:-inset-1 bg-surface-muted text-fg-muted hover:text-fg flex items-center justify-center cursor-pointer disabled:opacity-50 transition-colors outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg shrink-0"
           >
             <X className="size-4" />
           </button>
@@ -106,7 +117,7 @@ export function ConfirmDialog({
             type="button"
             disabled={isLoading}
             onClick={onClose}
-            className="h-9 min-h-[36px] px-4 rounded-xl border border-border bg-surface-muted hover:bg-surface-muted text-xs font-bold text-fg-muted hover:text-fg transition-colors cursor-pointer disabled:opacity-50 outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            className="relative h-9 min-h-[36px] px-4 after:absolute after:-inset-y-1 after:inset-x-0 rounded-xl border border-border bg-surface-muted hover:bg-surface-muted text-xs font-bold text-fg-muted hover:text-fg transition-colors cursor-pointer disabled:opacity-50 outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
           >
             {cancelText}
           </button>
@@ -116,7 +127,7 @@ export function ConfirmDialog({
             disabled={isLoading}
             onClick={onConfirm}
             className={cn(
-              "h-9 min-h-[36px] px-4 rounded-md text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50 outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
+              "relative h-9 min-h-[36px] px-4 after:absolute after:-inset-y-1 after:inset-x-0 rounded-md text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50 outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
               btnVariants[variant]
             )}
           >
@@ -124,7 +135,7 @@ export function ConfirmDialog({
             <span>{confirmText}</span>
           </button>
         </div>
-      </div>
+      </ModalPanel>
     </div>,
     document.body
   );

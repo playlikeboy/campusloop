@@ -54,7 +54,7 @@ export default async function OnboardingPage({
   const user = await hexclaveServerApp.getUser();
 
   if (!user) {
-    redirect("/sign-in");
+    redirect(returnTo ? `/sign-in?returnTo=${encodeURIComponent(returnTo)}` : "/sign-in");
   }
 
   const db = getDb();

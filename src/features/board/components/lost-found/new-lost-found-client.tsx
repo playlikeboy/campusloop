@@ -55,6 +55,7 @@ export function NewLostFoundClient({ defaultCampusName = "your college" }: Props
   const [contactInfo, setContactInfo] = useState("");
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [photoUploading, setPhotoUploading] = useState(false);
   const [triedSubmit, setTriedSubmit] = useState(false);
 
   const titleError =
@@ -64,7 +65,11 @@ export function NewLostFoundClient({ defaultCampusName = "your college" }: Props
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setTriedSubmit(true);
-    if (!title.trim() || !location.trim()) return;
+    if (!title.trim() || !location.trim() || isSubmitting) return;
+    if (photoUploading) {
+      toast.info("Wait for your photo to finish uploading.");
+      return;
+    }
 
     setIsSubmitting(true);
     haptics.medium();
@@ -106,7 +111,7 @@ export function NewLostFoundClient({ defaultCampusName = "your college" }: Props
       router.refresh();
     } catch (err) {
       toast.error((err instanceof Error && err.message) || "Your report didn't post. Try again in a moment.");
-    } finally {
+      // Stays busy after a success, until the next page opens, so a second tap can't post twice.
       setIsSubmitting(false);
     }
   }
@@ -199,7 +204,7 @@ export function NewLostFoundClient({ defaultCampusName = "your college" }: Props
           )}
         </div>
 
-        <PhotoField value={imageUrl} onChange={setImageUrl} />
+        <PhotoField value={imageUrl} onChange={setImageUrl} onUploadingChange={setPhotoUploading} />
 
         <FormField
           label="Anything that helps identify it?"
@@ -224,7 +229,7 @@ export function NewLostFoundClient({ defaultCampusName = "your college" }: Props
           />
         </FormField>
 
-        <Button type="submit" size="lg" loading={isSubmitting} className="w-full">
+        <Button type="submit" size="lg" loading={isSubmitting} disabled={photoUploading} className="w-full">
           {!isSubmitting && <Send className="size-4" aria-hidden="true" />}
           {isSubmitting ? "Posting" : "Post report"}
         </Button>

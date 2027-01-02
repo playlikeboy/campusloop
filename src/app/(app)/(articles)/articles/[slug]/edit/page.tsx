@@ -17,7 +17,7 @@ export default async function ArticleEditPage({ params }: ArticleEditPageProps) 
   const { slug } = await params;
   const user = await hexclaveServerApp.getUser();
   if (!user) {
-    redirect("/sign-in");
+    redirect(`/sign-in?returnTo=/articles/${slug}/edit`);
   }
 
   const db = getDb();
@@ -55,6 +55,7 @@ export default async function ArticleEditPage({ params }: ArticleEditPageProps) 
         category: article.category,
         tags: article.tags,
         status: article.status,
+        updatedAt: article.updatedAt?.toISOString() ?? null,
       }}
       currentProfile={profile}
       isEditing={true}

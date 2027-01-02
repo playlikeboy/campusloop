@@ -44,6 +44,8 @@ interface CollegeFeedPanelProps {
   hasMore: boolean;
   isLoadingMore: boolean;
   sentinelRef: (node: HTMLDivElement | null) => void;
+  /** Set when the last page failed to load. */
+  onRetry?: () => void;
 }
 
 export function CollegeFeedPanel({
@@ -55,6 +57,7 @@ export function CollegeFeedPanel({
   hasMore,
   isLoadingMore,
   sentinelRef,
+  onRetry,
 }: CollegeFeedPanelProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<PostCategoryFilter>("ALL");
@@ -213,6 +216,11 @@ export function CollegeFeedPanel({
                 <Spinner size="sm" />
                 Loading more posts
               </span>
+            )}
+            {onRetry && !isLoadingMore && (
+              <Button variant="outline" onClick={onRetry}>
+                Couldn't load more. Try again
+              </Button>
             )}
           </div>
         )}

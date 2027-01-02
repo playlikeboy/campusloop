@@ -9,12 +9,11 @@ export function formatInboxTime(dateVal: string | Date): string {
     const mins = Math.floor((now.getTime() - d.getTime()) / 60000);
     if (mins < 1) return "now";
     if (mins < 60) return `${mins}m`;
-    const hours = Math.floor(mins / 60);
-    if (hours < 24 && d.getDate() === now.getDate()) {
-      return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-    }
-    const days = Math.floor(hours / 24);
-    if (days <= 1) return "Yesterday";
+    // Calendar days, not blocks of 24 hours: late Monday is "2d" ago on Wednesday morning.
+    const midnight = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const days = Math.round((midnight(now) - midnight(d)) / 86_400_000);
+    if (days <= 0) return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    if (days === 1) return "Yesterday";
     if (days < 7) return `${days}d`;
     return d.toLocaleDateString([], { month: "short", day: "numeric" });
   } catch {
@@ -65,7 +64,6 @@ export function isGroupConversation(conv: CachedConversation): boolean {
 // The API stores deleted messages with a leading no-entry sign. It is data, not decoration.
 const DELETED_PREFIX = "\u{1F6AB} ";
 export const DELETED_FOR_EVERYONE_BODY = `${DELETED_PREFIX}This message was deleted`;
-export const DELETED_FOR_ME_BODY = `${DELETED_PREFIX}You deleted this message`;
 
 export function isDeletedBody(body: string): boolean {
   return body.startsWith(DELETED_PREFIX);
@@ -82,14 +80,16 @@ const LEGACY_VOICE_MARKER = "\u{1F399}\u{FE0F} [Voice Memo";
 
 export function messageKind(body: string): MessageKind {
   const raw = body.trim();
+  // A file is its link and nothing else. "Read http://x.com/notes.pdf" or "see notes.pdf" is text.
+  const link = /^\S+$/.test(raw) && /^(https?:\/\/|\/api\/files\/)/i.test(raw) ? raw : "";
   if (isDeletedBody(raw)) return "deleted";
   if (raw.includes("Secret Crush Match") || raw.includes("We both secretly liked each other")) {
     return "crush-match";
   }
   if (
     raw.startsWith("![video") ||
-    /\.(mp4|webm|mov)(\?.*)?$/i.test(raw) ||
-    raw.includes("/api/files/r2/videos/")
+    /\.(mp4|webm|mov)(\?.*)?$/i.test(link) ||
+    link.includes("/api/files/r2/videos/")
   ) {
     return "video";
   }
@@ -97,23 +97,23 @@ export function messageKind(body: string): MessageKind {
     raw.startsWith("![voice") ||
     raw.startsWith("![audio") ||
     raw.includes(LEGACY_VOICE_MARKER) ||
-    /\.(mp3|wav|m4a|ogg)(\?.*)?$/i.test(raw) ||
-    raw.includes("/api/files/r2/audio/")
+    /\.(mp3|wav|m4a|ogg)(\?.*)?$/i.test(link) ||
+    link.includes("/api/files/r2/audio/")
   ) {
     return "voice";
   }
   if (
     raw.startsWith("![document") ||
     raw.startsWith("![pdf") ||
-    /\.(pdf|docx|doc|zip|rar|xlsx)(\?.*)?$/i.test(raw) ||
-    raw.includes("/api/files/r2/documents/")
+    /\.(pdf|docx|doc|zip|rar|xlsx)(\?.*)?$/i.test(link) ||
+    link.includes("/api/files/r2/documents/")
   ) {
     return "document";
   }
   if (
-    /^https?:\/\/.+\.(gif|jpeg|jpg|png|webp)(\?.*)?$/i.test(raw) ||
-    raw.startsWith("https://media.giphy.com/") ||
-    raw.startsWith("https://i.giphy.com/") ||
+    /\.(gif|jpeg|jpg|png|webp)(\?.*)?$/i.test(link) ||
+    link.startsWith("https://media.giphy.com/") ||
+    link.startsWith("https://i.giphy.com/") ||
     raw.startsWith("![image")
   ) {
     return "image";
@@ -132,6 +132,8 @@ export function documentMeta(body: string): { name: string; size?: number } {
   return { name, size: size ? Number.parseInt(size, 10) : undefined };
 }
 
+const QUOTE_MAX = 60;
+
 /** Replies are stored as "> quoted line...\n\nreply text". */
 export function splitQuote(body: string): { quote: string | null; text: string } {
   if (!body.startsWith("> ")) return { quote: null, text: body };
@@ -141,7 +143,9 @@ export function splitQuote(body: string): { quote: string | null; text: string }
 
 export function buildReplyBody(replyTo: CachedMessage | null, text: string): string {
   if (!replyTo) return text;
-  return `> ${replyTo.body.split("\n")[0].slice(0, 60)}...\n\n${text}`;
+  // What the reader saw: "Photo" for a photo, and for a reply its own words, not what it quoted.
+  const line = previewText(replyTo.body).trim().split("\n")[0];
+  return `> ${line.length > QUOTE_MAX ? `${line.slice(0, QUOTE_MAX).trimEnd()}...` : line}\n\n${text}`;
 }
 
 /** Plain text for the inbox preview line. */

@@ -85,7 +85,7 @@ export function RedditGallery({ mediaList, externalPost, className = "", onImage
             <button
               type="button"
               onClick={handlePrev}
-              className="absolute left-2 top-1/2 -translate-y-1/2 size-10 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition-transform opacity-0 group-hover:opacity-100 cursor-pointer border border-white/10 shadow-md"
+              className="absolute left-2 top-1/2 -translate-y-1/2 size-10 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition-ui opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 cursor-pointer border border-white/10 shadow-md"
               aria-label="Previous image"
             >
               <ChevronLeft className="size-4" />
@@ -93,7 +93,7 @@ export function RedditGallery({ mediaList, externalPost, className = "", onImage
             <button
               type="button"
               onClick={handleNext}
-              className="absolute right-2 top-1/2 -translate-y-1/2 size-10 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition-transform opacity-0 group-hover:opacity-100 cursor-pointer border border-white/10 shadow-md"
+              className="absolute right-2 top-1/2 -translate-y-1/2 size-10 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition-ui opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 cursor-pointer border border-white/10 shadow-md"
               aria-label="Next image"
             >
               <ChevronRight className="size-4" />

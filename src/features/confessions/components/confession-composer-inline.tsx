@@ -72,9 +72,7 @@ export function ConfessionComposerInline({
       formattedBody = `${formattedBody}\n\n${activeCategory.tag}`;
     }
 
-    const tempId = `temp_confession_${Date.now()}`;
-    const optimisticPost = {
-      id: tempId,
+    const newPost = {
       body: formattedBody,
       title: null,
       type: "CONFESSION",
@@ -91,8 +89,6 @@ export function ConfessionComposerInline({
         name: campusName,
       },
     };
-
-    onConfessionPosted?.(optimisticPost);
 
     try {
       const res = await fetch("/api/posts", {
@@ -115,7 +111,13 @@ export function ConfessionComposerInline({
       trackPostCreate({ content_type: "confession", anonymous: true, feature: "confession_inline" });
       sounds.pop();
       haptics.success();
-      toast.success("Posted anonymously");
+      if (data.status === "PENDING_REVIEW") {
+        // Held for review: nobody else can see it yet, so it does not join the feed.
+        toast.success("Sent for review", { description: "A moderator checks it first. It goes live once approved." });
+      } else {
+        onConfessionPosted?.({ ...newPost, id: data.id });
+        toast.success("Posted anonymously");
+      }
 
       setBody("");
       setExpanded(false);

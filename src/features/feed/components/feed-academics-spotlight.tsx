@@ -49,7 +49,7 @@ export function FeedAcademicsSpotlight({ className }: { className?: string }) {
           return (
             <Link
               key={res.id}
-              href={`/academics/${res.id}`}
+              href={`/academics/study-material/${res.id}`}
               className="group flex w-[260px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-lg bg-surface border border-border transition-ui hover:border-border-strong"
             >
               {/* Header */}

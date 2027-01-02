@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { eligibleCampusIds } from "./event-form-options";
+import { eligibleCampusIds, restoreDraft } from "./event-form-options";
+
+describe("restoring an unsaved event draft", () => {
+  it("drops a poster that was still uploading, because its blob: link is dead after a reload", () => {
+    const raw = JSON.stringify({ title: "Hack night", bannerUrl: "blob:https://campusloop.space/1" });
+    expect(restoreDraft(raw)).toEqual({ title: "Hack night", bannerUrl: "" });
+  });
+
+  it("keeps a poster that finished uploading", () => {
+    const raw = JSON.stringify({ bannerUrl: "https://i.ibb.co/a.png" });
+    expect(restoreDraft(raw)).toEqual({ bannerUrl: "https://i.ibb.co/a.png" });
+  });
+});
 
 describe("the campus list an event is saved with", () => {
   it("names the organizer's college when the event is for that college only", () => {

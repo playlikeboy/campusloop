@@ -37,12 +37,24 @@ export async function hasActivePushSubscription(): Promise<boolean> {
   }
 }
 
+const WORKER_TIMEOUT_MS = 8000;
+
+/** `serviceWorker.ready` never settles when no worker is registered, which left "Turn on" spinning. */
+function readyWorker(): Promise<ServiceWorkerRegistration> {
+  return Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("Service worker not ready")), WORKER_TIMEOUT_MS)
+    ),
+  ]);
+}
+
 /**
  * Create (or reuse) this browser's push subscription and register it with the
  * server. The server upserts on endpoint, so calling this repeatedly is safe.
  */
 async function registerPushSubscription(vapidPublicKey: string): Promise<boolean> {
-  const registration = await navigator.serviceWorker.ready;
+  const registration = await readyWorker();
   const serverKey = urlBase64ToUint8Array(vapidPublicKey.trim());
   let existing = await registration.pushManager.getSubscription();
 
@@ -145,6 +157,8 @@ export function usePushNotifications() {
   const [permission, setPermission] = useState<PushPermission>("default");
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
+  // Until this is true, "not subscribed" may only mean "not looked up yet".
+  const [isChecked, setIsChecked] = useState(false);
   // Known only in the browser; starting false keeps the first render equal to the server HTML (#418).
   const [isSupported, setIsSupported] = useState(false);
 
@@ -161,12 +175,10 @@ export function usePushNotifications() {
     // "On" means a real push subscription exists, not just browser permission:
     // without one the server has nothing to deliver to.
 
-    if ("serviceWorker" in navigator && "PushManager" in window) {
-      navigator.serviceWorker.ready
-        .then((reg) => reg.pushManager.getSubscription())
-        .then((sub) => setIsSubscribed(Boolean(sub)))
-        .catch(() => {});
-    }
+    void hasActivePushSubscription().then((active) => {
+      if (active) setIsSubscribed(true);
+      setIsChecked(true);
+    });
 
     // Students who granted permission before Web Push was configured — or whose
     // browser rotated its subscription — would otherwise never be re-registered,
@@ -268,7 +280,7 @@ export function usePushNotifications() {
     setIsBusy(true);
     try {
       if ("serviceWorker" in navigator && "PushManager" in window) {
-        const registration = await navigator.serviceWorker.ready;
+        const registration = await readyWorker();
         const subscription = await registration.pushManager.getSubscription();
 
         if (subscription) {
@@ -297,6 +309,7 @@ export function usePushNotifications() {
   return {
     permission,
     isSubscribed,
+    isChecked,
     isBusy,
     isSupported,
     isConfigured: true,

@@ -5,6 +5,7 @@ import { type ChangeEvent, useCallback, useEffect, useRef, useState } from "reac
 import type { GifItem } from "@/features/media/lib/gif-item";
 import { GIF_POPULAR_TAGS } from "@/config";
 import { cn } from "@/lib/utils";
+import { lockBodyScroll } from "@/ui/hooks/use-modal-layer";
 import { OverlayPortal } from "@/ui/overlay-portal";
 
 interface GifPickerModalProps {
@@ -27,6 +28,7 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
   const abortControllerRef = useRef<AbortController | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const requestIdRef = useRef(0);
+  const lastQueryRef = useRef("");
 
   const clearSearchTimeout = useCallback(() => {
     if (searchTimeoutRef.current) {
@@ -37,6 +39,7 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
 
   const fetchGifs = useCallback(async (query: string) => {
     const requestId = ++requestIdRef.current;
+    lastQueryRef.current = query;
 
     abortControllerRef.current?.abort();
     const controller = new AbortController();
@@ -104,8 +107,7 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
     setSelectedTag("trending");
     void fetchGifs("");
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockBodyScroll();
 
     const frame = window.requestAnimationFrame(() => {
       searchInputRef.current?.focus();
@@ -122,7 +124,7 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
       clearSearchTimeout();
       abortControllerRef.current?.abort();
       window.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
+      unlock();
     };
   }, [clearSearchTimeout, fetchGifs, isOpen, onClose]);
 
@@ -161,7 +163,7 @@ export function GifPickerModal({ isOpen, onClose, onSelectGif }: GifPickerModalP
   };
 
   const handleRetry = () => {
-    void fetchGifs(searchQuery.trim());
+    void fetchGifs(lastQueryRef.current);
   };
 
   const hasResults = gifs.length > 0;

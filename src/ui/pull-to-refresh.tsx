@@ -42,7 +42,7 @@ export function PullToRefresh({ onRefresh, children, disabled = false }: PullToR
       const target = e.target as HTMLElement | null;
       if (
         target?.closest(
-          "input, textarea, select, button, a, iframe, [contenteditable='true'], [data-no-pull-refresh]"
+          "input, textarea, select, button, a, iframe, [contenteditable='true'], [role='dialog'], [role='alertdialog'], [data-no-pull-refresh]"
         )
       ) {
         startYRef.current = null;
@@ -204,11 +204,13 @@ export function PullToRefresh({ onRefresh, children, disabled = false }: PullToR
         </div>
       </div>
 
-      {/* Main Content with subtle translateY elasticity */}
+      {/* Content follows the finger a little. `top`, not a transform: a transformed parent would
+          pull the fixed bottom nav inside it off the screen during every pull. */}
       <div
+        className="relative"
         style={{
-          transform: pullDistance > 0 ? `translate3d(0, ${pullDistance * 0.35}px, 0)` : undefined,
-          transition: pullDistance > 0 ? "none" : "transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1)",
+          top: pullDistance * 0.35,
+          transition: pullDistance > 0 ? "none" : "top 250ms cubic-bezier(0.2, 0.8, 0.2, 1)",
         }}
       >
         {children}

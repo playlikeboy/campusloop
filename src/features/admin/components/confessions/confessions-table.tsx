@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Button, buttonVariants } from "@/ui/button";
 import { Chip } from "@/ui/chip";
 import { ConfirmDialog } from "@/ui/confirm-dialog";
+import { istDate } from "@/lib/dates/ist-date";
 import { cn } from "@/lib/utils";
 import { RevealAuthorDialog } from "@/features/admin/components/reveal-author-dialog";
 import { type RevealedIdentity, revealAnonymousAuthor } from "@/server/admin/actions/anonymity";
@@ -164,7 +165,7 @@ export function ConfessionsTable({ initialConfessions }: { initialConfessions: C
                   </div>
 
                   <span className="text-fg-muted">
-                    {item.institutionName?.split(",")[0]} · {new Date(item.createdAt).toLocaleDateString()}
+                    {item.institutionName?.split(",")[0]} · {istDate(item.createdAt, { year: true })}
                   </span>
                 </div>
 

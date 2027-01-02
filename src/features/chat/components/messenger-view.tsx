@@ -4,6 +4,7 @@ import { UserPlus } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
+import { useHydrated } from "@/ui/hooks/use-hydrated";
 import { useSmartInterval } from "@/ui/hooks/use-smart-interval";
 import { type CachedConversation, getCachedConversations, setCachedConversations } from "@/features/chat/lib/chat-cache";
 import { haptics } from "@/lib/browser/haptics";
@@ -55,8 +56,9 @@ export function MessengerView({
     if (initialConversationId) setActiveId(initialConversationId);
   }, [initialConversationId]);
 
-  // Cached inbox renders instantly, then SWR polls so new messages show up.
-  const initialCache = getCachedConversations();
+  // Cached inbox renders right after hydration (the server HTML has no cache to match), then SWR
+  // polls so new messages show up.
+  const initialCache = useHydrated() ? getCachedConversations() : null;
   const {
     data: conversations,
     error,
@@ -100,9 +102,7 @@ export function MessengerView({
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
-  const selectConversation = useCallback((convId: string, withFeedback = true) => {
-    if (withFeedback) {
-    }
+  const selectConversation = useCallback((convId: string) => {
     setActiveId(convId);
     window.history.pushState(null, "", `/chat/${convId}`);
   }, []);
@@ -111,6 +111,16 @@ export function MessengerView({
     setActiveId(null);
     window.history.pushState(null, "", "/chat");
   }, []);
+
+  // Off the list before leaving it, or desktop would reopen the deleted chat as the newest one.
+  const forgetConversation = useCallback(
+    (convId: string) => {
+      void mutate((prev) => prev?.filter((c) => c.id !== convId), false);
+      if (activeId === convId) backToInbox();
+      void mutate();
+    },
+    [activeId, backToInbox, mutate]
+  );
 
   const startConversation = useCallback(
     async (participantId: string) => {
@@ -142,7 +152,7 @@ export function MessengerView({
     if (handledTargetRef.current === initialTargetUserId) return;
     handledTargetRef.current = initialTargetUserId;
     const existing = conversations.find((c) => c.otherParticipant?.id === initialTargetUserId);
-    if (existing) selectConversation(existing.id, false);
+    if (existing) selectConversation(existing.id);
     else void startConversation(initialTargetUserId);
   }, [initialTargetUserId, conversations, startConversation, selectConversation]);
 
@@ -255,6 +265,7 @@ export function MessengerView({
           currentUserId={currentUserId}
           isMuted={Boolean(activeConv?.isMuted)}
           onBack={backToInbox}
+          onDeleted={() => activeId && forgetConversation(activeId)}
         />
       </section>
 
@@ -264,9 +275,7 @@ export function MessengerView({
         conversation={actionConv}
         currentUserId={currentUserId}
         onActionComplete={() => mutate()}
-        onDeleteConversation={(convId) => {
-          if (activeId === convId) backToInbox();
-        }}
+        onDeleteConversation={forgetConversation}
       />
 
       <CreateGroupModal

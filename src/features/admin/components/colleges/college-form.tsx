@@ -5,6 +5,11 @@ import { useState } from "react";
 import { buttonVariants } from "@/ui/button";
 import { createCollege } from "@/server/admin/actions/colleges";
 
+function isRedirect(err: unknown): boolean {
+  const digest = (err as { digest?: unknown } | null)?.digest;
+  return typeof digest === "string" && digest.startsWith("NEXT_REDIRECT");
+}
+
 export function CollegeForm() {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -29,6 +34,8 @@ export function CollegeForm() {
     try {
       await createCollege(formData);
     } catch (err) {
+      // A saved college ends in a redirect, which arrives here as an error. Next is already navigating.
+      if (isRedirect(err)) return;
       setError(err instanceof Error ? err.message : "Failed to create college");
       setIsLoading(false);
     }

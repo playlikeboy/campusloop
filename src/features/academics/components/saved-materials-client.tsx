@@ -117,20 +117,19 @@ export function SavedMaterialsClient() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "UNSAVE" }),
       });
-      if (res.ok) {
-        toast.success("Removed from Saved");
-        mutate(
-          (prev) =>
-            prev
-              ? {
-                  ...prev,
-                  items: prev.items.filter((i) => i.id !== id),
-                  total: Math.max(0, prev.total - 1),
-                }
-              : prev,
-          false
-        );
-      }
+      if (!res.ok) throw new Error(`Unsave failed with ${res.status}`);
+      toast.success("Removed from Saved");
+      mutate(
+        (prev) =>
+          prev
+            ? {
+                ...prev,
+                items: prev.items.filter((i) => i.id !== id),
+                total: Math.max(0, prev.total - 1),
+              }
+            : prev,
+        false
+      );
     } catch {
       toast.error("Couldn't remove it. Check your internet and try again.");
     }

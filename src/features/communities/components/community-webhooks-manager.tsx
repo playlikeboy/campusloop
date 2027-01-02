@@ -11,6 +11,7 @@ import {
   sendTestCommunityWebhookPost,
   toggleCommunityWebhook,
 } from "@/server/communities/actions";
+import { actionErrorText as errorText } from "@/features/communities/lib/action-error";
 import { Button } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
 import { Skeleton } from "@/ui/skeleton";
@@ -28,13 +29,10 @@ interface CommunityWebhooksManagerProps {
   };
 }
 
-function errorText(err: unknown, fallback: string) {
-  return (err as Error)?.message || fallback;
-}
-
 export function CommunityWebhooksManager({ community }: CommunityWebhooksManagerProps) {
   const [webhooks, setWebhooks] = useState<CommunityWebhook[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [guideFor, setGuideFor] = useState<CommunityWebhook | null>(null);
   const [visibleTokens, setVisibleTokens] = useState<Record<string, boolean>>({});
@@ -44,10 +42,12 @@ export function CommunityWebhooksManager({ community }: CommunityWebhooksManager
   const identifier = community.slug || community.id;
 
   const loadWebhooks = useCallback(async () => {
+    setLoading(true);
+    setLoadFailed(false);
     try {
       setWebhooks(await getCommunityWebhooks(community.id));
-    } catch (err: unknown) {
-      toast.error(errorText(err, "Couldn't load webhooks. Refresh the page to try again."));
+    } catch {
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -167,6 +167,18 @@ export function CommunityWebhooksManager({ community }: CommunityWebhooksManager
           <Skeleton className="h-36 w-full rounded-lg" />
           <Skeleton className="h-36 w-full rounded-lg" />
         </div>
+      ) : loadFailed ? (
+        <EmptyState
+          icon={Bot}
+          bordered
+          title="Couldn't load webhooks"
+          description="Check your connection and try again."
+          action={
+            <Button variant="outline" onClick={() => void loadWebhooks()}>
+              Try again
+            </Button>
+          }
+        />
       ) : webhooks.length === 0 ? (
         <EmptyState
           icon={Bot}

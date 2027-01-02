@@ -13,6 +13,7 @@ import { useCampusStats } from "@/features/growth/hooks/use-campus-stats";
 import { Button } from "@/ui/button";
 import { Chip } from "@/ui/chip";
 import { FeedCard } from "@/features/feed/components/feed-card";
+import { FeedErrorState } from "@/features/feed/components/feed-state-cards";
 import { CollegeScopeControl, collegeScopeLabel } from "@/features/colleges/components/college-scope-control";
 import { ScrollRail } from "@/ui/scroll-rail";
 import { SegmentedControl } from "@/ui/segmented-control";
@@ -71,7 +72,7 @@ export function ConfessionsFeed() {
   const isFiltered = Boolean(activeTag) || currentSort !== "latest";
   const [optimisticPosts, setOptimisticPosts] = useState<FeedPost[]>([]);
 
-  const { feed, isLoading, isLoadingMore, isReachingEnd, setSize, mutate } = useFeed(
+  const { feed, isLoading, isLoadingMore, isReachingEnd, isError, setSize, mutate, refresh } = useFeed(
     scope,
     "CONFESSION",
     currentSort,
@@ -103,7 +104,7 @@ export function ConfessionsFeed() {
   const [loadMoreNode, setLoadMoreNode] = useState<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!loadMoreNode || isReachingEnd || isLoadingMore) return;
+    if (!loadMoreNode || isReachingEnd || isLoadingMore || isError) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -116,7 +117,7 @@ export function ConfessionsFeed() {
 
     observer.observe(loadMoreNode);
     return () => observer.disconnect();
-  }, [loadMoreNode, isReachingEnd, isLoadingMore, setSize]);
+  }, [loadMoreNode, isReachingEnd, isLoadingMore, isError, setSize]);
 
   function handleScopeToggle(newScope: "CAMPUS" | "GLOBAL") {
     const params = new URLSearchParams(searchParams.toString());
@@ -282,7 +283,11 @@ export function ConfessionsFeed() {
                     ref={setLoadMoreNode}
                     className="flex flex-col items-center justify-center gap-2 py-8 text-sm text-fg-muted select-none"
                   >
-                    {isLoadingMore ? (
+                    {isError ? (
+                      <Button variant="ghost" size="sm" onClick={() => void mutate()}>
+                        Couldn&apos;t load more. Try again
+                      </Button>
+                    ) : isLoadingMore ? (
                       <span className="flex items-center gap-2" role="status">
                         <Loader2 className="size-4 animate-spin" aria-hidden />
                         Loading more…
@@ -297,14 +302,14 @@ export function ConfessionsFeed() {
                   </div>
                 )}
               </>
+            ) : isError ? (
+              <FeedErrorState onRetry={() => void refresh()} />
             ) : (
               <ConfessionEmptyState
                 scope={scope}
                 campusName={campusShortName}
                 activeTag={activeTag}
-                onOpenComposer={() => {
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
+                onOpenComposer={() => router.push("/post/new?type=CONFESSION")}
                 onResetFilter={() => {
                   handleTagSelect("");
                 }}

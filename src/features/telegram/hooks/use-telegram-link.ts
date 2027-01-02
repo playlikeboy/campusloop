@@ -48,16 +48,20 @@ export function useTelegramLink(enabled = true) {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ dmAlerts }),
-    });
-    if (!res.ok) toast.error("Couldn't save that. Try again.");
+    }).catch(() => null);
+    if (!res?.ok) {
+      toast.error("Couldn't save that. Try again.");
+      // Put the switch back now; offline, the refetch below can't.
+      await mutate(data, { revalidate: false });
+    }
     await mutate();
   }
 
   async function disconnect() {
     setBusy(true);
-    const res = await fetch("/api/telegram/link", { method: "DELETE" });
+    const res = await fetch("/api/telegram/link", { method: "DELETE" }).catch(() => null);
     setBusy(false);
-    if (!res.ok) {
+    if (!res?.ok) {
       toast.error("Couldn't disconnect. Try again.");
       return;
     }

@@ -15,8 +15,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { useSWRConfig } from "swr";
 import { RedditAttribution } from "@/features/reddit/components/reddit-attribution";
+import { removePostFromFeeds } from "@/features/feed/lib/feed-mutations";
 import { usePostOwnerMenu } from "@/features/feed/hooks/use-post-owner-menu";
 import { AnimatedIcon, AnimateRepeat2 } from "@/ui/animated-icon";
 import {
@@ -87,7 +87,6 @@ export function FeedCardHeader({
   onGuestFollow,
 }: FeedCardHeaderProps) {
   const router = useRouter();
-  const { mutate } = useSWRConfig();
   const [isUndoingRepost, setIsUndoingRepost] = useState(false);
   const isOwnRepost = Boolean(currentUserId && post.authorId === currentUserId && post.repostOfId);
   const ownerMenu = usePostOwnerMenu(post, { onDeleted });
@@ -121,6 +120,7 @@ export function FeedCardHeader({
       }
     } catch {
       setIsFollowing(!next);
+      toast.error(next ? "Couldn't follow. Try again." : "Couldn't unfollow. Try again.");
     } finally {
       setIsFollowPending(false);
     }
@@ -140,7 +140,7 @@ export function FeedCardHeader({
       }
 
       toast.success("Repost removed");
-      await mutate((key) => typeof key === "string" && key.includes("/api/feed"));
+      removePostFromFeeds(post.id);
       // On the repost's own page there is nothing left to refresh.
       if (onDeleted) onDeleted();
       else router.refresh();
@@ -199,7 +199,7 @@ export function FeedCardHeader({
         )}
         <DropdownMenuItem onClick={onShare}>
           <Link2 aria-hidden />
-          Copy link
+          Share
         </DropdownMenuItem>
         <DropdownMenuItem
           onClick={async () => {
@@ -251,7 +251,7 @@ export function FeedCardHeader({
         <Link
           href={`/college/${collegeId}`}
           onClick={(e) => e.stopPropagation()}
-          className="truncate rounded-xs hover:text-fg hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="-my-3 truncate rounded-xs py-3 hover:text-fg hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {institutionDisplayName}
         </Link>
@@ -282,7 +282,7 @@ export function FeedCardHeader({
   const canFollow = Boolean(
     authorHandle && post.authorId && (currentUserId || onGuestFollow) && currentUserId !== post.authorId
   );
-  const nameClass = "min-w-0 truncate text-[0.9375rem] leading-tight font-semibold text-fg";
+  const nameClass = "-my-3 min-w-0 truncate py-3 text-[0.9375rem] leading-tight font-semibold text-fg";
 
   return (
     <header className="flex min-w-0 items-start gap-3 select-none">
@@ -330,7 +330,7 @@ export function FeedCardHeader({
               href={`/communities/${post.community.id}`}
               onClick={(e) => e.stopPropagation()}
               title={`c/${post.community.name}`}
-              className="max-w-48 truncate font-semibold text-brand-text hover:underline"
+              className="-my-3 max-w-48 truncate py-3 font-semibold text-brand-text hover:underline"
             >
               c/{post.community.name}
             </Link>

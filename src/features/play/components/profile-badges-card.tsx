@@ -56,7 +56,7 @@ export function ProfileBadgesCard({
       )}
       {isOwnProfile && (
         <Link
-          href={PLAY_ROUTES.achievements}
+          href={keys.length ? PLAY_ROUTES.achievements : PLAY_ROUTES.hub}
           className="flex min-h-11 items-center justify-between rounded-md text-sm font-semibold text-brand-text outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
         >
           {keys.length ? "See and share your badges" : "Go to Play"}

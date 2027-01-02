@@ -10,6 +10,7 @@ import { EmptyState } from "@/ui/empty-state";
 import { Skeleton } from "@/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/tabs";
 import { useMyLearning } from "@/features/courses/hooks/use-courses";
+import { progressPercent } from "@/features/courses/lib/progress-percent";
 import { cn } from "@/lib/utils";
 import { CourseCard } from "./course-card";
 
@@ -48,11 +49,7 @@ export function MyLearningClient() {
             rowOnPhone
             course={l.course}
             href={`/learn/${l.course.slug}`}
-            progress={
-              l.course.lecturesCount
-                ? Math.min(100, Math.round((l.completedLectures / l.course.lecturesCount) * 100))
-                : 0
-            }
+            progress={progressPercent(l.completedLectures, l.course.lecturesCount)}
           />
         </li>
       ))}

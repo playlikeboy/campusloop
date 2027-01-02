@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CachedMessage } from "./chat-cache";
-import { confirmSent, mergeServerPage, messageKey, prependOlder } from "./chat-merge";
+import { confirmSent, mergeServerPage, messageKey, prependOlder, withReaction } from "./chat-merge";
 
 const ME = "me";
 const THEM = "them";
@@ -127,5 +127,19 @@ describe("prependOlder", () => {
   it("adds older messages above and skips ones already on screen", () => {
     const next = prependOlder(range(3, 5), range(1, 3));
     expect(next.map((m) => m.id)).toEqual(["m1", "m2", "m3", "m4", "m5"]);
+  });
+});
+
+describe("withReaction", () => {
+  it("adds, swaps and removes your one reaction without touching anyone else's", () => {
+    const list = [msg(1, { reactions: [{ emoji: "A", userId: THEM }] }), msg(2)];
+    const added = withReaction(list, "m1", "A", ME);
+    expect(added?.[0].reactions).toEqual([
+      { emoji: "A", userId: THEM },
+      { emoji: "A", userId: ME },
+    ]);
+    expect(added?.[1]).toBe(list[1]);
+    expect(withReaction(added, "m1", "B", ME)?.[0].reactions?.[1]).toEqual({ emoji: "B", userId: ME });
+    expect(withReaction(added, "m1", "A", ME)?.[0].reactions).toEqual([{ emoji: "A", userId: THEM }]);
   });
 });

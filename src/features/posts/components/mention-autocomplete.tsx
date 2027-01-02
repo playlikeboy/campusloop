@@ -84,15 +84,19 @@ export function MentionSuggestions({ trigger, onSelect, onClose, className }: Me
 
   const itemsCount = trigger?.type === "mention" ? users.length : hashtags.length;
 
+  // A new query is a new list: start at its first row, never past its end.
   useEffect(() => {
     setSelectedIndex(0);
-  }, []);
+  }, [query, type]);
 
-  // Handle keyboard events
+  // The list takes these keys before the field and the sheet around it do, so
+  // Enter picks a name instead of sending, and Escape closes only the list.
   useEffect(() => {
     if (!trigger || itemsCount === 0) return;
 
     function handleKeyDown(e: KeyboardEvent) {
+      if (e.isComposing) return;
+      if (["ArrowDown", "ArrowUp", "Enter", "Tab", "Escape"].includes(e.key)) e.stopPropagation();
       if (e.key === "ArrowDown") {
         e.preventDefault();
         setSelectedIndex((prev) => (prev + 1) % itemsCount);

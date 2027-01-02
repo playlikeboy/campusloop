@@ -19,7 +19,7 @@ interface ArticleCardActionsProps {
 }
 
 const actionClass =
-  "inline-flex h-9 min-w-9 cursor-pointer items-center justify-center gap-1 rounded-full px-2.5 text-xs font-semibold tabular-nums transition-ui";
+  "inline-flex h-9 min-w-9 pointer-coarse:h-11 pointer-coarse:min-w-11 cursor-pointer items-center justify-center gap-1 rounded-full px-2.5 text-xs font-semibold tabular-nums transition-ui";
 const idleClass = "text-fg-muted hover:bg-surface-muted hover:text-fg";
 const onClass = "bg-brand-subtle text-brand-text";
 
@@ -116,11 +116,11 @@ export function ArticleCardActions({
       </button>
       <Link
         href={`/articles/${slug}#comments`}
-        aria-label={`${commentsCount ?? 0} comments`}
+        aria-label={commentsCount === undefined ? "Comments" : `Comments, ${commentsCount}`}
         className={cn(actionClass, idleClass)}
       >
         <MessageSquare className="size-4" />
-        {commentsCount ?? 0}
+        {commentsCount}
       </Link>
       <button
         type="button"

@@ -24,7 +24,7 @@ export default async function CommunityMembersPage({ params }: PageProps) {
   const { id } = await params;
 
   const user = await getCachedAuthUser();
-  if (!user) redirect("/sign-in");
+  if (!user) redirect(`/sign-in?returnTo=${encodeURIComponent(`/communities/${id}/members`)}`);
 
   // Parallelize user profile and community lookup with request cache
   const [profile, comm] = await Promise.all([getCachedUserProfile(user.id), getCachedCommunity(id)]);

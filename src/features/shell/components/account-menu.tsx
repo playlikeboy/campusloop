@@ -95,6 +95,8 @@ export function AccountMenu({
         <div
           role="menu"
           aria-label="Account"
+          // Also covers a link to the page already open, where the path never changes.
+          onClick={(e) => (e.target as HTMLElement).closest("a") && setOpen(false)}
           className="sticker-pop absolute right-0 top-12 z-[var(--z-dropdown)] max-h-[calc(100dvh-5rem)] w-64 overflow-y-auto overscroll-contain origin-top-right rounded-lg bg-surface-raised p-1.5 shadow-lg [--pop-from:2deg]"
         >
           <div className="px-3 py-2">

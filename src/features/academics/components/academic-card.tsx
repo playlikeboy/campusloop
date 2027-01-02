@@ -23,6 +23,7 @@ import { Button } from "@/ui/button";
 import { Chip } from "@/ui/chip";
 import { Input } from "@/ui/input";
 import { checkAndRecordDownload } from "@/features/academics/lib/academic-download-limiter";
+import { applyVote, sendVote, type VoteState } from "@/features/academics/lib/academic-vote";
 import { stripEmptyParens } from "@/lib/academics/display";
 import { trackAcademicDownload, trackAcademicLimitReached, trackAcademicShare } from "@/lib/browser/ga4";
 import { fetcher } from "@/lib/browser/api";
@@ -98,7 +99,7 @@ export function AcademicCard({ item, currentUserId, isHighlighted }: AcademicCar
   const reliability = totalVotes > 0 ? Math.round((upvotes / totalVotes) * 100) : null;
 
   // Comments query
-  const { data: commentsData, mutate: mutateComments } = useSWR<{ comments: any[] }>(
+  const { data: commentsData, error: commentsError, mutate: mutateComments } = useSWR<{ comments: any[] }>(
     showComments ? `/api/academics/${item.id}/comments` : null,
     fetcher
   );
@@ -134,46 +135,21 @@ export function AcademicCard({ item, currentUserId, isHighlighted }: AcademicCar
       return;
     }
 
-    if (type === "UP") {
-      if (userVote === "UP") {
-        setUpvotes((c) => Math.max(0, c - 1));
-        setUserVote(null);
-        fetch(`/api/academics/${item.id}/analytics`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "UNDO_UPVOTE" }),
-        }).catch(() => {});
-      } else {
-        if (userVote === "DOWN") setDownvotes((c) => Math.max(0, c - 1));
-        setUpvotes((c) => c + 1);
-        setUserVote("UP");
-        toast.success("Marked as helpful");
-        fetch(`/api/academics/${item.id}/analytics`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "UPVOTE" }),
-        }).catch(() => {});
-      }
-    } else {
-      if (userVote === "DOWN") {
-        setDownvotes((c) => Math.max(0, c - 1));
-        setUserVote(null);
-        fetch(`/api/academics/${item.id}/analytics`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "UNDO_DOWNVOTE" }),
-        }).catch(() => {});
-      } else {
-        if (userVote === "UP") setUpvotes((c) => Math.max(0, c - 1));
-        setDownvotes((c) => c + 1);
-        setUserVote("DOWN");
-        toast.info("Flagged notes reliability");
-        fetch(`/api/academics/${item.id}/analytics`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "DOWNVOTE" }),
-        }).catch(() => {});
-      }
+    const before = { upvotes, downvotes, userVote };
+    const { action, ...after } = applyVote(before, type);
+    const show = (next: VoteState) => {
+      setUpvotes(next.upvotes);
+      setDownvotes(next.downvotes);
+      setUserVote(next.userVote);
+    };
+    show(after);
+    if (!(await sendVote(item.id, action))) {
+      show(before);
+      toast.error("Couldn't save your vote. Try again.");
+    } else if (action === "UPVOTE") {
+      toast.success("Marked as helpful");
+    } else if (action === "DOWNVOTE") {
+      toast.info("Flagged notes reliability");
     }
   }
 
@@ -281,8 +257,10 @@ export function AcademicCard({ item, currentUserId, isHighlighted }: AcademicCar
         })
         .catch(() => {});
     } else {
-      navigator.clipboard.writeText(shareUrl);
-      toast.success("Link copied");
+      navigator.clipboard
+        .writeText(shareUrl)
+        .then(() => toast.success("Link copied"))
+        .catch(() => toast.error("Couldn't copy the link. Try again."));
     }
   }
 
@@ -356,7 +334,7 @@ export function AcademicCard({ item, currentUserId, isHighlighted }: AcademicCar
             <Link
               href={`/@${item.uploader.username}?tab=academics`}
               onClick={(e) => e.stopPropagation()}
-              className="shrink-0"
+              className="flex min-h-11 shrink-0 items-center"
               title={`View @${item.uploader.username}'s profile`}
             >
               <Avatar className="size-6.5 sm:size-7 rounded-full border border-border hover:opacity-90 transition-opacity">
@@ -371,9 +349,9 @@ export function AcademicCard({ item, currentUserId, isHighlighted }: AcademicCar
               <Link
                 href={`/@${item.uploader.username}?tab=academics`}
                 onClick={(e) => e.stopPropagation()}
-                className="font-bold text-fg hover:text-brand-text transition-colors truncate max-w-[130px] sm:max-w-[200px]"
+                className="flex min-h-11 min-w-0 max-w-[130px] items-center font-bold text-fg hover:text-brand-text transition-colors sm:max-w-[200px]"
               >
-                {item.uploader.displayName}
+                <span className="truncate">{item.uploader.displayName}</span>
               </Link>
               <span className="text-fg-subtle shrink-0">·</span>
               <span className="text-fg-muted truncate max-w-[130px] sm:max-w-[220px]">
@@ -605,7 +583,11 @@ export function AcademicCard({ item, currentUserId, isHighlighted }: AcademicCar
           <div className="space-y-2 max-h-56 overflow-y-auto pr-1 no-scrollbar divide-y divide-border">
             {commentsList.length === 0 ? (
               <p className="text-xs text-fg-muted italic py-1 text-center">
-                No peer reviews yet. Be the first to verify!
+                {commentsData
+                  ? "No peer reviews yet. Be the first to verify!"
+                  : commentsError
+                    ? "Couldn't load reviews. Check your connection."
+                    : "Loading reviews…"}
               </p>
             ) : (
               commentsList.map((c: any) => (

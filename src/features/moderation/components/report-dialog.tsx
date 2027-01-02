@@ -173,7 +173,7 @@ export function ReportDialog({ postId, commentId, isOpen, onClose }: ReportDialo
               </div>
 
               {error && (
-                <div className="rounded-xl bg-danger/15 p-3 text-xs text-danger border border-danger/20 font-medium">
+                <div role="alert" className="rounded-xl bg-danger/15 p-3 text-xs text-danger border border-danger/20 font-medium">
                   {error}
                 </div>
               )}

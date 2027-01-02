@@ -15,9 +15,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Button, buttonVariants } from "@/ui/button";
+import { Button } from "@/ui/button";
 import { Chip } from "@/ui/chip";
 import { ConfirmDialog } from "@/ui/confirm-dialog";
+import { istDate } from "@/lib/dates/ist-date";
+import { ReportPhoneCard } from "./report-phone-card";
 import { RevealAuthorDialog } from "@/features/admin/components/reveal-author-dialog";
 import { type RevealedIdentity, revealAnonymousAuthor } from "@/server/admin/actions/anonymity";
 import { deletePost, dismissReport, hidePost, keepPost } from "@/server/admin/actions/reports";
@@ -154,7 +156,7 @@ export function ReportsTable({ initialReports }: { initialReports: ReportRow[] }
       {filteredReports.length === 0 ? (
         <div className="board-sheet p-12 text-center space-y-2">
           <ShieldAlert className="size-8 text-success mx-auto" />
-          <h2 className="text-lg text-fg">No open reports</h2>
+          <h2 className="text-lg text-fg">{reports.length === 0 ? "No open reports" : "No reports match"}</h2>
           <p className="text-xs text-fg-muted max-w-sm mx-auto">
             {reports.length === 0
               ? "All reports have been triaged. No outstanding user complaints."
@@ -189,7 +191,7 @@ export function ReportsTable({ initialReports }: { initialReports: ReportRow[] }
                           </p>
                         )}
                         <span className="text-xs text-fg-subtle block mt-1">
-                          {new Date(report.createdAt).toLocaleDateString()}
+                          {istDate(report.createdAt, { year: true })}
                         </span>
                       </td>
 
@@ -299,66 +301,17 @@ export function ReportsTable({ initialReports }: { initialReports: ReportRow[] }
           {/* Mobile Stacked Card View (Clean 100% width on phone screens) */}
           <div className="space-y-3 md:hidden">
             {filteredReports.map((report) => (
-              <div key={report.id} className="board-sheet p-4 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-fg text-xs px-2 py-0.5 rounded-full bg-danger-subtle text-danger">
-                    {report.reason}
-                  </span>
-                  <span className="text-xs text-fg-muted">
-                    {new Date(report.createdAt).toLocaleDateString()}
-                  </span>
-                </div>
-
-                <p className="text-xs text-fg leading-relaxed whitespace-pre-wrap line-clamp-4">
-                  {report.postBody}
-                </p>
-
-                {report.details && (
-                  <p className="text-xs text-fg-muted bg-surface-muted p-2 rounded-lg">
-                    <span className="font-bold text-fg">Note:</span> {report.details}
-                  </p>
-                )}
-
-                <div className="flex items-center justify-between pt-2 border-t border-border text-xs">
-                  <div className="text-xs text-fg-muted">
-                    Author:{" "}
-                    <span className="font-bold text-fg">
-                      {report.authorDisplayName ?? (report.postPseudonym || "Anonymous")}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setKeepPostId(report.postId)}
-                      disabled={isLoading}
-                      className={buttonVariants({ variant: "primary", size: "sm" })}
-                    >
-                      <CheckIcon className="size-3" />
-                      <span>Keep</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleHide(report.postId)}
-                      disabled={isLoading}
-                      className={buttonVariants({ variant: "outline", size: "sm" })}
-                    >
-                      <EyeOff className="size-3" />
-                      <span>Hide</span>
-                    </button>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label="Delete"
-                      onClick={() => setDeletePostId(report.postId)}
-                      disabled={isLoading}
-                      className="text-danger hover:bg-danger-subtle"
-                    >
-                      <Trash2 aria-hidden />
-                    </Button>
-                  </div>
-                </div>
-              </div>
+              <ReportPhoneCard
+                key={report.id}
+                report={report}
+                revealedUsername={revealed[report.postId]?.username}
+                disabled={isLoading}
+                onReveal={() => setRevealPostId(report.postId)}
+                onKeep={() => setKeepPostId(report.postId)}
+                onHide={() => handleHide(report.postId)}
+                onDelete={() => setDeletePostId(report.postId)}
+                onDismiss={() => handleDismiss(report.id)}
+              />
             ))}
           </div>
         </>

@@ -1,3 +1,6 @@
+import { MessageCircle } from "lucide-react";
+import { Button } from "@/ui/button";
+import { EmptyState } from "@/ui/empty-state";
 import { Skeleton } from "@/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -69,6 +72,36 @@ export function ThreadSkeleton() {
         <Skeleton className="h-11 w-full rounded-full" />
       </div>
     </div>
+  );
+}
+
+/** Shown when the chat itself can't be opened: a dead link, a left group, or a failed load. */
+export function ThreadUnavailable({
+  missing,
+  onBack,
+  onRetry,
+}: {
+  missing: boolean;
+  onBack?: () => void;
+  onRetry: () => void;
+}) {
+  return (
+    <EmptyState
+      className="h-full"
+      icon={MessageCircle}
+      title={missing ? "This chat isn't available" : "This chat didn't load"}
+      description={missing ? "It may have been deleted, or you left it." : "Check your connection, then try again."}
+      action={
+        <div className="flex flex-wrap justify-center gap-2">
+          {!missing && <Button onClick={onRetry}>Try again</Button>}
+          {onBack && (
+            <Button variant="secondary" onClick={onBack}>
+              Back to chats
+            </Button>
+          )}
+        </div>
+      }
+    />
   );
 }
 

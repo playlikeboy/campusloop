@@ -34,7 +34,8 @@ interface FeedCardActionsProps {
   commentsCount?: number;
   currentUserId?: string;
   onVote: () => void;
-  onInstantRepost: () => void;
+  /** Resolves to false when the repost failed. */
+  onInstantRepost: () => Promise<boolean>;
   onShare: () => void;
   onOpenComments?: () => void;
   onOpenLikes?: () => void;
@@ -84,7 +85,9 @@ export function FeedCardActions({
       setRepostSpin(true);
       setHasReposted(true);
       setTimeout(() => setRepostSpin(false), 320);
-      onInstantRepost();
+      void onInstantRepost().then((reposted) => {
+        if (!reposted) setHasReposted(false);
+      });
     });
   }
 

@@ -89,13 +89,17 @@ export function EditEventClient({ eventId, initialSlug }: EditEventClientProps) 
     fetcher
   );
 
+  // A refetch (coming back to the tab, a new sign-up) must not wipe unsaved edits.
+  const dirty = useRef(false);
   useEffect(() => {
-    if (data?.event) setForm(toForm(data.event));
+    if (data?.event && !dirty.current) setForm(toForm(data.event));
   }, [data]);
 
   const slug = data?.event?.slug || initialSlug;
-  const set = <K extends keyof EditForm>(key: K, value: EditForm[K]) =>
+  const set = <K extends keyof EditForm>(key: K, value: EditForm[K]) => {
+    dirty.current = true;
     setForm((prev) => (prev ? { ...prev, [key]: value } : prev));
+  };
 
   async function upload(file: File) {
     setIsUploading(true);
@@ -116,8 +120,14 @@ export function EditEventClient({ eventId, initialSlug }: EditEventClientProps) 
     if (!form) return;
     if (!form.title.trim()) return void toast.error("Add a name for your event.");
     if (!form.startDate) return void toast.error("Add a start date and time.");
-    if (form.endDate && new Date(form.endDate) < new Date(form.startDate))
+    if (form.endDate && new Date(form.endDate) <= new Date(form.startDate))
       return void toast.error("The end time has to be after the start time.");
+    // Imported events may close sign-ups after the start. Only check dates that were changed here.
+    const before = data?.event ? toForm(data.event) : null;
+    const datesChanged =
+      form.registrationDeadline !== before?.registrationDeadline || form.startDate !== before?.startDate;
+    if (datesChanged && form.registrationDeadline && new Date(form.registrationDeadline) > new Date(form.startDate))
+      return void toast.error("Sign-ups have to close before the event starts.");
 
     setIsSaving(true);
     try {

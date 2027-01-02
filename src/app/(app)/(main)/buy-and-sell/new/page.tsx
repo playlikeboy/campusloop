@@ -9,7 +9,7 @@ export const metadata: Metadata = privateMetadata("Sell something");
 
 export default async function NewBuyAndSellPage() {
   const user = await getCachedAuthUser();
-  if (!user) redirect("/sign-in");
+  if (!user) redirect("/sign-in?returnTo=/buy-and-sell/new");
 
   const profile = await getCachedUserProfile(user.id);
   if (!profile) redirect("/onboarding");

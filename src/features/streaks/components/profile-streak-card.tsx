@@ -15,12 +15,12 @@ interface ProfileStreakCardProps {
 
 /** Calm streak summary: current run, best run and the last 7 days. */
 export function ProfileStreakCard({ className, profileId }: ProfileStreakCardProps) {
-  const { streak, isLoading, isError } = useStreaks(profileId);
+  const { streak, isLoading } = useStreaks(profileId);
 
   if (isLoading) {
     return <Skeleton className={cn("h-44 rounded-lg", className)} />;
   }
-  if (isError || !streak) {
+  if (!streak) {
     return (
       <p className={cn("board-sheet p-4 text-sm text-fg-muted", className)}>
         Couldn't load the streak. Try again in a minute.

@@ -15,7 +15,7 @@ export const metadata: Metadata = privateMetadata("Developer settings");
 
 export default async function DeveloperPortalPage() {
   const user = await hexclaveServerApp.getUser();
-  if (!user) redirect("/sign-in");
+  if (!user) redirect("/sign-in?returnTo=/developer");
 
   const db = getDb();
   const profile = await db.query.userProfiles.findFirst({

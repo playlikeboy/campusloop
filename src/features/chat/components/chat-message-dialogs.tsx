@@ -12,6 +12,7 @@ const ROW =
 
 interface OptionsProps {
   msg: CachedMessage | null;
+  currentUserId: string;
   onClose: () => void;
   onReact: (msgId: string, emoji: string) => void;
   onReply: (msg: CachedMessage) => void;
@@ -19,8 +20,16 @@ interface OptionsProps {
   onDelete: (msg: CachedMessage) => void;
 }
 
-/** Long-press / "more" sheet for one message: react, reply, copy, delete. */
-export function ChatMessageOptionsDialog({ msg, onClose, onReact, onReply, onCopy, onDelete }: OptionsProps) {
+/** Long-press / "more" sheet for one message: react, reply, copy, and delete for your own. */
+export function ChatMessageOptionsDialog({
+  msg,
+  currentUserId,
+  onClose,
+  onReact,
+  onReply,
+  onCopy,
+  onDelete,
+}: OptionsProps) {
   const deleted = msg ? messageKind(msg.body) === "deleted" : false;
   return (
     <Dialog open={msg !== null} onOpenChange={(open) => !open && onClose()}>
@@ -57,13 +66,16 @@ export function ChatMessageOptionsDialog({ msg, onClose, onReact, onReply, onCop
                 </button>
               </>
             )}
-            <button
-              type="button"
-              className={`${ROW} text-danger hover:bg-danger-subtle`}
-              onClick={() => onDelete(msg)}
-            >
-              <Trash2 className="size-5" /> Delete
-            </button>
+            {/* Only the sender can delete a message; the server refuses anyone else. */}
+            {!deleted && msg.senderId === currentUserId && (
+              <button
+                type="button"
+                className={`${ROW} text-danger hover:bg-danger-subtle`}
+                onClick={() => onDelete(msg)}
+              >
+                <Trash2 className="size-5" /> Delete
+              </button>
+            )}
           </div>
         </DialogContent>
       )}
@@ -71,39 +83,27 @@ export function ChatMessageOptionsDialog({ msg, onClose, onReact, onReply, onCop
   );
 }
 
-/** Confirm delete: "for everyone" only on your own messages. */
+/** Confirm deleting your own message. The server keeps one copy, so it goes for everyone. */
 export function ChatDeleteMessageDialog({
   msg,
-  currentUserId,
   onClose,
   onConfirm,
 }: {
   msg: CachedMessage | null;
-  currentUserId: string;
   onClose: () => void;
-  onConfirm: (msgId: string, scope: "everyone" | "me") => void;
+  onConfirm: (msgId: string) => void;
 }) {
-  const mine = msg?.senderId === currentUserId && messageKind(msg.body) !== "deleted";
   return (
     <Dialog open={msg !== null} onOpenChange={(open) => !open && onClose()}>
       {msg && (
         <DialogContent className="max-w-sm">
           <DialogHeader>
             <DialogTitle>Delete this message?</DialogTitle>
-            <DialogDescription>
-              {mine
-                ? "Delete it for everyone, or just remove it from your chat."
-                : "It will be removed from your chat only."}
-            </DialogDescription>
+            <DialogDescription>It will be deleted for everyone in this chat.</DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-2">
-            {mine && (
-              <Button variant="danger" onClick={() => onConfirm(msg.id, "everyone")}>
-                Delete for everyone
-              </Button>
-            )}
-            <Button variant={mine ? "secondary" : "danger"} onClick={() => onConfirm(msg.id, "me")}>
-              Delete for me
+            <Button variant="danger" onClick={() => onConfirm(msg.id)}>
+              Delete for everyone
             </Button>
             <Button variant="ghost" onClick={onClose}>
               Cancel

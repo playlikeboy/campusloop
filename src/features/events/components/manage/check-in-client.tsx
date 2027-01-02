@@ -52,9 +52,9 @@ export function CheckInClient({ eventId, initialSlug, eventTitle }: CheckInClien
   const [busyId, setBusyId] = useState<string | null>(null);
   const { data, error, isLoading, mutate } = useSWR<{
     event: { slug: string; registrations: RegistrationItem[] };
-  }>(`/api/events/${eventId}`, fetcher);
+  }>(`/api/events/${eventId}?manage=true`, fetcher);
 
-  const registrations = data?.event?.registrations || [];
+  const registrations = (data?.event?.registrations || []).filter((r) => r.status !== "CANCELLED");
   const slug = data?.event?.slug || initialSlug;
   const pending = registrations.filter((r) => r.status === "CONFIRMED");
   const attended = registrations.filter((r) => r.status === "ATTENDED");

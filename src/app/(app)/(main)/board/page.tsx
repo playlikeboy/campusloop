@@ -33,7 +33,7 @@ export default async function BoardPage({
   }
 
   const user = await getCachedAuthUser();
-  if (!user) redirect("/sign-in");
+  if (!user) redirect(`/sign-in?returnTo=${encodeURIComponent(`/board?tab=${tab}`)}`);
 
   const profile = await getCachedUserProfile(user.id);
   if (!profile) redirect("/onboarding");

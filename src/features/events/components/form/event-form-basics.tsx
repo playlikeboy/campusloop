@@ -212,7 +212,7 @@ export function WhereSection({ form, set, isExternal }: FormSectionProps) {
         <FormField
           label={isExternal ? "Sign-up link" : "Meeting link"}
           required={isExternal}
-          hint={isExternal ? "Where students sign up on the other site." : "Shared with people who register."}
+          hint={isExternal ? "Where students sign up on the other site." : "Shown on the event page."}
         >
           <Input
             type="url"

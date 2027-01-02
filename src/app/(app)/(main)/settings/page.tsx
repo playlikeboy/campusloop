@@ -13,7 +13,7 @@ export const metadata = privateMetadata("Settings");
 
 export default async function SettingsPage() {
   const user = await hexclaveServerApp.getUser();
-  if (!user) redirect("/sign-in");
+  if (!user) redirect("/sign-in?returnTo=/settings");
 
   const db = getDb();
   const profile = await db.query.userProfiles.findFirst({

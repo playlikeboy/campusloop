@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { approveJoinRequest, rejectJoinRequest } from "@/server/communities/actions";
 import { BOARD_INSET } from "@/features/shell/components/board-page";
 import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
+import { actionErrorText } from "@/features/communities/lib/action-error";
 import { Button } from "@/ui/button";
 import { Input } from "@/ui/input";
 import { VerifiedBadge } from "@/ui/verified-badge";
@@ -69,7 +70,7 @@ export function CommunityMembersClient({
       setMembers((prev) => prev.map((m) => (m.userId === targetUserId ? { ...m, status: "ACTIVE" } : m)));
       toast.success("Member approved");
     } catch (err: unknown) {
-      toast.error((err as Error)?.message || "Couldn't approve. Try again.");
+      toast.error(actionErrorText(err, "Couldn't approve. Try again."));
     } finally {
       setProcessingId(null);
     }
@@ -82,7 +83,7 @@ export function CommunityMembersClient({
       setMembers((prev) => prev.filter((m) => m.userId !== targetUserId));
       toast.success("Request declined");
     } catch (err: unknown) {
-      toast.error((err as Error)?.message || "Couldn't decline. Try again.");
+      toast.error(actionErrorText(err, "Couldn't decline. Try again."));
     } finally {
       setProcessingId(null);
     }

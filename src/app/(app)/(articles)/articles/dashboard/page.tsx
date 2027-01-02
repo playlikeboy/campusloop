@@ -12,7 +12,7 @@ export const metadata: Metadata = privateMetadata("My articles");
 export default async function ArticleDashboardPage() {
   const user = await hexclaveServerApp.getUser();
   if (!user) {
-    redirect("/join?mode=signin");
+    redirect("/sign-in?returnTo=/articles/dashboard");
   }
 
   const db = getDb();

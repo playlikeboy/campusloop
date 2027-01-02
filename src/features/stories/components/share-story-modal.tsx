@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import type { FeedPost } from "@/lib/feed/feed-post";
 import { useProfile } from "@/features/session/hooks/use-profile";
 import { trackShare } from "@/lib/browser/ga4";
+import { hidesAuthor } from "@/lib/content/confession-privacy";
 import { cleanSnippet } from "@/lib/utils";
 import { OverlayPortal } from "@/ui/overlay-portal";
 
@@ -26,6 +27,8 @@ const THEMES = [
 
 const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
+const isShareCancelled = (err: unknown) => err instanceof DOMException && err.name === "AbortError";
+
 export function ShareStoryModal({ post, isOpen, onClose }: ShareStoryModalProps) {
   const [selectedTheme, setSelectedTheme] = useState(THEMES[0]);
   const [copied, setCopied] = useState(false);
@@ -38,7 +41,16 @@ export function ShareStoryModal({ post, isOpen, onClose }: ShareStoryModalProps)
   const postUrl = `${origin}/post/${post.id}${refQuery}`;
 
   // An anonymous post never carries a name or handle onto the exported image.
-  const authorLine = post.isAnonymous ? "Anonymous student" : `@${post.author?.username || "student"}`;
+  const authorLine = hidesAuthor(post) ? "Anonymous student" : `@${post.author?.username || "student"}`;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
 
   function handleShareWhatsApp() {
     let text = "";
@@ -77,8 +89,9 @@ export function ShareStoryModal({ post, isOpen, onClose }: ShareStoryModalProps)
               });
               trackShare("native_image", "post", post.id);
               return;
-            } catch {
-              // Fallback to text share
+            } catch (err) {
+              // Closing the phone's share sheet is a "no", not a reason to open it again.
+              if (isShareCancelled(err)) return;
             }
           }
         }
@@ -91,8 +104,8 @@ export function ShareStoryModal({ post, isOpen, onClose }: ShareStoryModalProps)
             url: postUrl,
           });
           trackShare("native", "post", post.id);
-        } catch {
-          handleCopyLink();
+        } catch (err) {
+          if (!isShareCancelled(err)) void handleCopyLink();
         }
       }, "image/png");
     } catch {
@@ -100,8 +113,13 @@ export function ShareStoryModal({ post, isOpen, onClose }: ShareStoryModalProps)
     }
   }
 
-  function handleCopyLink() {
-    navigator.clipboard.writeText(postUrl);
+  async function handleCopyLink() {
+    try {
+      await navigator.clipboard.writeText(postUrl);
+    } catch {
+      toast.error("Couldn't copy the link. Copy it from the address bar.");
+      return;
+    }
     trackShare("copy_link", "post", post.id);
     setCopied(true);
     toast.success("Link copied to clipboard!");
@@ -234,15 +252,22 @@ export function ShareStoryModal({ post, isOpen, onClose }: ShareStoryModalProps)
 
   return (
     <OverlayPortal>
-      <div className="fixed inset-0 z-(--z-modal) flex items-center justify-center bg-overlay p-4 animate-in fade-in duration-200">
-        <div className="w-full max-w-lg rounded-lg border border-border bg-bg p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto no-scrollbar">
+      <div className="fixed inset-0 z-(--z-modal) flex items-center justify-center bg-overlay p-4 animate-in fade-in duration-200"
+        onClick={(e) => {
+          e.stopPropagation();
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
+        <div role="dialog" aria-modal="true" aria-label="Share this post" className="w-full max-w-lg rounded-lg border border-border bg-bg p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto no-scrollbar">
           <div className="flex items-center justify-between pb-1 border-b border-border">
             <h3 className="text-sm font-bold text-fg flex items-center gap-2 tracking-tight">
               <Share2 className="h-4 w-4 text-brand-text" /> Share & Story Generator
             </h3>
             <button
+              type="button"
               onClick={onClose}
-              className="h-7 w-7 rounded-lg hover:bg-surface-muted flex items-center justify-center text-fg-muted hover:text-fg transition-colors cursor-pointer"
+              aria-label="Close"
+              className="-my-2 -mr-2 size-11 rounded-lg hover:bg-surface-muted flex items-center justify-center text-fg-muted hover:text-fg transition-colors cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>

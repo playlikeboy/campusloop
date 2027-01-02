@@ -117,7 +117,10 @@ export function CollegesTable({ initialColleges }: { initialColleges: CollegeRow
           type="text"
           placeholder="Search by name, slug, state or district"
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={(e) => {
+            setSearchQuery(e.target.value);
+            setCurrentPage(1);
+          }}
           className={cn(fieldClassName, "w-full pl-10 pr-4 h-11")}
         />
       </div>
@@ -207,8 +210,10 @@ export function CollegesTable({ initialColleges }: { initialColleges: CollegeRow
                       >
                         @{d.domain}
                         <button
+                          type="button"
                           onClick={() => setRemoveDomainId(d.id)}
-                          className="hover:text-danger ml-0.5 cursor-pointer"
+                          aria-label={`Remove @${d.domain}`}
+                          className="-my-0.5 -mr-2 inline-flex size-7 cursor-pointer items-center justify-center rounded-lg hover:text-danger pointer-coarse:size-11"
                           disabled={isLoading}
                         >
                           &times;
@@ -242,7 +247,10 @@ export function CollegesTable({ initialColleges }: { initialColleges: CollegeRow
                       </div>
                     ) : (
                       <button
-                        onClick={() => setActiveInstId(college.id)}
+                        onClick={() => {
+                          setNewDomain("");
+                          setActiveInstId(college.id);
+                        }}
                         className={buttonVariants({ variant: "outline", size: "sm" })}
                       >
                         <PlusIcon className="h-3 w-3" /> Add domain

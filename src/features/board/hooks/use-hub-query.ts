@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
  * URL-backed state for the Campus board tabs (search, filters, page).
@@ -19,7 +19,14 @@ export function useHubQuery() {
 
   const [searchQuery, setSearchQuery] = useState(urlSearch);
 
-  useEffect(() => setSearchQuery(urlSearch), [urlSearch]);
+  // Follow the URL only when something else changed it (back, a chip). Our own search landing
+  // late must not wipe the letters typed since.
+  const lastQuery = useRef(urlSearch);
+  useEffect(() => {
+    if (urlSearch === lastQuery.current) return;
+    lastQuery.current = urlSearch;
+    setSearchQuery(urlSearch);
+  }, [urlSearch]);
 
   const updateUrl = useCallback(
     (mutator: (params: URLSearchParams) => void) => {
@@ -36,6 +43,7 @@ export function useHubQuery() {
     if (next === urlSearch) return;
 
     const timer = window.setTimeout(() => {
+      lastQuery.current = next;
       updateUrl((params) => {
         if (next) params.set("q", next);
         else params.delete("q");

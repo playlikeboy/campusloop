@@ -63,7 +63,7 @@ export function ArticlesHubFilters({
         <Input
           id="articles-search"
           type="search"
-          placeholder="Search articles, writers or topics"
+          placeholder="Search articles or topics"
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           className="pr-11 pl-10"

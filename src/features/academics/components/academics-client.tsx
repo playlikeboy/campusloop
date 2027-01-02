@@ -13,6 +13,7 @@ import { AcademicCardSkeleton } from "./academic-card-skeleton";
 import { AcademicContextRail } from "./academic-context-rail";
 import { AcademicCourseModal } from "./academic-course-modal";
 import { AcademicEmptyState } from "./academic-empty-state";
+import { AcademicLoadMore } from "@/features/academics/components/academic-load-more";
 import { AcademicFilterBar } from "./academic-filter-bar";
 import { AcademicNavTabs } from "./academic-nav-tabs";
 import { AcademicPlaylistCard } from "./academic-playlist-card";
@@ -24,7 +25,6 @@ import { Button } from "@/ui/button";
 import { CollegeScopeControl } from "@/features/colleges/components/college-scope-control";
 import { SegmentedControl } from "@/ui/segmented-control";
 import { Skeleton } from "@/ui/skeleton";
-import { Spinner } from "@/ui/spinner";
 import { trackAcademicSearch } from "@/lib/browser/ga4";
 import { fetcher } from "@/lib/browser/api";
 import { haptics } from "@/lib/browser/haptics";
@@ -156,7 +156,12 @@ export function AcademicsClient({
   }>(`/api/academics/playlists?${playlistParams.toString()}`, fetcher);
 
   // Saved Resources Query
-  const { data: savedData, isLoading: isSavedLoading } = useSWR<{
+  const {
+    data: savedData,
+    isLoading: isSavedLoading,
+    error: savedError,
+    mutate: retrySaved,
+  } = useSWR<{
     items: any[];
     total: number;
     bySemester: Record<number, any[]>;
@@ -171,9 +176,11 @@ export function AcademicsClient({
   const isInitialLoading = isLoading && items.length === 0;
   const isEmpty = !isLoading && items.length === 0 && !error;
   const isReachingEnd = isEmpty || Boolean(data && !data[data.length - 1]?.hasMore);
-  const isLoadingMore = Boolean(
-    isLoading || (isValidating && size > 1) || (size > 0 && data && typeof data[size - 1] === "undefined")
-  );
+  const isLoadingMore =
+    !error &&
+    Boolean(
+      isLoading || (isValidating && size > 1) || (size > 0 && data && typeof data[size - 1] === "undefined")
+    );
 
   // Filter saved items by semester
   const filteredSavedItems = useMemo(() => {
@@ -184,7 +191,7 @@ export function AcademicsClient({
 
   // Infinite Scroll Observer
   useEffect(() => {
-    if (!loadMoreNode || isReachingEnd || isLoadingMore || !isFeedTab) return;
+    if (!loadMoreNode || isReachingEnd || isLoadingMore || error || !isFeedTab) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -197,7 +204,7 @@ export function AcademicsClient({
 
     observer.observe(loadMoreNode);
     return () => observer.disconnect();
-  }, [loadMoreNode, isReachingEnd, isLoadingMore, setSize, isFeedTab]);
+  }, [loadMoreNode, isReachingEnd, isLoadingMore, error, setSize, isFeedTab]);
 
   // Scroll to highlight element
   useEffect(() => {
@@ -208,10 +215,6 @@ export function AcademicsClient({
       }
     }
   }, [highlightId, items]);
-
-  function handleSearchSubmit(query: string) {
-    setSearchQuery(query);
-  }
 
   function handleResetFilters() {
     setSelectedBranch("All");
@@ -246,6 +249,13 @@ export function AcademicsClient({
     </div>
   );
 
+  const playlistList = (onReset: () => void) => {
+    if (isPlaylistsLoading) return playlistSkeleton;
+    if (playlistsData?.playlists?.length) return playlistGrid(playlistsData.playlists);
+    if (playlistsError) return <AcademicEmptyState type="error" onRetry={() => void mutatePlaylists()} />;
+    return <AcademicEmptyState type="empty" filterContext="Playlists" onResetFilters={onReset} />;
+  };
+
   return (
     <BoardPage
       title="Study material"
@@ -278,7 +288,7 @@ export function AcademicsClient({
           onChange={setScope}
           values={{ campus: "campus", all: "global" }}
         />
-        <AcademicSearchBar value={searchQuery} onChange={setSearchQuery} onSubmit={handleSearchSubmit} />
+        <AcademicSearchBar value={searchQuery} onChange={setSearchQuery} onSubmit={setSearchQuery} />
         <AcademicNavTabs
           activeTab={activeTab}
           onTabChange={setActiveTab}
@@ -351,9 +361,7 @@ export function AcademicsClient({
                   aria-label="Saved items"
                   size="sm"
                   value={savedSubTab}
-                  onChange={(next) => {
-                    setSavedSubTab(next);
-                  }}
+                  onChange={setSavedSubTab}
                   options={[
                     { value: "notes", label: `Notes (${savedData?.items?.length || 0})` },
                     { value: "playlists", label: `Playlists (${playlistsData?.playlists?.length || 0})` },
@@ -389,19 +397,19 @@ export function AcademicsClient({
                       <AcademicCard key={item.id} item={item} currentUserId={profileId || undefined} />
                     ))}
                   </div>
+                ) : savedError && !savedData ? (
+                  <AcademicEmptyState type="error" onRetry={() => void retrySaved()} />
+                ) : savedData?.items?.length ? (
+                  <AcademicEmptyState
+                    type="empty"
+                    filterContext={`Semester ${savedSemesterFilter}`}
+                    onResetFilters={() => setSavedSemesterFilter("all")}
+                  />
                 ) : (
                   <AcademicEmptyState type="saved_empty" onResetFilters={() => setActiveTab("for_you")} />
                 )
-              ) : isPlaylistsLoading ? (
-                playlistSkeleton
-              ) : playlistsData?.playlists?.length ? (
-                playlistGrid(playlistsData.playlists)
               ) : (
-                <AcademicEmptyState
-                  type="empty"
-                  filterContext="Playlists"
-                  onResetFilters={() => setActiveTab("for_you")}
-                />
+                playlistList(() => setActiveTab("for_you"))
               )}
             </div>
           ) : activeTab === "PLAYLISTS" ? (
@@ -421,21 +429,11 @@ export function AcademicsClient({
                 </Button>
               </div>
 
-              {isPlaylistsLoading ? (
-                playlistSkeleton
-              ) : playlistsData?.playlists?.length ? (
-                playlistGrid(playlistsData.playlists)
-              ) : (
-                <AcademicEmptyState
-                  type="empty"
-                  filterContext="Playlists"
-                  onResetFilters={handleResetFilters}
-                />
-              )}
+              {playlistList(handleResetFilters)}
             </section>
           ) : (
             <div>
-              {error ? (
+              {error && items.length === 0 ? (
                 <AcademicEmptyState type="error" onRetry={() => mutate()} />
               ) : isInitialLoading ? (
                 <AcademicCardSkeleton count={5} />
@@ -459,25 +457,20 @@ export function AcademicsClient({
               )}
 
               {items.length > 0 && (
-                <div ref={setLoadMoreNode} className="flex min-h-16 items-center justify-center py-6">
-                  {isLoadingMore ? (
-                    <span className="flex items-center gap-2 text-sm text-fg-muted">
-                      <Spinner size="sm" />
-                      Loading more
-                    </span>
-                  ) : isReachingEnd ? (
-                    <span className="text-sm text-fg-subtle">You've seen everything here.</span>
-                  ) : null}
-                </div>
+                <AcademicLoadMore
+                  setNode={setLoadMoreNode}
+                  isLoading={isLoadingMore}
+                  isEnd={isReachingEnd}
+                  hasError={Boolean(error)}
+                  onRetry={() => void mutate()}
+                />
               )}
             </div>
           )}
         </div>
 
         <AcademicContextRail
-          onSelectTopic={(topic) => {
-            setSearchQuery(topic);
-          }}
+          onSelectTopic={setSearchQuery}
           collegeName={collegeName}
           userSemester={userSemester}
           userBranch={userBranch}

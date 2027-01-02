@@ -11,8 +11,9 @@ export function AppPullToRefresh({ children }: { children: ReactNode }) {
   const { mutate } = useSWRConfig();
 
   const refreshApp = useCallback(async () => {
-    // Revalidate active SWR resources first, then refresh server components.
-    await mutate(() => true, undefined, { revalidate: true });
+    // Refetch what is on screen, then refresh server components. Passing data here, even
+    // undefined, would empty every list first (and drop older chat messages already loaded).
+    await mutate(() => true);
     router.refresh();
 
     // Gives non-SWR client features an opt-in hook for future page-local refreshes.

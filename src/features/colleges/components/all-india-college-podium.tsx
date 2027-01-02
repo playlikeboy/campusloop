@@ -25,8 +25,8 @@ interface AllIndiaCollegePodiumProps {
 
 export function activityLine(item: { studentCount?: number; postCount?: number }) {
   const parts: string[] = [];
-  if (item.studentCount) parts.push(`${item.studentCount.toLocaleString("en-IN")} students`);
-  if (item.postCount) parts.push(`${item.postCount.toLocaleString("en-IN")} posts`);
+  if (item.studentCount) parts.push(`${item.studentCount.toLocaleString("en-IN")} ${item.studentCount === 1 ? "student" : "students"}`);
+  if (item.postCount) parts.push(`${item.postCount.toLocaleString("en-IN")} ${item.postCount === 1 ? "post" : "posts"}`);
   return parts.join(" · ") || "Just getting started";
 }
 

@@ -3,9 +3,8 @@
 import { MessageCircle, PenLine } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import useSWR from "swr";
 import { SecretCrushButton } from "@/features/dating/components/secret-crush-button";
 import { FollowButton } from "./follow-button";
@@ -75,7 +74,6 @@ export function ProfileClientView({
   friendsCount = 0,
   isFollowedByViewer = false,
 }: ProfileClientViewProps) {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<ProfileTab>(tabFromParam(searchParams?.get("tab")) ?? "posts");
   const [followers, setFollowers] = useState(followersCount);
@@ -117,6 +115,7 @@ export function ProfileClientView({
     onBannerFile,
     onCropDone,
     openCrop,
+    setAvatarFromUrl,
     setBannerFromUrl,
   } = useProfileMedia(profile);
 
@@ -138,22 +137,9 @@ export function ProfileClientView({
   const viewerId = currentUserId || profile.id;
   const institutionName = profile.institution?.name ?? "";
 
-  async function setCartoonAvatar() {
+  function setCartoonAvatar() {
     const seed = Math.random().toString(36).substring(7);
-    try {
-      const res = await fetch("/api/profile/me", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          avatarUrl: `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(seed)}`,
-        }),
-      });
-      if (!res.ok) throw new Error("failed");
-      toast.success("Cartoon avatar set");
-      router.refresh();
-    } catch {
-      toast.error("Couldn't change your avatar. Try again.");
-    }
+    return setAvatarFromUrl(`https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(seed)}`);
   }
 
   const actions = isOwnProfile ? (

@@ -125,7 +125,7 @@ export default async function CourseLandingPage({ params }: Props) {
                   {c.category}
                 </Link>
                 {c.ratingCount > 0 && <RatingStars value={c.ratingAvg} count={c.ratingCount} />}
-                <span>{c.enrollCount.toLocaleString("en-IN")} learners</span>
+                <span>{c.enrollCount.toLocaleString("en-IN")} {c.enrollCount === 1 ? "learner" : "learners"}</span>
                 <span className="inline-flex items-center gap-1">
                   <Signal className="size-4" aria-hidden />
                   {LEVEL_LABEL[c.level]}

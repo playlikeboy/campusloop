@@ -85,11 +85,13 @@ export default function CollegesClient({
   /** Set by country links (landing page, "Colleges by country"); cleared with its chip. */
   const [selectedCountry, setSelectedCountry] = useState(initialCountry);
   const [page, setPage] = useState(initialPage);
-  const [limit] = useState(COLLEGES_PAGE_SIZE);
   const [total, setTotal] = useState(initialTotal ?? 0);
   const [totalPages, setTotalPages] = useState(initialTotalPages ?? 1);
   const [colleges, setColleges] = useState<CollegeItem[]>(initialColleges ?? []);
   const [loading, setLoading] = useState(!initialColleges);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [retries, setRetries] = useState(0);
+  const retry = () => setRetries((n) => n + 1);
   // The server already rendered the first page; skip the duplicate fetch on mount.
   const skipFirstFetch = useRef(Boolean(initialColleges));
 
@@ -109,6 +111,7 @@ export default function CollegesClient({
 
   const [leaderboard, setLeaderboard] = useState<LeaderboardCollegeItem[]>([]);
   const [leaderboardLoading, setLeaderboardLoading] = useState(false);
+  const [leaderboardFailed, setLeaderboardFailed] = useState(false);
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [newCollegeName, setNewCollegeName] = useState("");
@@ -119,27 +122,17 @@ export default function CollegesClient({
 
   // Sync state with URL
   const isFirstRender = useRef(true);
+  const newUrl = hrefFor({});
   useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
       return;
     }
 
-    const params = new URLSearchParams();
-    if (activeTab !== "directory") params.set("tab", activeTab);
-    if (search.trim()) params.set("q", search.trim());
-    if (selectedCategory !== "ALL") params.set("category", selectedCategory);
-    if (selectedState !== "ALL") params.set("state", selectedState);
-    if (selectedCountry) params.set("country", selectedCountry);
-    if (page > 1) params.set("page", String(page));
-
-    const query = params.toString();
-    const newUrl = query ? `/colleges?${query}` : "/colleges";
-
     if (typeof window !== "undefined" && window.location.pathname + window.location.search !== newUrl) {
       window.history.replaceState(null, "", newUrl);
     }
-  }, [activeTab, search, selectedCategory, selectedState, selectedCountry, page]);
+  }, [newUrl]);
 
   // Fetch Directory Colleges
   useEffect(() => {
@@ -150,21 +143,19 @@ export default function CollegesClient({
     let ignore = false;
     async function fetchColleges() {
       setLoading(true);
+      setLoadFailed(false);
       try {
         const url = new URL("/api/colleges", window.location.origin);
         url.searchParams.set("page", String(page));
-        url.searchParams.set("limit", String(limit));
+        url.searchParams.set("limit", String(COLLEGES_PAGE_SIZE));
         if (search.trim()) url.searchParams.set("q", search.trim());
         if (selectedState !== "ALL") url.searchParams.set("state", selectedState);
         if (selectedCountry) url.searchParams.set("country", selectedCountry);
         if (selectedCategory !== "ALL") url.searchParams.set("category", selectedCategory);
 
-        const data = await fetcher<{
-          colleges: CollegeItem[];
-          total?: number;
-          totalPages?: number;
-          hasMore: boolean;
-        }>(url.toString());
+        const data = await fetcher<{ colleges: CollegeItem[]; total?: number; totalPages?: number }>(
+          url.toString()
+        );
         if (!ignore) {
           setColleges(data.colleges || []);
           if (typeof data.total === "number") setTotal(data.total);
@@ -172,6 +163,7 @@ export default function CollegesClient({
         }
       } catch (err) {
         console.error("Failed to load colleges:", err);
+        if (!ignore) setLoadFailed(true);
       } finally {
         if (!ignore) setLoading(false);
       }
@@ -182,27 +174,25 @@ export default function CollegesClient({
       ignore = true;
       clearTimeout(timer);
     };
-  }, [search, selectedState, selectedCountry, selectedCategory, page, limit]);
+  }, [search, selectedState, selectedCountry, selectedCategory, page, retries]);
 
   // Most active colleges: top 3 on the list view, top 50 on the Most active view
   useEffect(() => {
     let ignore = false;
     async function fetchLeaderboard() {
       setLeaderboardLoading(true);
+      setLeaderboardFailed(false);
       try {
         const url = new URL("/api/colleges/leaderboard", window.location.origin);
         url.searchParams.set("limit", activeTab === "leaderboard" ? "50" : "3");
         if (selectedState !== "ALL") url.searchParams.set("state", selectedState);
         if (selectedCategory !== "ALL") url.searchParams.set("category", selectedCategory);
 
-        const data = await fetcher<{
-          leaderboard: LeaderboardCollegeItem[];
-        }>(url.toString());
-        if (!ignore && data.leaderboard) {
-          setLeaderboard(data.leaderboard);
-        }
+        const data = await fetcher<{ leaderboard: LeaderboardCollegeItem[] }>(url.toString());
+        if (!ignore && data.leaderboard) setLeaderboard(data.leaderboard);
       } catch (err) {
         console.error("Failed to load leaderboard:", err);
+        if (!ignore) setLeaderboardFailed(true);
       } finally {
         if (!ignore) setLeaderboardLoading(false);
       }
@@ -212,7 +202,7 @@ export default function CollegesClient({
     return () => {
       ignore = true;
     };
-  }, [activeTab, selectedState, selectedCategory]);
+  }, [activeTab, selectedState, selectedCategory, retries]);
 
   async function handleAddCollege(e: React.FormEvent) {
     e.preventDefault();
@@ -231,14 +221,12 @@ export default function CollegesClient({
         }),
       });
 
-      if (!res.ok) throw new Error("Couldn't send your request. Check the name and try again.");
+      const body = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) throw new Error(body.error || "Couldn't send your request. Check the name and try again.");
 
       toast.success("Thanks! We'll review your college and add it soon.");
       setShowAddModal(false);
-      setNewCollegeName("");
-      setNewCollegeState("");
-      setNewCollegeDistrict("");
-      setNewCollegeWebsite("");
+      for (const clear of [setNewCollegeName, setNewCollegeState, setNewCollegeDistrict, setNewCollegeWebsite]) clear("");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Couldn't send your request. Try again.");
     } finally {
@@ -303,7 +291,10 @@ export default function CollegesClient({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                onClick={() => setSearch("")}
+                onClick={() => {
+                  setSearch("");
+                  setPage(1);
+                }}
                 aria-label="Clear search"
                 className="absolute top-1/2 right-1 -translate-y-1/2"
               >
@@ -387,10 +378,14 @@ export default function CollegesClient({
           {loading ? (
             <CollegeListSkeleton />
           ) : (
-            <CollegeDirectoryList colleges={colleges} onRequest={() => setShowAddModal(true)} />
+            <CollegeDirectoryList
+              colleges={colleges}
+              onRequest={() => setShowAddModal(true)}
+              onRetry={loadFailed ? retry : undefined}
+            />
           )}
 
-          {!loading && colleges.length > 0 && (
+          {!loading && !loadFailed && colleges.length > 0 && (
             <CollegePager
               page={page}
               totalPages={totalPages}
@@ -403,7 +398,11 @@ export default function CollegesClient({
 
       {activeTab === "leaderboard" && (
         <section aria-label="Most active colleges">
-          {leaderboardLoading ? <CollegeListSkeleton /> : <CollegeStandingsList leaderboard={leaderboard} />}
+          {leaderboardLoading ? (
+            <CollegeListSkeleton />
+          ) : (
+            <CollegeStandingsList leaderboard={leaderboard} query={search} onRetry={leaderboardFailed ? retry : undefined} />
+          )}
         </section>
       )}
 

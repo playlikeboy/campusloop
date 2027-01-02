@@ -26,6 +26,7 @@ import { Button } from "@/ui/button";
 import { Chip } from "@/ui/chip";
 import { EmptyState } from "@/ui/empty-state";
 import { FeedCard } from "./feed-card";
+import { FeedErrorState } from "./feed-state-cards";
 import { FeedSkeleton } from "@/ui/skeleton-card";
 import { useFeed } from "@/features/feed/hooks/use-feed";
 import { useProfile } from "@/features/session/hooks/use-profile";
@@ -42,7 +43,6 @@ interface HashtagApiResponse {
     topColleges: Array<{
       id: string;
       name: string;
-      short_name: string | null;
       count: number;
     }>;
   };
@@ -79,13 +79,16 @@ export default function HashtagFeed() {
     isLoading: feedLoading,
     isLoadingMore,
     isReachingEnd,
+    isError,
     size,
     setSize,
+    mutate,
+    refresh,
   } = useFeed(scope, feedType, feedSort, "all", tag);
 
   // Infinite scroll observer
   useEffect(() => {
-    if (!loadMoreRef || isReachingEnd || isLoadingMore) return;
+    if (!loadMoreRef || isReachingEnd || isLoadingMore || isError) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -98,7 +101,7 @@ export default function HashtagFeed() {
 
     observer.observe(loadMoreRef);
     return () => observer.disconnect();
-  }, [loadMoreRef, isReachingEnd, isLoadingMore, setSize]);
+  }, [loadMoreRef, isReachingEnd, isLoadingMore, isError, setSize]);
 
   async function handleShareTopic() {
     const url = `https://campusloop.space/hashtag/${encodeURIComponent(tag)}`;
@@ -135,7 +138,7 @@ export default function HashtagFeed() {
   const stats = hashtagData?.stats;
   const userCollege = profile?.institution?.name || "My Campus";
 
-  const newPostHref = `/post/new?tag=${encodeURIComponent(tag)}`;
+  const newPostHref = `/post/new?text=${encodeURIComponent(`#${tag} `)}`;
   const tabs = [
     { value: "top" as const, label: "Top" },
     { value: "latest" as const, label: "Latest" },
@@ -211,7 +214,7 @@ export default function HashtagFeed() {
           <p className="text-sm text-fg-muted">
             Most used at{" "}
             <span className="text-fg">
-              {stats.topColleges.map((col) => col.short_name || col.name.split(",")[0]).join(", ")}
+              {stats.topColleges.map((col) => col.name.split(",")[0]).join(", ")}
             </span>
           </p>
         )}
@@ -267,12 +270,12 @@ export default function HashtagFeed() {
       </div>
 
       <div className="board-bleed board-stack pt-1">
-        {feedLoading && size === 1 ? (
+        {feedLoading && size === 1 && !feed?.length ? (
           <FeedSkeleton />
         ) : feed && feed.length > 0 ? (
           <>
             {feed.map((post) => (
-              <FeedCard key={post.id} post={post} />
+              <FeedCard key={post.id} post={post} currentUserId={profile?.id} />
             ))}
 
             {!isReachingEnd && (
@@ -281,8 +284,16 @@ export default function HashtagFeed() {
                 className="flex items-center justify-center gap-2 py-8 text-sm text-fg-muted"
                 role="status"
               >
-                <Loader2 className="size-4 animate-spin" aria-hidden />
-                Loading more…
+                {isError ? (
+                  <Button variant="ghost" size="sm" onClick={() => void mutate()}>
+                    Couldn&apos;t load more. Try again
+                  </Button>
+                ) : (
+                  <>
+                    <Loader2 className="size-4 animate-spin" aria-hidden />
+                    Loading more…
+                  </>
+                )}
               </div>
             )}
 
@@ -292,6 +303,8 @@ export default function HashtagFeed() {
               </p>
             )}
           </>
+        ) : isError ? (
+          <FeedErrorState onRetry={() => void refresh()} />
         ) : (
           <EmptyState
             icon={TopicIcon}
@@ -307,7 +320,7 @@ export default function HashtagFeed() {
                     {theme.prompts.map((prompt) => (
                       <li key={prompt}>
                         <Link
-                          href={`${newPostHref}&initialText=${encodeURIComponent(`${prompt} #${tag} `)}`}
+                          href={`/post/new?text=${encodeURIComponent(`${prompt} #${tag} `)}`}
                           className="flex min-h-11 items-center justify-between gap-2 rounded-md bg-surface-muted px-3 text-sm text-fg hover:bg-surface-sunken transition-ui"
                         >
                           <span className="truncate">{prompt}</span>

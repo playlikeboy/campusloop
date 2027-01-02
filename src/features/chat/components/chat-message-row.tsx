@@ -102,6 +102,8 @@ export const ChatMessageRow = memo(function ChatMessageRow({
       onTouchStart={(e) => {
         start.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
         clearPress();
+        // Nothing can be done with a deleted message, or one that is still sending.
+        if (deleted || msg.optimistic) return;
         pressTimer.current = setTimeout(() => {
           sounds.pop();
           haptics.medium();

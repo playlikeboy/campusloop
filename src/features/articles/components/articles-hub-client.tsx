@@ -2,9 +2,9 @@
 
 import { AlertCircle, BookOpen, Loader2, PenTool, RotateCw } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import useSWR from "swr";
+import useSWRInfinite from "swr/infinite";
 import { ArticleCard } from "./article-card";
 import { ArticleRowsSkeleton } from "./article-rows-skeleton";
 import { ArticlesHubFilters } from "./articles-hub-filters";
@@ -18,35 +18,29 @@ import { fetcher } from "@/lib/browser/api";
 import { haptics } from "@/lib/browser/haptics";
 import { cn } from "@/lib/utils";
 
+interface ArticlesPage {
+  articles: any[];
+  hasMore: boolean;
+}
+
 interface ArticlesHubClientProps {
   initialArticles?: any[];
   initialProfile?: any | null;
 }
 
 export function ArticlesHubClient({ initialArticles = [], initialProfile = null }: ArticlesHubClientProps) {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const pathname = usePathname();
 
-  // Search and filter params from URL
-  const initialCategory = searchParams.get("category") || "ALL";
-  const initialTag = searchParams.get("tag") || "";
-  const initialQuery = searchParams.get("q") || "";
-  const initialTab = (searchParams.get("tab") as ArticleFeedTab) || "latest";
+  // The URL holds the filters, so links to a topic work from this page too.
+  const activeTab = (searchParams.get("tab") as ArticleFeedTab) || "latest";
+  const selectedCategory = searchParams.get("category") || "ALL";
+  const activeTag = searchParams.get("tag") || "";
 
-  const [activeTab, setActiveTab] = useState<ArticleFeedTab>(initialTab);
-  const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const [selectedGroup, setSelectedGroup] = useState<ArticleCategoryGroupKey>("ALL");
-  const [activeTag, setActiveTag] = useState<string>(initialTag);
-  const [searchQuery, setSearchQuery] = useState<string>(initialQuery);
-  const [debouncedQuery, setDebouncedQuery] = useState<string>(initialQuery);
+  const [searchQuery, setSearchQuery] = useState<string>(searchParams.get("q") || "");
+  const [debouncedQuery, setDebouncedQuery] = useState<string>(searchQuery);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
-
-  // Pagination & infinite loading state
-  const [page, setPage] = useState(1);
-  const [articles, setArticles] = useState<any[]>(initialArticles);
-  const [hasMore, setHasMore] = useState(true);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
 
   const observerTargetRef = useRef<HTMLDivElement | null>(null);
 
@@ -88,111 +82,43 @@ export function ArticlesHubClient({ initialArticles = [], initialProfile = null 
       }
 
       const queryString = p.toString();
-      router.replace(queryString ? `${pathname}?${queryString}` : pathname, { scroll: false });
+      window.history.replaceState(null, "", queryString ? `${pathname}?${queryString}` : pathname);
     },
-    [searchParams, pathname, router]
+    [searchParams, pathname]
   );
 
-  function handleTabChange(tab: ArticleFeedTab) {
-    setActiveTab(tab);
-    setPage(1);
-    updateUrlParams({ tab });
+  function clearFilters() {
+    setSearchQuery("");
+    setDebouncedQuery("");
+    setSelectedGroup("ALL");
+    updateUrlParams({ category: "ALL", tag: "", q: "" });
   }
 
-  function handleCategoryChange(catKey: string) {
-    setSelectedCategory(catKey);
-    setPage(1);
-    updateUrlParams({ category: catKey });
-  }
+  const query = debouncedQuery.trim();
+  const isFiltered = Boolean(query || activeTag || selectedCategory !== "ALL");
 
-  function handleClearTag() {
-    setActiveTag("");
-    setPage(1);
-    updateUrlParams({ tag: "" });
-  }
-
-  function handleScopeChange(nextScope: "CAMPUS" | "GLOBAL") {
-    updateUrlParams({ scope: nextScope });
-  }
-
-  // Primary page 1 SWR query
-  const queryParams = new URLSearchParams({
-    page: "1",
-    limit: "12",
-    feed: activeTab,
-    category: selectedCategory,
-    scope,
-    sort: activeTab === "trending" ? "trending" : activeTab === "for_you" ? "popular" : "latest",
-  });
-  if (activeTag) queryParams.set("tag", activeTag);
-  if (debouncedQuery.trim()) queryParams.set("q", debouncedQuery.trim());
-
-  const endpoint = `/api/articles?${queryParams.toString()}`;
-
-  const { data, error, isLoading, mutate } = useSWR<{
-    articles: any[];
-    hasMore: boolean;
-  }>(endpoint, fetcher, {
-    revalidateOnFocus: false,
-    dedupingInterval: 10000,
-    onSuccess: (newData) => {
-      if (newData?.articles) {
-        setArticles(newData.articles);
-        setHasMore(Boolean(newData.hasMore));
-        setPage(1);
-      }
-    },
-  });
-
-  // Infinite scroll next page
-  const loadNextPage = useCallback(async () => {
-    if (isLoadingMore || !hasMore || isLoading) return;
-
-    setIsLoadingMore(true);
-    const nextPage = page + 1;
-
-    try {
-      const nextParams = new URLSearchParams({
-        page: String(nextPage),
+  const { data, error, isLoading, isValidating, size, setSize, mutate } = useSWRInfinite<ArticlesPage>(
+    (index, previous) => {
+      if (previous && !previous.hasMore) return null;
+      const params = new URLSearchParams({
+        page: String(index + 1),
         limit: "12",
         feed: activeTab,
         category: selectedCategory,
         scope,
         sort: activeTab === "trending" ? "trending" : activeTab === "for_you" ? "popular" : "latest",
       });
-      if (activeTag) nextParams.set("tag", activeTag);
-      if (debouncedQuery.trim()) nextParams.set("q", debouncedQuery.trim());
+      if (activeTag) params.set("tag", activeTag);
+      if (query) params.set("q", query);
+      return `/api/articles?${params.toString()}`;
+    },
+    fetcher,
+    { revalidateOnFocus: false, dedupingInterval: 10000 }
+  );
 
-      const res = await fetch(`/api/articles?${nextParams.toString()}`);
-      if (!res.ok) throw new Error("Failed to load more articles");
-
-      const payload = (await res.json()) as { articles: any[]; hasMore: boolean };
-      const incoming = payload.articles || [];
-
-      setArticles((prev) => {
-        const merged = [...prev, ...incoming];
-        const unique = Array.from(new Map(merged.map((a) => [a.id, a])).values());
-        return unique;
-      });
-
-      setPage(nextPage);
-      setHasMore(Boolean(payload.hasMore));
-    } catch (err) {
-      console.error("Infinite load error:", err);
-    } finally {
-      setIsLoadingMore(false);
-    }
-  }, [
-    isLoadingMore,
-    hasMore,
-    isLoading,
-    page,
-    activeTab,
-    selectedCategory,
-    scope,
-    activeTag,
-    debouncedQuery,
-  ]);
+  const loadedCount = data?.length ?? 0;
+  const hasMore = Boolean(data?.[loadedCount - 1]?.hasMore);
+  const isLoadingMore = loadedCount > 0 && size > loadedCount && isValidating;
 
   useEffect(() => {
     const target = observerTargetRef.current;
@@ -200,30 +126,31 @@ export function ArticlesHubClient({ initialArticles = [], initialProfile = null 
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && hasMore && !isLoading && !isLoadingMore) {
-          void loadNextPage();
-        }
+        if (entries[0].isIntersecting && hasMore && !isValidating && !error) void setSize((n) => n + 1);
       },
       { rootMargin: "300px" }
     );
 
     observer.observe(target);
     return () => observer.disconnect();
-  }, [loadNextPage, hasMore, isLoading, isLoadingMore]);
+  }, [setSize, hasMore, isValidating, error]);
 
   async function handleRefresh() {
     setIsRefreshing(true);
     haptics.medium();
-    await mutate();
-    setPage(1);
+    await mutate().catch(() => undefined);
     setTimeout(() => setIsRefreshing(false), 500);
   }
 
-  const displayArticles = articles.length > 0 ? articles : data?.articles || [];
-  const featuredArticle =
-    page === 1 && !debouncedQuery && !activeTag && selectedCategory === "ALL" && displayArticles.length > 0
-      ? displayArticles[0]
-      : null;
+  // The server sends the first page of the default view only.
+  const isDefaultView = activeTab === "latest" && scope === "GLOBAL" && !isFiltered;
+  const loadedArticles = data?.flatMap((page) => page.articles ?? []);
+  const displayArticles = loadedArticles
+    ? Array.from(new Map(loadedArticles.map((a) => [a.id, a])).values())
+    : isDefaultView
+      ? initialArticles
+      : [];
+  const featuredArticle = !isFiltered && displayArticles.length > 0 ? displayArticles[0] : null;
   const listArticles = featuredArticle ? displayArticles.slice(1) : displayArticles;
 
   const emptyCopy =
@@ -234,7 +161,7 @@ export function ArticlesHubClient({ initialArticles = [], initialProfile = null 
             title: "Nothing from people you follow",
             description: "Follow writers you like and their new articles show up here.",
           }
-        : debouncedQuery || activeTag || selectedCategory !== "ALL"
+        : isFiltered
           ? { title: "No articles match", description: "Try another word or clear the filters." }
           : { title: "No articles yet", description: "Write the first one for your campus." };
 
@@ -270,7 +197,7 @@ export function ArticlesHubClient({ initialArticles = [], initialProfile = null 
               <CollegeScopeControl
                 className="sm:max-w-64"
                 value={scope}
-                onChange={handleScopeChange}
+                onChange={(next) => updateUrlParams({ scope: next })}
                 values={{ campus: "CAMPUS", all: "GLOBAL" }}
               />
             </div>
@@ -278,20 +205,20 @@ export function ArticlesHubClient({ initialArticles = [], initialProfile = null 
           <ArticlesHubFilters
             signedIn={Boolean(initialProfile)}
             activeTab={activeTab}
-            onTabChange={handleTabChange}
+            onTabChange={(tab) => updateUrlParams({ tab })}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             activeTag={activeTag}
-            onClearTag={handleClearTag}
+            onClearTag={() => updateUrlParams({ tag: "" })}
             selectedGroup={selectedGroup}
             onGroupChange={(group) => {
               setSelectedGroup(group);
             }}
             selectedCategory={selectedCategory}
-            onCategoryChange={handleCategoryChange}
+            onCategoryChange={(category) => updateUrlParams({ category })}
           />
 
-          {error ? (
+          {error && displayArticles.length === 0 ? (
             <EmptyState
               icon={AlertCircle}
               title="Couldn't load articles"
@@ -307,12 +234,18 @@ export function ArticlesHubClient({ initialArticles = [], initialProfile = null 
               title={emptyCopy.title}
               description={emptyCopy.description}
               action={
-                <Button asChild>
-                  <Link href="/articles/new">
-                    <PenTool className="size-4" />
-                    Write an article
-                  </Link>
-                </Button>
+                isFiltered ? (
+                  <Button variant="secondary" onClick={clearFilters}>
+                    Clear filters
+                  </Button>
+                ) : (
+                  <Button asChild>
+                    <Link href="/articles/new">
+                      <PenTool className="size-4" />
+                      Write an article
+                    </Link>
+                  </Button>
+                )
               }
               bordered
             />
@@ -335,7 +268,12 @@ export function ArticlesHubClient({ initialArticles = [], initialProfile = null 
                     Loading more
                   </p>
                 )}
-                {!hasMore && displayArticles.length > 6 && (
+                {error && (
+                  <Button variant="secondary" onClick={handleRefresh}>
+                    Couldn't load more. Try again
+                  </Button>
+                )}
+                {data && !hasMore && displayArticles.length > 6 && (
                   <p className="text-sm text-fg-subtle">That's all for now.</p>
                 )}
               </div>

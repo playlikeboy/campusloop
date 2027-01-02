@@ -17,7 +17,6 @@ import {
   Radio,
   School,
   Search,
-  Send,
   ShieldAlert,
   Smartphone,
   Trash2,
@@ -30,7 +29,9 @@ import { Chip } from "@/ui/chip";
 import { fieldClassName } from "@/ui/input";
 import { haptics } from "@/lib/browser/haptics";
 import { sounds } from "@/lib/browser/sounds";
+import { istDate } from "@/lib/dates/ist-date";
 import { cn } from "@/lib/utils";
+import { SendBroadcastButton } from "./send-broadcast-button";
 
 export interface BroadcastItem {
   id: string;
@@ -144,17 +145,19 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
   const activeConfig = priorityConfig[priority];
   const ActiveIcon = activeConfig.icon;
 
-  async function handlePublish() {
+  function isDraftReady() {
     if (!title.trim() || !message.trim()) {
       toast.error("Add a headline and a message first.");
-      return;
+      return false;
     }
-
     if (actionLabel.trim() && !actionUrl.trim()) {
       toast.error("Add a link for the button, or clear the button label.");
-      return;
+      return false;
     }
+    return true;
+  }
 
+  async function handlePublish() {
     sounds.pop();
     haptics.heavy();
     setIsPublishing(true);
@@ -511,16 +514,13 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
             </div>
           </div>
 
-          {/* Dispatch Button */}
-          <button
-            type="button"
-            disabled={isPublishing}
-            onClick={handlePublish}
-            className={cn(buttonVariants({ variant: "primary", size: "md" }), "w-full")}
-          >
-            <Send className={cn("size-4", isPublishing && "animate-spin")} />
-            <span>{isPublishing ? "Sending" : "Send broadcast"}</span>
-          </button>
+          <SendBroadcastButton
+            audience={scope === "CAMPUS" ? selectedInstitutionName : "every college"}
+            notifies={sendNotification}
+            isPublishing={isPublishing}
+            isReady={isDraftReady}
+            onPublish={handlePublish}
+          />
         </div>
 
         {/* Live Multi-Surface Interactive Simulator (5 cols) */}
@@ -831,7 +831,7 @@ export function BroadcastsClient({ institutions, recentBroadcasts }: BroadcastsC
 
                       {item.createdAt && (
                         <span className="text-xs text-fg-muted">
-                          · {new Date(item.createdAt).toLocaleDateString()}
+                          · {istDate(item.createdAt, { year: true })}
                         </span>
                       )}
                     </div>

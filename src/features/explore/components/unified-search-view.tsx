@@ -39,6 +39,7 @@ interface UnifiedSearchViewProps {
   activeFilter: SearchCategoryFilter;
   onFilterChange: (filter: SearchCategoryFilter) => void;
   onQueryChange: (query: string) => void;
+  onRetry: () => void;
 }
 
 export function UnifiedSearchView({
@@ -49,6 +50,7 @@ export function UnifiedSearchView({
   activeFilter,
   onFilterChange,
   onQueryChange,
+  onRetry,
 }: UnifiedSearchViewProps) {
   const intent = data?.intent;
   const didYouMean = intent?.didYouMean;
@@ -138,7 +140,7 @@ export function UnifiedSearchView({
           title="Couldn't load results"
           description="Check your internet, then try again."
           action={
-            <Button variant="secondary" size="sm" onClick={() => onQueryChange(query)}>
+            <Button variant="secondary" size="sm" onClick={onRetry}>
               <RefreshCw className="size-4" aria-hidden />
               Try again
             </Button>

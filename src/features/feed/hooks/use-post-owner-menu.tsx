@@ -4,6 +4,7 @@ import { Archive, Edit3, Rocket } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { removePostFromFeeds, restorePostToFeeds } from "@/features/feed/lib/feed-mutations";
 import { archivePost, deletePost } from "@/server/posts/actions";
 import { AnimatedIcon, AnimateTrash2 } from "@/ui/animated-icon";
 import { ConfirmDialog } from "@/ui/confirm-dialog";
@@ -30,6 +31,8 @@ export function usePostOwnerMenu(
     setIsArchiving(true);
     try {
       const res = await archivePost(post.id);
+      if (res.isArchived) removePostFromFeeds(post.id);
+      else restorePostToFeeds(post.id);
       toast.success(res.isArchived ? "Hidden from the feed. Only you can see it." : "Back on the feed");
       router.refresh();
     } catch {
@@ -99,6 +102,7 @@ export function usePostOwnerMenu(
         setIsDeleting(true);
         try {
           await deletePost(post.id);
+          removePostFromFeeds(post.id);
           toast.success("Post deleted");
           if (options?.onDeleted) options.onDeleted();
           else router.refresh();

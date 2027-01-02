@@ -60,7 +60,7 @@ export function AppsSection({ apps }: { apps: OauthClient[] }) {
                     <code className="font-mono">{a.id}</code>
                     <span className="inline-flex items-center gap-1">
                       <Users className="size-3.5" aria-hidden />
-                      {a.usersCount} students
+                      {a.usersCount} {a.usersCount === 1 ? "student" : "students"}
                     </span>
                   </p>
                 </div>
