@@ -8,6 +8,7 @@ import { SocialLinksEditor } from "@/features/profile/components/social-links-ed
 import { BoardPage } from "@/features/shell/components/board-page";
 import { Button } from "@/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/ui/dialog";
+import { EmptyState } from "@/ui/empty-state";
 import { ImageCropModal } from "@/features/media/components/image-crop-modal";
 import { Skeleton } from "@/ui/skeleton";
 import { isUsernameBlocking } from "@/features/profile/components/username-status";
@@ -30,6 +31,8 @@ export function EditProfileClient() {
     error,
     galleryInputRef,
     isLoading,
+    loadFailed,
+    reload,
     isSaving,
     isUploadingPhoto,
     removeGalleryPhoto,
@@ -68,6 +71,20 @@ export function EditProfileClient() {
         <Skeleton className="h-11 rounded-md" />
         <Skeleton className="h-11 rounded-md" />
       </div>
+    );
+  }
+
+  // Never show an empty form here: saving it would wipe the real profile.
+  if (loadFailed) {
+    return (
+      <BoardPage title="Edit profile" back={{ href: "/profile", label: "Back to profile" }}>
+        <EmptyState
+          bordered
+          title="Couldn't load your profile"
+          description="Check your connection and try again."
+          action={<Button onClick={reload}>Try again</Button>}
+        />
+      </BoardPage>
     );
   }
 

@@ -17,6 +17,7 @@ import type { LearnedSummary, VariantResult } from "@/server/nudges/analytics";
 import { type PausedTrigger, renderNudge } from "@/lib/nudges/engine";
 import { NUDGE_TEMPLATES, type NudgeTemplate, type NudgeTrigger, SAMPLE_VARS, TEMPLATE_BY_KEY } from "@/lib/nudges/templates";
 import { cn } from "@/lib/utils";
+import { settled } from "@/features/admin/lib/settled";
 import { SegmentBuilder } from "@/features/admin/components/emails/segment-builder";
 import {
   countNudgeAudience,
@@ -55,6 +56,7 @@ interface NudgesClientProps {
 
 const labelCls = "text-sm font-semibold text-fg";
 const hintCls = "text-xs text-fg-muted";
+const SEND_UNKNOWN = "The server didn't answer. Check whether the nudges went out before you send again.";
 const cardCls = "board-sheet p-4 sm:p-5 space-y-4";
 
 const TRIGGER_LABEL: Record<NudgeTrigger, string> = {
@@ -145,7 +147,7 @@ function AutopilotCard({ settings, lastRun, disabled }: { settings: NudgeSetting
 
   async function toggle(next: boolean) {
     setToggling(true);
-    const res = await setNudgeAutopilot(next);
+    const res = await settled(setNudgeAutopilot(next));
     setToggling(false);
     if (!res.ok) {
       toast.error(res.error);
@@ -158,7 +160,7 @@ function AutopilotCard({ settings, lastRun, disabled }: { settings: NudgeSetting
 
   async function toggleNewMembers(next: boolean) {
     setToggling(true);
-    const res = await setNudgeNewMemberAutopilot(next);
+    const res = await settled(setNudgeNewMemberAutopilot(next));
     setToggling(false);
     if (!res.ok) {
       toast.error(res.error);
@@ -171,13 +173,13 @@ function AutopilotCard({ settings, lastRun, disabled }: { settings: NudgeSetting
 
   async function save() {
     setSaving(true);
-    const res = await saveNudgeSettings({
+    const res = await settled(saveNudgeSettings({
       pushDailyCap: Number(form.pushDailyCap),
       emailDailyCap: Number(form.emailDailyCap),
       quietStart: form.quietStart,
       quietEnd: form.quietEnd,
       emailEnabled: form.emailEnabled,
-    });
+    }));
     setSaving(false);
     if (!res.ok) toast.error(res.error);
     else {
@@ -188,7 +190,7 @@ function AutopilotCard({ settings, lastRun, disabled }: { settings: NudgeSetting
 
   async function runPreview() {
     setPreviewing(true);
-    const res = await previewAutopilotRun();
+    const res = await settled(previewAutopilotRun());
     setPreviewing(false);
     if (!res.ok) toast.error(res.error);
     else setPreview(res.result);
@@ -324,7 +326,7 @@ function LearnedCard({ summary, paused }: { summary: LearnedSummary; paused: Rec
 
   async function resume(key: string) {
     setBusy(key);
-    const res = await resumeNudgeTrigger(key);
+    const res = await settled(resumeNudgeTrigger(key));
     setBusy(null);
     if (!res.ok) toast.error(res.error);
     else {
@@ -501,12 +503,9 @@ function TemplatesCard({ settings, disabled }: { settings: NudgeSettingsView; di
 
   async function toggle(key: string, enabled: boolean) {
     setBusy(key);
-    const res = await setNudgeTemplateEnabled(key, enabled);
+    const res = await settled(setNudgeTemplateEnabled(key, enabled));
     setBusy(null);
-    if (!res.ok) {
-      toast.error(res.error);
-      return;
-    }
+    if (!res.ok) return void toast.error(res.error);
     setOff((s) => {
       const next = new Set(s);
       if (enabled) next.delete(key);
@@ -634,7 +633,7 @@ function ManualSendCard({
 
   async function test() {
     setTesting(true);
-    const res = await sendNudgeTestToMe(message, channels);
+    const res = await settled(sendNudgeTestToMe(message, channels));
     setTesting(false);
     if (!res.ok) toast.error(res.error);
     else toast.success(`Test sent to you (${res.sent.join(" and ")})`);
@@ -642,7 +641,7 @@ function ManualSendCard({
 
   async function send() {
     setSending(true);
-    const res = await sendManualNudge({ segment, message, channels, expectedCount: total });
+    const res = await settled(sendManualNudge({ segment, message, channels, expectedCount: total }), SEND_UNKNOWN);
     setSending(false);
     setConfirmOpen(false);
     if (!res.ok) {
@@ -656,7 +655,7 @@ function ManualSendCard({
 
   async function drain() {
     setDraining(true);
-    const res = await drainNudgesNow();
+    const res = await settled(drainNudgesNow());
     setDraining(false);
     if (!res.ok) toast.error(res.error);
     else if (res.deferred) toast.message("Quiet hours: queued nudges wait until morning.");

@@ -293,6 +293,7 @@ export function OnboardingForm({
 
           {screen === "post" && (
             <StepFirstPost
+              canPostAnonymously={!isMember}
               collegeName={(collegeName ?? values.college?.name ?? null)?.split(",")[0].trim() ?? null}
               onDone={(posted) => {
                 trackOnboardingStep("first_post", { posted });

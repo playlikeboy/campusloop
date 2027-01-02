@@ -7,7 +7,6 @@ import {
   Save,
   Send,
   Smartphone,
-  Trash2,
   Users,
 } from "lucide-react";
 import Link from "next/link";
@@ -29,7 +28,9 @@ import {
   VARIABLE_FALLBACKS,
 } from "@/lib/email-campaigns/render";
 import { DEFAULT_SEGMENT, type SegmentSpec } from "@/lib/email-campaigns/segment-spec";
+import { istDate, istTime } from "@/lib/dates/ist-date";
 import { cn } from "@/lib/utils";
+import { settled } from "@/features/admin/lib/settled";
 import {
   countEmailSegment,
   createEmailCampaign,
@@ -38,6 +39,7 @@ import {
   sendTestEmail,
 } from "@/server/admin/actions/emails";
 import { CampaignStatusBadge, ProgressBar } from "./campaign-ui";
+import { SavedTemplates } from "./saved-templates";
 import { SegmentBuilder } from "./segment-builder";
 
 export interface SavedTemplate extends CampaignContent {
@@ -200,12 +202,12 @@ export function EmailsClient({ templates, campaigns, colleges, branches, adminEm
 
   async function handleSaveTemplate(asNew: boolean) {
     setSaving(true);
-    const res = await saveEmailTemplate({
+    const res = await settled(saveEmailTemplate({
       id: asNew ? null : templateId,
       name: templateName,
       presetKey,
       content,
-    });
+    }));
     setSaving(false);
     if (!res.ok) {
       toast.error(res.error);
@@ -217,7 +219,7 @@ export function EmailsClient({ templates, campaigns, colleges, branches, adminEm
   }
 
   async function handleDeleteTemplate(id: string) {
-    const res = await deleteEmailTemplate(id);
+    const res = await settled(deleteEmailTemplate(id));
     if (!res.ok) {
       toast.error(res.error);
       return;
@@ -229,7 +231,7 @@ export function EmailsClient({ templates, campaigns, colleges, branches, adminEm
 
   async function handleTest() {
     setTesting(true);
-    const res = await sendTestEmail({ to: testTo, content, vars: previewVars });
+    const res = await settled(sendTestEmail({ to: testTo, content, vars: previewVars }));
     setTesting(false);
     if (!res.ok) {
       toast.error(res.error);
@@ -241,13 +243,13 @@ export function EmailsClient({ templates, campaigns, colleges, branches, adminEm
   async function handleSend() {
     if (count === null) return;
     setSending(true);
-    const res = await createEmailCampaign({
+    const res = await settled(createEmailCampaign({
       name: campaignName || content.subject,
       templateId,
       content,
       segment,
       expectedCount: count,
-    });
+    }), "The server didn't answer. Check the campaign list before you send again.");
     setSending(false);
     setConfirmOpen(false);
     if (!res.ok) {
@@ -286,34 +288,15 @@ export function EmailsClient({ templates, campaigns, colleges, branches, adminEm
               ))}
             </div>
             {templates.length > 0 && (
-              <div className="space-y-2">
-                <p className={labelCls}>Saved templates</p>
-                <ul className="divide-y divide-border rounded-md border border-border">
-                  {templates.map((t) => (
-                    <li key={t.id} className="flex items-center justify-between gap-2 px-3 py-2">
-                      <button
-                        type="button"
-                        onClick={() => loadSaved(t)}
-                        className={cn(
-                          "min-w-0 flex-1 truncate rounded-sm text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                          templateId === t.id ? "font-semibold text-brand-text" : "text-fg"
-                        )}
-                      >
-                        {t.name}
-                      </button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-row"
-                        aria-label={`Delete template ${t.name}`}
-                        onClick={() => handleDeleteTemplate(t.id)}
-                      >
-                        <Trash2 />
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <SavedTemplates
+                templates={templates}
+                activeId={templateId}
+                onLoad={(id) => {
+                  const saved = templates.find((t) => t.id === id);
+                  if (saved) loadSaved(saved);
+                }}
+                onDelete={handleDeleteTemplate}
+              />
             )}
           </Step>
 
@@ -499,7 +482,7 @@ export function EmailsClient({ templates, campaigns, colleges, branches, adminEm
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-fg">{c.name}</p>
                       <p className="truncate text-xs text-fg-muted">
-                        {new Date(c.createdAt).toLocaleString("en-IN")} · {c.sentCount.toLocaleString("en-IN")} sent
+                        {istDate(c.createdAt, { year: true })}, {istTime(c.createdAt)} · {c.sentCount.toLocaleString("en-IN")} sent
                         {c.failedCount > 0 ? ` · ${c.failedCount} failed` : ""}
                       </p>
                     </div>

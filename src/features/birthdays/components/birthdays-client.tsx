@@ -167,7 +167,7 @@ export function BirthdaysClient() {
           {byMonth.length > 0 ? (
             <List people={byMonth} />
           ) : (
-            <EmptyState bordered size="compact" icon={Calendar} title={`No birthdays in ${monthName}`} />
+            <EmptyState bordered size="compact" icon={Calendar} title={q ? `No one matches "${query.trim()}"` : `No birthdays in ${monthName}`} />
           )}
         </section>
       ) : (
@@ -190,8 +190,8 @@ export function BirthdaysClient() {
                 bordered
                 size="compact"
                 icon={Cake}
-                title="No birthdays today"
-                description={scope === "CAMPUS" ? "Try All colleges to see more people." : undefined}
+                title={q ? `No one matching "${query.trim()}" today` : "No birthdays today"}
+                description={scope === "CAMPUS" && !q ? "Try All colleges to see more people." : undefined}
               />
             )}
           </section>
@@ -200,7 +200,7 @@ export function BirthdaysClient() {
             {upcoming.length > 0 ? (
               <List people={upcoming} />
             ) : (
-              <EmptyState bordered size="compact" icon={Calendar} title="No birthdays in the next 60 days" />
+              <EmptyState bordered size="compact" icon={Calendar} title={q ? `No one matches "${query.trim()}"` : "No birthdays in the next 60 days"} />
             )}
           </section>
         </>

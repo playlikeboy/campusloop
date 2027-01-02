@@ -17,6 +17,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import useSWR, { mutate } from "swr";
 import { BrandedQrModal } from "@/features/sharing/components/branded-qr-modal";
+import { sharedContact } from "@/features/board/lib/contact";
 import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
@@ -63,7 +64,20 @@ export function LostFoundDetailClient({ slug, currentProfileId }: Props) {
 
   if (isLoading) return <DetailSkeleton />;
 
-  if (error || !item) {
+  // Anything but a 404 is a failed load, not a missing report.
+  if (!item && error && error.status !== 404) {
+    return (
+      <EmptyState
+        className="min-h-[60vh]"
+        icon={PackageSearch}
+        title="This report didn't load"
+        description="Check your connection and try again."
+        action={<Button onClick={() => void mutate(`/api/lost-and-found/${slug}`)}>Try again</Button>}
+      />
+    );
+  }
+
+  if (!item) {
     return (
       <EmptyState
         className="min-h-[60vh]"
@@ -124,13 +138,14 @@ export function LostFoundDetailClient({ slug, currentProfileId }: Props) {
   }
 
   function handleContact() {
-    if (item.contactInfo) {
-      navigator.clipboard.writeText(item.contactInfo).then(
-        () => toast.success(`Contact copied: ${item.contactInfo}`),
-        () => toast.info(`Contact: ${item.contactInfo}`)
+    const contact = sharedContact(item.contactInfo, item.author.username);
+    if (contact) {
+      navigator.clipboard.writeText(contact).then(
+        () => toast.success(`Contact copied: ${contact}`),
+        () => toast.info(`Contact: ${contact}`)
       );
     } else {
-      router.push(`/chat?recipient=${item.author.username}`);
+      router.push(`/chat?userId=${encodeURIComponent(item.author.id)}`);
     }
   }
 

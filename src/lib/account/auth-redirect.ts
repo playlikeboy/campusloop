@@ -7,7 +7,8 @@
 export function sanitizeReturnTo(url: string | null | undefined): string | null {
   if (!url || typeof url !== "string") return null;
 
-  let decoded = url.trim();
+  const raw = url.trim();
+  let decoded = raw;
   if (!decoded) return null;
 
   // Unroll up to 3 layers of URI encoding
@@ -106,6 +107,13 @@ export function sanitizeReturnTo(url: string | null | undefined): string | null 
         }
       }
       search = modified ? (sp.toString() ? `?${sp.toString()}` : "") : search;
+      // Decoding is for the checks above. The query itself goes back as it came, or a nested
+      // URL or an OAuth `state` would lose its escaping.
+      if (!modified && raw.startsWith("/") && raw.includes("?")) {
+        const original = new URL(raw, "https://campusloop.space");
+        search = original.search;
+        hash = original.hash;
+      }
     } catch {}
   }
 

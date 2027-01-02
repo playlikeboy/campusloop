@@ -63,7 +63,7 @@ export function CreateListingClient({ currencySymbol = "₹" }: CreateListingCli
 
   const titleError =
     triedSubmit && !title.trim() ? 'Add a name, like "Hero Sprint cycle with lock".' : undefined;
-  const priceError = triedSubmit && !priceValid ? "Enter a price in rupees, like 1500." : undefined;
+  const priceError = triedSubmit && !priceValid ? "Enter a price, like 1500." : undefined;
   const placeError = triedSubmit && !hostelLocation.trim() ? "Say where buyers can pick it up." : undefined;
 
   async function handlePublish(e: React.FormEvent) {

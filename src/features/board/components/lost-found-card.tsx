@@ -2,8 +2,10 @@
 
 import { Calendar, CheckCircle2, Gift, MapPin, MessageCircle, Share2 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { sharedContact } from "@/features/board/lib/contact";
 import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
 import { Button } from "@/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/ui/dialog";
@@ -28,7 +30,9 @@ interface LostFoundCardProps {
 }
 
 export function LostFoundCard({ item, currentUserId, variant = "card" }: LostFoundCardProps) {
+  const router = useRouter();
   const [resolved, setResolved] = useState(item.isResolved);
+  const [isSaving, setIsSaving] = useState(false);
   const [claimModalOpen, setClaimModalOpen] = useState(false);
   const isLost = item.type === "LOST";
   const isOwner = currentUserId === item.authorId;
@@ -40,20 +44,37 @@ export function LostFoundCard({ item, currentUserId, variant = "card" }: LostFou
   }
 
   function handleDirectContact() {
-    if (item.contactInfo) {
-      navigator.clipboard.writeText(item.contactInfo);
-      toast.success(`Contact copied: ${item.contactInfo}`);
-    } else {
-      toast.info(`Message @${item.author.username} directly on CampusLoop`);
+    const contact = sharedContact(item.contactInfo, item.author.username);
+    if (!contact) {
+      router.push(`/chat?userId=${encodeURIComponent(item.author.id)}`);
+      return;
     }
+    navigator.clipboard.writeText(contact).then(
+      () => toast.success(`Contact copied: ${contact}`),
+      () => toast.info(`Contact: ${contact}`)
+    );
   }
 
-  function handleToggleResolve() {
-    sounds.ting();
-    haptics.success();
+  async function handleToggleResolve() {
+    if (isSaving) return;
     const next = !resolved;
-    setResolved(next);
-    toast.success(next ? "Marked as returned" : "Marked as still missing");
+    setIsSaving(true);
+    try {
+      const res = await fetch(`/api/lost-and-found/${item.slug || item.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isResolved: next }),
+      });
+      if (!res.ok) throw new Error();
+      setResolved(next);
+      sounds.ting();
+      haptics.success();
+      toast.success(next ? "Marked as returned" : "Report is open again");
+    } catch {
+      toast.error("Couldn't update this report. Check your connection and try again.");
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   function handleShare(e?: React.MouseEvent) {
@@ -201,20 +222,26 @@ export function LostFoundCard({ item, currentUserId, variant = "card" }: LostFou
             </div>
 
             <div className="flex items-center gap-2">
-              {!resolved ? (
+              {!resolved && !isOwner ? (
                 <Button type="button" onClick={handleClaimAction} className="flex-1">
                   <MessageCircle />
                   <span>{isLost ? "I found this" : "This is mine"}</span>
                 </Button>
-              ) : (
+              ) : !resolved ? null : (
                 <p className="flex-1 rounded-full bg-surface-muted py-2.5 text-center text-sm font-semibold text-fg-muted">
                   Returned
                 </p>
               )}
 
               {isOwner ? (
-                <Button type="button" variant="outline" onClick={handleToggleResolve}>
-                  <CheckCircle2 />
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleToggleResolve}
+                  loading={isSaving}
+                  className={cn(!resolved && "flex-1")}
+                >
+                  {!isSaving && <CheckCircle2 />}
                   {resolved ? "Reopen" : "Mark returned"}
                 </Button>
               ) : null}

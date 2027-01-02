@@ -209,6 +209,8 @@ export function restoreDraft(raw: string | null): Partial<EventFormState> | null
     const value = saved[key];
     if (Array.isArray(initial) ? Array.isArray(value) : typeof value === typeof initial) out[key] = value;
   }
+  // A blob: link is a poster that was still uploading. It is dead after a reload.
+  if (typeof out.bannerUrl === "string" && out.bannerUrl.startsWith("blob:")) out.bannerUrl = "";
   return out as Partial<EventFormState>;
 }
 

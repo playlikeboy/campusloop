@@ -48,7 +48,7 @@ export function InviteClassPanel({ className }: { className?: string }) {
   const [copied, setCopied] = useState(false);
   const [makingStory, setMakingStory] = useState(false);
 
-  if (error) {
+  if (error && !data) {
     return <p className={cn("text-sm text-fg-muted", className)}>Couldn't load your invite link. Try again in a minute.</p>;
   }
   if (!data) {

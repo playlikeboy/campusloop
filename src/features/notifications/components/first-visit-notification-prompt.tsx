@@ -56,7 +56,9 @@ export function FirstVisitNotificationPrompt({
     };
   }, []);
 
-  const visible = showPrompt && isSupported && !isSubscribed && permission === "default";
+  // The notifications page already asks at the top of its list.
+  const visible =
+    showPrompt && isSupported && !isSubscribed && permission === "default" && pathname !== "/notifications";
 
   // Seen once starts the 14-day quiet period, even if it is ignored.
   useEffect(() => {

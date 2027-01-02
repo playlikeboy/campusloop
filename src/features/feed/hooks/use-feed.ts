@@ -1,7 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import useSWRInfinite from "swr/infinite";
 import type { FeedPost } from "@/lib/feed/feed-post";
-import { feedPagesCache, feedSizeCache, getPendingFeedPosts } from "@/features/feed/lib/feed-mutations";
+import {
+  feedPagesCache,
+  feedSizeCache,
+  getFeedChangeVersion,
+  getPendingFeedPosts,
+  isRemovedFromFeeds,
+  matchesFeed,
+  subscribeToFeedChanges,
+} from "@/features/feed/lib/feed-mutations";
 import { markPostsAsSeen } from "@/features/feed/lib/seen-posts";
 import { scrolledPastFraction } from "./feed-prefetch";
 
@@ -176,10 +184,15 @@ export function useFeed(
     return mutate();
   }, [cacheKey, mutate, sort]);
 
-  const rawFeed = (data || fallbackData)?.flat();
+  // Render again when a post is published, reverted or deleted elsewhere on the page.
+  useSyncExternalStore(subscribeToFeedChanges, getFeedChangeVersion, () => 0);
+
+  const rawFeed = (data || fallbackData)?.flat().filter((post) => !isRemovedFromFeeds(post.id));
   // Posts published moments ago sit on top until the API starts returning
   // them, so the author always sees their post land in the feed.
-  const pending = rawFeed ? getPendingFeedPosts() : [];
+  const pending = rawFeed
+    ? getPendingFeedPosts().filter((post) => matchesFeed(post, { type, sort, visibility, hashtag }))
+    : [];
   const merged = rawFeed ? [...pending, ...rawFeed] : undefined;
   const feed = merged ? Array.from(new Map(merged.map((post) => [post.id, post])).values()) : undefined;
 

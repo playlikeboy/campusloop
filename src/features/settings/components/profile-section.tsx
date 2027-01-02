@@ -64,6 +64,9 @@ export function ProfileSection({ profile }: ProfileSectionProps) {
         throw new Error(data.error || "Couldn't save. Try again.");
       }
       toast.success("Saved");
+      // Match what was stored, so the save bar goes away.
+      setDisplayName(displayName.trim());
+      setBio(bio.trim());
       router.refresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Couldn't save. Try again.");
@@ -103,7 +106,7 @@ export function ProfileSection({ profile }: ProfileSectionProps) {
           <Input
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
-            maxLength={40}
+            maxLength={50}
             required
           />
         </FormField>
@@ -119,8 +122,8 @@ export function ProfileSection({ profile }: ProfileSectionProps) {
             placeholder="e.g. night_owl"
           />
         </FormField>
-        <FormField label="Bio" hint={`${bio.length}/280`}>
-          <Textarea value={bio} onChange={(e) => setBio(e.target.value.slice(0, 280))} rows={3} />
+        <FormField label="Bio" hint={`${bio.length}/300`}>
+          <Textarea value={bio} onChange={(e) => setBio(e.target.value.slice(0, 300))} rows={3} />
         </FormField>
 
         {isDirty && (

@@ -5,6 +5,11 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/ui/button";
 import { Sticker } from "@/ui/stickers";
 
+/** Moving on remounts the page, which would drop a half-written note or question. */
+function isTyping() {
+  return Boolean(document.activeElement?.matches("input, textarea, [contenteditable='true']"));
+}
+
 /** Five-second "Up next" sticker over the finished video. Cancel stays on this lecture. */
 export function UpNext({ title, onGo, onCancel }: { title: string; onGo: () => void; onCancel: () => void }) {
   const [left, setLeft] = useState(5);
@@ -24,8 +29,10 @@ export function UpNext({ title, onGo, onCancel }: { title: string; onGo: () => v
       }
       return;
     }
-    const t = setTimeout(() => setLeft((l) => l - 1), 1000);
-    return () => clearTimeout(t);
+    const t = setInterval(() => {
+      if (!isTyping()) setLeft((l) => l - 1);
+    }, 1000);
+    return () => clearInterval(t);
   }, [left]);
 
   return (

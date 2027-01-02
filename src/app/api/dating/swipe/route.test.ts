@@ -1,3 +1,4 @@
+import { PgDialect } from "drizzle-orm/pg-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { conversations, messages, swipes } from "@/server/db/schema";
 import { createFakeDb, type FakeDb, fakeProfile } from "@/test/fake-db";
@@ -19,7 +20,7 @@ vi.mock("@/server/auth/require-profile", () => ({
 vi.mock("@/server/auth/trust-server", () => ({ requireCapability }));
 vi.mock("@/server/notifications/notifications", () => ({ createNotification }));
 
-const { POST } = await import("./route");
+const { DELETE, POST } = await import("./route");
 
 const target = (overrides: Record<string, unknown> = {}) => ({
   id: "them",
@@ -129,5 +130,27 @@ describe("matching", () => {
     expect(await res.json()).toMatchObject({ matched: true, conversationId: "chat-old" });
     expect(db.writes.map((w) => w.table)).toEqual([swipes]);
     expect(createNotification).not.toHaveBeenCalled();
+  });
+});
+
+describe("taking swipes back", () => {
+  async function deleteFilter(query: string) {
+    const where = vi.fn(async (_filter: Parameters<PgDialect["sqlToQuery"]>[0]) => []);
+    vi.spyOn(db, "delete").mockReturnValue({ where } as never);
+    const res = await DELETE(new Request(`http://x/api/dating/swipe${query}`, { method: "DELETE" }));
+    expect(res.status).toBe(200);
+    expect(where).toHaveBeenCalledTimes(1);
+    return new PgDialect().sqlToQuery(where.mock.calls[0][0]);
+  }
+
+  it("brings back skipped profiles only, so likes and matches stay", async () => {
+    const { sql, params } = await deleteFilter("");
+    expect(sql).toContain('"direction" =');
+    expect(params).toEqual(["me", "PASS"]);
+  });
+
+  it("undoes one swipe, whatever its direction", async () => {
+    const { params } = await deleteFilter("?targetId=them");
+    expect(params).toEqual(["me", "them"]);
   });
 });

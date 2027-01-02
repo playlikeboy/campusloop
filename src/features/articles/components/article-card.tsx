@@ -96,6 +96,8 @@ export function ArticleCard({ article, featured = false }: ArticleCardProps) {
 
   const actions = (
     <ArticleCardActions
+      // The server list has no vote or save of this viewer; start again once the signed-in list brings them.
+      key={`${article.userVote ?? 0}-${Boolean(article.isSaved)}`}
       slug={article.slug}
       title={article.title}
       excerpt={article.excerpt}

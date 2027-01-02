@@ -111,11 +111,11 @@ export function AcademicsSearchClient({
   // Debounce search input changes (300ms)
   useEffect(() => {
     const timer = setTimeout(() => {
-      setDebouncedQuery(searchInput.trim());
-      if (searchInput.trim()) {
-        // If user typed a search term and sort was default latest, switch to relevance
-        setSortBy((prev) => (prev === "latest" ? "relevance" : prev));
-      }
+      const term = searchInput.trim();
+      setDebouncedQuery(term);
+      // "Best match" is the default with a search term and does not exist without one.
+      if (term) setSortBy((prev) => (prev === "latest" ? "relevance" : prev));
+      else setSortBy((prev) => (prev === "relevance" ? "latest" : prev));
     }, 300);
     return () => clearTimeout(timer);
   }, [searchInput]);
@@ -192,7 +192,7 @@ export function AcademicsSearchClient({
     return `/api/academics?${params.toString()}`;
   };
 
-  const { data, size, setSize, isLoading, isValidating, mutate } = useSWRInfinite<{
+  const { data, error, size, setSize, isLoading, isValidating, mutate } = useSWRInfinite<{
     items: any[];
     total: number;
     page: number;
@@ -205,7 +205,12 @@ export function AcademicsSearchClient({
   });
 
   // Playlists API data
-  const { data: playlistsData, isLoading: isPlaylistsLoading } = useSWR<{
+  const {
+    data: playlistsData,
+    error: playlistsError,
+    isLoading: isPlaylistsLoading,
+    mutate: retryPlaylists,
+  } = useSWR<{
     playlists: any[];
     pagination: { total: number };
   }>(
@@ -225,6 +230,7 @@ export function AcademicsSearchClient({
     ? (playlistsData?.pagination?.total ?? playlistsData?.playlists?.length ?? 0)
     : (data?.[0]?.total ?? 0);
 
+  const hasError = Boolean(isPlaylistsTab ? playlistsError : error);
   const isInitialLoading = isPlaylistsTab ? isPlaylistsLoading : isLoading && items.length === 0;
   const isEmpty = isPlaylistsTab
     ? !isPlaylistsLoading && (!playlistsData?.playlists || playlistsData.playlists.length === 0)
@@ -232,12 +238,13 @@ export function AcademicsSearchClient({
   const isReachingEnd = isPlaylistsTab || isEmpty || Boolean(data && !data[data.length - 1]?.hasMore);
   const isLoadingMore = Boolean(
     !isPlaylistsTab &&
+      !error &&
       (isLoading || (isValidating && size > 1) || (size > 0 && data && typeof data[size - 1] === "undefined"))
   );
 
   // Infinite scroll intersection observer
   useEffect(() => {
-    if (!loadMoreNode || isReachingEnd || isLoadingMore) return;
+    if (!loadMoreNode || isReachingEnd || isLoadingMore || error) return;
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting && !isReachingEnd && !isLoadingMore) {
@@ -248,7 +255,7 @@ export function AcademicsSearchClient({
     );
     observer.observe(loadMoreNode);
     return () => observer.disconnect();
-  }, [loadMoreNode, isReachingEnd, isLoadingMore, setSize]);
+  }, [loadMoreNode, isReachingEnd, isLoadingMore, error, setSize]);
 
   // Re-trigger search mutate when filters change
   useEffect(() => {
@@ -285,11 +292,7 @@ export function AcademicsSearchClient({
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-1">
             <Button asChild variant="ghost" size="icon" className="-ml-2 shrink-0">
-              <Link
-                href="/academics/study-material"
-
-                aria-label="Back to study material"
-              >
+              <Link href="/academics/study-material" aria-label="Back to study material">
                 <ArrowLeft className="size-5" aria-hidden="true" />
               </Link>
             </Button>
@@ -302,9 +305,7 @@ export function AcademicsSearchClient({
               size="sm"
               className="hidden sm:inline-flex"
               value={viewMode}
-              onChange={(v) => {
-                setViewMode(v);
-              }}
+              onChange={setViewMode}
               options={[
                 {
                   value: "grid",
@@ -388,9 +389,7 @@ export function AcademicsSearchClient({
                   size="sm"
                   selected={selectedType === type.id}
                   icon={<Icon aria-hidden="true" />}
-                  onSelectedChange={() => {
-                    setSelectedType(type.id);
-                  }}
+                  onSelectedChange={() => setSelectedType(type.id)}
                 >
                   {type.label}
                 </Chip>
@@ -402,9 +401,7 @@ export function AcademicsSearchClient({
             selected={activeFilterCount > 0}
             size="icon"
             className="relative shrink-0 sm:hidden"
-            onClick={() => {
-              setIsFiltersOpen(true);
-            }}
+            onClick={() => setIsFiltersOpen(true)}
             aria-label={`Filters${activeFilterCount ? `, ${activeFilterCount} on` : ""}`}
             aria-haspopup="dialog"
           >
@@ -437,16 +434,16 @@ export function AcademicsSearchClient({
       <p className="py-3 text-sm text-fg-muted" aria-live="polite">
         {isInitialLoading ? (
           "Searching…"
-        ) : debouncedQuery ? (
+        ) : hasError && totalCount === 0 ? null : debouncedQuery ? (
           <>
-            <span className="font-semibold text-fg tabular-nums">{totalCount.toLocaleString()}</span> results
-            for <span className="font-semibold text-fg">"{debouncedQuery}"</span>
+            <span className="font-semibold text-fg tabular-nums">{totalCount.toLocaleString()}</span>{" "}
+            {totalCount === 1 ? "result" : "results"} for <span className="font-semibold text-fg">"{debouncedQuery}"</span>
             {selectedType !== "all" && typeLabel ? ` in ${typeLabel}` : ""}
           </>
         ) : (
           <>
             <span className="font-semibold text-fg tabular-nums">{totalCount.toLocaleString()}</span>{" "}
-            {isPlaylistsTab ? "playlists" : "files"}
+            {`${isPlaylistsTab ? "playlist" : "file"}${totalCount === 1 ? "" : "s"}`}
           </>
         )}
       </p>
@@ -456,6 +453,8 @@ export function AcademicsSearchClient({
         isInitialLoading={isInitialLoading}
         isLoadingMore={isLoadingMore}
         isReachingEnd={isReachingEnd}
+        hasError={hasError}
+        onRetry={() => void (isPlaylistsTab ? retryPlaylists() : mutate())}
         items={items}
         playlists={playlistsData?.playlists ?? []}
         viewMode={viewMode}

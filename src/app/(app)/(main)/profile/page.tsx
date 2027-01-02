@@ -17,7 +17,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   const { id: targetId } = await searchParams;
 
   const user = await hexclaveServerApp.getUser();
-  if (!user) redirect("/sign-in");
+  if (!user) redirect("/sign-in?returnTo=/profile");
 
   const db = getDb();
 

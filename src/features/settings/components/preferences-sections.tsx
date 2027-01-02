@@ -8,19 +8,12 @@ import { haptics } from "@/lib/browser/haptics";
 import { sounds } from "@/lib/browser/sounds";
 import { SettingsRow, SettingsSection, SwitchRow, useLocalPref } from "./settings-ui";
 
-const BOOL = ["true", "false"] as const;
 type Visibility = "ALL" | "NON_ANONYMOUS";
-
-function useBoolPref(key: string, fallback: boolean) {
-  const [v, set] = useLocalPref(key, fallback ? "true" : "false", BOOL);
-  return [v === "true", (next: boolean) => set(next ? "true" : "false")] as const;
-}
 
 export function FeedSection({ initialVisibility }: { initialVisibility?: string | null }) {
   const [visibility, setVisibility] = useState<Visibility>(
     initialVisibility === "NON_ANONYMOUS" ? "NON_ANONYMOUS" : "ALL"
   );
-  const [scope, setScope] = useLocalPref("campusloop_default_scope", "GLOBAL", ["GLOBAL", "CAMPUS"] as const);
   const [showAi, setShowAi] = useState(true);
 
   // Read the saved value once; the settings page doesn't pass it down.
@@ -99,53 +92,6 @@ export function FeedSection({ initialVisibility }: { initialVisibility?: string 
         checked={showAi}
         onChange={(v) => void changeShowAi(v)}
       />
-      <SettingsRow label="Open my feed on" stack>
-        <SegmentedControl
-          aria-label="Default feed"
-          fullWidth
-          value={scope}
-          onChange={setScope}
-          options={[
-            { value: "GLOBAL", label: "All colleges" },
-            { value: "CAMPUS", label: "My college" },
-          ]}
-        />
-      </SettingsRow>
-    </SettingsSection>
-  );
-}
-
-export function MessagesSection() {
-  const [dmScope, setDmScope] = useLocalPref("campusloop_dm_scope", "ALL", [
-    "ALL",
-    "VERIFIED",
-    "MUTUAL",
-  ] as const);
-  const [online, setOnline] = useBoolPref("campusloop_show_online", true);
-  const [receipts, setReceipts] = useBoolPref("campusloop_read_receipts", true);
-
-  return (
-    <SettingsSection id="settings-messages" title="Messages">
-      <SettingsRow label="Who can message me" stack>
-        <SegmentedControl
-          aria-label="Who can message me"
-          fullWidth
-          value={dmScope}
-          onChange={setDmScope}
-          options={[
-            { value: "ALL", label: "Everyone" },
-            { value: "VERIFIED", label: "Verified" },
-            { value: "MUTUAL", label: "Mutuals" },
-          ]}
-        />
-      </SettingsRow>
-      <SwitchRow label="Show when I'm online" checked={online} onChange={setOnline} />
-      <SwitchRow
-        label="Read receipts"
-        description="Let people see when you've read their message."
-        checked={receipts}
-        onChange={setReceipts}
-      />
     </SettingsSection>
   );
 }
@@ -168,13 +114,6 @@ export function AppSection() {
   const [theme, setTheme] = useState<Theme>("system");
   const [sound, setSound] = useState(true);
   const [vibrate, setVibrate] = useState(true);
-  const [dataSaver, setDataSaver] = useBoolPref("campusloop_data_saver", false);
-  const [autoplay, setAutoplay] = useLocalPref("campusloop_autoplay", "wifi", [
-    "always",
-    "wifi",
-    "never",
-  ] as const);
-  const [reducedMotion, setReducedMotion] = useBoolPref("campusloop_reduced_motion", false);
   const [seasonFx, setSeasonFx] = useLocalPref(SEASON_STORAGE.effects, "on", ["on", "off"] as const);
 
   useEffect(() => {
@@ -227,25 +166,6 @@ export function AppSection() {
         }}
       />
       <SwitchRow
-        label="Data saver"
-        description="Load smaller images on slow networks."
-        checked={dataSaver}
-        onChange={setDataSaver}
-      />
-      <SettingsRow label="Play videos automatically" stack>
-        <SegmentedControl
-          aria-label="Play videos automatically"
-          fullWidth
-          value={autoplay}
-          onChange={setAutoplay}
-          options={[
-            { value: "wifi", label: "On Wi-Fi" },
-            { value: "always", label: "Always" },
-            { value: "never", label: "Never" },
-          ]}
-        />
-      </SettingsRow>
-      <SwitchRow
         label="Seasonal effects"
         description="Snow and other moving decoration during a season. Season colours stay."
         checked={seasonFx === "on"}
@@ -255,12 +175,6 @@ export function AppSection() {
           if (v) document.documentElement.removeAttribute("data-season-fx");
           else document.documentElement.setAttribute("data-season-fx", "off");
         }}
-      />
-      <SwitchRow
-        label="Reduce motion"
-        description="Fewer animations."
-        checked={reducedMotion}
-        onChange={setReducedMotion}
       />
     </SettingsSection>
   );

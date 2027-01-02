@@ -28,7 +28,7 @@ function nextIstMidnight(now = Date.now()) {
 /** /streaks: your run, the last 7 days, today's task, active days and milestones. */
 export function StreaksClient({ profileId }: { profileId?: string }) {
   const isOwn = !profileId;
-  const { streak, isLoading, isError, mutate, qualifyActivity } = useStreaks(profileId);
+  const { streak, isLoading, mutate, qualifyActivity } = useStreaks(profileId);
   const [isSubmitting, setIsSubmitting] = useState(false);
   // Streak days close at midnight India time. Outside India, say when that is locally.
   const viewer = useViewerLocale();
@@ -46,7 +46,7 @@ export function StreaksClient({ profileId }: { profileId?: string }) {
     );
   }
 
-  if (isError || !streak) {
+  if (!streak) {
     return (
       <EmptyState
         icon={Flame}

@@ -9,7 +9,7 @@ export const metadata: Metadata = privateMetadata("Post a listing");
 
 export default async function NewHubListingPage() {
   const user = await getCachedAuthUser();
-  if (!user) redirect("/sign-in");
+  if (!user) redirect("/sign-in?returnTo=/hub/new");
 
   const profile = await getCachedUserProfile(user.id);
   if (!profile) redirect("/onboarding");

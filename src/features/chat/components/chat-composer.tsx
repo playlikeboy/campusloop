@@ -2,6 +2,7 @@
 
 import { FileText, ImageIcon, Mic, Paperclip, SendHorizontal, Smile, Sticker, Video, X } from "lucide-react";
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useChatDraft } from "@/features/chat/lib/chat-drafts";
 import { Spinner } from "@/ui/spinner";
 import type { CachedMessage } from "@/features/chat/lib/chat-cache";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,8 @@ const MENU_ITEM =
   "flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-md px-3 text-left text-sm font-medium text-fg transition-ui outline-none hover:bg-surface-muted focus-visible:bg-surface-muted";
 
 interface ChatComposerProps {
+  /** Where this chat's unsent text is kept. */
+  draftKey: string;
   textareaRef: RefObject<HTMLTextAreaElement | null>;
   onSend: (text: string) => void;
   onPaste: (e: React.ClipboardEvent<HTMLTextAreaElement>) => void;
@@ -32,11 +35,11 @@ interface ChatComposerProps {
 
 /**
  * Message box with reply preview, @mention suggestions, attachments and send / voice-note button.
- * The draft lives here, so typing re-renders the composer only and never the message list.
+ * The draft is read here, so typing re-renders the composer only and never the message list.
  */
 export function ChatComposer(props: ChatComposerProps) {
   const { textareaRef, onSend, uploading, replyingTo } = props;
-  const [value, setValue] = useState("");
+  const [value, setValue] = useChatDraft(props.draftKey);
   const mentions = useMentionSuggestions(value, textareaRef);
   const [menuOpen, setMenuOpen] = useState(false);
   const imageRef = useRef<HTMLInputElement | null>(null);
@@ -223,6 +226,8 @@ export function ChatComposer(props: ChatComposerProps) {
             onPaste={props.onPaste}
             onKeyDown={(e) => {
               // Enter sends on desktop; on phones Enter adds a new line like WhatsApp.
+              // While an input method is composing (Hindi, Japanese), Enter only picks the word.
+              if (e.nativeEvent.isComposing) return;
               if (e.key === "Enter" && !e.shiftKey && window.innerWidth >= 768) {
                 e.preventDefault();
                 submit();

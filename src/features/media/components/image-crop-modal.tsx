@@ -301,8 +301,8 @@ export function ImageCropModal({ isOpen, onClose, imageUrl, mode, onCropComplete
             <button
               type="button"
               onClick={onClose}
-              disabled={busy}
-              className="flex size-8 cursor-pointer items-center justify-center rounded-full bg-surface-muted text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg disabled:opacity-50"
+              disabled={busy} aria-label="Close"
+              className="relative flex size-8 after:absolute after:-inset-1.5 after:content-[''] cursor-pointer items-center justify-center rounded-full bg-surface-muted text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg disabled:opacity-50"
             >
               <X className="size-4" />
             </button>

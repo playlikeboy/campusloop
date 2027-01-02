@@ -12,11 +12,12 @@ import { CaptionTabMark, captionTabClass } from "@/ui/caption-tab";
 import { ConfirmDialog } from "@/ui/confirm-dialog";
 import { EmptyState } from "@/ui/empty-state";
 import { Skeleton } from "@/ui/skeleton";
-import { type NotificationItem, type NotificationTab, useNotifications } from "@/features/notifications/hooks/use-notifications";
+import { useHydrated } from "@/ui/hooks/use-hydrated";
+import { type NotificationItem, type NotificationTab, useNotifications, useUnreadNotificationsCount } from "@/features/notifications/hooks/use-notifications";
 import { trackNotificationOpen } from "@/lib/browser/ga4";
 import { haptics } from "@/lib/browser/haptics";
 import { sounds } from "@/lib/browser/sounds";
-import { groupByDay } from "@/features/notifications/lib/notification-meta";
+import { groupByDay, INDIA_OFFSET_MINUTES } from "@/features/notifications/lib/notification-meta";
 import { NotificationRow } from "./notification-row";
 import { cn } from "@/lib/utils";
 
@@ -63,7 +64,11 @@ export function NotificationsClient({ initialNotifications, initialUnreadCount }
   // The server-rendered list only stands in until the first response. Falling
   // back to it whenever the live list is empty brought deleted rows back.
   const list = hasData ? notifications : activeTab === "all" ? initialNotifications : [];
-  const unread = hasData ? unreadCount : initialUnreadCount;
+  const badgeCount = useUnreadNotificationsCount();
+  const unread = hasData ? unreadCount : activeTab === "all" ? initialUnreadCount : badgeCount;
+  // The server groups by India time; the browser switches to its own day after hydration.
+  const hydrated = useHydrated();
+  const groups = groupByDay(list, undefined, hydrated ? undefined : INDIA_OFFSET_MINUTES);
   const tab = TABS.find((t) => t.id === activeTab) ?? TABS[0];
 
   function open(n: NotificationItem) {
@@ -171,7 +176,7 @@ export function NotificationsClient({ initialNotifications, initialUnreadCount }
 
       {list.length > 0 ? (
         <div>
-          {groupByDay(list).map((group) => (
+          {groups.map((group) => (
             <section key={group.id} aria-labelledby={`notif-group-${group.id}`}>
               <h2 id={`notif-group-${group.id}`} className="px-4 pt-3 pb-1.5 text-lg text-fg sm:px-1">
                 {group.label}

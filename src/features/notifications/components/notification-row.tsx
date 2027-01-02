@@ -9,7 +9,7 @@ import { cn, formatTimeAgo, getAvatarUrl, initialOf } from "@/lib/utils";
 import { getNotificationMeta, pointsFromNotification, SYSTEM_TYPES, shortTimeAgo } from "@/features/notifications/lib/notification-meta";
 
 /** Types whose stored preview only restates the line ("X followed you: X started following you"). */
-const PREVIEW_REPEATS_LINE = new Set(["FOLLOW", "FRIEND", "STORY_LIKE"]);
+const PREVIEW_REPEATS_LINE = new Set(["FOLLOW", "FRIEND", "STORY_LIKE", "REMINDER"]);
 
 const TONE = {
   brand: "bg-brand-subtle text-brand-text",

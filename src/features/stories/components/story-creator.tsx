@@ -27,6 +27,7 @@ import {
 } from "@/features/stories/lib/story-format";
 import { StoryStickerStack } from "./story-stickers";
 import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
+import { lockBodyScroll } from "@/ui/hooks/use-modal-layer";
 import { OverlayPortal } from "@/ui/overlay-portal";
 import { haptics } from "@/lib/browser/haptics";
 import { localWords, wordLabel } from "@/lib/content/local-words";
@@ -83,13 +84,7 @@ export function StoryCreator({ profile, initialText = "", initialMediaUrl = null
   );
 
   // Lock body scroll while the full-screen editor is open
-  useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, []);
+  useEffect(() => lockBodyScroll(), []);
 
   // Escape closes an open panel
   useEffect(() => {

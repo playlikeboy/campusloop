@@ -226,9 +226,13 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         eventType: body.eventType !== undefined ? body.eventType : event.eventType,
         startDate: body.startDate ? new Date(body.startDate) : event.startDate,
         endDate: body.endDate ? new Date(body.endDate) : event.endDate,
-        registrationDeadline: body.registrationDeadline
-          ? new Date(body.registrationDeadline)
-          : event.registrationDeadline,
+        // An empty value clears the deadline; a missing one leaves it.
+        registrationDeadline:
+          body.registrationDeadline === undefined
+            ? event.registrationDeadline
+            : body.registrationDeadline
+              ? new Date(body.registrationDeadline)
+              : null,
         maxParticipants: body.maxParticipants !== undefined ? body.maxParticipants : event.maxParticipants,
         prizesDescription:
           body.prizesDescription !== undefined ? body.prizesDescription : event.prizesDescription,

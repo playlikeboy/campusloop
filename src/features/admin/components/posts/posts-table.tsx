@@ -21,6 +21,7 @@ import { Button } from "@/ui/button";
 import { ConfirmDialog } from "@/ui/confirm-dialog";
 import { fieldClassName } from "@/ui/input";
 import { Switch } from "@/ui/switch";
+import { istDate, istTime } from "@/lib/dates/ist-date";
 import { cn } from "@/lib/utils";
 
 import { AdminFilterRow } from "@/features/admin/components/admin-filter-row";
@@ -381,12 +382,7 @@ export function PostsTable({
                             </Badge>
                           )}
                           <span className="text-xs text-fg-subtle">
-                            {new Date(post.createdAt).toLocaleDateString("en-IN", {
-                              day: "numeric",
-                              month: "short",
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}
+                            {istDate(post.createdAt)}, {istTime(post.createdAt)}
                           </span>
                         </div>
 
@@ -552,6 +548,7 @@ export function PostsTable({
         title="Hide all seeded posts?"
         description="Seeded posts stay saved but are hidden from every feed. Only real student posts stay visible."
         confirmText="Hide seeded posts"
+        isLoading={actionLoading === "bulk_unlist"}
         onConfirm={handleUnlistAllSeeded}
       />
 
@@ -561,6 +558,7 @@ export function PostsTable({
         title="Show seeded posts again?"
         description="Seeded posts will show in feeds again."
         confirmText="Show seeded posts"
+        isLoading={actionLoading === "bulk_restore"}
         onConfirm={handleRestoreAllSeeded}
       />
 
@@ -577,6 +575,7 @@ export function PostsTable({
         title="Delete this post?"
         description="Students won't see it anymore."
         confirmText="Delete"
+        isLoading={Boolean(deletePostId && actionLoading === deletePostId)}
         onConfirm={confirmDelete}
       />
     </div>

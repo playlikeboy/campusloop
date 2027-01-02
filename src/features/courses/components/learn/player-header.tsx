@@ -4,6 +4,7 @@ import { Award, ChevronLeft, Keyboard, PanelRightClose, PanelRightOpen } from "l
 import Link from "next/link";
 import { Button } from "@/ui/button";
 import { ProgressBar } from "@/features/courses/components/progress-bar";
+import { progressPercent } from "@/features/courses/lib/progress-percent";
 
 interface Props {
   slug: string;
@@ -34,7 +35,7 @@ export function PlayerHeader({
   onToggleKeys,
   onToggleSidebar,
 }: Props) {
-  const progress = total ? Math.round((done / total) * 100) : 0;
+  const progress = progressPercent(done, total);
   return (
     <header className="relative flex h-14 shrink-0 items-center gap-2 border-b border-border bg-surface px-2 sm:gap-3 sm:px-4">
       <Button asChild variant="ghost" size="icon">

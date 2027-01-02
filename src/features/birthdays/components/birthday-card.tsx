@@ -3,6 +3,7 @@
 import confetti from "canvas-confetti";
 import { Cake, MessageCircle, PartyPopper } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
@@ -39,6 +40,7 @@ function birthDate(s: BirthdayStudent): string {
 
 /** One person in the birthdays list. Today's people get a Wish button. */
 export function BirthdayCard({ student, isToday = false }: BirthdayCardProps) {
+  const router = useRouter();
   const [wished, setWished] = useState(false);
   const date = birthDate(student);
   const college = student.institution?.name.split(",")[0];
@@ -58,7 +60,10 @@ export function BirthdayCard({ student, isToday = false }: BirthdayCardProps) {
     });
     if (!wished) {
       setWished(true);
-      toast.success(`You wished @${student.username} happy birthday`);
+      // The button sends nothing by itself, so point to the chat where the wish can be written.
+      toast.success(`Tell @${student.username} happy birthday`, {
+        action: { label: "Message", onClick: () => router.push(`/chat?userId=${student.id}`) },
+      });
     }
   }
 
@@ -120,7 +125,7 @@ export function BirthdayCard({ student, isToday = false }: BirthdayCardProps) {
       )}
 
       <Button asChild variant="ghost" size="icon-row" className="shrink-0">
-        <Link href={`/chat?recipientId=${student.id}`} aria-label={`Message ${student.displayName}`}>
+        <Link href={`/chat?userId=${student.id}`} aria-label={`Message ${student.displayName}`}>
           <MessageCircle aria-hidden="true" />
         </Link>
       </Button>

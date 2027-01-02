@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import { CollegeCombobox } from "@/features/colleges/components/college-combobox";
 import { ConfirmDialog } from "@/ui/confirm-dialog";
 import { cn } from "@/lib/utils";
+import { settled } from "@/features/admin/lib/settled";
 import {
   type ActionResult,
   adjustUserPoints,
@@ -90,24 +91,24 @@ export function UserActions({ user }: { user: U }) {
   const [link, setLink] = useState("");
   const [hideContent, setHideContent] = useState(false);
 
-  const close = () => {
-    if (pending) return;
+  const reset = () => {
     setOpen(null);
     setReason("");
     setMessage("");
     setSubject("");
     setLink("");
+    setHideContent(false);
+  };
+  const close = () => {
+    if (!pending) reset();
   };
 
   const exec = (fn: () => Promise<ActionResult>) =>
     start(async () => {
-      const r = await fn();
+      const r = await settled(fn());
       if (r.ok) {
         toast.success(r.message);
-        setOpen(null);
-        setReason("");
-        setMessage("");
-        setSubject("");
+        reset();
         router.refresh();
       } else {
         toast.error(r.error);

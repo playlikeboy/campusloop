@@ -66,12 +66,12 @@ export function UserProfileEmbed({ username }: UserProfileEmbedProps) {
     setIsMutating(true);
 
     try {
+      const res = await fetch(`/api/profile/${username}/follow`, { method: nextState ? "POST" : "DELETE" });
+      if (!res.ok) throw new Error(`Follow failed with ${res.status}`);
       if (nextState) {
-        await fetch(`/api/profile/${username}/follow`, { method: "POST" });
         trackFollow(username);
         toast.success(`Following @${username}`);
       } else {
-        await fetch(`/api/profile/${username}/follow`, { method: "DELETE" });
         toast.info(`Unfollowed @${username}`);
       }
       mutate("/api/profile/suggested");

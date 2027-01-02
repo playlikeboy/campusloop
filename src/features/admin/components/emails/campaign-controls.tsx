@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/ui/button";
 import { ConfirmDialog } from "@/ui/confirm-dialog";
+import { settled } from "@/features/admin/lib/settled";
 import { cancelEmailCampaign, getEmailCampaignProgress, processEmailQueueNow } from "@/server/admin/actions/emails";
 
 /** Live progress (polls every 5s while running), cancel, and "send a batch now". */
@@ -34,7 +35,7 @@ export function CampaignControls({ id, status, queued }: { id: string; status: s
 
   async function handleCancel() {
     setCancelling(true);
-    const res = await cancelEmailCampaign(id);
+    const res = await settled(cancelEmailCampaign(id));
     setCancelling(false);
     setCancelOpen(false);
     if (!res.ok) {
@@ -47,7 +48,7 @@ export function CampaignControls({ id, status, queued }: { id: string; status: s
 
   async function handleProcess() {
     setProcessing(true);
-    const res = await processEmailQueueNow();
+    const res = await settled(processEmailQueueNow());
     setProcessing(false);
     if (!res.ok) {
       toast.error(res.error);

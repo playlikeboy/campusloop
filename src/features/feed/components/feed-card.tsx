@@ -18,6 +18,7 @@ import { StarterBadge } from "@/features/posts/components/starter-badge";
 import { RedditGallery } from "@/features/reddit/components/reddit-gallery";
 import { RedditVideo } from "@/features/reddit/components/reddit-video";
 import { RichText } from "@/features/posts/components/rich-text";
+import { notifyAuthRequired } from "@/features/auth/components/auth-required-overlay";
 import { startRouteProgress } from "@/ui/route-progress";
 import type { FeedPost } from "@/lib/feed/feed-post";
 import { trackVote } from "@/lib/browser/ga4";
@@ -41,6 +42,8 @@ import { ReportDialog } from "@/features/moderation/components/report-dialog";
 import { ShareStoryModal } from "@/features/stories/components/share-story-modal";
 
 const MAX_HASHTAGS = 4;
+/** Taps on these never open the post or count as a double tap. */
+const OWN_TAP = "button, a, input, textarea, [data-no-nav], .no-card-nav";
 
 interface FeedCardProps {
   post: FeedPost;
@@ -87,7 +90,7 @@ export function FeedCard({ post, currentUserId, disableNavigation, confession = 
   async function handleQuickReply(e: React.MouseEvent, text: string) {
     e.stopPropagation();
     if (!currentUserId) {
-      router.push("/sign-in");
+      notifyAuthRequired("comment");
       return;
     }
     setSendingReply(text);
@@ -159,27 +162,22 @@ export function FeedCard({ post, currentUserId, disableNavigation, confession = 
       console.error(error);
       setUserVote(userVote);
       setVotesCount(votesCount);
+      // Signed out, the sign-in sheet already says why.
+      if (currentUserId) toast.error("Your vote didn't go through. Try again.");
     } finally {
       setIsLoading(false);
     }
   }
+
+  // The tap waits a moment for a double tap. Leaving the page first must cancel it.
+  useEffect(() => () => void (clickTimeoutRef.current && clearTimeout(clickTimeoutRef.current)), []);
 
   function handleCardClick(e?: React.MouseEvent) {
     if (disableNavigation) return;
 
     if (e) {
       const target = e.target as HTMLElement;
-      if (
-        target.closest("img") ||
-        target.closest("button") ||
-        target.closest("a") ||
-        target.closest("input") ||
-        target.closest("textarea") ||
-        target.closest("[data-no-nav]") ||
-        target.closest(".no-card-nav")
-      ) {
-        return;
-      }
+      if (target.closest(`img, ${OWN_TAP}`)) return;
 
       if (e.detail === 2) {
         handleDoubleTap(e);
@@ -192,26 +190,16 @@ export function FeedCard({ post, currentUserId, disableNavigation, confession = 
       clickTimeoutRef.current = null;
       return;
     }
-    startRouteProgress();
     clickTimeoutRef.current = setTimeout(() => {
       clickTimeoutRef.current = null;
+      startRouteProgress();
       router.push(`/post/${post.id}`);
     }, 240);
   }
 
   function handleDoubleTap(e: React.MouseEvent) {
     if (e) {
-      const target = e.target as HTMLElement;
-      if (
-        target.closest("button") ||
-        target.closest("a") ||
-        target.closest("input") ||
-        target.closest("textarea") ||
-        target.closest("[data-no-nav]") ||
-        target.closest(".no-card-nav")
-      ) {
-        return;
-      }
+      if ((e.target as HTMLElement).closest(OWN_TAP)) return;
       e.stopPropagation();
     }
     if (clickTimeoutRef.current) {
@@ -233,7 +221,8 @@ export function FeedCard({ post, currentUserId, disableNavigation, confession = 
     setShowShareStoryModal(true);
   }
 
-  async function handleExecuteRepost(isQuote: boolean) {
+  /** Resolves to false when the repost failed, so the button can be tapped again. */
+  async function handleExecuteRepost(isQuote: boolean): Promise<boolean> {
     setIsReposting(true);
     try {
       await repostPost(post.id, isQuote ? quoteThoughts : undefined);
@@ -246,8 +235,10 @@ export function FeedCard({ post, currentUserId, disableNavigation, confession = 
       setShowRepostModal(false);
       setQuoteThoughts("");
       router.refresh();
+      return true;
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to repost");
+      toast.error(err instanceof Error ? err.message : "Couldn't repost. Try again.");
+      return false;
     } finally {
       setIsReposting(false);
     }
@@ -471,7 +462,7 @@ export function FeedCard({ post, currentUserId, disableNavigation, confession = 
         quoteThoughts={quoteThoughts}
         setQuoteThoughts={setQuoteThoughts}
         isReposting={isReposting}
-        onExecuteRepost={handleExecuteRepost}
+        onExecuteRepost={(isQuote) => void handleExecuteRepost(isQuote)}
         originalPostAuthorHandle={authorHandle}
       />
       <ReportDialog postId={post.id} isOpen={showReport} onClose={() => setShowReport(false)} />

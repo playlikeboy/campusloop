@@ -11,10 +11,12 @@ import { uploadImageToImgBB } from "@/features/media/lib/upload";
 interface PhotoFieldProps {
   value: string | null;
   onChange: (url: string | null) => void;
+  /** So the form can wait: a report posted mid-upload would lose the photo. */
+  onUploadingChange?: (uploading: boolean) => void;
 }
 
 /** One optional photo: tap to pick or take a picture, uploads right away. */
-export function PhotoField({ value, onChange }: PhotoFieldProps) {
+export function PhotoField({ value, onChange, onUploadingChange }: PhotoFieldProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
 
@@ -23,6 +25,7 @@ export function PhotoField({ value, onChange }: PhotoFieldProps) {
     if (!file) return;
 
     setUploading(true);
+    onUploadingChange?.(true);
     try {
       const result = await uploadImageToImgBB(file);
       if (result?.url) {
@@ -37,6 +40,7 @@ export function PhotoField({ value, onChange }: PhotoFieldProps) {
       );
     } finally {
       setUploading(false);
+      onUploadingChange?.(false);
       if (inputRef.current) inputRef.current.value = "";
     }
   }

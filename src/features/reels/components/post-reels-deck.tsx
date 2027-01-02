@@ -3,6 +3,7 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { FastCommentsModal } from "@/features/feed/components/fast-comments-modal";
 import { DeckAcademicDropCard } from "./deck-academic-drop-card";
 import type { LoopDeckItem } from "@/features/reels/lib/deck-types";
@@ -37,6 +38,9 @@ export function PostReelsDeck({ initialItems, currentUserId, campusName }: PostR
   const [page, setPage] = useState(1);
   const [activeTab, setActiveTab] = useState("for_you");
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  // Goes up on every tab change, so a slow answer for the old tab is dropped.
+  const deckRequestRef = useRef(0);
+  const loadedTabRef = useRef("for_you");
 
   const isProgrammaticScrollRef = useRef(false);
   const isWheelingRef = useRef(false);
@@ -206,12 +210,14 @@ export function PostReelsDeck({ initialItems, currentUserId, campusName }: PostR
   const loadMorePosts = useCallback(
     async (autoAdvance = false) => {
       if (isLoadingMore) return;
+      const request = deckRequestRef.current;
       setIsLoadingMore(true);
       try {
         const nextPage = page + 1;
         const url = getFeedUrl(activeTab, nextPage);
         const data = await fetcher<FeedPost[] | { posts: FeedPost[] }>(url);
         const rawPosts: FeedPost[] = Array.isArray(data) ? data : data?.posts || [];
+        if (request !== deckRequestRef.current) return;
 
         if (rawPosts.length > 0) {
           setItems((prev) => {
@@ -238,6 +244,7 @@ export function PostReelsDeck({ initialItems, currentUserId, campusName }: PostR
           const fallbackPosts: FeedPost[] = Array.isArray(fallbackData)
             ? fallbackData
             : fallbackData?.posts || [];
+          if (request !== deckRequestRef.current) return;
           if (fallbackPosts.length > 0) {
             setItems((prev) => {
               const existingPostIds = new Set(
@@ -270,58 +277,42 @@ export function PostReelsDeck({ initialItems, currentUserId, campusName }: PostR
     }
   }, []);
 
+  // Near the end, fetch the next posts, however the reader got here: swipe, wheel or keys.
+  useEffect(() => {
+    if (hasUserInteractedRef.current && activeIndex >= items.length - 2) void loadMorePosts();
+  }, [activeIndex, items.length, page]);
+
   // Tab change handler with instant refresh & smooth reset to top
   const handleTabChange = useCallback(
     async (tabId: string) => {
+      const request = ++deckRequestRef.current;
       setActiveTab(tabId);
       hasUserInteractedRef.current = true;
       sounds.tap();
       haptics.light();
       try {
-        const url = getFeedUrl(tabId, 1);
-        const data = await fetcher<FeedPost[] | { posts: FeedPost[] }>(url);
-        const rawPosts: FeedPost[] = Array.isArray(data) ? data : data?.posts || [];
+        // A tab with nothing in it shows the latest posts from everyone instead.
+        for (const url of [getFeedUrl(tabId, 1), "/api/feed?page=1&limit=15&sort=latest&scope=GLOBAL"]) {
+          const data = await fetcher<FeedPost[] | { posts: FeedPost[] }>(url);
+          if (request !== deckRequestRef.current) return;
+          const posts: FeedPost[] = Array.isArray(data) ? data : data?.posts || [];
+          if (posts.length === 0) continue;
 
-        if (rawPosts.length > 0) {
-          const newItems: LoopDeckItem[] = rawPosts.map((p) => ({ type: "POST", post: p }));
-          setItems(newItems);
+          loadedTabRef.current = tabId;
+          setItems(posts.map((p) => ({ type: "POST", post: p })));
           setActiveIndex(0);
           activeIndexRef.current = 0;
           setPage(1);
-          if (containerRef.current) {
-            containerRef.current.scrollTo({ top: 0, behavior: "smooth" });
-          }
-          if (newItems[0]?.type === "POST") {
-            const targetUrl = `/post/${newItems[0].post.id}`;
-            if (typeof window !== "undefined" && window.location.pathname !== targetUrl) {
-              window.history.replaceState(null, "", targetUrl);
-            }
-          }
-        } else {
-          // Fallback to general feed if tab-specific filter yields no results
-          const fallback = await fetcher<FeedPost[] | { posts: FeedPost[] }>(
-            `/api/feed?page=1&limit=15&sort=latest&scope=GLOBAL`
-          );
-          const fbPosts: FeedPost[] = Array.isArray(fallback) ? fallback : fallback?.posts || [];
-          if (fbPosts.length > 0) {
-            const newItems: LoopDeckItem[] = fbPosts.map((p) => ({ type: "POST", post: p }));
-            setItems(newItems);
-            setActiveIndex(0);
-            activeIndexRef.current = 0;
-            setPage(1);
-            if (containerRef.current) {
-              containerRef.current.scrollTo({ top: 0, behavior: "smooth" });
-            }
-            if (newItems[0]?.type === "POST") {
-              const targetUrl = `/post/${newItems[0].post.id}`;
-              if (typeof window !== "undefined" && window.location.pathname !== targetUrl) {
-                window.history.replaceState(null, "", targetUrl);
-              }
-            }
-          }
+          containerRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+          const targetUrl = `/post/${posts[0].id}`;
+          if (window.location.pathname !== targetUrl) window.history.replaceState(null, "", targetUrl);
+          return;
         }
       } catch {
-        // ignore
+        if (request !== deckRequestRef.current) return;
+        // The old posts are still on screen, so the old tab stays selected.
+        setActiveTab(loadedTabRef.current);
+        toast.error("Couldn't load these posts. Try again.");
       }
     },
     [getFeedUrl]
@@ -330,9 +321,9 @@ export function PostReelsDeck({ initialItems, currentUserId, campusName }: PostR
   // Keyboard navigation (ArrowDown, ArrowUp, J, K)
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if (selectedPostForComments) return;
-      const activeTag = (document.activeElement?.tagName || "").toLowerCase();
-      if (activeTag === "input" || activeTag === "textarea") return;
+      // Leave browser shortcuts, text fields, open menus and dialogs their own keys.
+      if (selectedPostForComments || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (document.activeElement?.closest("input, textarea, select, [contenteditable=true], [role=menu], [role=dialog]")) return;
 
       if (e.key === "ArrowDown" || e.key.toLowerCase() === "j") {
         e.preventDefault();
@@ -372,12 +363,8 @@ export function PostReelsDeck({ initialItems, currentUserId, campusName }: PostR
           : currentPost.author?.displayName || "Student";
         document.title = `${author}'s Loop | CampusLoop`;
       }
-
-      if (newIdx >= items.length - 2) {
-        loadMorePosts();
-      }
     }
-  }, [items, loadMorePosts]);
+  }, [items]);
 
   // IntersectionObserver as secondary detector to sync URL when centered
   useEffect(() => {
@@ -418,10 +405,6 @@ export function PostReelsDeck({ initialItems, currentUserId, campusName }: PostR
                   : currentPost.author?.displayName || "Student";
                 document.title = `${author}'s Loop | CampusLoop`;
               }
-
-              if (newIdx >= items.length - 2) {
-                loadMorePosts();
-              }
             }
           }
         }
@@ -438,7 +421,7 @@ export function PostReelsDeck({ initialItems, currentUserId, campusName }: PostR
     }
 
     return () => observer.disconnect();
-  }, [items, loadMorePosts]);
+  }, [items]);
 
   return (
     <div

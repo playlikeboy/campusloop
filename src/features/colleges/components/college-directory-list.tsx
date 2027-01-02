@@ -25,13 +25,33 @@ export function CollegeListSkeleton({ rows = 8 }: { rows?: number }) {
   );
 }
 
+function CollegeLoadError({ onRetry }: { onRetry: () => void }) {
+  return (
+    <EmptyState
+      icon={School}
+      bordered
+      title="Couldn't load colleges"
+      description="Check your connection and try again."
+      action={
+        <Button variant="outline" onClick={onRetry}>
+          Try again
+        </Button>
+      }
+    />
+  );
+}
+
 export function CollegeDirectoryList({
   colleges,
   onRequest,
+  onRetry,
 }: {
   colleges: CollegeItem[];
   onRequest: () => void;
+  /** Set when the list failed to load. */
+  onRetry?: () => void;
 }) {
+  if (onRetry) return <CollegeLoadError onRetry={onRetry} />;
   if (colleges.length === 0) {
     return (
       <EmptyState
@@ -54,7 +74,21 @@ export function CollegeDirectoryList({
   );
 }
 
-export function CollegeStandingsList({ leaderboard }: { leaderboard: LeaderboardCollegeItem[] }) {
+export function CollegeStandingsList({
+  leaderboard,
+  query = "",
+  onRetry,
+}: {
+  leaderboard: LeaderboardCollegeItem[];
+  query?: string;
+  /** Set when the list failed to load. */
+  onRetry?: () => void;
+}) {
+  if (onRetry) return <CollegeLoadError onRetry={onRetry} />;
+  const q = query.trim().toLowerCase();
+  const shown = leaderboard
+    .map((item, index) => ({ item, rank: index + 1 }))
+    .filter(({ item }) => [item.name, item.district, item.state].some((v) => v?.toLowerCase().includes(q)));
   if (leaderboard.length === 0) {
     return (
       <EmptyState
@@ -65,13 +99,23 @@ export function CollegeStandingsList({ leaderboard }: { leaderboard: Leaderboard
       />
     );
   }
+  if (shown.length === 0) {
+    return (
+      <EmptyState
+        icon={School}
+        bordered
+        title="None of the most active colleges match that"
+        description="Look for it under All colleges."
+      />
+    );
+  }
   return (
     <ol className="divide-y divide-border overflow-hidden board-sheet">
-      {leaderboard.map((item, index) => (
+      {shown.map(({ item, rank }) => (
         <li key={item.id}>
           <CollegeHubRow
             college={item}
-            rank={index + 1}
+            rank={rank}
             trailing={<span className="text-sm text-fg-muted tabular-nums">{activityLine(item)}</span>}
             mobileMeta={<span className="tabular-nums">{activityLine(item)}</span>}
           />

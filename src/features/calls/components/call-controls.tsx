@@ -4,10 +4,12 @@ import { Camera, CameraOff, Mic, MicOff, PhoneOff, SwitchCamera } from "lucide-r
 import { cn } from "@/lib/utils";
 
 const ROUND =
-  "flex size-14 cursor-pointer items-center justify-center rounded-full transition-ui outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:scale-95";
+  "flex size-14 cursor-pointer items-center justify-center rounded-full transition-ui outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:scale-95 disabled:cursor-not-allowed disabled:opacity-50";
 
 interface CallControlsProps {
   isVideo: boolean;
+  /** Your mic (and camera) are on. Until then there is nothing to mute, so the buttons wait. */
+  ready: boolean;
   micMuted: boolean;
   cameraOff: boolean;
   onToggleMic: () => void;
@@ -19,6 +21,7 @@ interface CallControlsProps {
 /** Bottom control bar: mute, camera, flip camera, end. */
 export function CallControls({
   isVideo,
+  ready,
   micMuted,
   cameraOff,
   onToggleMic,
@@ -38,6 +41,7 @@ export function CallControls({
       <button
         type="button"
         onClick={onToggleMic}
+        disabled={!ready}
         aria-pressed={micMuted}
         aria-label={micMuted ? "Unmute" : "Mute"}
         className={toggleClass(micMuted)}
@@ -49,6 +53,7 @@ export function CallControls({
           <button
             type="button"
             onClick={onToggleCamera}
+            disabled={!ready}
             aria-pressed={cameraOff}
             aria-label={cameraOff ? "Turn camera on" : "Turn camera off"}
             className={toggleClass(cameraOff)}
@@ -58,6 +63,7 @@ export function CallControls({
           <button
             type="button"
             onClick={onSwitchCamera}
+            disabled={!ready}
             aria-label="Flip camera"
             className={toggleClass(false)}
           >

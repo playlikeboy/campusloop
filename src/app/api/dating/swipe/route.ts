@@ -159,7 +159,7 @@ export async function POST(req: Request) {
 /**
  * Undo / reset swipes.
  * With `?targetId=`: removes just that one swipe (the Rewind button).
- * Without: clears every swipe so the deck starts fresh.
+ * Without: clears the passes, so skipped profiles return. Matches are read from likes, so likes stay.
  */
 export async function DELETE(req: Request) {
   try {
@@ -179,7 +179,7 @@ export async function DELETE(req: Request) {
       return NextResponse.json({ success: true, message: "Swipe undone" });
     }
 
-    await db.delete(swipes).where(eq(swipes.swiperId, profile.id));
+    await db.delete(swipes).where(and(eq(swipes.swiperId, profile.id), eq(swipes.direction, "PASS")));
 
     return NextResponse.json({ success: true, message: "Swipes reset successfully" });
   } catch (error) {

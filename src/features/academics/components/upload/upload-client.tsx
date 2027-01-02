@@ -183,11 +183,11 @@ export function UploadAcademicClient() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [published, setPublished] = useState<{ id: string; title: string; points?: number } | null>(null);
 
-  function getLinkDraft(moduleId: string): LinkDraft {
-    return linkDrafts[moduleId] || { isOpen: false, url: "", title: "", isFetchingPreview: false };
+  function getLinkDraft(moduleId: string, drafts = linkDrafts): LinkDraft {
+    return drafts[moduleId] || { isOpen: false, url: "", title: "", isFetchingPreview: false };
   }
   function setLinkDraft(moduleId: string, patch: Partial<LinkDraft>) {
-    setLinkDrafts((prev) => ({ ...prev, [moduleId]: { ...getLinkDraft(moduleId), ...patch } }));
+    setLinkDrafts((prev) => ({ ...prev, [moduleId]: { ...getLinkDraft(moduleId, prev), ...patch } }));
   }
 
   function updateModule(moduleId: string, patch: Partial<UploadModuleItem>) {

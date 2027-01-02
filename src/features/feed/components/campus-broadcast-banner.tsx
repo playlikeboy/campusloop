@@ -2,7 +2,7 @@
 
 import { AlertTriangle, ArrowRight, Globe, Info, Megaphone, School, ShieldAlert, X } from "lucide-react";
 import Link from "next/link";
-import React, { useEffect, useState } from "react";
+import React, { useLayoutEffect, useState } from "react";
 import useSWR from "swr";
 import { buttonVariants } from "@/ui/button";
 import { fetcher } from "@/lib/browser/api";
@@ -48,8 +48,8 @@ export function CampusBroadcastBanner({ scope, institutionId, className }: Campu
 
   const broadcast = data?.broadcast;
 
-  // Check if this specific broadcast was dismissed in this session
-  useEffect(() => {
+  // Before paint, so a dismissed notice never flashes back on the next visit.
+  useLayoutEffect(() => {
     if (!broadcast?.id) return;
     try {
       setIsDismissed(Boolean(sessionStorage.getItem(`campusloop_dismissed_broadcast_${broadcast.id}`)));

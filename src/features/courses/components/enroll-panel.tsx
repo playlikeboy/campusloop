@@ -12,6 +12,7 @@ import { formatDuration } from "@/lib/courses/format";
 import { readLiveProgress } from "@/lib/courses/live-progress";
 import { cn } from "@/lib/utils";
 import { lectureCount } from "@/features/courses/lib/lecture-kind";
+import { progressPercent } from "@/features/courses/lib/progress-percent";
 import { ProgressBar } from "./progress-bar";
 
 interface EnrollPanelProps {
@@ -57,7 +58,7 @@ export function EnrollPanel({
 
   const enrolled = door.enrolled || Boolean(live);
   const doneCount = live?.doneCount ?? door.doneCount;
-  const progress = door.total ? Math.round((doneCount / door.total) * 100) : 0;
+  const progress = progressPercent(doneCount, door.total);
   const primary = live ? { href: lectureHref(slug, live.lectureId), label: "Continue" } : door.primary;
   const primaryIsSignUp = primary.href.startsWith("/sign-up");
 

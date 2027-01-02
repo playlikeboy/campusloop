@@ -40,7 +40,7 @@ export function AttendeesClient({ eventId, initialSlug, eventTitle }: AttendeesC
   const [busyId, setBusyId] = useState<string | null>(null);
   const { data, error, isLoading, mutate } = useSWR<{
     event: { slug: string; registrations: AttendeeRegistration[] };
-  }>(`/api/events/${eventId}`, fetcher);
+  }>(`/api/events/${eventId}?manage=true`, fetcher);
 
   const registrations = data?.event?.registrations || [];
   const slug = data?.event?.slug || initialSlug;
@@ -55,6 +55,7 @@ export function AttendeesClient({ eventId, initialSlug, eventTitle }: AttendeesC
       r.profile?.institution?.name,
     ].some((v) => v?.toLowerCase().includes(q));
   });
+  const signedUp = registrations.filter((r) => r.status !== "CANCELLED").length;
   const checkedIn = registrations.filter((r) => r.status === "ATTENDED").length;
 
   async function updateStatus(regId: string, status: NextStatus) {
@@ -109,7 +110,7 @@ export function AttendeesClient({ eventId, initialSlug, eventTitle }: AttendeesC
       />
 
       <p className={cn(BOARD_INSET, "text-sm text-fg")}>
-        <span className="font-semibold tabular-nums">{registrations.length}</span> signed up ·{" "}
+        <span className="font-semibold tabular-nums">{signedUp}</span> signed up ·{" "}
         <span className="font-semibold tabular-nums">{checkedIn}</span> checked in
       </p>
 

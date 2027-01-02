@@ -11,6 +11,7 @@ import { candidatePhotos } from "./swipe-card";
 import { type Candidate, SwipeActions, SwipeDeck } from "./swipe-deck";
 import { Button } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
+import { unseenCandidates, withId, withoutId } from "@/features/dating/lib/deck";
 import { useProfile } from "@/features/session/hooks/use-profile";
 import { fetcher } from "@/lib/browser/api";
 
@@ -42,7 +43,8 @@ function isTypingTarget(target: EventTarget | null) {
 export function DatingAppClient() {
   const { profile, mutate: mutateProfile } = useProfile();
   const [matchResult, setMatchResult] = useState<MatchResult | null>(null);
-  const [deckIndex, setDeckIndex] = useState(0);
+  // Ids, not a position: the server leaves swiped people out of each refreshed list.
+  const [swipedIds, setSwipedIds] = useState<ReadonlySet<string>>(new Set());
   const [lastSwipedId, setLastSwipedId] = useState<string | null>(null);
 
   // Saved preferences drive the deck on the server, so no params are needed.
@@ -53,7 +55,7 @@ export function DatingAppClient() {
   });
 
   const candidates = useMemo(() => data?.candidates ?? [], [data]);
-  const remaining = useMemo(() => candidates.slice(deckIndex), [candidates, deckIndex]);
+  const remaining = useMemo(() => unseenCandidates(candidates, swipedIds), [candidates, swipedIds]);
   const isMatchingEnabled = data?.meta?.isMatchingEnabled !== false;
 
   const hasGenderSet = profile?.gender && ["MALE", "FEMALE", "OTHER"].includes(profile.gender);
@@ -62,7 +64,7 @@ export function DatingAppClient() {
 
   const sendSwipe = useCallback(async (targetId: string, direction: "LIKE" | "PASS") => {
     setLastSwipedId(targetId);
-    setDeckIndex((prev) => prev + 1);
+    setSwipedIds((prev) => withId(prev, targetId));
     try {
       const res = await fetch("/api/dating/swipe", {
         method: "POST",
@@ -73,31 +75,31 @@ export function DatingAppClient() {
       const result = (await res.json()) as MatchResult;
       if (result.matched) setMatchResult(result);
     } catch {
-      setDeckIndex((prev) => Math.max(prev - 1, 0));
-      setLastSwipedId(null);
+      setSwipedIds((prev) => withoutId(prev, targetId));
+      setLastSwipedId((last) => (last === targetId ? null : last));
       toast.error("That swipe didn't go through. Check your connection and try again.");
     }
   }, []);
 
   // Preload the next few photos so swiping feels instant.
   useEffect(() => {
-    for (const c of candidates.slice(deckIndex, deckIndex + 5)) {
+    for (const c of remaining.slice(0, 5)) {
       const first = candidatePhotos(c)[0];
       if (first) {
         const img = new Image();
         img.src = first;
       }
     }
-  }, [candidates, deckIndex]);
+  }, [remaining]);
 
   const handleSwipe = useCallback(
     async (direction: "like" | "pass") => {
       const current = remaining[0];
       if (!current) return;
       await sendSwipe(current.id, direction === "like" ? "LIKE" : "PASS");
-      if (deckIndex >= candidates.length - 2) void mutate();
+      if (remaining.length <= 2) void mutate();
     },
-    [remaining, candidates.length, deckIndex, sendSwipe, mutate]
+    [remaining, sendSwipe, mutate]
   );
 
   const handleUndo = useCallback(async () => {
@@ -107,12 +109,14 @@ export function DatingAppClient() {
         method: "DELETE",
       });
       if (!res.ok) throw new Error();
-      setDeckIndex((i) => Math.max(0, i - 1));
+      setSwipedIds((prev) => withoutId(prev, lastSwipedId));
       setLastSwipedId(null);
+      // A refresh since the swipe already dropped them from the list, so fetch them back.
+      if (!candidates.some((c) => c.id === lastSwipedId)) void mutate();
     } catch {
       toast.error("Couldn't undo. Try again in a moment.");
     }
-  }, [lastSwipedId]);
+  }, [lastSwipedId, candidates, mutate]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -133,7 +137,6 @@ export function DatingAppClient() {
         body: JSON.stringify(updates),
       });
       if (!res.ok) throw new Error();
-      setDeckIndex(0);
       setLastSwipedId(null);
       void mutate();
     } catch {
@@ -147,10 +150,13 @@ export function DatingAppClient() {
       toast.error("Couldn't bring back skipped profiles. Try again in a moment.");
       return;
     }
-    setDeckIndex(0);
+    setSwipedIds(new Set());
     setLastSwipedId(null);
     void mutate();
   }
+
+  // A failed background refresh keeps the cards on screen; losing access (403) does not.
+  const isBlocked = (error as { status?: number } | undefined)?.status === 403;
 
   let body: React.ReactNode;
   if (genderGateRequired) {
@@ -162,7 +168,7 @@ export function DatingAppClient() {
         }}
       />
     );
-  } else if (error) {
+  } else if (error && (!data || isBlocked)) {
     body = (
       <EmptyState
         bordered

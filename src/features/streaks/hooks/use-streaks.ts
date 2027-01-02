@@ -53,7 +53,7 @@ export function useStreaks(profileId?: string) {
           sounds.ting();
           haptics.success();
           toast.success(
-            `Streak is now ${result.currentStreak} days (+${result.pointsEarned} LP)`
+            `Streak is now ${result.currentStreak} ${result.currentStreak === 1 ? "day" : "days"} (+${result.pointsEarned} LP)`
           );
 
           if (result.newMilestone) {

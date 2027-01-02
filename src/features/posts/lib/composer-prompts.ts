@@ -1,4 +1,4 @@
-import type { PostType } from "@/features/posts/components/post-composer";
+import type { PostType } from "@/features/posts/lib/composer-draft";
 import { type LocalWords, localWords, wordLabel } from "@/lib/content/local-words";
 
 type DayPart = "morning" | "afternoon" | "evening" | "night";

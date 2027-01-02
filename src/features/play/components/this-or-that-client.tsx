@@ -17,6 +17,7 @@ type TotState = Awaited<ReturnType<typeof getThisOrThat>>;
 
 function ResultSticker({ r, variant = "flat" }: { r: TotResult; variant?: "flat" | "sticker" }) {
   const total = r.everyone.a + r.everyone.b;
+  const campus = r.campus.a + r.campus.b;
   return (
     <PollSticker
       variant={variant}
@@ -26,7 +27,7 @@ function ResultSticker({ r, variant = "flat" }: { r: TotResult; variant?: "flat"
         { id: "A", label: r.optionA, votes: r.campus.a, chosen: r.myChoice === "A" },
         { id: "B", label: r.optionB, votes: r.campus.b, chosen: r.myChoice === "B" },
       ]}
-      footer={`Your college: ${r.campus.a + r.campus.b} votes · All colleges: ${
+      footer={`Your college: ${campus} ${campus === 1 ? "vote" : "votes"} · All colleges: ${
         total ? Math.round((r.everyone.a / total) * 100) : 0
       }% picked ${r.optionA}`}
     />
@@ -35,14 +36,15 @@ function ResultSticker({ r, variant = "flat" }: { r: TotResult; variant?: "flat"
 
 /** /play/this-or-that: one poll at a time; results only after you pick. */
 export function ThisOrThatClient() {
-  const { data, error, isLoading, mutate } = useSWR<TotState>("/api/play/this-or-that", fetcher, {
+  const { data, error, isLoading, isValidating, mutate } = useSWR<TotState>("/api/play/this-or-that", fetcher, {
     revalidateOnFocus: false,
   });
-  const [index, setIndex] = useState(0);
+  // By id, not by position: every refetch returns the polls in a new random order.
+  const [answered, setAnswered] = useState<ReadonlySet<string>>(new Set());
   const [result, setResult] = useState<TotResult | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const current = data?.next[index];
+  const current = data?.next.find((p) => !answered.has(p.id));
 
   async function pick(choice: "A" | "B") {
     if (!current || busy) return;
@@ -55,6 +57,7 @@ export function ThisOrThatClient() {
         { promptId: current.id, choice }
       );
       setResult(res.result);
+      setAnswered((prev) => new Set(prev).add(current.id));
       announceBadges(res.newBadges);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Couldn't save your pick.");
@@ -65,19 +68,14 @@ export function ThisOrThatClient() {
 
   function next() {
     setResult(null);
-    if (data && index + 1 >= data.next.length) {
-      setIndex(0);
-      void mutate();
-    } else {
-      setIndex((i) => i + 1);
-    }
+    if (!current) void mutate();
   }
 
   return (
     <div className="board-bleed-out mx-auto w-full max-w-2xl space-y-6 pb-10">
       <PlayHeader title="This or That" description="Pick a side. Then see how your college voted." />
 
-      {isLoading ? (
+      {isLoading || (isValidating && !current && !result) ? (
         <Skeleton className="h-56 rounded-sticker" />
       ) : error || !data ? (
         <EmptyState bordered title="Couldn't load polls" action={<Button onClick={() => void mutate()}>Try again</Button>} />

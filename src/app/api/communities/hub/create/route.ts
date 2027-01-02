@@ -186,7 +186,7 @@ export async function POST(req: NextRequest) {
             vehicleType: data.vehicleType || "AUTO",
             totalSeats: Math.max(1, parseInt(data.totalSeats, 10) || 4),
             availableSeats: Math.max(1, parseInt(data.availableSeats, 10) || 3),
-            pricePerSeat: Math.max(0, parseInt(data.pricePerSeat, 10) || 50),
+            pricePerSeat: Math.max(0, parseInt(data.pricePerSeat ?? 50, 10) || 0),
             contactInfo: data.contactInfo || `@${profile.username}`,
             notes: data.notes || "",
             passengers: JSON.stringify([
@@ -216,6 +216,7 @@ export async function POST(req: NextRequest) {
             occupancyType: data.occupancyType || "SINGLE_ROOM",
             genderPreference: data.genderPreference || "ANY",
             amenities: data.amenities ? JSON.stringify(data.amenities) : null,
+            images: data.images ? JSON.stringify(data.images) : null,
             contactInfo: data.contactInfo || `@${profile.username}`,
           })
           .returning();

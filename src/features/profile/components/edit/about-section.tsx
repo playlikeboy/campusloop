@@ -163,7 +163,8 @@ export function AboutSection({ values, set, nameError, usernameStatus }: AboutSe
           <SegmentedControl
             aria-label="Year"
             fullWidth
-            value={String(values.year)}
+            // No option is selected while the year is unset.
+            value={values.year ? String(values.year) : ""}
             onChange={(y) => set("year", Number(y))}
             options={["1", "2", "3", "4", "5"].map((y) => ({ value: y, label: y }))}
           />

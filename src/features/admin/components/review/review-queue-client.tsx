@@ -8,7 +8,9 @@ import { toast } from "sonner";
 import { buttonVariants } from "@/ui/button";
 import { Chip } from "@/ui/chip";
 import { ConfirmDialog } from "@/ui/confirm-dialog";
+import { istDate, istTime } from "@/lib/dates/ist-date";
 import { cn } from "@/lib/utils";
+import { reviewShortcut } from "@/features/admin/lib/review-shortcuts";
 import type { PendingPost } from "@/server/admin/queries";
 import { approvePendingPost, deletePost, rejectPendingPost } from "@/server/admin/actions/posts";
 
@@ -32,7 +34,9 @@ export function ReviewQueueClient({ initialPosts }: ReviewQueueClientProps) {
     return true;
   });
 
-  const activePost = filteredPosts[selectedIndex] || null;
+  // Publishing or hiding the last post shortens the list, so keep the selection inside it.
+  const activeIndex = Math.min(selectedIndex, Math.max(filteredPosts.length - 1, 0));
+  const activePost = filteredPosts[activeIndex] || null;
 
   async function handleApprove(postId: string) {
     setIsLoading(true);
@@ -90,24 +94,18 @@ export function ReviewQueueClient({ initialPosts }: ReviewQueueClientProps) {
         return;
       }
 
-      if (e.key === "j" || e.key === "ArrowDown") {
-        e.preventDefault();
-        setSelectedIndex((prev) => Math.min(prev + 1, filteredPosts.length - 1));
-      } else if (e.key === "k" || e.key === "ArrowUp") {
-        e.preventDefault();
-        setSelectedIndex((prev) => Math.max(prev - 1, 0));
-      } else if ((e.key === "a" || e.key === "A") && activePost) {
-        e.preventDefault();
-        handleApprove(activePost.id);
-      } else if ((e.key === "r" || e.key === "R") && activePost) {
-        e.preventDefault();
-        handleReject(activePost.id);
-      }
+      const action = reviewShortcut(e);
+      if (!action || !activePost || isLoading || deleteTargetId) return;
+      e.preventDefault();
+      if (action === "next") setSelectedIndex(Math.min(activeIndex + 1, filteredPosts.length - 1));
+      else if (action === "previous") setSelectedIndex(Math.max(activeIndex - 1, 0));
+      else if (action === "publish") handleApprove(activePost.id);
+      else handleReject(activePost.id);
     }
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [filteredPosts, selectedIndex, activePost]);
+  }, [filteredPosts, activeIndex, activePost, isLoading, deleteTargetId]);
 
   function riskBadge(score: number) {
     if (score >= 70) {
@@ -152,7 +150,7 @@ export function ReviewQueueClient({ initialPosts }: ReviewQueueClientProps) {
               {filter === "ALL" ? "All" : `${filter.charAt(0)}${filter.slice(1).toLowerCase()} risk`}
             </Chip>
           ))}
-          <span className="text-xs font-semibold text-fg-muted ml-2">({filteredPosts.length} posts)</span>
+          <span className="text-xs font-semibold text-fg-muted ml-2">({filteredPosts.length} {filteredPosts.length === 1 ? "post" : "posts"})</span>
         </div>
 
         {/* Keyboard shortcut tips */}
@@ -178,7 +176,7 @@ export function ReviewQueueClient({ initialPosts }: ReviewQueueClientProps) {
       ) : (
         <div className="space-y-3">
           {filteredPosts.map((post, index) => {
-            const isSelected = index === selectedIndex;
+            const isSelected = index === activeIndex;
             return (
               <article
                 key={post.id}
@@ -207,7 +205,7 @@ export function ReviewQueueClient({ initialPosts }: ReviewQueueClientProps) {
 
                   <span className="text-xs text-fg-muted font-medium">
                     {post.institutionName?.split(",")[0] || "No college"} ·{" "}
-                    {new Date(post.createdAt).toLocaleString()}
+                    {istDate(post.createdAt, { year: true })}, {istTime(post.createdAt)}
                   </span>
                 </div>
 

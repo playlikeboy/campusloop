@@ -154,6 +154,7 @@ export function PlayerShell({
           else toast(r.certificate.message);
         }
       } catch (e) {
+        setCompleted((s) => new Set(done ? [...s].filter((lectureId) => lectureId !== id) : [...s, id]));
         toast.error(
           e instanceof Error ? e.message : "Couldn't save your progress. Check your connection and try again."
         );

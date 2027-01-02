@@ -50,7 +50,7 @@ export function ManageEventClient({ eventId, initialSlug }: ManageEventClientPro
   const [isDeleting, setIsDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const { data, error, isLoading, mutate } = useSWR<{ event: ManagedEvent }>(
-    `/api/events/${eventId}`,
+    `/api/events/${eventId}?manage=true`,
     fetcher
   );
 
@@ -125,8 +125,10 @@ export function ManageEventClient({ eventId, initialSlug }: ManageEventClientPro
     );
   }
 
-  const count = event.registrations.length;
-  const checkedIn = event.registrations.filter((r) => r.status === "ATTENDED").length;
+  const registrations = event.registrations ?? [];
+  // Removed people keep a row, but they no longer hold a spot.
+  const count = registrations.filter((r) => r.status !== "CANCELLED").length;
+  const checkedIn = registrations.filter((r) => r.status === "ATTENDED").length;
   const status = EVENT_STATUS[event.status] ?? EVENT_STATUS.DRAFT;
   const startLabel = new Date(event.startDate).toLocaleDateString("en-IN", {
     weekday: "short",
@@ -212,7 +214,7 @@ export function ManageEventClient({ eventId, initialSlug }: ManageEventClientPro
       </section>
 
       <ManageLinks slug={slug} />
-      <LatestRegistrations slug={slug} registrations={event.registrations} />
+      <LatestRegistrations slug={slug} registrations={registrations} />
 
       <section aria-labelledby="delete-title" className="space-y-3 board-sheet p-4 sm:p-5">
         <div>

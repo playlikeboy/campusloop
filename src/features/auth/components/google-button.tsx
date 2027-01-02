@@ -29,6 +29,13 @@ export function GoogleButton({ returnTo, preload = false, onStart, className }: 
     return () => window.clearTimeout(timer);
   }, [preload]);
 
+  // Coming back from Google with the browser's back button restores this page as it was: still loading.
+  useEffect(() => {
+    const onPageShow = (e: PageTransitionEvent) => e.persisted && setBusy(false);
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
+
   async function start() {
     setBusy(true);
     onStart?.();

@@ -12,6 +12,7 @@ import {
 } from "./community-rules-editor";
 import { CommunityWebhooksManager } from "./community-webhooks-manager";
 import { BOARD_INSET } from "@/features/shell/components/board-page";
+import { actionErrorText } from "@/features/communities/lib/action-error";
 import { Button } from "@/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
 import { Chip } from "@/ui/chip";
@@ -131,19 +132,20 @@ export function CommunitySettingsClient({ community }: CommunitySettingsClientPr
       await updateCommunitySettings({
         id: community.id,
         name: name.trim(),
-        description: description.trim() || undefined,
+        // Sent even when empty: a missing field keeps the old value.
+        description: description.trim(),
         category,
         privacy,
         allowAnonymousPosts,
         verifiedOnlyPosting,
-        rules: validRules.length > 0 ? JSON.stringify(validRules) : undefined,
-        avatarUrl: avatarUrl.trim() || undefined,
-        bannerUrl: bannerUrl.trim() || undefined,
+        rules: validRules.length > 0 ? JSON.stringify(validRules) : "",
+        avatarUrl: avatarUrl.trim(),
+        bannerUrl: bannerUrl.trim(),
       });
       toast.success("Settings saved");
       router.push(`/communities/${community.slug || community.id}`);
     } catch (err: unknown) {
-      toast.error((err as Error)?.message || "Couldn't save settings. Try again.");
+      toast.error(actionErrorText(err, "Couldn't save settings. Try again."));
       setLoading(false);
     }
   }

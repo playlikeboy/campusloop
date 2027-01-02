@@ -9,7 +9,8 @@ vi.mock("@/server/platform/server-cache", () => ({ getCachedAuthUser: vi.fn(asyn
 vi.mock("@/server/auth/require-profile", () => ({ requireProfile: vi.fn() }));
 vi.mock("@/server/moderation/member-spam", () => ({ refuseMemberLink: vi.fn(() => null) }));
 
-const { GET } = await import("./route");
+const { GET, PATCH } = await import("./route");
+const { requireProfile } = await import("@/server/auth/require-profile");
 
 const event = (overrides: Record<string, unknown> = {}) => ({
   id: "ev1",
@@ -163,5 +164,26 @@ describe("who can open an event", () => {
     expect((await open()).status).toBe(200);
     signInAs({ role: "ADMIN" });
     expect((await open()).status).toBe(200);
+  });
+});
+
+describe("editing the sign-up deadline", () => {
+  const deadline = new Date("2027-02-01T10:00:00.000Z");
+  const save = async (body: Record<string, unknown>) => {
+    db.rows.events = [event({ registrationDeadline: deadline })];
+    vi.mocked(requireProfile).mockResolvedValue({ ok: true, profile: fakeProfile({ id: "organizer" }) } as never);
+    const res = await PATCH(new Request("http://x/api/events/ev1", { method: "PATCH", body: JSON.stringify(body) }), {
+      params: Promise.resolve({ id: "ev1" }),
+    });
+    expect(res.status).toBe(200);
+    return (db.writes[0].data as { registrationDeadline: Date | null }).registrationDeadline;
+  };
+
+  it("removes the deadline when the organizer clears it", async () => {
+    expect(await save({ registrationDeadline: null })).toBeNull();
+  });
+
+  it("keeps the deadline when the edit does not mention it", async () => {
+    expect(await save({ title: "New title" })).toEqual(deadline);
   });
 });

@@ -84,6 +84,8 @@ export function EventRegisterDialog({
           contactPhone,
         }),
       });
+      // Signed out: the sign-in prompt is already open.
+      if (res.status === 401) return onOpenChange(false);
       const resData = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok)
         throw new Error(resData.error || "Couldn't register you. Check your connection and try again.");

@@ -16,7 +16,7 @@ export const HUB_CATEGORIES: Array<{
 ];
 
 export const CONDITION_OPTIONS: ComboboxOption[] = [
-  { value: "NEW", label: "New or like new" },
+  { value: "LIKE_NEW", label: "New or like new" },
   { value: "GOOD", label: "Good, lightly used" },
   { value: "FAIR", label: "Used, works fine" },
 ];
@@ -112,7 +112,8 @@ export const INITIAL_HUB_VALUES: HubFormValues = {
   reward: "",
   price: "",
   condition: "GOOD",
-  category: "Cycles",
+  // This form does not ask for a category, so it must not claim one.
+  category: "Other",
   hostelLocation: "",
   gameName: "Valorant",
   mode: "5v5 Competitive",

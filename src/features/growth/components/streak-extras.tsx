@@ -91,6 +91,8 @@ export function StreakExtras() {
       trackGrowthUnlock("streak_freeze", "points");
       toast.success("Freeze added. It covers the next day you miss.");
       await mutate();
+    } catch {
+      toast.error("Couldn't buy a freeze. Check your connection and try again.");
     } finally {
       setBuying(false);
     }

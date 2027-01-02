@@ -181,7 +181,7 @@ export function LectureMedia({
         />
       ) : (
         <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-white">
-          This video can't be played. Try the next lecture or check the Resources tab.
+          This video can't be played. Try the next lecture or check the Files tab.
         </p>
       )}
       {upNext}

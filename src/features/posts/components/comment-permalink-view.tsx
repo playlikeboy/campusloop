@@ -41,6 +41,7 @@ import {
   type TriggerContext,
 } from "./mention-autocomplete";
 import { RichText } from "./rich-text";
+import { notifyAuthRequired } from "@/features/auth/components/auth-required-overlay";
 import { useProfile } from "@/features/session/hooks/use-profile";
 import { trackCommentCreate, trackVote } from "@/lib/browser/ga4";
 import { voteComment } from "@/lib/browser/api";
@@ -96,7 +97,7 @@ export function CommentPermalinkView({
   postAuthorId,
   postCollegeName,
 }: CommentPermalinkViewProps) {
-  const { profile } = useProfile();
+  const { profile, isLoading: profileLoading } = useProfile();
   const [replies, setReplies] = useState<CommentData[]>(initialReplies);
   const [liked, setLiked] = useState(Boolean(comment.hasLiked));
   const [likesCount, setLikesCount] = useState(comment.likesCount || 0);
@@ -124,11 +125,7 @@ export function CommentPermalinkView({
   const handle = isAnon ? comment.pseudonym || "anonymous" : comment.author?.username || "student";
   const avatarUrl = isAnon
     ? ""
-    : getAvatarUrl(
-        comment.author?.avatarUrl,
-        comment.author?.username ?? "student",
-        comment.author?.displayName
-      );
+    : getAvatarUrl(comment.author?.avatarUrl, comment.author?.username ?? "student", comment.author?.displayName);
   const fallback = isAnon ? (
     <VenetianMask className="size-5 text-brand-text" />
   ) : (
@@ -157,6 +154,7 @@ export function CommentPermalinkView({
   }
 
   async function handleToggleLike() {
+    if (!profile && !profileLoading) return notifyAuthRequired("like");
     const nextLiked = !liked;
     const nextCount = nextLiked ? likesCount + 1 : Math.max(0, likesCount - 1);
     setLiked(nextLiked);
@@ -210,6 +208,7 @@ export function CommentPermalinkView({
     e.preventDefault();
     const body = replyBody.trim();
     if (!body || isSubmitting) return;
+    if (!profile && !profileLoading) return notifyAuthRequired("reply");
 
     sounds.send();
     haptics.medium();
@@ -251,11 +250,18 @@ export function CommentPermalinkView({
         }),
       });
 
-      if (!res.ok) throw new Error("Failed to post reply");
+      const created = (await res.json().catch(() => ({}))) as { status?: string; error?: string };
+      if (!res.ok) throw new Error(created.error || "Couldn't post your reply. Try again.");
       trackCommentCreate("post", { item_id: comment.postId, anonymous: replyIsAnon });
-      toast.success("Reply posted");
+      if (created.status && created.status !== "PUBLISHED") {
+        setReplies(previousReplies);
+        toast.info("Your reply is waiting for a quick review before it shows.");
+      } else {
+        toast.success("Reply posted");
+      }
     } catch (err) {
       setReplies(previousReplies);
+      setReplyBody((current) => current || body);
       toast.error(err instanceof Error ? err.message : "Couldn't post your reply. Try again.");
     } finally {
       setIsSubmitting(false);
@@ -413,6 +419,7 @@ export function CommentPermalinkView({
             onClick={handleToggleLike}
             {...likeHandle.handlers}
             aria-pressed={liked}
+            aria-label={likesCount > 0 ? `Upvote, ${likesCount} so far` : "Upvote"}
             className={cn(
               "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-ui pointer-coarse:h-11",
               liked
@@ -509,11 +516,7 @@ export function CommentPermalinkView({
                 : reply.author?.username || "student";
               const replyAvatarUrl = replyAnon
                 ? ""
-                : getAvatarUrl(
-                    reply.author?.avatarUrl,
-                    reply.author?.username ?? "student",
-                    reply.author?.displayName
-                  );
+                : getAvatarUrl(reply.author?.avatarUrl, reply.author?.username ?? "student", reply.author?.displayName);
               const replyFallback = replyAnon ? (
                 <VenetianMask className="size-4 text-brand-text" />
               ) : (
@@ -544,10 +547,7 @@ export function CommentPermalinkView({
 
                       <div className="flex items-center gap-1.5 flex-wrap text-xs leading-none">
                         {!replyAnon ? (
-                          <Link
-                            href={`/@${replyHandle}`}
-                            className="font-bold text-fg hover:underline truncate"
-                          >
+                          <Link href={`/@${replyHandle}`} className="font-bold text-fg hover:underline truncate">
                             {replyAuthorName}
                           </Link>
                         ) : (

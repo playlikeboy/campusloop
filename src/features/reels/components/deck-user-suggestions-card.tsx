@@ -3,6 +3,7 @@
 import { BadgeCheck, ChevronDown, Users } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
 import { buttonVariants } from "@/ui/button";
 import { trackFollow } from "@/lib/browser/ga4";
@@ -41,6 +42,7 @@ export function DeckUserSuggestionsCard({ users, institutionName }: DeckUserSugg
     } catch {
       // Revert
       setFollowingMap((prev) => ({ ...prev, [userId]: isCurrentlyFollowing }));
+      toast.error(isCurrentlyFollowing ? "Couldn't unfollow. Try again." : "Couldn't follow. Try again.");
     } finally {
       setLoadingMap((prev) => ({ ...prev, [userId]: false }));
     }

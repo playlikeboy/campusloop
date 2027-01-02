@@ -69,7 +69,7 @@ export function SearchableSelect({
 
   useEffect(() => {
     setActiveIndex(0);
-  }, []);
+  }, [query, isOpen]);
 
   // Close on any outside click.
   useEffect(() => {
@@ -93,7 +93,7 @@ export function SearchableSelect({
     if (!isOpen || !listRef.current) return;
     const active = listRef.current.querySelector<HTMLElement>('[data-active="true"]');
     active?.scrollIntoView({ block: "nearest" });
-  }, [isOpen]);
+  }, [isOpen, activeIndex]);
 
   function commit(option: SearchableOption) {
     onChange(option.value);
@@ -114,6 +114,8 @@ export function SearchableSelect({
       if (option) commit(option);
     } else if (e.key === "Escape") {
       e.preventDefault();
+      // Closes this list only, not the dialog it may sit in.
+      e.stopPropagation();
       setIsOpen(false);
       setQuery("");
     }

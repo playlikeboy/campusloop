@@ -99,6 +99,7 @@ export function CollegeHubClient({
   // starts at the API's first page and the merge below drops duplicates.
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(initialPosts.length >= PAGE_SIZE);
+  const [loadMoreFailed, setLoadMoreFailed] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [sentinelNode, setSentinelNode] = useState<HTMLDivElement | null>(null);
 
@@ -110,6 +111,7 @@ export function CollegeHubClient({
   const loadMorePosts = useCallback(async () => {
     if (isLoadingMore || !hasMore) return;
     setIsLoadingMore(true);
+    setLoadMoreFailed(false);
     const nextPage = page + 1;
     try {
       const res = await fetch(`/api/feed?institutionId=${college.id}&page=${nextPage}&limit=${PAGE_SIZE}`);
@@ -122,7 +124,8 @@ export function CollegeHubClient({
       });
       setPage(nextPage);
     } catch {
-      setHasMore(false);
+      // There may be more. Wait for a tap instead of retrying on a dead connection.
+      setLoadMoreFailed(true);
     } finally {
       setIsLoadingMore(false);
     }
@@ -134,7 +137,7 @@ export function CollegeHubClient({
   }, [loadMorePosts]);
 
   useEffect(() => {
-    if (!sentinelNode || !hasMore || activeTab !== "feed") return;
+    if (!sentinelNode || !hasMore || loadMoreFailed || activeTab !== "feed") return;
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting && hasMore && !isLoadingMore) loadMorePostsRef.current();
@@ -143,10 +146,10 @@ export function CollegeHubClient({
     );
     observer.observe(sentinelNode);
     return () => observer.disconnect();
-  }, [sentinelNode, hasMore, isLoadingMore, activeTab]);
+  }, [sentinelNode, hasMore, isLoadingMore, loadMoreFailed, activeTab]);
 
   function handleAskSenior() {
-    router.push(`/post/new?tag=AskSeniors&college=${college.slug}`);
+    router.push(`/post/new?type=QUESTION&text=${encodeURIComponent("#AskSeniors ")}`);
   }
 
   const shortName = college.name.split(",")[0];
@@ -190,6 +193,7 @@ export function CollegeHubClient({
             hasMore={hasMore}
             isLoadingMore={isLoadingMore}
             sentinelRef={setSentinelNode}
+            onRetry={loadMoreFailed ? loadMorePosts : undefined}
           />
         </TabsContent>
         <TabsContent value="academics">

@@ -3,6 +3,8 @@
 import { Library, Loader2, SearchX, Upload } from "lucide-react";
 import Link from "next/link";
 import { AcademicCard } from "@/features/academics/components/academic-card";
+import { AcademicEmptyState } from "@/features/academics/components/academic-empty-state";
+import { AcademicPlaylistCard } from "@/features/academics/components/academic-playlist-card";
 import { Button } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
 import { Skeleton } from "@/ui/skeleton";
@@ -12,6 +14,8 @@ interface SearchResultsProps {
   isInitialLoading: boolean;
   isLoadingMore: boolean;
   isReachingEnd: boolean;
+  hasError: boolean;
+  onRetry: () => void;
   items: any[];
   playlists: any[];
   viewMode: "grid" | "list";
@@ -41,6 +45,8 @@ export function SearchResults({
   isInitialLoading,
   isLoadingMore,
   isReachingEnd,
+  hasError,
+  onRetry,
   items,
   playlists,
   viewMode,
@@ -53,6 +59,10 @@ export function SearchResults({
   const userId = profileId || undefined;
 
   if (isInitialLoading) return <LoadingGrid list={viewMode === "list" && !isPlaylistsTab} />;
+
+  if (hasError && (isPlaylistsTab ? playlists : items).length === 0) {
+    return <AcademicEmptyState type="error" onRetry={onRetry} />;
+  }
 
   if (isPlaylistsTab) {
     if (playlists.length === 0) {
@@ -75,7 +85,7 @@ export function SearchResults({
     return (
       <div className="grid grid-cols-1 gap-2 sm:gap-3 md:grid-cols-2 lg:grid-cols-3">
         {playlists.map((playlist) => (
-          <AcademicCard key={playlist.id} item={playlist} currentUserId={userId} variant="grid" />
+          <AcademicPlaylistCard key={playlist.id} playlist={playlist} />
         ))}
       </div>
     );
@@ -132,6 +142,11 @@ export function SearchResults({
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />
             Loading more
           </p>
+        )}
+        {hasError && (
+          <Button variant="secondary" onClick={onRetry}>
+            Couldn't load more. Try again
+          </Button>
         )}
         {isReachingEnd && (
           <p className="py-6 text-center text-sm text-fg-muted">

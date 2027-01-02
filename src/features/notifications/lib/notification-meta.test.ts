@@ -31,6 +31,14 @@ describe("groupByDay", () => {
     ]);
   });
 
+  it("starts the day at the reader's midnight", () => {
+    // 20:00 UTC is 01:30 the next day in India.
+    const at = new Date(Date.UTC(2026, 10, 18, 20, 0));
+    const list = [item("a", new Date(Date.UTC(2026, 10, 18, 18, 0)))];
+    expect(groupByDay(list, at, 330)[0].id).toBe("week");
+    expect(groupByDay(list, at, 0)[0].id).toBe("today");
+  });
+
   it("drops empty groups", () => {
     expect(groupByDay([item("e", new Date(2025, 0, 1))], now).map((g) => g.id)).toEqual(["earlier"]);
   });

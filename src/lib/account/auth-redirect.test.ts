@@ -53,3 +53,17 @@ describe("sanitizeReturnTo", () => {
     expect(sanitizeReturnTo("/explore?returnTo=/handler/sign-in")).toBe("/explore");
   });
 });
+
+describe("nested query values", () => {
+  it("keeps the escaping of an OAuth request", () => {
+    const query = new URLSearchParams({ redirect_uri: "https://app.com/cb?x=1&y=2#z", state: "ab+c/d==" });
+    const result = sanitizeReturnTo(`/oauth/authorize?${query}`);
+    const params = new URL(result ?? "", "https://campusloop.space").searchParams;
+    expect(params.get("redirect_uri")).toBe("https://app.com/cb?x=1&y=2#z");
+    expect(params.get("state")).toBe("ab+c/d==");
+  });
+
+  it("still drops a nested way back to sign-in, however deeply it is encoded", () => {
+    expect(sanitizeReturnTo("/feeds?returnTo=%25252Fsign-in")).toBe("/feeds");
+  });
+});

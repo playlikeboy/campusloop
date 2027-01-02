@@ -3,6 +3,7 @@
 import { Car, Clock, MessageCircle, Phone, Share2, Users } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
+import { sharedContact } from "@/features/board/lib/contact";
 import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
 import { Button } from "@/ui/button";
 import type { RidesharePool } from "@/server/db/schema";
@@ -34,14 +35,15 @@ export function RideshareCard({ item, currentUserId }: RideshareCardProps) {
   const availableSeats = item.availableSeats;
   const avatar = getAvatarUrl(item.creator.avatarUrl, item.creator.username);
   const isFull = availableSeats <= 0;
+  const contact = sharedContact(item.contactInfo, item.creator.username);
   const isHost = Boolean(currentUserId) && currentUserId === item.creator.id;
 
   function handleCopyContact(e?: React.MouseEvent) {
     if (e) e.stopPropagation();
-    if (!item.contactInfo) return;
+    if (!contact) return;
     navigator.clipboard
-      .writeText(item.contactInfo)
-      .then(() => toast.success(`Host contact copied: ${item.contactInfo}`))
+      .writeText(contact)
+      .then(() => toast.success(`Host contact copied: ${contact}`))
       .catch(() => toast.error("Could not copy the contact."));
   }
 
@@ -132,7 +134,7 @@ export function RideshareCard({ item, currentUserId }: RideshareCardProps) {
                 isFull ? "bg-danger-subtle text-danger" : "bg-success-subtle text-success"
               )}
             >
-              {availableSeats > 0 ? `${availableSeats} Seats Left` : "Ride Full"}
+              {availableSeats > 0 ? `${availableSeats} ${availableSeats === 1 ? "seat" : "seats"} left` : "Ride full"}
             </span>
           </div>
         </div>
@@ -159,7 +161,7 @@ export function RideshareCard({ item, currentUserId }: RideshareCardProps) {
           </Link>
 
           <div className="flex items-center gap-2">
-            {item.contactInfo && !isHost ? (
+            {contact && !isHost ? (
               <Button
                 type="button"
                 variant="outline"

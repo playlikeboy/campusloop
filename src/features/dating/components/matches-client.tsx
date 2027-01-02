@@ -98,7 +98,7 @@ export function MatchesClient() {
           return (
             <li key={m.id}>
               <Link
-                href={m.conversationId ? `/chat/${m.conversationId}` : "/chat"}
+                href={m.conversationId ? `/chat/${m.conversationId}` : `/chat?userId=${m.user.id}`}
                 className="flex min-h-16 items-center gap-3 px-4 py-3 transition-ui outline-none hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
               >
                 <Avatar className="size-12 shrink-0">

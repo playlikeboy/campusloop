@@ -4,6 +4,7 @@ import { CameraOff, ShieldAlert, Volume2 } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
 import { Button } from "@/ui/button";
+import { toast } from "sonner";
 import type { CallState } from "@/features/calls/lib/call-engine";
 import type { CallSession } from "@/features/calls/lib/call-session";
 import { haptics } from "@/lib/browser/haptics";
@@ -184,13 +185,16 @@ export function ActiveCallOverlay({ session }: { session: CallSession }) {
       <div className="relative z-20 flex justify-center px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <CallControls
           isVideo={type === "video" && (hasCamera || !localStream)}
+          ready={Boolean(localStream)}
           micMuted={micMuted}
           cameraOff={cameraOff}
           onToggleMic={() => setMicMuted(!session.toggleMicrophone())}
           onToggleCamera={() => setCameraMuted(!session.toggleCamera())}
           onSwitchCamera={() => {
             haptics.medium();
-            void session.switchCamera();
+            void session.switchCamera().then((switched) => {
+              if (!switched) toast.error("Couldn't switch the camera.");
+            });
           }}
           onEnd={() => {
             haptics.medium();

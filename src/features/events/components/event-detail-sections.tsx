@@ -7,10 +7,11 @@ import type { ReactNode } from "react";
 import { MarkdownContent } from "@/features/articles/components/markdown-content";
 import { Avatar, AvatarFallback, AvatarImage } from "@/ui/avatar";
 import { Button } from "@/ui/button";
+import { EmptyState } from "@/ui/empty-state";
 import { cn, getAvatarUrl } from "@/lib/utils";
 import { eventModeLabel } from "./event-card";
 import { useViewerLocale } from "@/ui/hooks/use-viewer-locale";
-import { eventLocale, formatDate, formatTime, isIndiaTimeZone } from "@/lib/dates/locale-format";
+import { eventLocale, formatDate, formatTime, isIndiaTimeZone, isMidnightInIndia } from "@/lib/dates/locale-format";
 
 function Section({
   title,
@@ -55,6 +56,41 @@ function Fact({
   );
 }
 
+/** Why the event page has nothing to show: gone, private, or a failed load worth retrying. */
+export function EventUnavailable({ status, onRetry }: { status: number; onRetry: () => void }) {
+  const seeAll = (
+    <Button asChild>
+      <Link href="/events">See all events</Link>
+    </Button>
+  );
+  if (status === 404)
+    return (
+      <EmptyState
+        icon={CalendarDays}
+        title="We couldn't find this event"
+        description="It may have been removed or the link is wrong."
+        action={seeAll}
+      />
+    );
+  if (status === 401 || status === 403)
+    return (
+      <EmptyState
+        icon={School}
+        title="This event is private"
+        description="Only students from the host college can see it."
+        action={seeAll}
+      />
+    );
+  return (
+    <EmptyState
+      icon={CalendarDays}
+      title="This event didn't load"
+      description="Check your connection and try again."
+      action={<Button onClick={onRetry}>Try again</Button>}
+    />
+  );
+}
+
 export function EventFacts({ event }: { event: any }) {
   const start = new Date(event.startDate);
   const end = new Date(event.endDate);
@@ -68,7 +104,10 @@ export function EventFacts({ event }: { event: any }) {
   const multiDay = end.getTime() - start.getTime() > 24 * 60 * 60 * 1000;
   const endDate = formatDate(end, longDate, eventLocale(end, viewer)) ?? "";
   const withZone = !isIndiaTimeZone(opts.timeZone);
-  const time = `${formatTime(start, opts) ?? ""} – ${formatTime(end, opts, { withZone }) ?? ""}`;
+  const startTime = formatTime(start, opts) ?? "";
+  const endTime = formatTime(end, multiDay ? eventLocale(end, viewer) : opts, { withZone }) ?? "";
+  // A date-only event is stored as midnight to 23:59 in India: no clock time to show.
+  const allDay = isMidnightInIndia(start) && isMidnightInIndia(end.getTime() + 60_000);
   const restricted =
     Array.isArray(event.eligibleInstitutionIds) && !event.eligibleInstitutionIds.includes("ALL");
   const meetingUrl =
@@ -85,13 +124,19 @@ export function EventFacts({ event }: { event: any }) {
       <Fact icon={CalendarDays} label="When">
         {multiDay ? (
           <>
-            {date}
-            <span className="block text-sm font-normal text-fg-muted">to {endDate}</span>
+            {allDay ? date : `${date}, ${startTime}`}
+            <span className="block text-sm font-normal text-fg-muted">
+              to {allDay ? endDate : `${endDate}, ${endTime}`}
+            </span>
           </>
         ) : (
           <>
             {date}
-            <span className="block text-sm font-normal tabular-nums text-fg-muted">{time}</span>
+            {!allDay && (
+              <span className="block text-sm font-normal tabular-nums text-fg-muted">
+                {startTime} – {endTime}
+              </span>
+            )}
           </>
         )}
       </Fact>

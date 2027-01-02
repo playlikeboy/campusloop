@@ -12,9 +12,11 @@ import { uploadImageToImgBB } from "@/features/media/lib/upload";
 interface HubPhotoFieldProps {
   imageUrl: string | null;
   onChange: (url: string | null) => void;
+  /** So the form can wait: a listing posted mid-upload would lose the photo. */
+  onUploadingChange?: (uploading: boolean) => void;
 }
 
-export function HubPhotoField({ imageUrl, onChange }: HubPhotoFieldProps) {
+export function HubPhotoField({ imageUrl, onChange, onUploadingChange }: HubPhotoFieldProps) {
   const [uploading, setUploading] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -22,6 +24,7 @@ export function HubPhotoField({ imageUrl, onChange }: HubPhotoFieldProps) {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
+    onUploadingChange?.(true);
     try {
       const result = await uploadImageToImgBB(file);
       if (result?.url) {
@@ -34,6 +37,7 @@ export function HubPhotoField({ imageUrl, onChange }: HubPhotoFieldProps) {
       toast.error((err as Error)?.message || "Couldn't upload the photo. Try a smaller image.");
     } finally {
       setUploading(false);
+      onUploadingChange?.(false);
       if (inputRef.current) inputRef.current.value = "";
     }
   }

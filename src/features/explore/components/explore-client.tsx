@@ -100,6 +100,7 @@ export function ExploreClient({ initialQuery = "", initialScope = "CAMPUS", init
               updateUrl({ type: t });
             }}
             onQueryChange={(q) => updateUrl({ q })}
+            onRetry={() => void search.mutate()}
           />
         ) : home.error && !data ? (
           <EmptyState

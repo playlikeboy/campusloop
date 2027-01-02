@@ -64,6 +64,7 @@ export function useProfileMedia(initial: { avatarUrl?: string | null; bannerUrl?
     onAvatarFile: (e: React.ChangeEvent<HTMLInputElement>) => readFile(e, "avatar"),
     onCropDone: (url: string) => (crop ? save(crop.mode, url) : undefined),
     setBannerFromUrl: (url: string) => save("banner", url),
+    setAvatarFromUrl: (url: string) => save("avatar", url),
     currentBannerUrl: bannerUrl ?? initial.bannerUrl ?? null,
     currentAvatarUrl: avatarUrl ?? initial.avatarUrl ?? null,
   };

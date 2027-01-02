@@ -110,7 +110,8 @@ export function useNotifications(tab: NotificationTab = "all") {
       refreshInterval: 6000,
       revalidateOnFocus: true,
       revalidateIfStale: true,
-      keepPreviousData: true,
+      // The app-wide default would list the last tab's rows under the tab just opened.
+      keepPreviousData: false,
       dedupingInterval: 3000,
     }
   );
@@ -119,8 +120,10 @@ export function useNotifications(tab: NotificationTab = "all") {
   const unreadCount = data?.unreadCount || 0;
 
   useEffect(() => {
+    // Still loading: leave the badges as they are.
+    if (!data) return;
     // The list response carries the authoritative count; keep the nav badge in step.
-    if (data) globalMutate(UNREAD_COUNT_KEY, { unreadCount }, false);
+    globalMutate(UNREAD_COUNT_KEY, { unreadCount }, false);
 
     if (typeof navigator !== "undefined" && "setAppBadge" in navigator) {
       if (unreadCount > 0) {

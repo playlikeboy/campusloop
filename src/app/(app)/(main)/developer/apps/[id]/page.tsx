@@ -28,7 +28,7 @@ export default async function OauthAppPage({ params }: { params: Promise<{ id: s
     <BoardPage
       loose
       title={app.name}
-      description={`${app.usersCount} students signed in · ${
+      description={`${app.usersCount} ${app.usersCount === 1 ? "student" : "students"} signed in · ${
         app.type === "PUBLIC" ? "Browser or mobile app (PKCE)" : "Web app with a server"
       }`}
       back={{ href: "/developer", label: "Back to developer settings" }}

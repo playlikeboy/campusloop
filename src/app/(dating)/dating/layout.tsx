@@ -21,7 +21,7 @@ export default async function DatingLayout({ children }: { children: React.React
 
   const profile = await getCachedUserProfile(user.id);
   if (!profile?.onboardingCompleted) {
-    redirect("/onboarding");
+    redirect("/onboarding?returnTo=/matching");
   }
 
   if (profile.role !== "ADMIN") {

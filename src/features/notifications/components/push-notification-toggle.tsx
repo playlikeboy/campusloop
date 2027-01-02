@@ -89,15 +89,15 @@ function SendTestButton() {
  * `banner` sits on top of /notifications; `row` sits in settings.
  */
 export function PushNotificationToggle({ variant = "row" }: { variant?: "row" | "banner" }) {
-  const { permission, isSubscribed, isBusy, isSupported, subscribe, unsubscribe } = usePushNotifications();
+  const { permission, isSubscribed, isChecked, isBusy, isSupported, subscribe, unsubscribe } = usePushNotifications();
   const [dismissed, setDismissed] = useState(false);
 
   if (!isSupported || dismissed) return null;
   const blocked = permission === "denied";
 
   if (variant === "banner") {
-    // Already on: nothing to ask for, keep the inbox clean.
-    if (isSubscribed) return null;
+    // Already on, or not known yet: nothing to ask for, keep the inbox clean.
+    if (isSubscribed || !isChecked) return null;
 
     return (
       <div className="mx-4 my-3 flex items-center gap-3 board-sheet p-3">

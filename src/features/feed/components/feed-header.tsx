@@ -22,6 +22,8 @@ interface FeedHeaderProps {
   onTypeChange: (type: string) => void;
   visibility: string;
   onVisibilityChange: (visibility: string) => void;
+  /** Clears category, sort and visibility in one step. */
+  onReset: () => void;
   institutionSlug?: string | null;
   // Kept for API compatibility; mobile refresh is handled by pull-to-refresh.
   onRefresh?: () => Promise<unknown> | undefined;
@@ -44,6 +46,7 @@ export function FeedHeader({
   onTypeChange,
   visibility,
   onVisibilityChange,
+  onReset,
   institutionSlug,
 }: FeedHeaderProps) {
   const [showFilters, setShowFilters] = useState(false);
@@ -64,9 +67,7 @@ export function FeedHeader({
   const hasSecondaryFilters = type !== "ALL" || visibility !== "all" || !PRIMARY_SORTS.includes(sort);
 
   function resetFilters() {
-    onTypeChange("ALL");
-    onSortChange("for_you");
-    onVisibilityChange("all");
+    onReset();
     setShowFilters(false);
   }
 

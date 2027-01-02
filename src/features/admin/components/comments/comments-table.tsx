@@ -8,6 +8,7 @@ import { Badge } from "@/ui/badge";
 import { Button, buttonVariants } from "@/ui/button";
 import { ConfirmDialog } from "@/ui/confirm-dialog";
 import { fieldClassName } from "@/ui/input";
+import { istDate } from "@/lib/dates/ist-date";
 import { cn } from "@/lib/utils";
 import { RevealAuthorDialog } from "@/features/admin/components/reveal-author-dialog";
 import { type RevealedIdentity, revealAnonymousAuthor } from "@/server/admin/actions/anonymity";
@@ -155,7 +156,7 @@ export function CommentsTable({ initialComments, page, totalPages }: CommentsTab
                   <td className="px-6 py-4 text-xs max-w-xs truncate">
                     {c.post?.body || "Original post deleted"}
                   </td>
-                  <td className="px-6 py-4 text-xs">{new Date(c.createdAt).toLocaleDateString()}</td>
+                  <td className="px-6 py-4 text-xs">{istDate(c.createdAt, { year: true })}</td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-1">
                       {c.isAnonymous && !revealed[c.id] && (

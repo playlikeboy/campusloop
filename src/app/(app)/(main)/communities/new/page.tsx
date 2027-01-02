@@ -6,9 +6,14 @@ import { privateMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = privateMetadata("Start a community");
 
-export default async function NewCommunityPage() {
-  const user = await hexclaveServerApp.getUser();
-  if (!user) redirect("/sign-in");
+interface PageProps {
+  searchParams: Promise<{ name?: string | string[] }>;
+}
 
-  return <CreateCommunityClient />;
+export default async function NewCommunityPage({ searchParams }: PageProps) {
+  const user = await hexclaveServerApp.getUser();
+  if (!user) redirect("/sign-in?returnTo=/communities/new");
+
+  const { name } = await searchParams;
+  return <CreateCommunityClient initialName={typeof name === "string" ? name : undefined} />;
 }

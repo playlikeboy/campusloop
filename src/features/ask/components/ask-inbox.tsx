@@ -52,6 +52,10 @@ interface AskInboxProps {
   messages: InboxMessage[];
 }
 
+/** A thrown action (no connection) is an ordinary failure here, not a crashed page. */
+const OFFLINE = { ok: false as const, error: "Couldn't reach CampusLoop. Check your connection and try again." };
+const isClosedSheet = (err: unknown) => err instanceof Error && err.name === "AbortError";
+
 export function AskInbox({ username, displayName, enabled, promptId, isNew, messages }: AskInboxProps) {
   const router = useRouter();
   const [on, setOn] = useState(enabled);
@@ -69,10 +73,12 @@ export function AskInbox({ username, displayName, enabled, promptId, isNew, mess
     if (isNew) toast.success("Your anonymous link is ready. Share it on your story.");
   }, [isNew]);
 
-  function save(patch: { enabled?: boolean; promptId?: string }) {
+  function save(patch: { enabled?: boolean; promptId?: string }, undo: () => void) {
     startTransition(async () => {
-      const res = await updateAskSettings(patch);
-      if (!res.ok) toast.error(res.error);
+      const res = await updateAskSettings(patch).catch(() => OFFLINE);
+      if (res.ok) return;
+      undo();
+      toast.error(res.error);
     });
   }
 
@@ -115,8 +121,8 @@ export function AskInbox({ username, displayName, enabled, promptId, isNew, mess
           : "Image saved and link copied. Post it to your story and add the link sticker."
       );
       trackShare("instagram_story", "ask_link", username);
-    } catch {
-      // The sheet was closed.
+    } catch (err) {
+      if (!isClosedSheet(err)) toast.error("Couldn't make the story image. Try Copy link instead.");
     } finally {
       setMakingStory(false);
     }
@@ -124,11 +130,8 @@ export function AskInbox({ username, displayName, enabled, promptId, isNew, mess
 
   function act(fn: () => Promise<{ ok: boolean; error?: string }>, done: string) {
     startTransition(async () => {
-      const res = await fn();
-      if (!res.ok) {
-        toast.error(res.error || "That didn't work. Try again.");
-        return;
-      }
+      const res = await fn().catch(() => OFFLINE);
+      if (!res.ok) return void toast.error(res.error || "That didn't work. Try again.");
       toast.success(done);
       setConfirm(null);
       router.refresh();
@@ -154,7 +157,7 @@ export function AskInbox({ username, displayName, enabled, promptId, isNew, mess
               checked={on}
               onCheckedChange={(v: boolean) => {
                 setOn(v);
-                save({ enabled: v });
+                save({ enabled: v }, () => setOn(!v));
               }}
               aria-label="Accept anonymous messages"
             />
@@ -170,7 +173,7 @@ export function AskInbox({ username, displayName, enabled, promptId, isNew, mess
                 selected={prompt === p.id}
                 onClick={() => {
                   setPrompt(p.id);
-                  save({ promptId: p.id });
+                  save({ promptId: p.id }, () => setPrompt(prompt));
                 }}
               >
                 {p.text}
@@ -336,12 +339,9 @@ function ReplyDialog({ message, username, onClose }: { message: InboxMessage; us
 
   async function saveAnswer() {
     setSaving(true);
-    const res = await answerAskMessage(message.id, answer);
+    const res = await answerAskMessage(message.id, answer).catch(() => OFFLINE);
     setSaving(false);
-    if (!res.ok) {
-      toast.error(res.error);
-      return;
-    }
+    if (!res.ok) return void toast.error(res.error);
     setStep("share");
   }
 
@@ -354,8 +354,8 @@ function ReplyDialog({ message, username, onClose }: { message: InboxMessage; us
         how === "shared" ? "Link copied for your link sticker." : "Image saved and link copied for your link sticker."
       );
       trackShare("instagram_story", "ask_answer", message.id);
-    } catch {
-      // The sheet was closed.
+    } catch (err) {
+      if (!isClosedSheet(err)) toast.error("Couldn't share the card. Try again.");
     }
   }
 
@@ -368,13 +368,13 @@ function ReplyDialog({ message, username, onClose }: { message: InboxMessage; us
         body: JSON.stringify({ body: askAnswerPostBody(message.body, answer), type: "NORMAL", scope: "GLOBAL" }),
       });
       const data = (await res.json().catch(() => ({}))) as { id?: string; error?: string };
-      if (!res.ok || !data.id) {
-        toast.error(data.error || "Couldn't post. Try again.");
-        return;
-      }
-      await attachAnswerPost(message.id, data.id);
+      if (!res.ok || !data.id) return void toast.error(data.error || "Couldn't post. Try again.");
+      // The post is live by now, so a failed link back to this message must not invite a second post.
+      await attachAnswerPost(message.id, data.id).catch(() => undefined);
       setPosted(true);
       toast.success("Posted to your feed");
+    } catch {
+      toast.error(OFFLINE.error);
     } finally {
       setPosting(false);
     }

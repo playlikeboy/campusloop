@@ -1,6 +1,6 @@
 "use client";
 
-import { LogIn, MessageSquare, Send, X } from "lucide-react";
+import { AlertCircle, LogIn, MessageSquare, Send, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -42,7 +42,7 @@ export function ArticleCommentsSection({
 
   const encodedSlug = encodeURIComponent(articleSlug);
 
-  const { data, isLoading, mutate } = useSWR<{
+  const { data, error, isLoading, mutate } = useSWR<{
     comments: ArticleComment[];
     totalCount: number;
   }>(`/api/articles/${encodedSlug}/comments`, fetcher, {
@@ -88,7 +88,7 @@ export function ArticleCommentsSection({
       } else {
         setCommentText("");
       }
-      mutate(undefined, { revalidate: true });
+      void mutate();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Couldn't post your comment. Try again.";
       toast.error(msg);
@@ -250,7 +250,7 @@ export function ArticleCommentsSection({
             </Button>
           ) : (
             <Button size="sm" asChild>
-              <Link href="/sign-in">
+              <Link href={`/sign-in?returnTo=${encodeURIComponent(`/articles/${encodedSlug}`)}`}>
                 <LogIn className="size-4" />
                 Sign in to comment
               </Link>
@@ -264,6 +264,19 @@ export function ArticleCommentsSection({
           <Skeleton className="h-16 rounded-md" />
           <Skeleton className="h-16 rounded-md" />
         </div>
+      ) : error && !data ? (
+        <EmptyState
+          icon={AlertCircle}
+          size="compact"
+          bordered
+          title="Couldn't load comments"
+          description="Check your connection and try again."
+          action={
+            <Button size="sm" variant="secondary" onClick={() => void mutate()}>
+              Try again
+            </Button>
+          }
+        />
       ) : comments.length === 0 ? (
         <EmptyState
           icon={MessageSquare}

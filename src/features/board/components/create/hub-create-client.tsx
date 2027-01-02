@@ -93,6 +93,7 @@ function buildPayload(
       branch: v.branch,
       semester: parseInt(v.semester, 10) || 1,
       driveUrl: v.driveUrl || null,
+      fileUrl: imageUrl || null,
     });
   }
   return payload;
@@ -106,6 +107,7 @@ export function HubCreateClient({ initialType = "lost_found", currencySymbol }: 
     queryType && HUB_CATEGORIES.some((c) => c.id === queryType) ? queryType : initialType
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [photoUploading, setPhotoUploading] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [values, setValues] = useState<HubFormValues>(INITIAL_HUB_VALUES);
@@ -118,6 +120,10 @@ export function HubCreateClient({ initialType = "lost_found", currencySymbol }: 
     e.preventDefault();
     if (!title.trim()) {
       toast.error("Add a title first.");
+      return;
+    }
+    if (photoUploading) {
+      toast.info("Wait for your photo to finish uploading.");
       return;
     }
 
@@ -142,7 +148,7 @@ export function HubCreateClient({ initialType = "lost_found", currencySymbol }: 
       router.refresh();
     } catch (err: unknown) {
       toast.error((err as Error).message || "Couldn't post your listing. Try again.");
-    } finally {
+      // Stays busy after a success, until the next page opens, so a second tap can't post twice.
       setIsSubmitting(false);
     }
   }
@@ -156,7 +162,7 @@ export function HubCreateClient({ initialType = "lost_found", currencySymbol }: 
           </Button>
           <h1 className="truncate text-2xl text-fg">New post</h1>
         </div>
-        <Button type="submit" form={FORM_ID} loading={isSubmitting} disabled={!title.trim()}>
+        <Button type="submit" form={FORM_ID} loading={isSubmitting} disabled={!title.trim() || photoUploading}>
           {!isSubmitting && <Send />}
           Post
         </Button>
@@ -194,7 +200,9 @@ export function HubCreateClient({ initialType = "lost_found", currencySymbol }: 
           />
         </FormField>
 
-        {PHOTO_TYPES.includes(hubType) && <HubPhotoField imageUrl={imageUrl} onChange={setImageUrl} />}
+        {PHOTO_TYPES.includes(hubType) && (
+          <HubPhotoField imageUrl={imageUrl} onChange={setImageUrl} onUploadingChange={setPhotoUploading} />
+        )}
 
         <HubTypeFields hubType={hubType} values={values} set={set} symbol={currencySymbol} />
 

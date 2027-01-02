@@ -218,10 +218,21 @@ export function pointsFromNotification(n: NotificationItem): number | null {
   return Number.isFinite(value) ? value : null;
 }
 
-/** Splits a newest-first list into Today, This week (the six days before) and Earlier, keeping order. */
-export function groupByDay(list: NotificationItem[], now = new Date()) {
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  const startOfWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6).getTime();
+const DAY_MS = 86_400_000;
+export const INDIA_OFFSET_MINUTES = 330;
+
+/**
+ * Splits a newest-first list into Today, This week (the six days before) and Earlier, keeping order.
+ * `offsetMinutes` is the reader's distance from UTC; the server passes India's.
+ */
+export function groupByDay(
+  list: NotificationItem[],
+  now = new Date(),
+  offsetMinutes = -now.getTimezoneOffset()
+) {
+  const offset = offsetMinutes * 60_000;
+  const startOfToday = Math.floor((now.getTime() + offset) / DAY_MS) * DAY_MS - offset;
+  const startOfWeek = startOfToday - 6 * DAY_MS;
   const today: NotificationItem[] = [];
   const week: NotificationItem[] = [];
   const earlier: NotificationItem[] = [];

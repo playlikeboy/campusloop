@@ -3,7 +3,7 @@
 import { MessageSquare, Plus, Search, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BOARD_INSET, BoardPage } from "@/features/shell/components/board-page";
 import { Button } from "@/ui/button";
 import { CaptionTabCount, CaptionTabMark, captionTabClass } from "@/ui/caption-tab";
@@ -98,7 +98,12 @@ export function CommunitiesIndexClient({
   const urlSearch = searchParams.get("q") || "";
   const [search, setSearch] = useState(urlSearch);
 
+  // Follow the URL only when something else changed it (back, a tab). Our own search landing
+  // late must not wipe the letters typed since.
+  const lastQuery = useRef(urlSearch);
   useEffect(() => {
+    if (urlSearch === lastQuery.current) return;
+    lastQuery.current = urlSearch;
     setSearch(urlSearch);
   }, [urlSearch]);
 
@@ -117,6 +122,7 @@ export function CommunitiesIndexClient({
     if (next === urlSearch) return;
 
     const timer = window.setTimeout(() => {
+      lastQuery.current = next;
       updateUrl((params) => {
         if (next) params.set("q", next);
         else params.delete("q");

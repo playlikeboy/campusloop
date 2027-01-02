@@ -62,24 +62,13 @@ export function FeedClient({ forcedType }: { forcedType?: string }) {
   const signedOut = !profileLoading && !profile && Boolean(profileError);
   const trackImpression = useFeedImpressions(Boolean(profile?.id), sort);
 
+  // Follow the address (back, forward, a link). It runs only when the address changes:
+  // a tap sets the state first, and the old address must not put it back.
   useEffect(() => {
-    if (forcedType) {
-      setTypeState(forcedType);
-      return;
-    }
-    const currentScope = searchParams.get("scope") as "CAMPUS" | "GLOBAL";
-    if (currentScope && currentScope !== scope) {
-      setScopeState(currentScope);
-    }
-    const currentSort = searchParams.get("sort");
-    if (currentSort && currentSort !== sort) {
-      setSortState(currentSort);
-    }
-    const currentType = searchParams.get("type");
-    if (currentType && currentType !== type) {
-      setTypeState(currentType);
-    }
-  }, [searchParams, scope, sort, type, forcedType]);
+    setScopeState((searchParams.get("scope") as "CAMPUS" | "GLOBAL") || "GLOBAL");
+    setSortState(searchParams.get("sort") || "for_you");
+    setTypeState(forcedType || searchParams.get("type") || "ALL");
+  }, [searchParams, forcedType]);
 
   function handleScopeChange(newScope: "CAMPUS" | "GLOBAL") {
     setScopeState(newScope);
@@ -90,18 +79,28 @@ export function FeedClient({ forcedType }: { forcedType?: string }) {
 
   function handleTypeChange(newType: string) {
     setTypeState(newType);
-    if (newType === "ALL") {
-      router.push("/feeds");
-    } else {
-      router.push(`/posts/${newType}`);
-    }
+    // Keep the college and sort the reader picked; only the category changes.
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("type");
+    if (params.get("sort") === "memes") params.delete("sort");
+    const query = params.toString();
+    router.push(`${newType === "ALL" ? "/feeds" : `/posts/${newType}`}${query && `?${query}`}`);
+  }
+
+  function handleResetFilters() {
+    setTypeState("ALL");
+    setSortState("for_you");
+    handleVisibilityChange("all");
+    router.push(scope === "CAMPUS" ? "/feeds?scope=CAMPUS" : "/feeds");
   }
 
   function handleSortChange(newSort: string) {
     setSortState(newSort);
     const params = new URLSearchParams(searchParams.toString());
     params.set("sort", newSort);
-    if (newSort === "memes") {
+    if (forcedType) {
+      // The category page keeps its own type.
+    } else if (newSort === "memes") {
       params.set("type", "MEME");
       setTypeState("MEME");
     } else if (type === "MEME") {
@@ -244,6 +243,7 @@ export function FeedClient({ forcedType }: { forcedType?: string }) {
             onTypeChange={handleTypeChange}
             visibility={visibility}
             onVisibilityChange={handleVisibilityChange}
+            onReset={handleResetFilters}
             institutionSlug={
               (profile?.institution?.name && getCollegeShortName({ name: profile.institution.name })) ||
               profile?.institution?.slug ||

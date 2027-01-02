@@ -2,6 +2,7 @@
 
 import { StudyTools } from "@/features/plans/components/study-tools";
 import { describeDocument, downloadName, startDownload } from "@/features/academics/lib/document-source";
+import { applyVote, sendVote, type VoteState } from "@/features/academics/lib/academic-vote";
 import { MIN_STUDY_TEXT } from "@/lib/plans/study";
 import {
   AlertTriangle,
@@ -147,35 +148,31 @@ export function AcademicDetailClient({
 
     haptics.medium();
 
-    if (action === "UP") {
-      setUpvotes((v: number) => v + 1);
-      if (userVote === "DOWN") setDownvotes((v: number) => Math.max(0, v - 1));
-      setUserVote("UP");
-      trackAcademicVote(resource.id, "UP");
-      toast.success("Thanks for voting");
-
-      fetch(`/api/academics/${resource.id}/analytics`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "UPVOTE" }),
-      }).catch(() => {});
-    } else {
-      setDownvotes((v: number) => v + 1);
-      if (userVote === "UP") setUpvotes((v: number) => Math.max(0, v - 1));
-      setUserVote("DOWN");
-      trackAcademicVote(resource.id, "DOWN");
-      toast.info("Thanks. We'll take a look.");
-
-      fetch(`/api/academics/${resource.id}/analytics`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "DOWNVOTE" }),
-      }).catch(() => {});
+    const before = { upvotes, downvotes, userVote };
+    const { action: voteAction, ...after } = applyVote(before, action);
+    const show = (next: VoteState) => {
+      setUpvotes(next.upvotes);
+      setDownvotes(next.downvotes);
+      setUserVote(next.userVote);
+    };
+    show(after);
+    if (!(await sendVote(resource.id, voteAction))) {
+      show(before);
+      toast.error("Couldn't save your vote. Try again.");
+      return;
     }
+    trackAcademicVote(resource.id, action);
+    if (action === "UP") toast.success("Thanks for voting");
+    else toast.info("Thanks. We'll take a look.");
   }
 
   // Handle file open & download tracking
   function handleDownload(url: string = (resource.fileUrl || resource.driveUrl || "").trim()) {
+    if (!url) {
+      toast.error("This file's link is broken right now. Try again later.");
+      return;
+    }
+
     const downloadCheck = checkAndRecordDownload(Boolean(currentUserId));
     if (!downloadCheck.allowed) {
       sounds.pop();
@@ -197,10 +194,6 @@ export function AcademicDetailClient({
       body: JSON.stringify({ action: "DOWNLOAD" }),
     }).catch(() => {});
 
-    if (!url) {
-      toast.error("This file's link is broken right now. Try again later.");
-      return;
-    }
     startDownload(url, downloadName(url, resource.subjectCode, resource.title));
     if (describeDocument(url).kind === "folder") {
       toast.success("Opening the Google Drive folder");
@@ -219,14 +212,14 @@ export function AcademicDetailClient({
     trackAcademicShare(resource.id, resource.subjectCode, canNativeShare ? "share_api" : "clipboard");
     const url = window.location.href;
     if (canNativeShare) {
-      navigator.share({
-        title: resource.title,
-        text: `Download ${resource.subjectCode} (${stripEmptyParens(resource.subjectName)}) study materials on CampusLoop:`,
-        url,
-      });
+      const text = `Download ${resource.subjectCode} (${stripEmptyParens(resource.subjectName)}) study materials on CampusLoop:`;
+      // Closing the share sheet rejects; that is not an error.
+      navigator.share({ title: resource.title, text, url }).catch(() => undefined);
     } else {
-      navigator.clipboard.writeText(url);
-      toast.success("Link copied");
+      navigator.clipboard
+        .writeText(url)
+        .then(() => toast.success("Link copied"))
+        .catch(() => toast.error("Couldn't copy the link. Copy it from the address bar."));
     }
   }
 

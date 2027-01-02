@@ -17,7 +17,9 @@ export const metadata: Metadata = privateMetadata("Sign in with CampusLoop");
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-function Problem({ title, message }: { title: string; message: string }) {
+type ProblemProps = { title: string; message: string; action?: { href: string; label: string } };
+
+function Problem({ title, message, action }: ProblemProps) {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-bg px-4">
       <div className="w-full max-w-md rounded-xl border border-border bg-surface p-6 text-center">
@@ -25,10 +27,10 @@ function Problem({ title, message }: { title: string; message: string }) {
         <h1 className="mt-3 text-2xl text-fg">{title}</h1>
         <p className="mt-2 text-sm text-fg-muted">{message}</p>
         <Link
-          href="/feeds"
+          href={action?.href ?? "/feeds"}
           className="mt-5 inline-flex h-11 items-center rounded-full bg-surface-muted px-5 text-sm font-semibold text-fg transition-ui hover:bg-surface-sunken"
         >
-          Go to CampusLoop
+          {action?.label ?? "Go to CampusLoop"}
         </Link>
       </div>
     </main>
@@ -37,7 +39,7 @@ function Problem({ title, message }: { title: string; message: string }) {
 
 /** OAuth 2.0 / OIDC authorization endpoint with the consent screen. */
 type AuthorizeResult =
-  | { kind: "problem"; title: string; message: string }
+  | ({ kind: "problem" } & ProblemProps)
   | { kind: "consent"; props: React.ComponentProps<typeof ConsentCard> };
 
 async function resolveAuthorize(searchParams: Props["searchParams"]): Promise<AuthorizeResult> {
@@ -72,7 +74,8 @@ async function resolveAuthorize(searchParams: Props["searchParams"]): Promise<Au
       return {
         kind: "problem",
         title: "Finish setting up CampusLoop",
-        message: "Complete your CampusLoop profile first, then come back to this app and sign in again.",
+        message: "Complete your CampusLoop profile first. We bring you back here to sign in to the app.",
+        action: { href: `/onboarding?returnTo=${encodeURIComponent(self)}`, label: "Finish my profile" },
       };
     }
 
@@ -141,6 +144,8 @@ async function resolveAuthorize(searchParams: Props["searchParams"]): Promise<Au
 
 export default async function AuthorizePage({ searchParams }: Props) {
   const result = await resolveAuthorize(searchParams);
-  if (result.kind === "problem") return <Problem title={result.title} message={result.message} />;
+  if (result.kind === "problem") {
+    return <Problem title={result.title} message={result.message} action={result.action} />;
+  }
   return <ConsentCard {...result.props} />;
 }

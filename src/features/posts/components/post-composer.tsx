@@ -57,6 +57,7 @@ import { trackPostCreate } from "@/lib/browser/ga4";
 import { fetcher } from "@/lib/browser/api";
 import { extractEmbedsFromText } from "@/lib/content/embeds";
 import { confirmOptimisticPost, optimisticAddPost, revertOptimisticPost } from "@/features/feed/lib/feed-mutations";
+import { clearDraft, type PostType, readDraft, type SavedDraft, textToDoc, writeDraft } from "@/features/posts/lib/composer-draft";
 import { haptics } from "@/lib/browser/haptics";
 import { wordLabel } from "@/lib/content/local-words";
 import { useLocalWords } from "@/features/posts/hooks/use-local-words";
@@ -66,45 +67,11 @@ import type { TrendingHashtag } from "@/server/feed/trending-hashtags";
 import { uploadImageToImgBB, uploadMediaFile } from "@/features/media/lib/upload";
 import { cn, getCollegeShortName, initialOf } from "@/lib/utils";
 
-export type PostType = "NORMAL" | "MEME" | "CONFESSION" | "POLL" | "QUESTION";
+export type { PostType };
 
 const MAX_CHARS = 2000;
 /** The count appears only this close to the limit; before that it is noise. */
 const COUNT_FROM = 200;
-const DRAFT_KEY = "campusloop_composer_draft_v1";
-const DRAFT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
-
-interface SavedDraft {
-  text: string;
-  type: PostType;
-  pollOptions?: string[];
-  /** The two colleges of a "College vs college" poll. */
-  versus?: VersusPair;
-  /** Only uploaded (https) images: local previews die with the tab. */
-  images?: string[];
-  savedAt: number;
-}
-
-function readDraft(): SavedDraft | null {
-  try {
-    const raw = localStorage.getItem(DRAFT_KEY);
-    if (!raw) return null;
-    const draft = JSON.parse(raw) as SavedDraft;
-    if (!draft || typeof draft.text !== "string" || Date.now() - draft.savedAt > DRAFT_MAX_AGE_MS) {
-      localStorage.removeItem(DRAFT_KEY);
-      return null;
-    }
-    return draft;
-  } catch {
-    return null;
-  }
-}
-
-function clearDraft() {
-  try {
-    localStorage.removeItem(DRAFT_KEY);
-  } catch {}
-}
 
 const POST_TYPES: { id: PostType; label: string; icon: React.ElementType; accent: string }[] = [
   { id: "NORMAL", label: "Text", icon: Type, accent: "text-fg-muted" },
@@ -384,7 +351,7 @@ export function PostComposer({
 
   const editor = useEditor({
     extensions: [StarterKit],
-    content: initialContent || "",
+    content: initialContent ? textToDoc(initialContent) : "",
     // The page exists to write: put the caret in the box straight away.
     autofocus: isModal ? false : "end",
     editorProps: {
@@ -464,6 +431,9 @@ export function PostComposer({
     },
   });
 
+  // Text handed over by a link. Until someone edits it, it must not replace their saved draft.
+  const prefillRef = useRef<string | null>(null);
+
   useEffect(() => {
     if (!editor) return;
     const searchParamText =
@@ -480,8 +450,9 @@ export function PostComposer({
       const saved = readDraft();
       const savedPoll = saved?.pollOptions?.some((o) => o.trim()) || saved?.versus?.some(Boolean);
       if (saved && (saved.text.trim() || saved.images?.length || savedPoll)) {
-        editor.commands.setContent(saved.text);
+        editor.commands.setContent(textToDoc(saved.text));
         setCharCount(saved.text.length);
+        if (saved.anonymous) setIsAnonymous(true);
         if (!initialType && saved.type) setPostType(saved.type);
         if (saved.pollOptions?.length) setPollOptions(saved.pollOptions);
         if (saved.versus?.length === 2) setVersus(saved.versus);
@@ -509,7 +480,8 @@ export function PostComposer({
     }
 
     if (textToRestore && !editor.getText().trim()) {
-      editor.commands.setContent(textToRestore);
+      if (!initialContent && searchParamText) prefillRef.current = searchParamText.trim();
+      editor.commands.setContent(textToDoc(textToRestore));
       setCharCount(textToRestore.length);
       // Only notify if restoring an unposted draft from a prior interrupted session
       if (!initialContent && !searchParamText && sessionDraft) {
@@ -529,32 +501,37 @@ export function PostComposer({
   }, [editor, initialContent]);
 
   // Autosave the draft on this device (page only), a moment after typing stops.
+  // Stops once the post is sent, so a published post never comes back as a draft.
+  const isSentRef = useRef(false);
   useEffect(() => {
-    if (isModal || !editor) return;
+    if (isModal || !editor || isLoading || isSentRef.current) return;
     const text = editor.getText();
     const images = uploadedImages.filter((u) => u.startsWith("https://"));
     const hasPoll = postType === "POLL" && (pollOptions.some((o) => o.trim()) || Boolean(versus?.some(Boolean)));
+    if (prefillRef.current !== null && text.trim() === prefillRef.current && images.length === 0 && !hasPoll) return;
     const timer = setTimeout(() => {
-      try {
-        if (!text.trim() && images.length === 0 && !hasPoll) {
-          localStorage.removeItem(DRAFT_KEY);
-          setDraftSavedAt(null);
-          return;
-        }
-        const draft: SavedDraft = {
-          text,
-          type: postType,
-          pollOptions: postType === "POLL" ? pollOptions : undefined,
-          versus: postType === "POLL" && versus ? versus : undefined,
-          images,
-          savedAt: Date.now(),
-        };
-        localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-        setDraftSavedAt(draft.savedAt);
-      } catch {}
+      if (!text.trim() && images.length === 0 && !hasPoll) {
+        clearDraft();
+        setDraftSavedAt(null);
+        return;
+      }
+      const draft = currentDraft(text);
+      if (writeDraft(draft)) setDraftSavedAt(draft.savedAt);
     }, 700);
     return () => clearTimeout(timer);
-  }, [isModal, editor, charCount, postType, pollOptions, versus, uploadedImages]);
+  }, [isModal, editor, isLoading, charCount, postType, isAnonymous, pollOptions, versus, uploadedImages]);
+
+  function currentDraft(text: string): SavedDraft {
+    return {
+      text,
+      type: postType,
+      anonymous: isAnonymous || undefined,
+      pollOptions: postType === "POLL" ? pollOptions : undefined,
+      versus: postType === "POLL" && versus ? versus : undefined,
+      images: uploadedImages.filter((u) => u.startsWith("https://")),
+      savedAt: Date.now(),
+    };
+  }
 
   function handleSelectSuggestion(replacement: string, trigger: TriggerContext) {
     if (!editor) return;
@@ -723,7 +700,11 @@ export function PostComposer({
     try {
       sessionStorage.removeItem("campusloop_draft_post");
     } catch {}
-    if (!isModal) clearDraft();
+    const sentDraft = currentDraft(editor?.getText() || "");
+    if (!isModal) {
+      isSentRef.current = true;
+      clearDraft();
+    }
 
     if (isModal) {
       onPublished?.(optimisticPost);
@@ -785,10 +766,14 @@ export function PostComposer({
         console.error("Post publishing error:", err);
         revertOptimisticPost(tempId);
         onPublishConfirmed?.(tempId, null);
-        toast.error(
-          err instanceof Error ? err.message : "Couldn't post. Check your internet and try again.",
-          { id: toastId }
-        );
+        // The page has already moved on to the feed: keep the words, and say where they are.
+        isSentRef.current = false;
+        const isKept = !isModal && !readDraft() && writeDraft(sentDraft);
+        toast.error(err instanceof Error ? err.message : "Couldn't post. Check your internet and try again.", {
+          id: toastId,
+          description: isKept ? "Your post is saved as a draft." : undefined,
+          action: isKept ? { label: "Open draft", onClick: () => router.push("/post/new") } : undefined,
+        });
       })
       .finally(() => {
         setIsLoading(false);

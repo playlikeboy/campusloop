@@ -29,13 +29,14 @@ import {
 import { RichText } from "@/features/posts/components/rich-text";
 import { SegmentedControl } from "@/ui/segmented-control";
 import { CommentAudienceToggle, CommentSendButton } from "@/features/posts/components/comment-composer-parts";
+import { lockBodyScroll } from "@/ui/hooks/use-modal-layer";
 import { useKeyboardInset } from "@/ui/hooks/use-keyboard-inset";
 import { hidesAuthor } from "@/lib/content/confession-privacy";
 import type { FeedPost } from "@/lib/feed/feed-post";
 import { useProfile } from "@/features/session/hooks/use-profile";
 import { trackCommentCreate, trackVote } from "@/lib/browser/ga4";
 import { MAX_COMMENT_CHARS } from "@/config/feed";
-import { voteComment } from "@/lib/browser/api";
+import { fetcher, voteComment } from "@/lib/browser/api";
 import { haptics } from "@/lib/browser/haptics";
 import { sounds } from "@/lib/browser/sounds";
 import { uploadImageToImgBB } from "@/features/media/lib/upload";
@@ -79,12 +80,6 @@ interface FastCommentsModalProps {
   onCommentCountDelta?: (delta: number) => void;
 }
 
-const fetcher = <T,>(url: string): Promise<T> =>
-  fetch(url).then((res) => {
-    if (!res.ok) throw new Error("Failed to fetch comments");
-    return res.json() as Promise<T>;
-  });
-
 export function FastCommentsModal({ post, isOpen, onClose, onCommentCountDelta }: FastCommentsModalProps) {
   const { profile } = useProfile();
   const [mounted, setMounted] = useState(false);
@@ -99,16 +94,16 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountDelta }
   }
 
   const [commentText, setCommentText] = useState("");
+  const commentTextRef = useRef("");
+  useEffect(() => {
+    commentTextRef.current = commentText;
+  }, [commentText]);
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [likedComments, setLikedComments] = useState<Record<string, boolean>>({});
   const [sortMode, setSortMode] = useState<"best" | "latest">("best");
   const [mentionTrigger, setMentionTrigger] = useState<TriggerContext | null>(null);
-  const [replyingTo, setReplyingTo] = useState<{
-    id: string;
-    handle: string;
-    displayName: string;
-  } | null>(null);
+  const [replyingTo, setReplyingTo] = useState<{ id: string; handle: string; displayName: string } | null>(null);
 
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -123,17 +118,16 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountDelta }
   // Lock background body scroll to prevent feed jitter and flicker
   useEffect(() => {
     if (!isOpen) return;
-    const originalOverflow = document.body.style.overflow;
     const originalPaddingRight = document.body.style.paddingRight;
     const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
 
-    document.body.style.overflow = "hidden";
+    const unlock = lockBodyScroll();
     if (scrollbarWidth > 0) {
       document.body.style.paddingRight = `${scrollbarWidth}px`;
     }
 
     return () => {
-      document.body.style.overflow = originalOverflow;
+      unlock();
       document.body.style.paddingRight = originalPaddingRight;
     };
   }, [isOpen]);
@@ -159,6 +153,7 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountDelta }
 
   const {
     data: comments,
+    error: commentsError,
     mutate,
     isLoading,
   } = useSWR<FastComment[]>(isOpen ? `/api/posts/${post.id}/comments` : null, fetcher, {
@@ -284,12 +279,9 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountDelta }
   }
 
   // Keyboard navigation & escape listener without forced layout scroll jump
+  // A half-typed comment stays, so closing the sheet by accident loses nothing.
   useEffect(() => {
-    if (!isOpen) {
-      setCommentText("");
-      setReplyingTo(null);
-      return;
-    }
+    if (!isOpen) return;
     const finePointer = typeof window !== "undefined" && window.matchMedia("(pointer: fine)").matches;
     let focusTimer: NodeJS.Timeout | undefined;
     if (finePointer) {
@@ -329,8 +321,9 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountDelta }
         mutate();
       }
     } catch {
-      // Revert on error
       setLikedComments((prev) => ({ ...prev, [commentId]: currentlyLiked }));
+      // Signed out, the sign-in sheet already says why.
+      if (profile) toast.error("Couldn't like the comment. Try again.");
     }
   };
 
@@ -417,6 +410,11 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountDelta }
       toast.error(err instanceof Error ? err.message : "Couldn't post your comment. Try again.");
       mutate(currentList, false);
       applyCountDelta(-1);
+      // Give the words back, unless something new was typed meanwhile.
+      if (!commentTextRef.current) {
+        setCommentText(text);
+        setReplyingTo((current) => current ?? currentReplyingTo);
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -448,7 +446,8 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountDelta }
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+    // Enter while a Hindi or other IME word is still open only accepts that word.
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       handleSendComment();
     }
@@ -631,8 +630,9 @@ export function FastCommentsModal({ post, isOpen, onClose, onCommentCountDelta }
                 <EmptyState
                   size="compact"
                   icon={MessageCircle}
-                  title="No comments yet"
-                  description="Be the first to say something."
+                  title={commentsError ? "Couldn't load the comments" : "No comments yet"}
+                  description={commentsError ? "Check your internet, then try again." : "Be the first to say something."}
+                  action={commentsError && <Button size="sm" onClick={() => void mutate()}>Try again</Button>}
                   className={expectEmpty ? "py-8" : "h-full"}
                 />
               ) : (
@@ -922,7 +922,7 @@ function CommentRowItem({
             <Link
               href={`/@${cHandle}`}
               onClick={onClose}
-              className="truncate text-sm font-semibold text-fg hover:underline"
+              className="-my-3 truncate py-3 text-sm font-semibold text-fg hover:underline"
             >
               {cDisplayName}
             </Link>
@@ -945,7 +945,7 @@ function CommentRowItem({
           </span>
           <Link
             href={`/post/${comment.postId}/comment/${comment.id}`}
-            className="shrink-0 whitespace-nowrap tabular-nums hover:underline"
+            className="-my-3 shrink-0 whitespace-nowrap py-3 tabular-nums hover:underline"
             title="Open this comment"
           >
             {formatTimeAgo(comment.createdAt)}

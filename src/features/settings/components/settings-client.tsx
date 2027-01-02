@@ -2,7 +2,7 @@
 
 import { BoardPage } from "@/features/shell/components/board-page";
 import { DeviceSection, MoreSection, NotificationsSection } from "./account-section";
-import { AppSection, FeedSection, MessagesSection } from "./preferences-sections";
+import { AppSection, FeedSection } from "./preferences-sections";
 import { ProfileSection } from "./profile-section";
 import { SettingsLink, SettingsSection } from "./settings-ui";
 import { TelegramSection } from "./telegram-section";
@@ -51,7 +51,6 @@ export function SettingsClient({ profile }: SettingsClientProps) {
           />
         </SettingsSection>
         <FeedSection initialVisibility={profile.feedVisibility} />
-        <MessagesSection />
         <NotificationsSection />
         <TelegramSection />
         <AppSection />

@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Badge } from "@/ui/badge";
 import { ConfirmDialog } from "@/ui/confirm-dialog";
 import { cn } from "@/lib/utils";
+import { settled } from "@/features/admin/lib/settled";
 import { type BulkOp, bulkModerate } from "@/server/admin/actions/moderation";
 import type { ModItem, ModView } from "@/server/admin/queries/moderation";
 
@@ -27,11 +28,13 @@ const OPS: Record<BulkOp, { label: string; icon: typeof Trash2; variant: "danger
 
 export function ModerationQueue({ items, view }: { items: ModItem[]; view: ModView }) {
   const router = useRouter();
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [picked, setSelected] = useState<Set<string>>(new Set());
   const [op, setOp] = useState<BulkOp | null>(null);
   const [reason, setReason] = useState("");
   const [pending, start] = useTransition();
 
+  // The tabs and filter swap `items` without resetting this component: act only on what is on screen.
+  const selected = new Set(items.filter((i) => picked.has(i.key)).map((i) => i.key));
   const allSelected = items.length > 0 && selected.size === items.length;
   const toggle = (k: string) =>
     setSelected((s) => {
@@ -46,7 +49,7 @@ export function ModerationQueue({ items, view }: { items: ModItem[]; view: ModVi
     if (!op) return;
     const keys = [...selected];
     start(async () => {
-      const r = await bulkModerate(keys, op, reason);
+      const r = await settled(bulkModerate(keys, op, reason));
       if (r.ok) {
         toast.success(r.message);
         setSelected(new Set());
@@ -77,7 +80,7 @@ export function ModerationQueue({ items, view }: { items: ModItem[]; view: ModVi
             onChange={() => setSelected(allSelected ? new Set() : new Set(items.map((i) => i.key)))}
             aria-label="Select all"
           />
-          {selected.size > 0 ? `${selected.size} selected` : `${items.length} items`}
+          {selected.size > 0 ? `${selected.size} selected` : `${items.length} ${items.length === 1 ? "item" : "items"}`}
         </label>
         <div className="ml-auto flex flex-wrap gap-1.5">
           {ops.map((o) => {

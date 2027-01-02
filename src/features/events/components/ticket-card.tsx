@@ -122,7 +122,7 @@ export function TicketCard({
             Event page <ExternalLink aria-hidden />
           </Link>
         </Button>
-        {canCancel && (
+        {canCancel && reg?.status !== "CANCELLED" && (
           <Button
             variant="ghost"
             size="sm"

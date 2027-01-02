@@ -3,12 +3,13 @@
 import { Bookmark, Search } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import useSWR from "swr";
+import useSWRInfinite from "swr/infinite";
 import { BOARD_COLUMN } from "@/features/shell/components/board-page";
 import { Button } from "@/ui/button";
 import { Chip } from "@/ui/chip";
 import { EmptyState } from "@/ui/empty-state";
 import { FeedCard } from "@/features/feed/components/feed-card";
+import { useProfile } from "@/features/session/hooks/use-profile";
 import { Input } from "@/ui/input";
 import { FeedSkeleton } from "@/ui/skeleton-card";
 import type { FeedPost } from "@/lib/feed/feed-post";
@@ -40,12 +41,20 @@ interface SavedApiResponse {
 
 /** Posts you bookmarked. Search and a few quick filters, then the list. */
 export function SavedClient() {
+  const { profile } = useProfile();
   const [category, setCategory] = useState("ALL");
   const [query, setQuery] = useState("");
-  const { data, isLoading, mutate, error } = useSWR<SavedApiResponse>("/api/posts/saved", fetcher, {
-    revalidateOnFocus: true,
-  });
-  const posts = useMemo(() => data?.posts ?? [], [data]);
+  const { data, isLoading, isValidating, size, setSize, mutate, error } = useSWRInfinite<SavedApiResponse>(
+    (index, previous) => (previous && !previous.hasMore ? null : `/api/posts/saved?page=${index + 1}`),
+    fetcher,
+    { revalidateOnFocus: true }
+  );
+  const posts = useMemo(
+    () => Array.from(new Map(data?.flatMap((page) => page.posts).map((post) => [post.id, post])).values()),
+    [data]
+  );
+  const hasMore = Boolean(data?.at(-1)?.hasMore);
+  const isLoadingMore = isValidating && size > (data?.length ?? 0);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -75,7 +84,8 @@ export function SavedClient() {
           <h1 className="text-3xl text-fg">Saved</h1>
           {posts.length > 0 && (
             <span className="text-sm text-fg-muted tabular-nums">
-              {posts.length} {posts.length === 1 ? "post" : "posts"}
+              {posts.length}
+              {hasMore && "+"} {posts.length === 1 ? "post" : "posts"}
             </span>
           )}
         </div>
@@ -109,7 +119,7 @@ export function SavedClient() {
       </header>
 
       <div className="board-stack">
-        {error ? (
+        {error && !data ? (
           <EmptyState
             bordered
             icon={Bookmark}
@@ -120,7 +130,7 @@ export function SavedClient() {
         ) : isLoading ? (
           <FeedSkeleton />
         ) : filtered.length > 0 ? (
-          filtered.map((post) => <FeedCard key={post.id} post={{ ...post, isSaved: true }} />)
+          filtered.map((post) => <FeedCard key={post.id} post={{ ...post, isSaved: true }} currentUserId={profile?.id} />)
         ) : filtering ? (
           <EmptyState
             bordered
@@ -151,6 +161,18 @@ export function SavedClient() {
               </Button>
             }
           />
+        )}
+
+        {hasMore && (
+          <div className="flex justify-center py-2">
+            <Button
+              variant="secondary"
+              loading={isLoadingMore}
+              onClick={() => void (error ? mutate() : setSize(size + 1))}
+            >
+              {error ? "Couldn't load more. Try again" : "Load more"}
+            </Button>
+          </div>
         )}
 
         {!isLoading && !error && (

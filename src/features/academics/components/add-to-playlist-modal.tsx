@@ -28,6 +28,7 @@ export function AddToPlaylistModal({ isOpen, onClose, resourceId, resourceTitle 
   const [playlists, setPlaylists] = useState<UserPlaylistSummary[]>([]);
   const [selectedPlaylistIds, setSelectedPlaylistIds] = useState<Set<string>>(new Set());
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [hasLoadError, setHasLoadError] = useState(false);
   const [isUpdating, setIsUpdating] = useState<string | null>(null);
 
   // Quick inline creation state
@@ -40,9 +41,13 @@ export function AddToPlaylistModal({ isOpen, onClose, resourceId, resourceTitle 
 
     let isMounted = true;
     setIsLoading(true);
+    setHasLoadError(false);
 
     fetch(`/api/academics/playlists/me?resourceId=${encodeURIComponent(resourceId)}`)
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error(`Playlists failed with ${res.status}`);
+        return res.json();
+      })
       .then((data: any) => {
         if (!isMounted) return;
         if (data.playlists) {
@@ -54,6 +59,7 @@ export function AddToPlaylistModal({ isOpen, onClose, resourceId, resourceTitle 
       })
       .catch((err) => {
         console.error("Failed to load user playlists:", err);
+        if (isMounted) setHasLoadError(true);
       })
       .finally(() => {
         if (isMounted) setIsLoading(false);
@@ -213,7 +219,11 @@ export function AddToPlaylistModal({ isOpen, onClose, resourceId, resourceTitle 
               </ul>
             ) : (
               !isCreatingNew && (
-                <p className="py-4 text-center text-sm text-fg-muted">No playlists yet. Make one below.</p>
+                <p className="py-4 text-center text-sm text-fg-muted">
+                  {hasLoadError
+                    ? "Couldn't load your playlists. Close this and try again."
+                    : "No playlists yet. Make one below."}
+                </p>
               )
             )}
 

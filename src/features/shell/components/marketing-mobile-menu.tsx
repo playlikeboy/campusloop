@@ -53,6 +53,8 @@ export function MarketingMobileMenu({ links, isAuthenticated = false }: Marketin
       {open && (
         <div
           id="marketing-mobile-menu"
+          // Also covers a link to the page already open, where the path never changes.
+          onClick={(e) => (e.target as HTMLElement).closest("a") && setOpen(false)}
           className="fixed inset-x-0 top-16 bottom-0 z-[var(--z-sticky-nav)] overflow-y-auto border-t border-border bg-surface px-[var(--gutter)] pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4"
         >
           <nav aria-label="Site" className="flex flex-col gap-1">

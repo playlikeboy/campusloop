@@ -1,4 +1,5 @@
 import type { CachedMessage } from "./chat-cache";
+import { DELETED_FOR_EVERYONE_BODY } from "./chat-format";
 
 /** React key for a message row: stays the same when an optimistic copy becomes the saved message. */
 export function messageKey(msg: CachedMessage): string {
@@ -90,4 +91,19 @@ export function prependOlder(current: CachedMessage[] | undefined, older: Cached
   const list = current ?? [];
   const ids = new Set(list.map((m) => m.id));
   return [...older.filter((m) => !ids.has(m.id)), ...list];
+}
+
+/** Adds your reaction to a message, or takes it off when you pick the same one again. One per person. */
+export function withReaction(list: CachedMessage[] | undefined, msgId: string, emoji: string, userId: string) {
+  return list?.map((m) => {
+    if (m.id !== msgId) return m;
+    const others = (m.reactions || []).filter((r) => r.userId !== userId);
+    const had = m.reactions?.some((r) => r.userId === userId && r.emoji === emoji);
+    return { ...m, reactions: had ? others : [...others, { emoji, userId }] };
+  });
+}
+
+/** Shows a message as deleted right away, the same way the server stores it. */
+export function withDeleted(list: CachedMessage[] | undefined, msgId: string) {
+  return list?.map((m) => (m.id === msgId ? { ...m, body: DELETED_FOR_EVERYONE_BODY, reactions: [] } : m));
 }

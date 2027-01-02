@@ -17,6 +17,8 @@ export function ArchiveTab({ currentUserId }: { currentUserId: string }) {
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  // archivePost is a toggle, so a second tap would archive the post again.
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setIsLoading(true);
@@ -37,6 +39,7 @@ export function ArchiveTab({ currentUserId }: { currentUserId: string }) {
   }, [load]);
 
   async function restore(postId: string) {
+    setBusyId(postId);
     try {
       await archivePost(postId);
       toast.success("Post is public again");
@@ -44,11 +47,14 @@ export function ArchiveTab({ currentUserId }: { currentUserId: string }) {
       router.refresh();
     } catch {
       toast.error("Couldn't restore the post. Try again.");
+    } finally {
+      setBusyId(null);
     }
   }
 
   async function remove(postId: string) {
     if (!window.confirm("Delete this post for good? This can't be undone.")) return;
+    setBusyId(postId);
     try {
       await deletePost(postId);
       toast.success("Post deleted");
@@ -56,6 +62,8 @@ export function ArchiveTab({ currentUserId }: { currentUserId: string }) {
       router.refresh();
     } catch {
       toast.error("Couldn't delete the post. Try again.");
+    } finally {
+      setBusyId(null);
     }
   }
 
@@ -95,10 +103,16 @@ export function ArchiveTab({ currentUserId }: { currentUserId: string }) {
       {posts.map((post) => (
         <article key={post.id} className="space-y-1.5">
           <div className="flex flex-wrap items-center justify-end gap-2 px-4 sm:px-0">
-            <Button size="sm" variant="outline" onClick={() => restore(post.id)}>
+            <Button size="sm" variant="outline" disabled={busyId !== null} onClick={() => restore(post.id)}>
               Make public
             </Button>
-            <Button size="sm" variant="ghost" className="text-danger" onClick={() => remove(post.id)}>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="text-danger"
+              disabled={busyId !== null}
+              onClick={() => remove(post.id)}
+            >
               <Trash2 aria-hidden="true" />
               Delete
             </Button>

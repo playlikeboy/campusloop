@@ -2,7 +2,7 @@
 
 import { Mail, School } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { CampusUnlockedModal } from "@/features/trust/components/campus-unlocked-modal";
 import { BoardPage } from "@/features/shell/components/board-page";
@@ -55,6 +55,13 @@ export function VerifyClient({
   const [college, setCollege] = useState<PickedCollege | null>(null);
   const [saving, setSaving] = useState(false);
   const [leaving, setLeaving] = useState(false);
+
+  // Coming back from GitHub with the browser's back button restores this page as it was: still loading.
+  useEffect(() => {
+    const onPageShow = (e: PageTransitionEvent) => e.persisted && setLeaving(false);
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
 
   async function joinCollege() {
     if (!college || saving) return;

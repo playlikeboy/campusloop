@@ -58,18 +58,22 @@ export function AppForm({ appId, initial }: { appId?: string; initial?: AppInput
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
-    if (appId) {
-      const r = await updateOauthApp(appId, f);
-      setBusy(false);
+    try {
+      if (appId) {
+        const r = await updateOauthApp(appId, f);
+        if (!r.ok) return void toast.error(r.error);
+        toast.success("Saved");
+        router.refresh();
+        return;
+      }
+      const r = await createOauthApp(f);
       if (!r.ok) return void toast.error(r.error);
-      toast.success("Saved");
-      router.refresh();
-      return;
+      setCreated({ clientId: r.clientId, secret: r.secret });
+    } catch {
+      toast.error("Couldn't save your app. Check your connection and try again.");
+    } finally {
+      setBusy(false);
     }
-    const r = await createOauthApp(f);
-    setBusy(false);
-    if (!r.ok) return void toast.error(r.error);
-    setCreated({ clientId: r.clientId, secret: r.secret });
   }
 
   if (created) {

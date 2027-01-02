@@ -27,6 +27,7 @@ import { type ChecklistItem, EventPreview, ReadinessList } from "./event-preview
 const DRAFT_KEY = "campusloop:event-draft";
 
 function validate(f: EventFormState, isExternal: boolean): string | null {
+  if (f.bannerUrl.startsWith("blob:")) return "Wait for the poster to finish uploading.";
   if (!f.title.trim()) return "Add a name for your event.";
   if (!f.clubName.trim())
     return isExternal ? "Add who runs this event." : "Add the club or society hosting it.";
@@ -138,9 +139,12 @@ export function NewEventClient() {
           mode: form.mode,
           venue: form.venue.trim() || null,
           meetingUrl: form.meetingUrl.trim() || null,
-          startDate: form.startDate,
-          endDate: form.endDate,
-          registrationDeadline: form.registrationDeadline || null,
+          // With the zone: the server would read a bare local time as UTC.
+          startDate: new Date(form.startDate).toISOString(),
+          endDate: new Date(form.endDate).toISOString(),
+          registrationDeadline: form.registrationDeadline
+            ? new Date(form.registrationDeadline).toISOString()
+            : null,
           participationType: form.participationType,
           minTeamSize: isTeam ? Number(form.minTeamSize) || 1 : 1,
           maxTeamSize: isTeam ? Number(form.maxTeamSize) || 4 : 1,
@@ -171,7 +175,7 @@ export function NewEventClient() {
         err instanceof Error ? err.message : "Couldn't save your event. Check your connection and try again."
       );
       haptics.error();
-    } finally {
+      // Stays busy after a success, until the next page opens, so a second tap can't publish twice.
       setSubmitting(null);
     }
   }
